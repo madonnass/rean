@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>តេស្តកសិកម្មចិញ្ចឹមសត្វ វគ្គ ៤ (អនាម័យ សុវត្ថិភាព ជ្រូក មាន់ សេះ ឃ្មុំ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #f0fdf4;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #1a202c;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #059669, #047857);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #047857; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #d97706; color: #fff; border-color: #f59e0b; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #059669;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(5,150,105,0.06);
+            color: #047857;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #059669; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #059669; color: #fff; border-color: #059669; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #059669; }
+
+        .qen {
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #047857;
+            font-weight: 600;
+            background: #ecfdf5;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #059669;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e5e7eb;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #f0fdf4; border-color: #86efac; }
+        .choice .en { font-size: 11.5px; color: #6b7280; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #047857; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #059669;
+        }
+        .feedback strong { color: #047857; }
+        .feedback .exp { color: #1f2937; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #4b5563; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #065f46; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #6b7280;
+            padding: 6px 0;
+            background: #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #059669; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #064e3b; }
+        .result .score { font-size: 42px; font-weight: 800; color: #059669; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #4b5563; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #059669;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #047857; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e5e7eb; color: #4b5563; }
+        .btn-next { background: #059669; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔KH</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 កម្រងសំណួរថ្មី ៥០ សំណួរ ឈុតទី ៤ (ផ្តោតលើ អនាម័យ សុវត្ថិភាព ជ្រូក មាន់ សេះ ឃ្មុំ)
+        // ============================================================
+        const currentQuestions = [{"id":"Q0151","q":"<ruby>日本<rt>にほん</rt></ruby>へ<ruby>入国後<rt>にゅうこくご</rt></ruby>、<ruby>原則何週間<rt>げんそくなんしゅうかん</rt></ruby>は<ruby>畜舎<rt>ちくしゃ</rt></ruby>とその<ruby>周辺<rt>しゅうへん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ってはいけませんか。","en":"As a rule, for how many weeks after entering Japan should one not enter barns and their surroundings?","km":"ក្រោយពេលចូលដល់ប្រទេសជប៉ុន ជាគោលការណ៍តើរយៈពេលប៉ុន្មានសប្តាហ៍ដែលមិនត្រូវចូលក្នុងក្រោលសត្វ និងបរិវេណជុំវិញ?","options":[["1<ruby>週間<rt>しゅうかん</rt></ruby>","1 week","១ សប្តាហ៍"],["2<ruby>週間<rt>しゅうかん</rt></ruby>","2 weeks","២ សប្តាហ៍"],["1か<ruby>月<rt>げつ</rt></ruby>","1 month","១ ខែ"],["<ruby>直後<rt>ちょくご</rt></ruby>から<ruby>入<rt>はい</rt></ruby>ってよい","Immediately allowed","អាចចូលបានភ្លាមៗ"]],"ans":0,"exp":"<ruby>原則<rt>げんそく</rt></ruby>として、<ruby>入国<rt>にゅうこく</rt></ruby>（<ruby>再入国<rt>さいにゅうこく</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）して1<ruby>週間<rt>しゅうかん</rt></ruby>は<ruby>畜舎<rt>ちくしゃ</rt></ruby>とその<ruby>周<rt>まわ</rt></ruby>りに<ruby>入<rt>はい</rt></ruby>らないようにします。（<ruby>教科書<rt>きょうかしょ</rt></ruby>・はじめに「<ruby>入国時<rt>にゅうこくじ</rt></ruby>の<ruby>注意点<rt>ちゅういてん</rt></ruby>」）","enExp":"As a rule, avoid entering barns and perimeter zones for 1 week after entering or re-entering Japan.","kmExp":"តាមគោលការណ៍ជីវសុវត្ថិភាព ក្រោយពេលចូលដល់ប្រទេសជប៉ុនរយៈពេល ១ សប្តាហ៍ មិនត្រូវចូលក្នុងក្រោលសត្វឡើយ។ (សៀវភៅ ផ្នែកដំបូង៖ ចំណុចប្រុងប្រយ័ត្នពេលចូលប្រទេស)"},{"id":"Q0152","q":"<ruby>海外<rt>かいがい</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>した<ruby>作業着<rt>さぎょうぎ</rt></ruby>や<ruby>長靴<rt>ながぐつ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"What is the correct protocol regarding work clothes and boots used overseas?","km":"តើការអនុវត្តត្រឹមត្រូវចំពោះខោអាវការងារ និងស្បែកជើងកវែងដែលធ្លាប់ប្រើនៅក្រៅប្រទេសគឺអ្វី?","options":[["<ruby>洗<rt>あら</rt></ruby>わずにそのまま<ruby>持<rt>も</rt></ruby>って<ruby>来<rt>く</rt></ruby>る","Bring as is without washing","យកមកទាំងមិនទាន់លាង"],["<ruby>日本<rt>にほん</rt></ruby>へ<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>んではいけない","Do not bring them to Japan","មិនត្រូវយកចូលមកប្រទេសជប៉ុនទេ"],["<ruby>空港<rt>くうこう</rt></ruby>で<ruby>香水<rt>こうすい</rt></ruby>をかける","Spray perfume at the airport","បាញ់ទឹកអប់នៅព្រលានយន្តហោះ"],["<ruby>友達<rt>ともだち</rt></ruby>にプレゼントする","Give as gifts to friends","យកមកធ្វើកាដូជូនមិត្តភក្តិ"]],"ans":1,"exp":"<ruby>家畜伝染病<rt>かちくでんせんびょう</rt></ruby>の<ruby>病原体<rt>びょうげんたい</rt></ruby>の<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>みを<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>海外<rt>かいがい</rt></ruby>で<ruby>使<rt>つか</rt></ruby>った<ruby>作業着<rt>さぎょうぎ</rt></ruby>や<ruby>長靴<rt>ながぐつ</rt></ruby>は<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>みません。（<ruby>教科書<rt>きょうかしょ</rt></ruby>・はじめに「<ruby>入国時<rt>にゅうこくじ</rt></ruby>の<ruby>注意点<rt>ちゅういてん</rt></ruby>」）","enExp":"Do not bring dirty work clothes, shoes, or rubber boots used overseas into Japan to avoid importing disease agents.","kmExp":"ដើម្បីការពារកុំឱ្យនាំភ្នាក់ងារបង្កជំងឺឆ្លងសត្វចូលមក ខោអាវ និងស្បែកជើងកវែងដែលធ្លាប់ប្រើនៅក្រៅប្រទេសមិនត្រូវយកចូលជប៉ុនឡើយ។ (សៀវភៅ ផ្នែកដំបូង៖ ចំណុចប្រុងប្រយ័ត្នពេលចូលប្រទេស)"},{"id":"Q0153","q":"<ruby>検査証明書<rt>けんさしょうめいしょ</rt></ruby>のない<ruby>肉製品<rt>にくせいひん</rt></ruby>（ハム・ソーセージなど）の<ruby>日本<rt>にほん</rt></ruby>への<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>みについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is correct regarding bringing meat products (ham, sausages, etc.) without inspection certificates into Japan?","km":"តើការលើកឡើងមួយណាត្រឹមត្រូវអំពីការនាំយកសាច់កែច្នៃ (សាច់ក្រក ហាំ ជាដើម) ដែលគ្មានវិញ្ញាបនបត្រត្រួតពិនិត្យចូលជប៉ុន?","options":[["<ruby>少量<rt>しょうりょう</rt></ruby>なら<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>んでよい","Allowed if in small quantities","យកចូលបានបើតិចតួច"],["<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>厳<rt>きび</rt></ruby>しく<ruby>禁止<rt>きんし</rt></ruby>されている","Strictly prohibited by law","ត្រូវបានហាមឃាត់យ៉ាងតឹងរ៉ឹងតាមច្បាប់"],["<ruby>郵便<rt>ゆうびん</rt></ruby>なら<ruby>送<rt>おく</rt></ruby>ってもよい","Allowed via postal mail","ផ្ញើតាមប្រៃសណីយ៍បាន"],["<ruby>加熱<rt>かねつ</rt></ruby>してあればよい","Allowed if cooked","ឱ្យតែចម្អិនឆ្អិនគឺយកចូលបាន"]],"ans":1,"exp":"<ruby>検査証明書<rt>けんさしょうめいしょ</rt></ruby>のない<ruby>肉製品<rt>にくせいひん</rt></ruby>は、<ruby>手荷物<rt>てにもつ</rt></ruby>でも<ruby>国際郵便<rt>こくさいゆうびん</rt></ruby>でも<ruby>日本<rt>にほん</rt></ruby>へ<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>むことはできません。（<ruby>教科書<rt>きょうかしょ</rt></ruby>・はじめに「<ruby>入国時<rt>にゅうこくじ</rt></ruby>の<ruby>注意点<rt>ちゅういてん</rt></ruby>」）","enExp":"Bringing meat products without animal quarantine inspection certificates into Japan is strictly banned by law.","kmExp":"សាច់ និងផលិតផលសាច់ដែលគ្មានលិខិតបញ្ជាក់ត្រួតពិនិត្យ ត្រូវបានហាមឃាត់ដាច់ខាត មិនឱ្យយកចូលជប៉ុនឡើយ។ (សៀវភៅ ផ្នែកដំបូង៖ ចំណុចប្រុងប្រយ័ត្នពេលចូលប្រទេស)"},{"id":"Q0154","q":"<ruby>農場<rt>のうじょう</rt></ruby>の「<ruby>衛生管理区域<rt>えいせいかんりくいき</rt></ruby>」に<ruby>立<rt>た</rt></ruby>ち<ruby>入<rt>い</rt></ruby>る<ruby>際<rt>さい</rt></ruby>の<ruby>基本原則<rt>きほんげんそく</rt></ruby>はどれか。","en":"What is the fundamental rule when entering the biosecurity control zone of a farm?","km":"តើគោលការណ៍គ្រឹះពេលចូលទៅកាន់ «តំបន់គ្រប់គ្រងអនាម័យ (Biosecurity Zone)» ក្នុងកសិដ្ឋានគឺអ្វី?","options":[["<ruby>普段着<rt>ふだんぎ</rt></ruby>のまま<ruby>自由<rt>じゆう</rt></ruby>に<ruby>出入<rt>でい</rt></ruby>りする","Enter freely in street clothes","ចេញចូលសេរីតាមសំលៀកបំពាក់ធម្មតា"],["<ruby>専用<rt>せんよう</rt></ruby>の<ruby>作業衣<rt>さぎょうい</rt></ruby>と<ruby>長靴<rt>ながぐつ</rt></ruby>に<ruby>替<rt>か</rt></ruby>え、<ruby>手指<rt>しゅし</rt></ruby>を<ruby>消毒<rt>しょうどく</rt></ruby>する","Change to dedicated work clothes/boots and sanitize hands","ប្តូរពាក់ខោអាវនិងស្បែកជើងកវែងសម្រាប់កសិដ្ឋាន រួចលាងដៃសម្លាប់មេរោគ"],["<ruby>靴<rt>くつ</rt></ruby>を<ruby>脱<rt>ぬ</rt></ruby>いで<ruby>裸足<rt>はだし</rt></ruby>で<ruby>入<rt>はい</rt></ruby>る","Enter barefoot without shoes","ដោះស្បែកជើងដើរជើងទទេ"],["<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>だけ<ruby>着替<rt>きが</rt></ruby>える","Change clothes only on rainy days","ប្តូរខោអាវតែនៅថ្ងៃភ្លៀង"]],"ans":1,"exp":"<ruby>病原体<rt>びょうげんたい</rt></ruby>の<ruby>侵入<rt>しんにゅう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>衛生管理区域<rt>えいせいかんりくいき</rt></ruby>では<ruby>専用<rt>せんよう</rt></ruby>の<ruby>作業着<rt>さぎょうぎ</rt></ruby>・<ruby>長靴<rt>ながぐつ</rt></ruby>に<ruby>交換<rt>こうかん</rt></ruby>し<ruby>消毒<rt>しょうどく</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.116）","enExp":"Dedicated work clothing and clean boots must be worn, and hand sanitization must be performed before entering.","kmExp":"ដើម្បីទប់ស្កាត់មេរោគ ពេលចូលតំបន់អនាម័យ ត្រូវប្តូរពាក់ខោអាវ-ស្បែកជើងកវែង និងសម្លាប់មេរោគដៃជើង។ (សៀវភៅ ទំព័រ ១១៦)"},{"id":"Q0155","q":"<ruby>農場<rt>のうじょう</rt></ruby>の<ruby>出入口<rt>でいりぐち</rt></ruby>に<ruby>設置<rt>せっち</rt></ruby>する「<ruby>踏<rt>ふ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>み<ruby>消毒槽<rt>しょうどくそう</rt></ruby>」に<ruby>長靴<rt>ながぐつ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れる<ruby>前<rt>まえ</rt></ruby>に、まずすべきことはどれか。","en":"Before stepping into a footbath disinfection trough, what should you do first?","km":"មុននឹងជ្រលក់ស្បែកជើងកវែងចូលក្នុងអាងសម្លាប់មេរោគជើង តើអ្នកត្រូវធ្វើអ្វីជាមុនសិន?","options":[["ブラシと<ruby>水<rt>みず</rt></ruby>で<ruby>長靴<rt>ながぐつ</rt></ruby>の<ruby>有機物<rt>ゆうきぶつ</rt></ruby>（<ruby>糞<rt>ふん</rt></ruby>や<ruby>泥<rt>どろ</rt></ruby>）をしっかり<ruby>落<rt>お</rt></ruby>とす","Scrub off organic dirt and manure with water and brush","យកច្រាសដុសលាងជម្រះលាមកសត្វ និងភក់ចេញឱ្យស្អាតជាមួយទឹក"],["そのまま<ruby>勢<rt>いきお</rt></ruby>いよく<ruby>飛<rt>と</rt></ruby>び<ruby>込<rt>こ</rt></ruby>む","Jump right in with mud","លោតចូលភ្លាមៗទាំងភក់"],["<ruby>長靴<rt>ながぐつ</rt></ruby>を<ruby>脱<rt>ぬ</rt></ruby>ぐ","Take off the boots","ដោះស្បែកជើងកវែងចេញ"],["<ruby>消毒液<rt>しょうどくえき</rt></ruby>を<ruby>飲<rt>の</rt></ruby>む","Drink the solution","ផឹកទឹកថ្នាំសម្លាប់មេរោគ"]],"ans":0,"exp":"<ruby>泥<rt>どろ</rt></ruby>や<ruby>糞<rt>ふん</rt></ruby>などの<ruby>有機物<rt>ゆうきぶつ</rt></ruby>が<ruby>付<rt>つ</rt></ruby>いていると<ruby>消毒薬<rt>しょうどくやく</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>がなくなるため、あらかじめ<ruby>水<rt>みず</rt></ruby>とブラシで<ruby>洗<rt>あら</rt></ruby>い<ruby>落<rt>お</rt></ruby>とします。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.117）","enExp":"Organic matter deactivates chemical disinfectants; manure and mud must be brushed off with clean water first.","kmExp":"កាកសំណល់លាមកនិងភក់ធ្វើឱ្យថ្នាំសម្លាប់មេរោគបាត់បង់ប្រសិទ្ធភាព ដូច្នេះត្រូវយកច្រាសដុសលាងជម្រះជាមុនសិន។ (សៀវភៅ ទំព័រ ១១៧)"},{"id":"Q0157","q":"<ruby>消毒薬<rt>しょうどくやく</rt></ruby>の<ruby>希釈液<rt>きしゃくえき</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>時<rt>とき</rt></ruby>の<ruby>安全保護具<rt>あんぜんほごぐ</rt></ruby>として<ruby>適切<rt>てきせつ</rt></ruby>でないものはどれか。","en":"Which personal protective equipment (PPE) is INAPPROPRIATE when mixing concentrated disinfectant solutions?","km":"តើសម្ភារការពារសុវត្ថិភាពមួយណាដែលមិនត្រឹមត្រូវ នៅពេលលាយថ្នាំសម្លាប់មេរោគកំហាប់ដើម?","options":[["<ruby>保護<rt>ほご</rt></ruby>メガネ（ゴーグル）","Protective safety goggles","វ៉ែនតាការពារភ្នែក"],["ゴム<ruby>手袋<rt>てぶくろ</rt></ruby>","Rubber gloves","ស្រោមដៃកៅស៊ូ"],["サンダル（つっかけ）","Open sandals / slippers","ស្បែកជើងផ្ទាត់ ឬស្បែកជើងចំហ"],["マスク","Protective mask","ម៉ាសការពារ"]],"ans":2,"exp":"<ruby>原液<rt>げんえき</rt></ruby>が<ruby>皮膚<rt>ひふ</rt></ruby>に<ruby>飛散<rt>ひさん</rt></ruby>すると<ruby>危険<rt>きけん</rt></ruby>なため、サンダルは<ruby>厳禁<rt>げんきん</rt></ruby>で、<ruby>長靴<rt>ながぐつ</rt></ruby>やゴーグル、ゴム<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.118）","enExp":"Never wear open sandals when handling chemicals; always wear chemical-resistant rubber boots, gloves, and goggles.","kmExp":"ថ្នាំគីមីដើមដែលខ្ទាតលើស្បែកមានគ្រោះថ្នាក់ខ្លាំង ដូច្នេះមិនត្រូវពាក់ស្បែកជើងផ្ទាត់ទេ ត្រូវពាក់ស្បែកជើងកវែង វ៉ែនតា និងស្រោមដៃកៅស៊ូ។ (សៀវភៅ ទំព័រ ១១៨)"},{"id":"Q0160","q":"<ruby>大型機械<rt>おおがたきかい</rt></ruby>（トラクターやマニュアスプレッダー）の<ruby>点検・清掃<rt>てんけん・せいそう</rt></ruby>をする<ruby>時<rt>とき</rt></ruby>の<ruby>鉄則<rt>てっそく</rt></ruby>はどれか。","en":"What is the golden safety rule when inspecting, maintaining, or clearing blockages in heavy farm machinery?","km":"តើច្បាប់សុវត្ថិភាពដ៏សំខាន់បំផុតនៅពេលត្រួតពិនិត្យ សម្អាត ឬជួសជុលគ្រឿងចក្រកសិកម្មធំៗ (ត្រាក់ទ័រ ជាដើម) គឺអ្វី?","options":[["エンジンをかけたままでおこなう","Keep engine running","បញ្ឆេះម៉ាស៊ីនចោលពេលកំពុងធ្វើ"],["<ruby>必<rt>かなら</rt></ruby>ずエンジンを<ruby>止<rt>と</rt></ruby>め、キーを<ruby>抜<rt>ぬ</rt></ruby>いてからおこなう","Always shut off engine, engage brake, and remove the key","ត្រូវពន្លត់ម៉ាស៊ីន ដកសោចេញ និងទាញហ្វ្រាំងដៃជានិច្ច"],["アクセルを<ruby>全開<rt>ぜんかい</rt></ruby>にする","Keep throttle wide open","ជាន់ហ្គែរឱ្យខ្លាំង"],["<ruby>動<rt>うご</rt></ruby>いているベルトに<ruby>手<rt>て</rt></ruby>を<ruby>入<rt>い</rt></ruby>れてみる","Reach into moving belts","លូកដៃស្ទាបខ្សែពានដែលកំពុងវិល"]],"ans":1,"exp":"<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれ<ruby>事故<rt>じこ</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>機械<rt>きかい</rt></ruby>の<ruby>詰<rt>つ</rt></ruby>まりの<ruby>除去<rt>じょきょ</rt></ruby>や<ruby>点検<rt>てんけん</rt></ruby>は「<ruby>必<rt>かなら</rt></ruby>ずエンジン<ruby>停止<rt>ていし</rt></ruby>・キー<ruby>抜<rt>ぬ</rt></ruby>き」を<ruby>徹底<rt>てってい</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.39）","enExp":"Always shut off the engine, remove ignition key, and verify all moving parts have stopped before servicing.","kmExp":"ដើម្បីការពារកុំឱ្យកិន ឬកៀបដៃជើង ត្រូវពន្លត់ម៉ាស៊ីន និងដកកូនសោចេញជានិច្ចមុនពេលជួសជុល ឬលូកសម្អាត។ (សៀវភៅ ទំព័រ ៣៩)"},{"id":"Q0162","q":"<ruby>牛<rt>うし</rt></ruby>や<ruby>馬<rt>うま</rt></ruby>の<ruby>背後<rt>はいご</rt></ruby>（<ruby>真後<rt>まうし</rt></ruby>ろ）に<ruby>不用意<rt>ふようい</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>づいてはいけない<ruby>理由<rt>りゆう</rt></ruby>はどれか。","en":"Why should you never carelessly approach directly behind large animals like cattle or horses?","km":"ហេតុអ្វីបានជាមិនត្រូវដើរចូលពីក្រោយខ្នងចំរបស់សត្វធំៗដូចជា គោ ឬសេះ ដោយគ្មានការប្រុងប្រយ័ត្ន?","options":[["<ruby>死角<rt>しかく</rt></ruby>（<ruby>見<rt>み</rt></ruby>えない<ruby>場所<rt>ばしょ</rt></ruby>）であり、<ruby>驚<rt>おどろ</rt></ruby>いて<ruby>後<rt>うし</rt></ruby>ろ<ruby>足<rt>あし</rt></ruby>で<ruby>蹴<rt>け</rt></ruby>られる<ruby>危険<rt>きけん</rt></ruby>があるから","It is their blind spot, risking defensive kicks if startled","ព្រោះជាចំណុចខ្វាក់មើលមិនឃើញ ហើយសត្វអាចស្លន់ទាត់ជើងក្រោយបណ្តាលឱ្យរងរបួស"],["おならの<ruby>匂<rt>にお</rt></ruby>いがするから","Because of flatulence odor","ខ្លាចធុំក្លិនផោម"],["<ruby>写真<rt>しゃしん</rt></ruby>がうまく<ruby>撮<rt>と</rt></ruby>れないから","Cannot take good photos","ពិបាកថតរូបស្អាត"],["<ruby>動物<rt>どうぶつ</rt></ruby>が<ruby>恥<rt>は</rt></ruby>ずかしがるから","Because animals feel shy","ព្រោះសត្វចេះអៀន"]],"ans":0,"exp":"<ruby>大型家畜<rt>おおがたかちく</rt></ruby>の<ruby>真後<rt>まうし</rt></ruby>ろは<ruby>目<rt>め</rt></ruby>が<ruby>届<rt>とど</rt></ruby>かない<ruby>死角<rt>しかく</rt></ruby>です。<ruby>驚<rt>おどろ</rt></ruby>いて<ruby>強烈<rt>きょうれつ</rt></ruby>に<ruby>蹴<rt>け</rt></ruby>られると<ruby>重大<rt>じゅうだい</rt></ruby>な<ruby>事故<rt>じこ</rt></ruby>になります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.105）","enExp":"Directly behind large livestock is a blind spot; startled animals may deliver severe or fatal defensive kicks.","kmExp":"ផ្នែកខាងក្រោយចំជាចំណុចខ្វាក់របស់សត្វធំៗ បើសត្វភ្ញាក់ផ្អើល វាអាចធាក់ជើងក្រោយយ៉ាងធ្ងន់ធ្ងរ។ (សៀវភៅ ទំព័រ ១០៥)"},{"id":"Q0163","q":"<ruby>母豚<rt>ぼとん</rt></ruby>の<ruby>発情適期<rt>はつじょうてっき</rt></ruby>（<ruby>交配適期<rt>こうはいてっき</rt></ruby>）を<ruby>確認<rt>かくにん</rt></ruby>するため、<ruby>人<rt>ひと</rt></ruby>が<ruby>両手<rt>りょうて</rt></ruby>で<ruby>背中<rt>せなか</rt></ruby>や<ruby>腰<rt>こし</rt></ruby>の<ruby>部分<rt>ぶぶん</rt></ruby>を<ruby>押<rt>お</rt></ruby>さえる<ruby>検査<rt>けんさ</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What is the back-pressure test applied to confirm standing heat in sows called?","km":"តើការធ្វើតេស្តសង្កត់លើខ្នង ឬចង្កេះមេជ្រូកដើម្បីពិនិត្យមើលអាការៈសត្វញីរកឈ្មោល (ចង់បន្តពូជ) ហៅថាអ្វី?","options":[["<ruby>背圧反応検査<rt>はいあつはんのうけんさ</rt></ruby>","Back-pressure test (standing reflex)","ការពិនិត្យប្រតិកម្មសង្កត់ខ្នង (Back-pressure test)"],["チックテスト","Chick test","ឈីកតេស្ត"],["パルセーションテスト","Pulsation test","តេស្តចង្វាក់បូម"],["ハウユニットテスト","Haugh unit test","តេស្តហាវយូនីត"]],"ans":0,"exp":"<ruby>発情期<rt>はつじょうき</rt></ruby>の<ruby>雌豚<rt>めすぶた</rt></ruby>は、<ruby>背中<rt>せなか</rt></ruby>や<ruby>腰<rt>こし</rt></ruby>を<ruby>両手<rt>りょうて</rt></ruby>で<ruby>押<rt>お</rt></ruby>さえられるとピタッと<ruby>動<rt>うご</rt></ruby>かなくなり（<ruby>不動化<rt>ふどうか</rt></ruby>し）、<ruby>耳<rt>みみ</rt></ruby>をあげます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.132）","enExp":"When pressure is applied to the back of an estrous sow, she exhibits an immobile standing reflex and raises her ears.","kmExp":"មេជ្រូកដែលដល់ពេលបង្កាត់ នៅពេលគេសង្កត់លើចង្កេះ វានឹងឈរស្ងៀមអត់កម្រើក ដែលជាសញ្ញាអាចបង្កាត់បាន។ (សៀវភៅ ទំព័រ ១៣២)"},{"id":"Q0166","q":"<ruby>母豚<rt>ぼとん</rt></ruby>が<ruby>横<rt>よこ</rt></ruby>たわるときに<ruby>子豚<rt>こぶた</rt></ruby>を<ruby>踏<rt>ふ</rt></ruby>み<ruby>潰<rt>つぶ</rt></ruby>す（<ruby>圧死<rt>あっし</rt></ruby>）のを<ruby>防<rt>ふせ</rt></ruby>ぐ<ruby>設備<rt>せつび</rt></ruby>はどれか。","en":"Which piece of farrowing crate equipment prevents the sow from accidentally crushing piglets when lying down?","km":"តើឧបករណ៍របាំងសុវត្ថិភាពអ្វីដែលបំពាក់ក្នុងទ្រុងកើតកូន ដើម្បីការពារមេជ្រូកដេកសង្កត់កូនងាប់?","options":[["<ruby>分娩柵<rt>ぶんべんさく</rt></ruby>（分娩ストール・保護枠）","Farrowing crate / anti-crush rail","របាំងទ្រុងកើតកូន (ប៊ុនប៊ែនសាក់)"],["スタンチョン","Stanchion","ស្នូកចងកគោ"],["チックガード","Chick guard","រនាំងកូនមាន់"],["バーンクリーナー","Barn cleaner","ម៉ាស៊ីនកោសលាមក"]],"ans":0,"exp":"<ruby>子豚<rt>こぶた</rt></ruby>の<ruby>事故死<rt>じこし</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは<ruby>母豚<rt>ぼとん</rt></ruby>による<ruby>圧死<rt>あっし</rt></ruby>です。これを<ruby>防<rt>ふせ</rt></ruby>ぐためにパイプ<ruby>製<rt>せい</rt></ruby>の「<ruby>分娩柵<rt>ぶんべんさく</rt></ruby>」が<ruby>使<rt>つか</rt></ruby>われます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.66）","enExp":"Farrowing crates control the sow descent when lying down, providing escape zones for piglets to prevent crushing.","kmExp":"គ្រោះថ្នាក់កូនជ្រូកងាប់ភាគច្រើនគឺដោយសារមេដេកសង្កត់ ដូច្នេះគេប្រើរបាំងទ្រុងដែកដើម្បីការពារកូនជ្រូក។ (សៀវភៅ ទំព័រ ៦៦)"},{"id":"Q0167","q":"<ruby>豚<rt>ぶた</rt></ruby>の<ruby>病気<rt>びょうき</rt></ruby>で、<ruby>激<rt>はげ</rt></ruby>しい<ruby>水様性下痢<rt>すいようせいげり</rt></ruby>をおこし<ruby>哺乳子豚<rt>ほにゅうこぶた</rt></ruby>が<ruby>高率<rt>こうりつ</rt></ruby>に<ruby>死亡<rt>しぼう</rt></ruby>するウイルス<ruby>感染症<rt>かんせんしょう</rt></ruby>はどれか。","en":"Which viral disease causes acute watery diarrhea and near 100% mortality in suckling piglets?","km":"តើជំងឺឆ្លងវីរុសកាចសាហាវណាលើសត្វជ្រូក ដែលធ្វើឱ្យរាកសុទ្ធតែទឹក និងបណ្តាលឱ្យកូនជ្រូកបៅដោះស្លាប់ស្ទើរតែទាំងអស់?","options":[["PED（豚流行性下痢）","PED (Porcine Epidemic Diarrhea)","ជំងឺ PED (Porcine Epidemic Diarrhea)"],["<ruby>乳熱<rt>にゅうねつ</rt></ruby>","Milk fever","គ្រុនទឹកដោះ"],["ロイコチトゾーン<ruby>病<rt>びょう</rt></ruby>","Leucocytozoonosis","ជំងឺឈាមមាន់"],["<ruby>蹄葉炎<rt>ていようえん</rt></ruby>","Laminitis","រលាកក្រចក"]],"ans":0,"exp":"PED（<ruby>豚流行性下痢<rt>ぶたりゅうこうせいげり</rt></ruby>）やTGE（<ruby>豚伝染性胃腸炎<rt>ぶたでんせんせいいちょうえん</rt></ruby>）は、<ruby>子豚<rt>こぶた</rt></ruby>に<ruby>激<rt>はげ</rt></ruby>しい<ruby>下痢<rt>げり</rt></ruby>を<ruby>起<rt>お</rt></ruby>こし<ruby>大損害<rt>だいそんがい</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.115）","enExp":"PED causes severe dehydration and high mortality in neonatal piglets; strict farm biosecurity is essential.","kmExp":"ជំងឺរាករាតត្បាតជ្រូក (PED) ធ្វើឱ្យកូនជ្រូកបៅដោះរាកធ្ងន់ធ្ងរ ខ្សោះជាតិទឹក និងស្លាប់យ៉ាងរហ័ស។ (សៀវភៅ ទំព័រ ១១៥)"},{"id":"Q0168","q":"<ruby>豚舎<rt>とんしゃ</rt></ruby>の<ruby>床<rt>ゆか</rt></ruby>で、<ruby>糞尿<rt>ふんにょう</rt></ruby>が<ruby>隙間<rt>すきま</rt></ruby>から<ruby>下<rt>した</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちるようになっている<ruby>床<rt>ゆか</rt></ruby>の<ruby>形式<rt>けいしき</rt></ruby>はどれか。","en":"What is the slatted flooring system that allows pig manure to drop through gaps into pit below?","km":"តើកម្រាលក្រោលជ្រូកដែលមានចន្លោះប្រហោង ឱ្យលាមកនិងទឹកនោមធ្លាក់ចុះទៅរណ្តៅខាងក្រោមហៅថាអ្វី?","options":[["スノコ<ruby>床<rt>ゆか</rt></ruby>（スノコ<ruby>床式豚舎<rt>ゆかしきとんしゃ</rt></ruby>）","Slatted floor (スノコ床)","កម្រាលប្រហោង (ស៊ូណូខូ)"],["コンクリート<ruby>平板床<rt>へいばんどこ</rt></ruby>","Solid concrete floor","កម្រាលបេតុងរាបស្មើ"],["ワラ<ruby>敷<rt>し</rt></ruby>き<ruby>深床<rt>ふかどこ</rt></ruby>","Deep straw bed","កម្រាលចំបើងក្រាស់"],["<ruby>土間<rt>どま</rt></ruby>","Dirt floor","កម្រាលដីធម្មតា"]],"ans":0,"exp":"<ruby>肥育豚舎<rt>ひいくとんしゃ</rt></ruby>では<ruby>糞尿<rt>ふんにょう</rt></ruby>の<ruby>分離<rt>ぶんり</rt></ruby>と<ruby>清掃<rt>せいそう</rt></ruby>の<ruby>省力化<rt>しょうりょくか</rt></ruby>のため、「スノコ<ruby>床<rt>ゆか</rt></ruby>」が<ruby>一般的<rt>いっぱんてき</rt></ruby>に<ruby>使<rt>つか</rt></ruby>われています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.68）","enExp":"Slatted floors (Sunoko-yuka) permit feces and urine to pass into collection pits, keeping pens clean and dry.","kmExp":"កម្រាលប្រហោង (ស៊ូណូខូ) ជួយឱ្យលាមកនិងទឹកនោមធ្លាក់ចុះក្រោម ធ្វើឱ្យក្រោលស្ងួត និងងាយសម្អាត។ (សៀវភៅ ទំព័រ ៦៨)"},{"id":"Q0169","q":"<ruby>豚舎<rt>とんしゃ</rt></ruby>の<ruby>汚水処理<rt>おすいしょり</rt></ruby>で、<ruby>微生物<rt>びせいぶつ</rt></ruby>の<ruby>力<rt>ちから</rt></ruby>で<ruby>汚水<rt>おすい</rt></ruby>をきれいにし、<ruby>泥<rt>どろ</rt></ruby>を<ruby>沈殿<rt>ちんでん</rt></ruby>させる<ruby>代表的<rt>だいひょうてき</rt></ruby>な<ruby>方法<rt>ほうほう</rt></ruby>はどれか。","en":"Which biological method treats wastewater in swine farms using aeration and settling tanks?","km":"តើវិធីសាស្ត្រជីវសាស្ត្រណាដែលប្រើមីក្រូសារពាង្គកាយរំលាយកាកសំណល់ទឹកកខ្វក់ ហើយឱ្យភក់កកររងចុះក្រោមក្នុងកសិដ្ឋានជ្រូក?","options":[["<ruby>活性汚泥法<rt>かっせいおでいほう</rt></ruby>","Activated sludge process","វិធីសាស្ត្រភក់សកម្ម (ខាត់សេអូដេហូ)"],["<ruby>煮沸消毒法<rt>しゃふつしょうどくほう</rt></ruby>","Boiling method","ការដាំពុះ"],["<ruby>紫外線照射法<rt>しがいせんしょうしゃほう</rt></ruby>","UV irradiation","ការបញ្ចាំងកាំរស្មីយូវី"],["<ruby>希釈放置法<rt>きしゃくほうちほう</rt></ruby>","Dilute and discard","ការលាយទឹកហើយចាក់ចោល"]],"ans":0,"exp":"<ruby>豚舎<rt>とんしゃ</rt></ruby>の<ruby>汚水<rt>おすい</rt></ruby>は、<ruby>固液分離<rt>こえきぶんり</rt></ruby>した<ruby>後<rt>あと</rt></ruby>、「<ruby>活性汚泥法<rt>かっせいおでいほう</rt></ruby>」などの<ruby>生物的処理<rt>せいぶつてきしょり</rt></ruby>をおこない、<ruby>上澄<rt>うわず</rt></ruby>み<ruby>水<rt>みず</rt></ruby>を<ruby>放流<rt>ほうりゅう</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.72）","enExp":"Swine wastewater undergoes solid-liquid separation followed by activated sludge biological treatment before discharge.","kmExp":"ទឹកកខ្វក់ក្នុងក្រោលជ្រូក ត្រូវបំបែករឹង-រាវ រួចចម្រោះតាមប្រព័ន្ធភក់សកម្ម (Activated sludge) ទើបបង្ហូរចេញ។ (សៀវភៅ ទំព័រ ៧២)"},{"id":"Q0170","q":"<ruby>窓<rt>まど</rt></ruby>がなく、<ruby>換気扇<rt>かんきせん</rt></ruby>と<ruby>照明<rt>しょうめい</rt></ruby>で<ruby>完全<rt>かんぜん</rt></ruby>に<ruby>環境<rt>かんきょう</rt></ruby>をコントロールする<ruby>鶏舎<rt>けいしゃ</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What are windowless poultry barns that completely control ventilation and light called?","km":"តើទ្រុងមាន់ដែលគ្មានបង្អួច ហើយគ្រប់គ្រងខ្យល់ និងពន្លឺទាំងស្រុងដោយកង្ហារនិងអំពូលភ្លើងហៅថាអ្វី?","options":[["ウインドウレス<ruby>鶏舎<rt>けいしゃ</rt></ruby>（無窓鶏舎）","Windowless poultry house","ទ្រុងគ្មានបង្អួច (Windowless House)"],["<ruby>開放型鶏舎<rt>かいほうがたけいしゃ</rt></ruby>","Open-sided house","ទ្រុងបែបបើកចំហ"],["放牧場","Pasture","វាលលែង"],["パドック","Paddock","ទីធ្លាហាត់ប្រាណសត្វ"]],"ans":0,"exp":"ウインドウレス（<ruby>無窓型<rt>むそうがた</rt></ruby>）<ruby>鶏舎<rt>けいしゃ</rt></ruby>は<ruby>光線管理<rt>こうせんかんり</rt></ruby>や<ruby>換気<rt>かんき</rt></ruby>を<ruby>機械的<rt>きかいてき</rt></ruby>におこなえ、<ruby>野鳥<rt>やちょう</rt></ruby>の<ruby>侵入<rt>しんにゅう</rt></ruby>も<ruby>防<rt>ふせ</rt></ruby>げます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.74）","enExp":"Windowless poultry houses allow precise automated light and ventilation control while excluding wild birds.","kmExp":"ទ្រុងគ្មានបង្អួច (Windowless) អនុញ្ញាតឱ្យគ្រប់គ្រងពន្លឺនិងខ្យល់បានយ៉ាងល្អ ព្រមទាំងការពារបក្សីព្រៃមិនឱ្យចូល។ (សៀវភៅ ទំព័រ ៧៤)"},{"id":"Q0171","q":"<ruby>鶏舎<rt>けいしゃ</rt></ruby>への<ruby>野鳥<rt>やちょう</rt></ruby>の<ruby>侵入<rt>しんにゅう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>窓<rt>まど</rt></ruby>や<ruby>換気口<rt>かんきこう</rt></ruby>に<ruby>張<rt>は</rt></ruby>るものはどれか。","en":"What barrier mesh is installed on poultry house openings to prevent wild bird intrusion?","km":"តើគេត្រូវបំពាក់សំណាញ់អ្វីនៅតាមបង្អួច និងរន្ធខ្យល់ ដើម្បីការពារកុំឱ្យសត្វស្លាបព្រៃហោះចូលទ្រុងមាន់?","options":[["<ruby>防鳥<rt>ぼうちょう</rt></ruby>ネット","Bird-proof netting (防鳥ネット)","សំណាញ់ការពារបក្សី (បូឆូណេតតូ)"],["カーテン","Plastic curtain","វាំងននប្លាស្ទិក"],["ブルーシート","Blue plastic sheet","តង់ខៀវ"],["チックガード","Chick guard","រនាំងកូនមាន់"]],"ans":0,"exp":"<ruby>鳥<rt>とり</rt></ruby>インフルエンザウイルスを<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>む<ruby>野鳥<rt>やちょう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、2cm<ruby>以下<rt>いか</rt></ruby>の<ruby>目合<rt>めあ</rt></ruby>いの「<ruby>防鳥<rt>ぼうちょう</rt></ruby>ネット」を<ruby>隙間<rt>すきま</rt></ruby>なく<ruby>設置<rt>せっち</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.24）","enExp":"Bird netting (mesh size 2 cm or smaller) is mandatory to prevent wild bird entry carrying avian influenza.","kmExp":"សំណាញ់ការពារបក្សី (ក្រឡាតូចក្រោម ២ សង់ទីម៉ែត្រ) ត្រូវបំពាក់ឱ្យជិត ដើម្បីការពារជំងឺគ្រុនផ្តាសាយបក្សី។ (សៀវភៅ ទំព័រ ២៤)"},{"id":"Q0172","q":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>飲水設備<rt>いんすいせつび</rt></ruby>で、<ruby>鶏<rt>にわとり</rt></ruby>がピンをつつくと<ruby>水<rt>みず</rt></ruby>が<ruby>出<rt>で</rt></ruby>る<ruby>衛生的<rt>えいせいてき</rt></ruby>な<ruby>給水器<rt>きゅうすいき</rt></ruby>はどれか。","en":"Which sanitary poultry drinker releases water droplets only when birds peck on its metal pin?","km":"តើប្រដាប់ផ្តល់ទឹកមាន់បែបអនាម័យណា ដែលបញ្ចេញទឹកតែនៅពេលមាន់យកចំពុះទៅចុចលើក្បាលម្ជុលដែក?","options":[["ニップルドリンカー","Nipple drinker (ニップルドリンカー)","ក្បាលបៀមទឹក (Nipple Drinker)"],["水槽","Water trough","អាងទឹកចំហ"],["バケツ","Bucket","ធុងទឹក"],["ウォータカップ","Water cup","ពែងទឹកគោ"]],"ans":0,"exp":"ニップルドリンカーは<ruby>密閉配管<rt>みっぺいはいかん</rt></ruby>から<ruby>新鮮<rt>しんせん</rt></ruby>な<ruby>水<rt>みず</rt></ruby>を<ruby>供給<rt>きょうきゅう</rt></ruby>できるため、<ruby>水<rt>みず</rt></ruby>の<ruby>汚染<rt>おせん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぎ<ruby>衛生的<rt>えいせいてき</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.136）","enExp":"Nipple drinkers deliver water through closed pipe systems, preventing water contamination and bacterial growth.","kmExp":"ក្បាលបៀមទឹក (Nipple drinker) បញ្ជូនទឹកតាមបំពង់បិទជិត ជួយការពារទឹកមិនឱ្យកខ្វក់ដោយសារលាមកឬធូលី។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"Q0174","q":"<ruby>ブロイラー<rt>ぶろいらー</rt></ruby>の「<ruby>飼料要求率<rt>しりょうようきゅうりつ</rt></ruby>（FCR）」を<ruby>求<rt>もと</rt></ruby>める<ruby>計算式<rt>けいさんしき</rt></ruby>はどれか。","en":"What is the correct formula to calculate Feed Conversion Ratio (FCR) in broilers?","km":"តើរូបមន្តគណនាអត្រាបំប្លែងចំណី (FCR) សម្រាប់មាន់សាច់គឺមួយណា?","options":[["<ruby>飼料要求率<rt>しりょうようきゅうりつ</rt></ruby> ＝ <ruby>飼料摂取量<rt>しりょうせっしゅりょう</rt></ruby> ÷ <ruby>増体重<rt>ぞうたいじゅう</rt></ruby>","FCR = Feed consumed / Weight gained","FCR = បរិមាណចំណីស៊ីសរុប ÷ ទម្ងន់ឡើងបាន"],["<ruby>飼料要求率<rt>しりょうようきゅうりつ</rt></ruby> ＝ <ruby>増体重<rt>ぞうたいじゅう</rt></ruby> ÷ <ruby>飼料摂取量<rt>しりょうせっしゅりょう</rt></ruby>","FCR = Weight gained / Feed consumed","FCR = ទម្ងន់ឡើងបាន ÷ បរិមាណចំណីស៊ីសរុប"],["<ruby>飼料要求率<rt>しりょうようきゅうりつ</rt></ruby> ＝ <ruby>体重<rt>たいじゅう</rt></ruby> × 100","FCR = Weight x 100","FCR = ទម្ងន់ x ១០០"],["<ruby>飼料要求率<rt>しりょうようきゅうりつ</rt></ruby> ＝ <ruby>羽数<rt>はすう</rt></ruby> ÷ 365","FCR = Birds / 365","FCR = ចំនួនក្បាល ÷ ៣៦៥"]],"ans":0,"exp":"<ruby>体重<rt>たいじゅう</rt></ruby>を1kg<ruby>増<rt>ふ</rt></ruby>やすのに<ruby>何<rt>なん</rt></ruby>kgの<ruby>飼料<rt>しりょう</rt></ruby>を<ruby>食<rt>た</rt></ruby>べたかを<ruby>表<rt>あらわ</rt></ruby>すため、「<ruby>飼料摂取量<rt>しりょうせっしゅりょう</rt></ruby> ÷ <ruby>増体重<rt>ぞうたいじゅう</rt></ruby>」で<ruby>計算<rt>けいさん</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.18）","enExp":"Feed Conversion Ratio (FCR) measures feed efficiency: total feed intake divided by total body weight gain.","kmExp":"អត្រាបំប្លែងចំណី (FCR) គឺគិតពីបរិមាណចំណីដែលស៊ី ដើម្បីបានទម្ងន់សាច់ ១ គីឡូក្រាម (ចំណីស៊ី ÷ ទម្ងន់ឡើង)។ (សៀវភៅ ទំព័រ ១៨)"},{"id":"Q0175","q":"<ruby>ブロイラー<rt>ぶろいらー</rt></ruby>の<ruby>飼育<rt>しいく</rt></ruby>において、<ruby>出荷前<rt>しゅっかまえ</rt></ruby>にエサを<ruby>止<rt>と</rt></ruby>める「<ruby>絶食<rt>ぜっしょく</rt></ruby>」を<ruby>行<rt>おこな</rt></ruby>う<ruby>主<rt>おも</rt></ruby>な<ruby>理由<rt>りゆう</rt></ruby>はどれか。","en":"What is the main reason for withdrawing feed (preslaughter fasting) before catching broilers?","km":"តើមូលហេតុចម្បងអ្វីដែលគេត្រូវផ្អាកឱ្យចំណី (តមចំណី) មុនពេលចាប់មាន់សាច់បញ្ជូនទៅកន្លែងពិឃាដ?","options":[["<ruby>消化管内<rt>しょうかかんない</rt></ruby>の内容物を排泄させ、と<ruby>畜時<rt>ちくじ</rt></ruby>の<ruby>糞便汚染<rt>ふんべんおせん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため","To empty gastrointestinal tract and avoid fecal contamination during evisceration","ដើម្បីឱ្យក្រពះពោះវៀនទទេ កុំឱ្យបែកលាមកប្រឡាក់សាច់ពេលពន្លះ"],["エサ<ruby>代<rt>だい</rt></ruby>をケチるため","To save feed costs","ដើម្បីសន្សំសំចៃលុយទិញចំណី"],["<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>体重<rt>たいじゅう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすため","To reduce bird weight","ដើម្បីបន្ថយទម្ងន់មាន់"],["<ruby>羽毛<rt>うもう</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>きやすくするため","To pluck feathers easily","ដើម្បីឱ្យស្រួលដកស្លាប"]],"ans":0,"exp":"<ruby>出荷前<rt>しゅっかまえ</rt></ruby>に8～12<ruby>時間絶食<rt>じかんぜっしょく</rt></ruby>させることで、<ruby>腸管<rt>ちょうかん</rt></ruby>を<ruby>空<rt>から</rt></ruby>にし、<ruby>食肉処理時<rt>しょくにくしょりじ</rt></ruby>のサルモネラやカンピロバクターによる<ruby>汚染<rt>おせん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぎます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.141）","enExp":"Feed withdrawal empties digestive tracts, greatly reducing risks of carcass rupture and microbial contamination.","kmExp":"ការតមចំណី ៨-១២ ម៉ោងមុនចាប់លក់ ជួយឱ្យពោះវៀនទទេ មិនប្រឡាក់លាមក ឬឆ្លងបាក់តេរីពេលពន្លះសាច់។ (សៀវភៅ ទំព័រ ១៤១)"},{"id":"Q0176","q":"<ruby>日本在来<rt>にほんざいらい</rt></ruby>の「<ruby>地鶏<rt>じどり</rt></ruby>」としてJAS<ruby>規格<rt>きかく</rt></ruby>で<ruby>定<rt>さだ</rt></ruby>められている<ruby>飼育期間<rt>しいくきかん</rt></ruby>はどれか。","en":"According to JAS standards, what is the minimum rearing period required for Japanese traditional Jidori chickens?","km":"យោងតាមស្តង់ដារ JAS របស់ជប៉ុន តើរយៈពេលចិញ្ចឹមអប្បបរមាសម្រាប់មាន់ស្រុក «ជីដូរី (Jidori)» គឺប៉ុន្មានថ្ងៃ?","options":[["30<ruby>日以上<rt>にちいじょう</rt></ruby>","30 days or more","៣០ ថ្ងៃឡើងទៅ"],["45<ruby>日以上<rt>にちいじょう</rt></ruby>","45 days or more","៤៥ ថ្ងៃឡើងទៅ"],["80<ruby>日以上<rt>にちいじょう</rt></ruby>","80 days or more","៨០ ថ្ងៃឡើងទៅ"],["300<ruby>日以上<rt>にちいじょう</rt></ruby>","300 days or more","៣០០ ថ្ងៃឡើងទៅ"]],"ans":2,"exp":"<ruby>地鶏<rt>じどり</rt></ruby>は<ruby>肉質<rt>にくしつ</rt></ruby>のうま<ruby>味<rt>み</rt></ruby>や<ruby>歯<rt>は</rt></ruby>ごたえを<ruby>出<rt>だ</rt></ruby>すため、ふ<ruby>化日<rt>かび</rt></ruby>から80<ruby>日以上<rt>にちいじょう</rt></ruby>の<ruby>飼育期間<rt>しいくきかん</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>づけられています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.26）","enExp":"Official JAS standards mandate that Jidori chickens must be raised for at least 80 days to ensure quality.","kmExp":"ដើម្បីឱ្យសាច់មាន់ស្រុក (ជីដូរី) មានរសជាតិឆ្ងាញ់ស្វិតល្អ ស្តង់ដារ JAS កំណត់ឱ្យចិញ្ចឹមយ៉ាងតិច ៨០ ថ្ងៃឡើងទៅ។ (សៀវភៅ ទំព័រ ២៦)"},{"id":"Q0179","q":"<ruby>馬<rt>うま</rt></ruby>の<ruby>腹痛<rt>ふくつう</rt></ruby>を<ruby>伴<rt>ともな</rt></ruby>う<ruby>消化器疾患<rt>しょうかきしっかん</rt></ruby>の<ruby>総称<rt>そうしょう</rt></ruby>で、<ruby>命<rt>いのち</rt></ruby>に<ruby>関<rt>かか</rt></ruby>わる<ruby>重大<rt>じゅうだい</rt></ruby>な<ruby>病気<rt>びょうき</rt></ruby>はどれか。","en":"What general term describes severe equine gastrointestinal abdominal pain that can be life-threatening?","km":"តើឈ្មោះទូទៅនៃជំងឺឈឺពោះធ្ងន់ធ្ងរក្នុងប្រព័ន្ធរំលាយអាហាររបស់សត្វសេះ ដែលអាចបណ្តាលឱ្យស្លាប់បានហៅថាអ្វី?","options":[["<ruby>疝痛<rt>せんつう</rt></ruby>（コリック）","Colic (疝痛)","ជំងឺឈឺពោះខ្យល់ ឬពោះវៀនសេះ (សេនស៊ូ / Colic)"],["<ruby>乳房炎<rt>にゅうぼうえん</rt></ruby>","Mastitis","រលាកដោះ"],["<ruby>白痢<rt>はくり</rt></ruby>","Pullorum disease","រាកស"],["<ruby>口蹄疫<rt>こうていえき</rt></ruby>","Foot-and-Mouth Disease","អុតក្តាម"]],"ans":0,"exp":"<ruby>馬<rt>うま</rt></ruby>は<ruby>胃<rt>い</rt></ruby>が<ruby>小<rt>ちい</rt></ruby>さく<ruby>嘔吐<rt>おうと</rt></ruby>ができないため、「<ruby>疝痛<rt>せんつう</rt></ruby>（コリック）」になると<ruby>転<rt>ころ</rt></ruby>げ<ruby>回<rt>まわ</rt></ruby>り<ruby>命<rt>いのち</rt></ruby>を<ruby>落<rt>お</rt></ruby>とすことがあります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.105）","enExp":"Colic refers to severe equine abdominal pain. Because horses cannot vomit, colic can rapidly prove fatal.","kmExp":"សេះមិនអាចក្អួតបានឡើយ ដូច្នេះជំងឺរមួលពោះ (Colic) ធ្វើឱ្យសេះដេកននៀល និងអាចស្លាប់បានបើគ្មានការព្យាបាលទាន់ពេល។ (សៀវភៅ ទំព័រ ១០៥)"},{"id":"Q0180","q":"ミツバチに<ruby>刺<rt>さ</rt></ruby>されないよう、<ruby>養蜂作業時<rt>ようほうさぎょうじ</rt></ruby>に<ruby>頭<rt>あたま</rt></ruby>からかぶるネット<ruby>付<rt>つ</rt></ruby>きの<ruby>帽子<rt>ぼうし</rt></ruby>はどれか。","en":"Which protective beekeeping headgear features fine netting to prevent facial stings?","km":"តើមួកការពារសុវត្ថិភាពដែលមានសំណាញ់គ្របមុខសម្រាប់ពាក់ពេលធ្វើការជាមួយសត្វឃ្មុំហៅថាអ្វី?","options":[["<ruby>面布<rt>めんぷ</rt></ruby>（面布付き帽子・ビーベール）","Bee veil / face veil (面布)","មួកស្បៃការពារឃ្មុំ (មេនភូ / Bee Veil)"],["ヘルメット","Hard hat","មួកសុវត្ថិភាពរឹង"],["麦わら帽子","Straw hat","មួកស្លឹក"],["水泳キャップ","Swimming cap","មួកហែលទឹក"]],"ans":0,"exp":"<ruby>養蜂<rt>ようほう</rt></ruby>では<ruby>顔<rt>かお</rt></ruby>や<ruby>目<rt>め</rt></ruby>を<ruby>蜂<rt>はち</rt></ruby>の<ruby>針<rt>はり</rt></ruby>から<ruby>守<rt>まも</rt></ruby>るため、ネットのついた「<ruby>面布<rt>めんぷ</rt></ruby>」を<ruby>必<rt>かなら</rt></ruby>ず<ruby>着用<rt>ちゃくよう</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.146）","enExp":"A bee veil (Menpu) protects the face, neck, and eyes from bee stings during hive inspections.","kmExp":"មួកស្បៃការពារ (មេនភូ) ជាសម្ភារចាំបាច់ដើម្បីការពារកុំឱ្យឃ្មុំទិចភ្នែក និងផ្ទៃមុខពេលពិនិត្យសំបុកឃ្មុំ។ (សៀវភៅ ទំព័រ ១៤៦)"},{"id":"Q0182","q":"<ruby>養蜂<rt>ようほう</rt></ruby>で<ruby>遠心分離機<rt>えんしんぶんりき</rt></ruby>に<ruby>巣板<rt>すばん</rt></ruby>をかける<ruby>前<rt>まえ</rt></ruby>に、ミツバチを<ruby>巣板<rt>すばん</rt></ruby>から<ruby>払<rt>はら</rt></ruby>い<ruby>落<rt>お</rt></ruby>とす<ruby>道具<rt>どうぐ</rt></ruby>はどれか。","en":"Which tool is gently used to sweep live bees off honey frames prior to extraction?","km":"តើប្រដាប់អ្វីដែលប្រើសម្រាប់បោសជម្រុះឃ្មុំចេញពីបន្ទះសំបុកថ្នមៗ មុននឹងយកបន្ទះទៅបង្វិលយកទឹកឃ្មុំ?","options":[["ハチブラシ（蜂ブラシ）","Bee brush (ハチブラシ)","ជក់បោសឃ្មុំ (ហាឈីប៊ូរ៉ាស៊ី)"],["ハイブツール","Hive tool","ហៃប៊ូធូល"],["<ruby>燻煙器<rt>くんえんき</rt></ruby>","Bee smoker","ឧបករណ៍បាញ់ផ្សែង"],["<ruby>蜜刀<rt>みつとう</rt></ruby>","Uncapping knife","កាំបិតចិតក្រមួន"]],"ans":0,"exp":"<ruby>巣板<rt>すばん</rt></ruby>からミツバチを<ruby>傷<rt>きず</rt></ruby>つけずに<ruby>優<rt>やさ</rt></ruby>しく<ruby>払<rt>はら</rt></ruby>い<ruby>落<rt>お</rt></ruby>とすために、<ruby>柔<rt>やわ</rt></ruby>らかい「ハチブラシ」を<ruby>使<rt>つか</rt></ruby>います。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.146）","enExp":"A soft-bristled bee brush gently sweeps bees off comb frames without harming them.","kmExp":"គេប្រើជក់បោសឃ្មុំ (ហាឈីប៊ូរ៉ាស៊ី) ដែលមានសរសៃទន់ ដើម្បីបោសសត្វឃ្មុំចេញពីបន្ទះដោយមិនធ្វើឱ្យវាឈឺចាប់។ (សៀវភៅ ទំព័រ ១៤៦)"},{"id":"Q0183","q":"<ruby>養蜂<rt>ようほう</rt></ruby>において、ミツバチの<ruby>蛹<rt>さなぎ</rt></ruby>や<ruby>成虫<rt>せいちゅう</rt></ruby>に<ruby>寄生<rt>きせい</rt></ruby>して<ruby>体液<rt>たいえき</rt></ruby>を<ruby>吸<rt>す</rt></ruby>う<ruby>深刻<rt>しんこく</rt></ruby>な<ruby>害虫<rt>がいちゅう</rt></ruby>（ダニ）はどれか。","en":"Which devastating parasitic mite infests honeybee brood and adults, sucking their hemolymph?","km":"តើសត្វល្អិតចៃ (Mite) ចង្រៃណាដែលតោងជញ្ជក់ឈាមលើកូនឃ្មុំ និងឃ្មុំពេញវ័យ បង្កការខូចខាតយ៉ាងធ្ងន់ធ្ងរដល់កសិដ្ឋានចិញ្ចឹមឃ្មុំ?","options":[["ミツバチヘギイタダニ（バロアダニ）","Varroa mite (ミツバチヘギイタダニ)","ចៃឃ្មុំវ៉ារ៉ូអា (Varroa Mite)"],["ワクモ","Poultry red mite","ចៃមាន់"],["豚回虫","Ascaris","ដង្កូវព្រូនជ្រូក"],["ニワトリヌカカ","Biting midge","មូសស្លាបតូច"]],"ans":0,"exp":"ミツバチヘギイタダニはミツバチに<ruby>寄生<rt>きせい</rt></ruby>して<ruby>奇形蜂<rt>きけいばち</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>や<ruby>群<rt>むれ</rt></ruby>の<ruby>崩壊<rt>ほうかい</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>起<rt>お</rt></ruby>こすため、<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>駆除<rt>くじょ</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.110）","enExp":"The Varroa destructor mite feeds on honeybees, spreads fatal viruses, and can collapse colonies if untreated.","kmExp":"ចៃឃ្មុំវ៉ារ៉ូអា ជាប៉ារ៉ាស៊ីតតោងបឺតឈាមឃ្មុំ ធ្វើឱ្យឃ្មុំខូចស្លាប និងអាចធ្វើឱ្យហ្វូងឃ្មុំទាំងមូលដួលរលំបាន។ (សៀវភៅ ទំព័រ ១១០)"},{"id":"Q0184","q":"<ruby>牛舎<rt>ぎゅうしゃ</rt></ruby>や<ruby>豚舎<rt>とんしゃ</rt></ruby>の<ruby>電気配線<rt>でんきはいせん</rt></ruby>をかじり、<ruby>火災<rt>かさい</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>にもなる<ruby>有害動物<rt>ゆうがいどうぶつ</rt></ruby>はどれか。","en":"Which farm pest gnaws on electrical cables, posing a significant risk of barn fires?","km":"តើសត្វចង្រៃណាដែលចូលចិត្តកកេរខ្សែភ្លើងក្នុងក្រោលសត្វ បង្កឱ្យមានគ្រោះអគ្គិភ័យឆាបឆេះកសិដ្ឋាន?","options":[["ネズミ","Rats / Mice (ネズミ)","សត្វកណ្តុរ (Nezumi)"],["ツバメ","Swallow","សត្វត្រចៀកកាំ"],["カエル","Frog","កង្កែប"],["トンボ","Dragonfly","កណ្តូប"]],"ans":0,"exp":"ネズミは<ruby>飼料<rt>しりょう</rt></ruby>を<ruby>食<rt>た</rt></ruby>べるだけでなく、<ruby>配線<rt>はいせん</rt></ruby>をかじってショートさせ<ruby>火災<rt>かさい</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>起<rt>お</rt></ruby>こすため、<ruby>駆除<rt>くじょ</rt></ruby>（<ruby>殺鼠剤<rt>さっそざい</rt></ruby>・<ruby>罠<rt>わな</rt></ruby>）が<ruby>不可欠<rt>ふかけつ</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.93）","enExp":"Rodents damage structures and chew insulation off electric wires, causing short circuits and barn fires.","kmExp":"សត្វកណ្តុរមិនត្រឹមតែស៊ីចំណីនិងចម្លងរោគទេ វាកកេរខ្សែភ្លើងបង្កឱ្យឆ្លងចរន្តអគ្គិភ័យឆេះក្រោលសត្វទៀតផង។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"Q0185","q":"<ruby>家畜伝染病予防法<rt>かちくでんせんびょうよぼうほう</rt></ruby>で<ruby>定<rt>さだ</rt></ruby>められている、<ruby>病気<rt>びょうき</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>を<ruby>発見<rt>はっけん</rt></ruby>したときの<ruby>届出先<rt>とどけでさき</rt></ruby>はどこですか。","en":"Where must suspected cases of statutory livestock infectious diseases be officially reported in Japan?","km":"យោងតាមច្បាប់បង្ការជំងឺឆ្លងសត្វ តើស្ថាប័នរដ្ឋណាដែលកសិករត្រូវរាយការណ៍ជាបន្ទាន់ពេលសង្ស័យមានជំងឺឆ្លងសត្វកើតឡើង?","options":[["<ruby>家畜保健衛生所<rt>かちくほけんえいせいじょ</rt></ruby>","Livestock Hygiene Service Center","មជ្ឈមណ្ឌលអនាម័យនិងសុខភាពសត្វ (ខាឈីគូ ហូខេន អេហ្សេជូ)"],["警察署","Police station","ប៉ុស្តិ៍ប៉ូលិស"],["郵便局","Post office","ការិយាល័យប្រៃសណីយ៍"],["消防署","Fire station","ស្ថានីយពន្លត់អគ្គិភ័យ"]],"ans":0,"exp":"<ruby>法定伝染病<rt>ほうていでんせんびょう</rt></ruby>が<ruby>疑<rt>うたが</rt></ruby>われる<ruby>症状<rt>しょうじょう</rt></ruby>を<ruby>発見<rt>はっけん</rt></ruby>したときは、ただちに「<ruby>家畜保健衛生所<rt>かちくほけんえいせいじょ</rt></ruby>」へ<ruby>通報<rt>つうほう</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.19）","enExp":"Suspected designated infectious diseases must be immediately reported to the prefectural Livestock Hygiene Service Center.","kmExp":"ពេលសង្ស័យថាសត្វកើតជំងឺឆ្លងកាចសាហាវ ត្រូវរាយការណ៍បន្ទាន់ទៅកាន់មជ្ឈមណ្ឌលអនាម័យនិងសុខភាពសត្វ (ខាឈីគូ ហូខេន)។ (សៀវភៅ ទំព័រ ១៩)"},{"id":"Q0186","q":"<ruby>夏<rt>なつ</rt></ruby>の<ruby>高温時<rt>こうおんじ</rt></ruby>、<ruby>豚舎<rt>とんしゃ</rt></ruby>や<ruby>牛舎<rt>ぎゅうしゃ</rt></ruby>の<ruby>暑熱対策<rt>しょねつたいさく</rt></ruby>として<ruby>適切<rt>てきせつ</rt></ruby>でないものはどれか。","en":"Which measure is INAPPROPRIATE for heat stress mitigation in barns during hot summer months?","km":"តើវិធានការមួយណាដែលមិនត្រឹមត្រូវ សម្រាប់ការទប់ទល់នឹងកម្តៅក្នុងក្រោលសត្វនារដូវក្តៅ?","options":[["<ruby>大型扇風機<rt>おおがたせんぷうき</rt></ruby>（送風機）を回す","Running large ventilation fans","បើកកង្ហារធំៗបក់បញ្ចេញបញ្ចូលខ្យល់"],["<ruby>細霧<rt>さいむ</rt></ruby>（ミスト）スプレーや<ruby>屋根<rt>やね</rt></ruby>への<ruby>散水<rt>さんすい</rt></ruby>","Using fine mist sprays and roof sprinklers","បាញ់ទឹកអ័ព្ទត្រជាក់ និងស្រោចទឹកលើដំបូល"],["<ruby>換気口<rt>かんきこう</rt></ruby>をすべてふさいで<ruby>密閉<rt>みっぺい</rt></ruby>する","Sealing off all barn vents completely","បិទរន្ធខ្យល់ទាំងអស់ឱ្យជិតឈឹង"],["<ruby>新鮮<rt>しんせん</rt></ruby>で<ruby>冷<rt>つめ</rt></ruby>たい<ruby>水<rt>みず</rt></ruby>をいつでも<ruby>飲<rt>の</rt></ruby>めるようにする","Ensuring constant access to cool fresh water","ផ្តល់ទឹកត្រជាក់ស្អាតឱ្យសត្វផឹកបានគ្រប់ពេល"]],"ans":2,"exp":"<ruby>夏<rt>なつ</rt></ruby>に<ruby>畜舎<rt>ちくしゃ</rt></ruby>を<ruby>密閉<rt>みっぺい</rt></ruby>すると<ruby>熱中症<rt>ねっちゅうしょう</rt></ruby>で<ruby>家畜<rt>かちく</rt></ruby>が<ruby>死亡<rt>しぼう</rt></ruby>します。<ruby>換気<rt>かんき</rt></ruby>と<ruby>送風<rt>そうふう</rt></ruby>、<ruby>冷却<rt>れいきゃく</rt></ruby>が<ruby>必須<rt>ひっす</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.20）","enExp":"Sealing off ventilation causes fatal hyperthermia. Adequate airflow, misting, and fresh water are mandatory.","kmExp":"ការបិទរន្ធខ្យល់ក្នុងរដូវក្តៅនឹងធ្វើឱ្យសត្វងាប់ដោយសារក្តៅខ្លាំង។ ត្រូវតែបើកកង្ហារ បាញ់ទឹក និងបញ្ចេញខ្យល់។ (សៀវភៅ ទំព័រ ២០)"},{"id":"Q0187","q":"<ruby>鶏<rt>にわとり</rt></ruby>が<ruby>暑<rt>あつ</rt></ruby>いときに<ruby>口<rt>くち</rt></ruby>を<ruby>開<rt>あ</rt></ruby>けて「ハアハア」と<ruby>浅<rt>あさ</rt></ruby>く<ruby>速<rt>はや</rt></ruby>い<ruby>呼吸<rt>こきゅう</rt></ruby>をする<ruby>行動<rt>こうどう</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What is the rapid shallow panting behavior chickens perform with open beaks to dissipate heat called?","km":"តើអាកប្បកិរិយាហាមាត់ដកដង្ហើមញាប់ៗរបស់មាន់នៅពេលក្តៅ ដើម្បីបញ្ចេញកម្តៅហៅថាអ្វី?","options":[["パンティング（開口呼吸）","Panting (パンティング)","ផេនធីង (Panting / ហាមាត់ដកដង្ហើមញាប់)"],["反芻","Rumination","ការទំពារឡើងវិញ"],["カンニバリズム","Cannibalism","ការស៊ីសាច់គ្នា"],["脱皮","Molting","ការជម្រុះរោម"]],"ans":0,"exp":"<ruby>鶏<rt>にわとり</rt></ruby>には<ruby>汗腺<rt>かんせん</rt></ruby>がないため、<ruby>口<rt>くち</rt></ruby>を<ruby>開<rt>あ</rt></ruby>けて<ruby>呼吸<rt>こきゅう</rt></ruby>するパンティングで<ruby>水蒸気<rt>すいじょうき</rt></ruby>とともに<ruby>熱<rt>ねつ</rt></ruby>を<ruby>逃<rt>に</rt></ruby>がします。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.87）","enExp":"Chickens lack sweat glands; they dissipate heat through evaporative panting (Panting) via the respiratory tract.","kmExp":"មាន់គ្មានក្រពេញញើសទេ ពេលក្តៅវាហាមាត់ដកដង្ហើមញាប់ៗ (Panting) ដើម្បីបញ្ចេញកម្តៅតាមចំហាយទឹក។ (សៀវភៅ ទំព័រ ៨៧)"},{"id":"Q0188","q":"<ruby>畜産業<rt>ちくさんぎょう</rt></ruby>において「アニマルウェルフェア（<ruby>動物福祉<rt>どうぶつふくし</rt></ruby>）」の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づくものはどれか。","en":"Which practice reflects the modern principle of animal welfare in livestock farming?","km":"តើការអនុវត្តមួយណាដែលផ្អែកលើគោលការណ៍ «សុខុមាលភាពសត្វ (Animal Welfare)» ក្នុងវិស័យចិញ្ចឹមសត្វ?","options":[["<ruby>家畜<rt>かちく</rt></ruby>のストレスや<ruby>苦痛<rt>くつう</rt></ruby>をできるだけ<ruby>減<rt>へ</rt></ruby>らし、<ruby>快適<rt>かいてき</rt></ruby>な<ruby>環境<rt>かんきょう</rt></ruby>で<ruby>飼育<rt>しいく</rt></ruby>する","Minimizing stress/pain and raising animals in comfortable environments","កាត់បន្ថយការឈឺចាប់និងភាពតានតឹងរបស់សត្វ និងចិញ្ចឹមក្នុងបរិយាកាសមានផាសុកភាព"],["エサ代を削るために絶食させる","Starving animals to cut costs","បង្អត់ចំណីដើម្បីកាត់បន្ថយការចំណាយ"],["まったく掃除をしない","Never cleaning the barn","មិនបាច់សម្អាតក្រោលសត្វទាល់តែសោះ"],["病気の家畜を放置する","Leaving sick animals neglected","ទុកសត្វឈឺចោលមិនព្យាបាល"]],"ans":0,"exp":"<ruby>動物福祉<rt>どうぶつふくし</rt></ruby>は「<ruby>飢<rt>う</rt></ruby>え・<ruby>渇<rt>かわ</rt></ruby>きからの<ruby>自由<rt>じゆう</rt></ruby>」「<ruby>不快<rt>ふかい</rt></ruby>からの<ruby>自由<rt>じゆう</rt></ruby>」「<ruby>痛み<rt>いたみ</rt></ruby>・<ruby>恐怖<rt>きょうふ</rt></ruby>からの<ruby>自由<rt>じゆう</rt></ruby>」などを<ruby>目指<rt>めざ</rt></ruby>す<ruby>国際基準<rt>こくさいきじゅん</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.88）","enExp":"Animal welfare aims to provide the Five Freedoms, minimizing animal distress, fear, and pain.","kmExp":"សុខុមាលភាពសត្វ គឺផ្តោតលើការកាត់បន្ថយភាពភ័យខ្លាច ការឈឺចាប់ និងចិញ្ចឹមសត្វក្នុងបរិយាកាសសមរម្យ។ (សៀវភៅ ទំព័រ ៨៨)"},{"id":"Q0190","q":"<ruby>牛<rt>うし</rt></ruby>の<ruby>耳<rt>みみ</rt></ruby>に<ruby>装着<rt>そうちゃく</rt></ruby>が<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>義務<rt>ぎむ</rt></ruby>づけられている10<ruby>桁<rt>けた</rt></ruby>の「<ruby>個体識別番号<rt>こたいしきべつばんごう</rt></ruby>」がついたタグはどれか。","en":"What are the official 10-digit identification tags legally required on both ears of cattle in Japan?","km":"តើស្លាកផ្លាស្ទិកដែលមានលេខសម្គាល់សត្វ ១០ ខ្ទង់ ដែលច្បាប់ជប៉ុនតម្រូវឱ្យពាក់លើត្រចៀកគោហៅថាអ្វី?","options":[["<ruby>耳標<rt>じひょう</rt></ruby>（イヤータグ）","Ear tag (耳標)","ស្លាកត្រចៀក (ជីហ្យូ / Ear Tag)"],["<ruby>耳刻<rt>じこく</rt></ruby>","Ear notch","ការឆកត្រចៀក"],["鼻輪","Nose ring","កងច្រមុះ"],["スタンチョン","Stanchion","ស្នូកចងក"]],"ans":0,"exp":"<ruby>日本<rt>にほん</rt></ruby>ではトレーサビリティ法により、すべての<ruby>牛<rt>うし</rt></ruby>の<ruby>両耳<rt>りょうみみ</rt></ruby>に10<ruby>桁<rt>けた</rt></ruby>の「<ruby>耳標<rt>じひょう</rt></ruby>」を<ruby>付<rt>つ</rt></ruby>けることが<ruby>義務<rt>ぎむ</rt></ruby>づけられています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.10）","enExp":"Japanese livestock traceability laws mandate official 10-digit individual identification ear tags on all cattle.","kmExp":"ច្បាប់ជប៉ុនតម្រូវឱ្យគោទាំងអស់ត្រូវតែពាក់ «ស្លាកត្រចៀក (ជីហ្យូ)» ដែលមានលេខ ១០ ខ្ទង់លើត្រចៀកទាំងសងខាង។ (សៀវភៅ ទំព័រ ១០)"},{"id":"Q0193","q":"<ruby>搾乳作業<rt>さくにゅうさぎょう</rt></ruby>において、<ruby>搾乳前<rt>さくにゅうまえ</rt></ruby>に<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>乳汁<rt>にゅうじゅう</rt></ruby>を2～3<ruby>搾<rt>しぼ</rt></ruby>り<ruby>捨<rt>す</rt></ruby>てて<ruby>乳房炎<rt>にゅうぼうえん</rt></ruby>をチェックする<ruby>動作<rt>どうさ</rt></ruby>はどれか。","en":"What is the action of expressing the first 2-3 streams of foremilk to inspect for mastitis before milking called?","km":"តើសកម្មភាពច្របាច់ទឹកដោះគោដំបូង ២ ទៅ ៣ ដងចោល ដើម្បីពិនិត្យរកមើលជំងឺរលាកដោះ ហៅថាអ្វី?","options":[["<ruby>前搾<rt>まえしぼ</rt></ruby>り（フォアストリッピング）","Foremilking / Fore-stripping","ការច្របាច់ទឹកដោះក្បាលចោល (ម៉ាអេស៊ីបូរី / Foremilking)"],["ディッピング","Teat dipping","ការជ្រលក់ថ្នាំសម្លាប់មេរោគក្បាលដោះ"],["ポストディッピング","Post-dipping","ការជ្រលក់ថ្នាំក្រោយបូម"],["パルセーション","Pulsation","ចង្វាក់បូម"]],"ans":0,"exp":"<ruby>前搾<rt>まえしぼ</rt></ruby>りカップに<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>乳汁<rt>にゅうじゅう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>し、ブツブツ（<ruby>凝固物<rt>ぎょうこぶつ</rt></ruby>）や<ruby>変色<rt>へんしょく</rt></ruby>がないか<ruby>確認<rt>かくにん</rt></ruby>して<ruby>乳房炎<rt>にゅうぼうえん</rt></ruby>を<ruby>早期発見<rt>そうきはっけん</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.122）","enExp":"Fore-stripping into a strip cup examines early milk for clots, flakes, or watery secretions signaling mastitis.","kmExp":"ការច្របាច់ទឹកដោះក្បាល ២-៣ ច្របាច់ពិនិត្យ (ម៉ាអេស៊ីបូរី) ជួយដឹងថាមានដុំកក ឬទឹកដោះប្រែពណ៌ ឬកើតរលាកដោះឬអត់។ (សៀវភៅ ទំព័រ ១២២)"},{"id":"Q0194","q":"<ruby>搾乳終了直後<rt>さくにゅうしゅうりょうちょくご</rt></ruby>、<ruby>開<rt>ひら</rt></ruby>いた<ruby>乳頭口<rt>にゅうとうこう</rt></ruby>から<ruby>細菌<rt>さいきん</rt></ruby>が<ruby>侵入<rt>しんにゅう</rt></ruby>するのを<ruby>防<rt>ふせ</rt></ruby>ぐ<ruby>処置<rt>しょち</rt></ruby>はどれか。","en":"Which procedure is applied immediately after teat cups are removed to seal the open teat canal against bacteria?","km":"តើគេត្រូវធ្វើអ្វីភ្លាមៗក្រោយពេលបូមទឹកដោះគោរួច ដើម្បីការពារកុំឱ្យបាក់តេរីជ្រៀតចូលរន្ធក្បាលដោះដែលកំពុងចំហ?","options":[["ポストディッピング（<ruby>搾乳後<rt>さくにゅうご</rt></ruby>の<ruby>乳頭消毒<rt>にゅうとうしょうどく</rt></ruby>）","Post-milking teat dipping / spraying","ការជ្រលក់ថ្នាំសម្លាប់មេរោគក្បាលដោះ (Post-dipping)"],["すぐに<ruby>牛<rt>うし</rt></ruby>を<ruby>横<rt>よこ</rt></ruby>にならせる","Force cow to lie down immediately","បង្ខំឱ្យគោដេកភ្លាមៗ"],["<ruby>乳頭<rt>にゅうとう</rt></ruby>をタオルで<ruby>強<rt>つよ</rt></ruby>くこする","Rub teat hard with towel","ញីក្បាលដោះខ្លាំងៗជាមួយកន្សែង"],["<ruby>冷水<rt>れいすい</rt></ruby>をかける","Pour cold water","ចាក់ទឹកត្រជាក់ពីលើ"]],"ans":0,"exp":"<ruby>搾乳後<rt>さくにゅうご</rt></ruby>の<ruby>乳頭口<rt>にゅうとうこう</rt></ruby>は30<ruby>分<rt>ぷん</rt></ruby>ほど<ruby>開<rt>ひら</rt></ruby>いているため、<ruby>殺菌剤<rt>さっきんざい</rt></ruby>（ヨウ素など）で「ポストディッピング」をおこないます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.125）","enExp":"Teat canals remain dilated for ~30 minutes post-milking; post-dipping with germicidal barrier dip blocks bacterial entry.","kmExp":"ក្រោយបូមរួច រន្ធក្បាលដោះនៅចំហប្រហែល ៣០ នាទី ដូច្នេះត្រូវជ្រលក់ថ្នាំសម្លាប់មេរោគ (Post-dipping) ជាដាច់ខាត។ (សៀវភៅ ទំព័រ ១២៥)"},{"id":"Q0199","q":"<ruby>家畜<rt>かちく</rt></ruby>の<ruby>健康観察<rt>けんこうかんさつ</rt></ruby>において、「<ruby>健康<rt>けんこう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>」を<ruby>示<rt>しめ</rt></ruby>すサインはどれか。","en":"Which of the following is an indicator of robust good health in livestock?","km":"នៅក្នុងការសង្កេតសុខភាពសត្វ តើសញ្ញាមួយណាដែលបង្ហាញថា «សត្វមានសុខភាពល្អធម្មតា»?","options":[["<ruby>食欲<rt>しょくよく</rt></ruby>が<ruby>旺盛<rt>おうせい</rt></ruby>で、<ruby>目<rt>め</rt></ruby>に<ruby>輝<rt>かがや</rt></ruby>きがあり、<ruby>毛並<rt>けな</rt></ruby>みにツヤがある","Vigorous appetite, bright eyes, and shiny smooth coat","ស៊ីចំណីបានល្អ ភ្នែកភ្លឺថ្លា និងរោមទន់រលោងមានពន្លឺ"],["頭を下げて部屋の隅でじっと動かない","Standing motionless in corner with head down","ឈរធ្លាក់ក្បាលស្ងៀមមួយកន្លែងនៅកាច់ជ្រុងបន្ទប់"],["呼吸が非常に荒くゼーゼーしている","Loud, labored wheezing respiration","ដកដង្ហើមដង្ហក់ខ្លាំងឮសូរគ្រូកៗ"],["下痢をして尾が汚れている","Severe diarrhea with dirty tail","រាកធ្វើឱ្យលាមកប្រឡាក់កន្ទុយជោក"]],"ans":0,"exp":"<ruby>健康<rt>けんこう</rt></ruby>な<ruby>動物<rt>どうぶつ</rt></ruby>は<ruby>活気<rt>かっき</rt></ruby>があり、<ruby>飼料<rt>しりょう</rt></ruby>をよく<ruby>食<rt>た</rt></ruby>べ、<ruby>目<rt>め</rt></ruby>や<ruby>鼻<rt>はな</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>な<ruby>分泌物<rt>ぶんぴつぶつ</rt></ruby>がなく<ruby>毛<rt>け</rt></ruby>ヅヤが<ruby>良<rt>よ</rt></ruby>いです。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.67）","enExp":"Active behavior, vigorous feed intake, clean mucous membranes, and glossy coat signify prime animal health.","kmExp":"សត្វដែលមានសុខភាពល្អ តែងតែរហ័សរហួន ស៊ីចំណីបានល្អ ភ្នែកភ្លឺ និងមានរោមរលោងស្អាត។ (សៀវភៅ ទំព័រ ៦៧)"},{"id":"Q0200","q":"<ruby>作業者自身<rt>さぎょうしゃじしん</rt></ruby>の<ruby>安全衛生<rt>あんぜんえいせい</rt></ruby>のため、<ruby>農場作業後<rt>のうじょうさぎょうご</rt></ruby>に<ruby>必<rt>かなら</rt></ruby>ずおこなうべきことはどれか。","en":"What should farm workers always do immediately after finishing daily barn chores for personal hygiene?","km":"ដើម្បីសុវត្ថិភាពនិងអនាម័យផ្ទាល់ខ្លួន តើអ្នកធ្វើការងារកសិដ្ឋានត្រូវតែធ្វើអ្វីជាចាំបាច់ ក្រោយពេលបញ្ចប់ការងារក្នុងក្រោល?","options":[["<ruby>作業着<rt>さぎょうぎ</rt></ruby>のまま<ruby>布団<rt>ふとん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>って<ruby>寝<rt>ね</rt></ruby>る","Go straight to bed in dirty work clothes","ចូលដេកទាំងពាក់ខោអាវប្រឡាក់"],["<ruby>手洗<rt>てあら</rt></ruby>い・うがい・<ruby>洗顔<rt>せんがん</rt></ruby>、できればシャワーを<ruby>浴<rt>あ</rt></ruby>びて<ruby>着替<rt>きが</rt></ruby>える","Wash hands, gargle, wash face, shower, and change into clean clothes","លាងដៃ ខ្ពុរមាត់ លាងមុខ ងូតទឹកជម្រះកាយ និងផ្លាស់ប្តូរសំលៀកបំពាក់ស្អាត"],["手を洗わずにそのままご飯を食べる","Eat food without washing hands","ចាប់បាយញ៉ាំភ្លាមដោយមិនលាងដៃ"],["作業靴のままスーパーへ買い物に行く","Go shopping in barn boots","ពាក់ស្បែកជើងកវែងក្រោលសត្វដើរផ្សារ"]],"ans":1,"exp":"<ruby>人畜共通感染症<rt>じんちくきょうつうかんせんしょう</rt></ruby>（ズーノーシス）や<ruby>病原体<rt>びょうげんたい</rt></ruby>の<ruby>拡散<rt>かくさん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>作業後<rt>さぎょうご</rt></ruby>の<ruby>手洗<rt>てあら</rt></ruby>い・うがい・<ruby>入浴<rt>にゅうよく</rt></ruby>は<ruby>不可欠<rt>ふかけつ</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.14）","enExp":"Thorough handwashing, gargling, and showering after chores prevent zoonotic infections and domestic contamination.","kmExp":"ដើម្បីការពារជំងឺឆ្លងរវាងសត្វនិងមនុស្ស (Zoonosis) ក្រោយធ្វើការរួច ត្រូវលាងដៃ ខ្ពុរមាត់ ងូតទឹក និងប្តូរខោអាវស្អាត។ (សៀវភៅ ទំព័រ ១៤)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? '🔤 បើកអង់គ្លេស' : '🔤 បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? '🇰🇭 បើកអក្សរខ្មែរ' : '🇯🇵 បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'KH➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'KH';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score}`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">🔤 ${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">🇰🇭 ${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">🔤 ${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">🔤 ${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const pass = score >= (total * 0.6);
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${score} / ${total}`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${score} / ${total}</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'lessons/quiz/lsquiz4_quiz.html',title:'លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៤',ts:Date.now()}));}catch(e){}
+</script>
+<a href="../../index.html" onclick="if(history.length>1){history.back();return false;}" style="position:fixed;top:10px;left:10px;z-index:99999;background:rgba(17,24,39,.85);color:#fff;padding:8px 14px;border-radius:999px;font-size:15px;text-decoration:none;font-family:sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)">‹ ថយក្រោយ</a>
+</body>
+</html>

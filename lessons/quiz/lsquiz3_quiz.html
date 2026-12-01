@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>តេស្តកសិកម្មចិញ្ចឹមសត្វ វគ្គ ៣ (៥០ សំណួរថ្មី)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #f7fafc;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.25); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #2d3748; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #dd6b20; color: #fff; border-color: #ed8936; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #4a5568;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(74,85,104,0.06);
+            color: #4a5568;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #4a5568; color: #fff; }
+        .actions-bar .mode-btn { border-color: #dd6b20; color: #c05621; background: rgba(221,107,32,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #dd6b20; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #319795; color: #319795; background: rgba(49,151,149,0.05); }
+        .actions-bar .read-all-btn:hover { background: #319795; color: #fff; }
+        .actions-bar .stop-btn { border-color: #e53e3e; color: #e53e3e; background: rgba(229,62,62,0.05); }
+        .actions-bar .stop-btn:hover { background: #e53e3e; color: #fff; }
+        .actions-bar .loop-on { background: #dd6b20; color: #fff; border-color: #dd6b20; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ed8936, #dd6b20);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #dd6b20; }
+
+        .qen {
+            font-size: 12px;
+            color: #4a5568;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #c05621;
+            font-weight: 600;
+            background: #fffaf0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #dd6b20;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fffaf0; border-color: #fbd38d; }
+        .choice .en { font-size: 11.5px; color: #718096; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #c05621; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #c6f6d5 !important; border-color: #48bb78 !important; }
+        .choice.wrong { background: #fed7d7 !important; border-color: #f56565 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fefcbf !important;
+            border-color: #d69e2e !important;
+        }
+
+        .feedback {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #dd6b20;
+        }
+        .feedback strong { color: #dd6b20; }
+        .feedback .exp { color: #2d3748; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #4a5568; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #276749; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #718096;
+            padding: 6px 0;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #dd6b20; font-weight: 700; }
+        .status-bar .highlight { color: #319795; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #2d3748; }
+        .result .score { font-size: 42px; font-weight: 800; color: #dd6b20; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #4a5568; }
+        .result .pass { color: #38a169; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #e53e3e; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #dd6b20;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c05621; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #4a5568; }
+        .btn-next { background: #dd6b20; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔KH</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 កម្រងសំណួរថ្មី ៥០ សំណួរ ឈុតទី ៣ (ដកស្រង់ពី ASAT 2号)
+        // ============================================================
+        const currentQuestions = [{"id":"Q0101","q":"<ruby>日本<rt>にほん</rt></ruby>に<ruby>入国<rt>にゅうこく</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に、<ruby>家畜<rt>かちく</rt></ruby>に<ruby>触<rt>ふ</rt></ruby>れてはいけない<ruby>期間<rt>きかん</rt></ruby>はどれか。","en":"For how long before entering Japan should one avoid touching livestock?","km":"មុនពេលចូលប្រទេសជប៉ុន តើរយៈពេលប៉ុន្មានដែលត្រូវហាមមិនឱ្យប៉ះពាល់សត្វពាហនៈ?","options":[["<ruby>3日前以内<rt>みっかまえ以内</rt></ruby>","Within 3 days","ក្នុងរយៈពេល ៣ ថ្ងៃ"],["<ruby>1週間以内<rt>いっしゅうかんいない</rt></ruby>","Within 1 week","ក្នុងរយៈពេល ១ សប្តាហ៍"],["<ruby>1か月以内<rt>いっかげついない</rt></ruby>","Within 1 month","ក្នុងរយៈពេល ១ ខែ"],["<ruby>特に制限なし<rt>とくにせいげんなし</rt></ruby>","No restriction","គ្មានការកំណត់"]],"ans":1,"exp":"<ruby>家畜伝染病<rt>かちくでんせんびょう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>日本<rt>にほん</rt></ruby>に<ruby>来<rt>く</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>1<ruby>週間以内<rt>しゅうかんいない</rt></ruby>は<ruby>家畜<rt>かちく</rt></ruby>に<ruby>触<rt>ふ</rt></ruby>れてはいけません。（<ruby>教科書<rt>きょうかしょ</rt></ruby>・はじめに「<ruby>入国時<rt>にゅうこくじ</rt></ruby>の<ruby>注意点<rt>ちゅういてん</rt></ruby>」）","enExp":"To prevent contagious animal diseases, avoid touching livestock within one week before arriving in Japan.","kmExp":"ដើម្បីការពារជំងឺឆ្លងសត្វ ត្រូវហាមប៉ះពាល់សត្វពាហនៈក្នុងរយៈពេល ១ សប្តាហ៍មុនពេលមកដល់ប្រទេសជប៉ុន។ (សៀវភៅ ផ្នែកដំបូង៖ ចំណុចប្រុងប្រយ័ត្នពេលចូលប្រទេស)"},{"id":"Q0102","q":"<ruby>粗蛋白質<rt>そたんぱくしつ</rt></ruby>18％、<ruby>水分<rt>すいぶん</rt></ruby>10％の<ruby>飼料<rt>しりょう</rt></ruby>がある。<ruby>乾物中<rt>かんぶつちゅう</rt></ruby>の<ruby>粗蛋白質<rt>そたんぱくしつ</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>は<ruby>何<rt>なん</rt></ruby>％か。","en":"A feed has 18% crude protein and 10% moisture. What is its crude protein percentage on a dry matter basis?","km":"ចំណីមួយមានជាតិប្រូតេអ៊ីនឆៅ ១៨% និងសំណើម ១០%។ តើសមាមាត្រប្រូតេអ៊ីនឆៅក្នុងទម្ងន់ស្ងួត (DM) គឺប៉ុន្មានភាគរយ?","options":[["18％","18%","១៨%"],["20％","20%","២០%"],["22％","22%","២២%"],["25％","25%","២៥%"]],"ans":1,"exp":"<ruby>水分<rt>すいぶん</rt></ruby>10％なので<ruby>乾物<rt>かんぶつ</rt></ruby>は90％（0.9）。18 ÷ 0.9 ＝ 20％となります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.42）","enExp":"Calculation: Moisture 10% means Dry Matter is 90% (0.9). 18 / 0.9 = 20%.","kmExp":"ការគណនា៖ សំណើម ១០% នាំឱ្យទម្ងន់ស្ងួតស្មើ ៩០% (០.៩)។ រូបមន្ត៖ ១៨ ÷ ០.៩ = ២០%។ (សៀវភៅ ទំព័រ ៤២)"},{"id":"Q0103","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の<ruby>直腸温<rt>ちょくちょうおん</rt></ruby>（<ruby>体温<rt>たいおん</rt></ruby>）はどこに<ruby>体温計<rt>たいおんけい</rt></ruby>を<ruby>入<rt>い</rt></ruby>れて<ruby>測定<rt>そくてい</rt></ruby>しますか。","en":"Where is the clinical thermometer inserted to measure rectal body temperature in dairy cattle?","km":"តើគេស៊កទែម៉ូម៉ែត្រចូលកន្លែងណាដើម្បីវាស់កម្ដៅរាងកាយរបស់គោទឹកដោះ?","options":[["<ruby>口<rt>くち</rt></ruby>","Mouth","មាត់"],["<ruby>耳<rt>みみ</rt></ruby>","Ear","ត្រចៀក"],["<ruby>肛門<rt>こうもん</rt></ruby>","Anus/Rectum","រន្ធគូទ (Rectum)"],["<ruby>鼻<rt>はな</rt></ruby>","Nose","ច្រមុះ"]],"ans":2,"exp":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の<ruby>体温<rt>たいおん</rt></ruby>は<ruby>肛門<rt>こうもん</rt></ruby>に<ruby>体温計<rt>たいおんけい</rt></ruby>を<ruby>入<rt>い</rt></ruby>れて<ruby>測定<rt>そくてい</rt></ruby>するのが<ruby>普通<rt>ふつう</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.37）","enExp":"The body temperature of cows is routinely checked by inserting a thermometer into the rectum.","kmExp":"កម្ដៅរាងកាយរបស់គោទឹកដោះ ជាទូទៅត្រូវបានវាស់ដោយការស៊កទែម៉ូម៉ែត្រចូលតាមរន្ធគូទ។ (សៀវភៅ ទំព័រ ៣៧)"},{"id":"Q0104","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>が<ruby>分娩後<rt>ぶんべんご</rt></ruby>、1<ruby>日<rt>にち</rt></ruby>の<ruby>乳量<rt>にゅうりょう</rt></ruby>が<ruby>最高<rt>さいこう</rt></ruby>（ピーク）に<ruby>達<rt>たっ</rt></ruby>するのはいつ頃ですか。","en":"Around when does a dairy cow daily milk yield reach its peak after calving?","km":"ក្រោយកើតកូនរួច តើនៅសប្តាហ៍ទីប៉ុន្មានដែលបរិមាណទឹកដោះប្រចាំថ្ងៃរបស់គោទឹកដោះឡើងដល់កម្រិតកំពូល?","options":[["1～2<ruby>週<rt>しゅう</rt></ruby>","1 - 2 weeks","១ ទៅ ២ សប្តាហ៍"],["5～7<ruby>週<rt>しゅう</rt></ruby>","5 - 7 weeks","៥ ទៅ ៧ សប្តាហ៍"],["15～20<ruby>週<rt>しゅう</rt></ruby>","15 - 20 weeks","១៥ ទៅ ២០ សប្តាហ៍"],["30<ruby>週以降<rt>しゅういこう</rt></ruby>","After 30 weeks","ក្រោយ ៣០ សប្តាហ៍"]],"ans":1,"exp":"<ruby>分娩後<rt>ぶんべんご</rt></ruby>5～7<ruby>週<rt>しゅう</rt></ruby>にかけて1<ruby>日<rt>にち</rt></ruby>の<ruby>乳量<rt>にゅうりょう</rt></ruby>は<ruby>最高<rt>さいこう</rt></ruby>に<ruby>達<rt>たっ</rt></ruby>し、50kg<ruby>程度<rt>ていど</rt></ruby>になる<ruby>牛<rt>うし</rt></ruby>もいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.37）","enExp":"Daily milk yield typically peaks between 5 and 7 weeks postpartum, sometimes reaching ~50 kg/day.","kmExp":"នៅចន្លោះសប្តាហ៍ទី ៥ ដល់ទី ៧ ក្រោយកើតកូន បរិមាណទឹកដោះឡើងដល់កម្រិតខ្ពស់បំផុត រហូតដល់ ៥០ គីឡូក្រាម/ថ្ងៃ។ (សៀវភៅ ទំព័រ ៣៧)"},{"id":"Q0105","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の「<ruby>選び食い<rt>えらびぐい</rt></ruby>」とはどのような<ruby>行動<rt>こうどう</rt></ruby>ですか。","en":"What behavior in dairy cattle is referred to as \"sorting\" (selective feeding)?","km":"តើទម្លាប់ «រើសចំណីស៊ី (អេរ៉ាប៊ីហ្គុយ)» របស់សត្វគោទឹកដោះជាសកម្មភាពបែបណា?","options":[["<ruby>粗飼料<rt>そしりょう</rt></ruby>だけを<ruby>好<rt>この</rt></ruby>んで<ruby>食<rt>た</rt></ruby>べる","Eating roughage exclusively","ចូលចិត្តស៊ីតែចំណីរដុប"],["<ruby>粗飼料<rt>そしりょう</rt></ruby>より<ruby>濃厚飼料<rt>のうこうしりょう</rt></ruby>を<ruby>好<rt>この</rt></ruby>んで<ruby>食<rt>た</rt></ruby>べる","Preferentially eating concentrate over roughage","ចូលចិត្តរើសស៊ីចំណីប្រមូលផ្តុំជាងចំណីរដុប"],["<ruby>水<rt>みず</rt></ruby>だけを<ruby>好<rt>この</rt></ruby>んで<ruby>飲<rt>の</rt></ruby>む","Drinking only water","ចូលចិត្តផឹកតែទឹក"],["<ruby>腐<rt>くさ</rt></ruby>った<ruby>草<rt>くさ</rt></ruby>だけを<ruby>食<rt>た</rt></ruby>べる","Eating spoiled grass","ស៊ីតែស្មៅរលួយ"]],"ans":1,"exp":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>は<ruby>粗飼料<rt>そしりょう</rt></ruby>よりも<ruby>濃厚飼料<rt>のうこうしりょう</rt></ruby>を<ruby>好<rt>この</rt></ruby>んで<ruby>採食<rt>さいしょく</rt></ruby>することがあり、これを「<ruby>選<rt>えら</rt></ruby>び<ruby>食<rt>ぐ</rt></ruby>い」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.37）","enExp":"Cows tend to sort out and preferentially consume energy-dense concentrates over fibrous roughages.","kmExp":"គោទឹកដោះច្រើនតែចូលចិត្តរើសស៊ីចំណីប្រមូលផ្តុំជាជាងចំណីរដុប ដែលគេហៅថា «អេរ៉ាប៊ីហ្គុយ»។ (សៀវភៅ ទំព័រ ៣៧)"},{"id":"Q0107","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>のルーメンで<ruby>主<rt>おも</rt></ruby>に<ruby>作<rt>つく</rt></ruby>られる3つの<ruby>揮発性脂肪酸<rt>きはつせいしぼうさん</rt></ruby>（VFA）に<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which of the following is NOT one of the three primary volatile fatty acids (VFAs) produced in the rumen?","km":"តើអាស៊ីតមួយណាដែលមិនមែនជាអាស៊ីតខ្លាញ់ងាយហួត (VFA) ចម្បងទាំង ៣ ដែលផលិតក្នុងក្រពះរូមេន?","options":[["<ruby>酢酸<rt>さくさん</rt></ruby>","Acetic acid","អាស៊ីតអាសេទិក (Acetic acid)"],["プロピオン<ruby>酸<rt>さん</rt></ruby>","Propionic acid","អាស៊ីតប្រូព្យូនិច (Propionic acid)"],["<ruby>酪酸<rt>らくさん</rt></ruby>","Butyric acid","អាស៊ីតប៊ុយទីរិក (Butyric acid)"],["<ruby>硫酸<rt>りゅうさん</rt></ruby>","Sulfuric acid","អាស៊ីតស៊ុលហ្វួរិក (Sulfuric acid)"]],"ans":3,"exp":"ルーメンで<ruby>生成<rt>せいせい</rt></ruby>される<ruby>主<rt>おも</rt></ruby>な<ruby>揮発性脂肪酸<rt>きはつせいしぼうさん</rt></ruby>は<ruby>酢酸<rt>さくさん</rt></ruby>、プロピオン<ruby>酸<rt>さん</rt></ruby>、<ruby>酪酸<rt>らくさん</rt></ruby>の3つです。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.39）","enExp":"The three principal rumen volatile fatty acids are acetate, propionate, and butyrate.","kmExp":"អាស៊ីតខ្លាញ់ងាយហួតចម្បងទាំង ៣ គឺ អាស៊ីតអាសេទិក អាស៊ីតប្រូព្យូនិច និងអាស៊ីតប៊ុយទីរិក។ (សៀវភៅ ទំព័រ ៣៩)"},{"id":"Q0108","q":"<ruby>良好<rt>りょうこう</rt></ruby>なルーメン<ruby>液<rt>えき</rt></ruby>のpHはどれくらいですか。","en":"What is the optimal pH level of healthy rumen fluid?","km":"តើកម្រិត pH នៃទឹកក្រពះរូមេនដែលមានសុខភាពល្អធម្មតាគឺប៉ុន្មាន?","options":[["pH 3.0～4.0","pH 3.0 - 4.0","pH ៣.០ ទៅ ៤.០"],["pH 6.5<ruby>前後<rt>ぜんご</rt></ruby>","Around pH 6.5","ប្រហែល pH ៦.៥"],["pH 8.5～9.0","pH 8.5 - 9.0","pH ៨.៥ ទៅ ៩.០"],["pH 11.0<ruby>以上<rt>いじょう</rt></ruby>","Above pH 11.0","លើស pH ១១.០"]],"ans":1,"exp":"<ruby>良好<rt>りょうこう</rt></ruby>に<ruby>発酵<rt>はっこう</rt></ruby>している<ruby>第1胃液<rt>だいいちいえき</rt></ruby>のpHは6.5<ruby>前後<rt>ぜんご</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.39）","enExp":"Optimal physiological rumen fermentation maintains a near-neutral pH around 6.5.","kmExp":"ទឹកក្រពះរូមេនដែលដំណើរការបំបាក់អាហារល្អ មានកម្រិត pH ក្នុងរង្វង់ ៦.៥។ (សៀវភៅ ទំព័រ ៣៩)"},{"id":"Q0109","q":"<ruby>牧草<rt>ぼくそう</rt></ruby>の「イタリアンライグラス」はどの<ruby>科<rt>か</rt></ruby>に<ruby>属<rt>ぞく</rt></ruby>しますか。","en":"To which botanical family does Italian Ryegrass belong?","km":"តើស្មៅចិញ្ចឹមសត្វពូជ «Italian Ryegrass» ស្ថិតក្នុងអម្បូររុក្ខជាតិណា?","options":[["イネ<ruby>科<rt>か</rt></ruby>","Poaceae (Gramineae / Grass family)","អម្បូរស្រូវ ឬស្មៅ (Poaceae)"],["マメ<ruby>科<rt>か</rt></ruby>","Fabaceae (Legume family)","អម្បូរសណ្តែក (Legumes)"],["キク<ruby>科<rt>か</rt></ruby>","Asteraceae","អម្បូរផ្កាស្បៃរឿង"],["アブラナ<ruby>科<rt>か</rt></ruby>","Brassicaceae","អម្បូរស្ពៃ"]],"ans":0,"exp":"イタリアンライグラス、オーチャードグラス、チモシーなどは「イネ<ruby>科<rt>か</rt></ruby><ruby>牧草<rt>ぼくそう</rt></ruby>」です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.42）","enExp":"Italian ryegrass, orchardgrass, and timothy are classic members of the grass family (Poaceae).","kmExp":"ស្មៅ Italian Ryegrass, Orchardgrass និង Timothy គឺជាប្រភេទស្មៅស្ថិតក្នុងអម្បូរស្រូវ/ស្មៅ។ (សៀវភៅ ទំព័រ ៤២)"},{"id":"Q0110","q":"「アルファルファ」はどの<ruby>科<rt>か</rt></ruby>の<ruby>牧草<rt>ぼくそう</rt></ruby>ですか。","en":"Which forage family does alfalfa (lucerne) belong to?","km":"តើស្មៅអាល់ហ្វាល់ហ្វា (Alfalfa) ជាប្រភេទស្មៅស្ថិតក្នុងអម្បូរណា?","options":[["イネ<ruby>科<rt>か</rt></ruby>","Grass family","អម្បូរស្រូវ/ស្មៅ"],["マメ<ruby>科<rt>か</rt></ruby>","Legume family (Fabaceae)","អម្បូរសណ្តែក (Legumes)"],["ナス<ruby>科<rt>か</rt></ruby>","Solanaceae","អម្បូរត្រប់"],["ウリ<ruby>科<rt>か</rt></ruby>","Cucurbitaceae","អម្បូរត្រសក់"]],"ans":1,"exp":"アルファルファ（ルーサン）やクローバーは「マメ<ruby>科<rt>か</rt></ruby><ruby>牧草<rt>ぼくそう</rt></ruby>」で、<ruby>蛋白質<rt>たんぱくしつ</rt></ruby>が<ruby>豊富<rt>ほうふ</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.42）","enExp":"Alfalfa is a protein-rich perennial legume belonging to the Fabaceae family.","kmExp":"អាល់ហ្វាល់ហ្វា និងក្លូវើ (Clover) គឺជាស្មៅអម្បូរសណ្តែក ដែលសម្បូរទៅដោយជាតិប្រូតេអ៊ីន។ (សៀវភៅ ទំព័រ ៤២)"},{"id":"Q0111","q":"<ruby>牧草<rt>ぼくそう</rt></ruby>の<ruby>刈<rt>か</rt></ruby>り<ruby>取<rt>と</rt></ruby>り<ruby>時期<rt>じき</rt></ruby>と<ruby>栄養価<rt>えいようか</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement is correct regarding forage harvest timing and nutritional value?","km":"តើការលើកឡើងមួយណាត្រឹមត្រូវអំពីពេលវេលាច្រូតកាត់ស្មៅ និងតម្លៃអាហារូបត្ថម្ភ?","options":[["<ruby>刈取<rt>かりと</rt></ruby>り<ruby>時期<rt>じき</rt></ruby>が<ruby>早<rt>はや</rt></ruby>いほど<ruby>栄養価<rt>えいようか</rt></ruby>が<ruby>高<rt>たか</rt></ruby>い","Earlier harvest yields higher nutritive value","ច្រូតកាត់កាន់តែលឿន (ខ្ចី) តម្លៃជីវជាតិកាន់តែខ្ពស់"],["<ruby>刈取<rt>かりと</rt></ruby>り<ruby>時期<rt>じき</rt></ruby>が<ruby>遅<rt>おそ</rt></ruby>いほど<ruby>蛋白質<rt>たんぱくしつ</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>える","Later harvest increases protein","ច្រូតកាត់កាន់តែយឺត (ចាស់) ប្រូតេអ៊ីនកាន់តែកើន"],["<ruby>開花後<rt>かいかご</rt></ruby>のほうが<ruby>消化率<rt>しょうかりつ</rt></ruby>が<ruby>高<rt>たか</rt></ruby>い","Digestibility is higher after flowering","ក្រោយពេលចេញផ្កាមានអត្រារំលាយខ្ពស់ជាង"],["いつ<ruby>刈<rt>か</rt></ruby>っても<ruby>栄養価<rt>えいようか</rt></ruby>は<ruby>同<rt>おな</rt></ruby>じ","Nutritive value is always unchanged","ច្រូតពេលណាក៏ជីវជាតិដូចគ្នា"]],"ans":0,"exp":"<ruby>出穂前<rt>しゅっすいまえ</rt></ruby>など<ruby>早期<rt>そうき</rt></ruby>に<ruby>刈<rt>か</rt></ruby>り<ruby>取<rt>と</rt></ruby>った<ruby>牧草<rt>ぼくそう</rt></ruby>のほうが、<ruby>粗蛋白質含量<rt>そたんぱくしつがんりょう</rt></ruby>や<ruby>繊維消化率<rt>せんいしょうかりつ</rt></ruby>が<ruby>高<rt>たか</rt></ruby>いです。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.40）","enExp":"Young forages harvested before heading have much higher crude protein and fiber digestibility.","kmExp":"ស្មៅដែលច្រូតកាត់នៅដំណាក់កាលនៅខ្ចី (មុនចេញកួរ) មានប្រូតេអ៊ីននិងអត្រារំលាយខ្ពស់ជាងស្មៅចាស់។ (សៀវភៅ ទំព័រ ៤០)"},{"id":"Q0112","q":"<ruby>飼料作物<rt>しりょうさくもつ</rt></ruby>の<ruby>収穫<rt>しゅうかく</rt></ruby>や<ruby>調製作業<rt>ちょうせいさぎょう</rt></ruby>を<ruby>請<rt>う</rt></ruby>け<ruby>負<rt>お</rt></ruby>う<ruby>外部業者<rt>がいぶぎょうしゃ</rt></ruby>を<ruby>何<rt>なん</rt></ruby>と<ruby>言<rt>い</rt></ruby>いますか。","en":"What are custom harvest and feed preparation contractors called in Japan?","km":"តើក្រុមហ៊ុន ឬសេវាកម្មខាងក្រៅដែលទទួលម៉ៅការច្រូតកាត់និងរៀបចំស្មៅចំណីសត្វហៅថាអ្វី?","options":[["ヘルパー","Farm helper","ហែលភ័រ (អ្នកជំនួយ)"],["コントラクター","Custom harvesting contractor","ខុនត្រាក់ទ័រ (Contractor)"],["インテグレーター","Integrator","អាំងតេក្រាទ័រ"],["ブリーダー","Breeder","អ្នកបង្កាត់ពូជ"]],"ans":1,"exp":"<ruby>飼料作物<rt>しりょうさくもつ</rt></ruby>の<ruby>収穫<rt>しゅうかく</rt></ruby>・<ruby>貯蔵<rt>ちょぞう</rt></ruby>などを<ruby>請<rt>う</rt></ruby>け<ruby>負<rt>お</rt></ruby>う<ruby>外部組織<rt>がいぶそしき</rt></ruby>や<ruby>業者<rt>ぎょうしゃ</rt></ruby>を「コントラクター」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.43）","enExp":"Agricultural contractors specializing in forage harvesting and silage production are known as contractors.","kmExp":"សេវាកម្មខាងក្រៅដែលទទួលម៉ៅការច្រូតកាត់ និងវេចខ្ចប់ស្មៅផ្អាប់ ហៅថា «ខុនត្រាក់ទ័រ» (Contractor)។ (សៀវភៅ ទំព័រ ៤៣)"},{"id":"Q0113","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の<ruby>発情発見<rt>はつじょうはっけん</rt></ruby>の<ruby>補助<rt>ほじょ</rt></ruby>として、<ruby>牛<rt>うし</rt></ruby>の<ruby>足<rt>あし</rt></ruby>や<ruby>首<rt>くび</rt></ruby>につけるICT<ruby>機器<rt>きき</rt></ruby>はどれか。","en":"Which ICT sensor device attached to a cow leg or neck assists in detecting estrus via activity tracking?","km":"តើឧបករណ៍ ICT ណាដែលពាក់លើជើង ឬកសត្វគោ ដើម្បីជួយតាមដានអាការៈសត្វញីរកឈ្មោល (ចង់បន្តពូជ)តាមរយៈការវាស់សកម្មភាពធ្វើចលនា?","options":[["<ruby>歩数計<rt>ほすうけい</rt></ruby>（活動量計）","Pedometer / Activity monitor","ឧបករណ៍រាប់ជំហាន (Pedometer)"],["ティートカップ","Teat cup","ក្បាលបូមទឹកដោះ"],["バルククーラ","Bulk cooler","ធុងត្រជាក់ទឹកដោះ"],["パルセータ","Pulsator","ឧបករណ៍បញ្ជាចង្វាក់បូម"]],"ans":0,"exp":"<ruby>発情時<rt>はつじょうじ</rt></ruby>に<ruby>行動量<rt>こうどうりょう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるため、<ruby>歩数計<rt>ほすうけい</rt></ruby>などのICT<ruby>機器<rt>きき</rt></ruby>が<ruby>発情発見<rt>はつじょうはっけん</rt></ruby>に<ruby>活用<rt>かつよう</rt></ruby>されています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.48）","enExp":"Pedometers detect the sharp increase in cow physical activity that accompanies estrus standing heat.","kmExp":"នៅពេលគោមានអាការៈសត្វញីរកឈ្មោល (ចង់បន្តពូជ) វាតែងតែដើរច្រើន ដូច្នេះគេប្រើឧបករណ៍រាប់ជំហានដើម្បីដឹងពីអាការៈនោះរបស់វា។ (សៀវភៅ ទំព័រ ៤៨)"},{"id":"Q0114","q":"<ruby>牛<rt>うし</rt></ruby>の<ruby>発情最盛期<rt>はつじょうさいせいき</rt></ruby>に、<ruby>他<rt>ほか</rt></ruby>の<ruby>牛<rt>うし</rt></ruby>に<ruby>背中<rt>せなか</rt></ruby>に<ruby>乗<rt>の</rt></ruby>られてもじっと<ruby>立<rt>た</rt></ruby>って<ruby>受<rt>う</rt></ruby>け<ruby>入<rt>い</rt></ruby>れる<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What is the characteristic behavioral state where an estrous cow stands firmly when mounted by another cow?","km":"តើសភាពដែលមេគោឈរស្ងៀមឱ្យគោផ្សេងឡើងជិះពីលើក្នុងពេលមានអាការៈសត្វញីរកឈ្មោល (ចង់បន្តពូជ) ខ្លាំងហៅថាអ្វី?","options":[["スタンディング<ruby>発情<rt>はつじょう</rt></ruby>","Standing estrus / Standing heat","ស្តេនឌីងហាតស៊ូជូ (Standing Estrus)"],["<ruby>乗駕行動<rt>じょうがこうどう</rt></ruby>","Mounting activity","សកម្មភាពលោតជិះ"],["<ruby>分娩兆候<rt>ぶんべんちょうこう</rt></ruby>","Signs of calving","សញ្ញាចង់កើតកូន"],["<ruby>選<rt>えら</rt></ruby>び<ruby>食<rt>ぐ</rt></ruby>い","Sorting","ការរើសស៊ី"]],"ans":0,"exp":"<ruby>他<rt>ほか</rt></ruby>の<ruby>牛<rt>うし</rt></ruby>にマウンティングされてもじっと<ruby>逃<rt>に</rt></ruby>げない<ruby>状態<rt>じょうたい</rt></ruby>を「スタンディング<ruby>発情<rt>はつじょう</rt></ruby>」といい、<ruby>交配<rt>こうはい</rt></ruby>の<ruby>最適期<rt>さいてきき</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.48）","enExp":"Standing to be mounted (\"standing heat\") is the definitive behavioral indicator of estrus in cattle.","kmExp":"ការឈរស្ងៀមឱ្យគេជិះដោយមិនរត់ចេញ ហៅថា «Standing heat» ដែលជាពេលវេលាដ៏ស័ក្តិសមបំផុតសម្រាប់បង្កាត់។ (សៀវភៅ ទំព័រ ៤៨)"},{"id":"Q0115","q":"<ruby>牛<rt>うし</rt></ruby>が<ruby>出産<rt>しゅっさん</rt></ruby>した<ruby>後<rt>あと</rt></ruby>、<ruby>胎盤<rt>たいばん</rt></ruby>（<ruby>後産<rt>あとざん</rt></ruby>）は<ruby>通常何時間以内<rt>つうじょうなんじかんいない</rt></ruby>に<ruby>排出<rt>はいしゅつ</rt></ruby>されますか。","en":"Within how many hours postpartum is the placenta (afterbirth) normally expelled in cattle?","km":"ក្រោយពេលគោកើតកូនរួច តើសុក (សុកកូន) ជាធម្មតាធ្លាក់ចេញមកក្រៅក្នុងរយៈពេលប៉ុន្មានម៉ោង?","options":[["<ruby>約6時間以内<rt>やくろくじかんいない</rt></ruby>","Within about 6 hours","ក្នុងរយៈពេលប្រហែល ៦ ម៉ោង"],["<ruby>約24時間後<rt>やくにじゅうよじかんご</rt></ruby>","About 24 hours later","ប្រហែល ២៤ ម៉ោងក្រោយ"],["3<ruby>日後<rt>みっかご</rt></ruby>","3 days later","៣ ថ្ងៃក្រោយ"],["1<ruby>週間後<rt>いっしゅうかんご</rt></ruby>","1 week later","១ សប្តាហ៍ក្រោយ"]],"ans":0,"exp":"<ruby>子牛<rt>こうし</rt></ruby>が<ruby>生<rt>う</rt></ruby>まれた<ruby>後<rt>あと</rt></ruby>、<ruby>約<rt>やく</rt></ruby>6<ruby>時間以内<rt>じかんいない</rt></ruby>に<ruby>胎盤<rt>たいばん</rt></ruby>（<ruby>後産<rt>あとざん</rt></ruby>）が<ruby>自然<rt>しぜん</rt></ruby>に<ruby>排出<rt>はいしゅつ</rt></ruby>されます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.49）","enExp":"The bovine placenta is normally expelled within 6 hours after calf delivery.","kmExp":"ក្រោយពេលកូនគោកើតរួច សុកជាធម្មតាត្រូវធ្លាក់ចេញមកក្រៅក្នុងរង្វង់ ៦ ម៉ោង។ (សៀវភៅ ទំព័រ ៤៩)"},{"id":"Q0116","q":"<ruby>子牛<rt>こうし</rt></ruby>の<ruby>早期離乳方式<rt>そうきりにゅうほうしき</rt></ruby>では、<ruby>通常何週齢<rt>つうじょうなんしゅうれい</rt></ruby>で<ruby>離乳<rt>りにゅう</rt></ruby>しますか。","en":"At what age in weeks are dairy calves typically weaned under the early weaning system?","km":"នៅក្នុងប្រព័ន្ធផ្តាច់ដោះកូនគោនៅអាយុដំបូង (Early weaning) តើគេផ្តាច់ដោះនៅអាយុប៉ុន្មានសប្តាហ៍?","options":[["2<ruby>週齢<rt>しゅうれい</rt></ruby>","2 weeks old","អាយុ ២ សប្តាហ៍"],["6<ruby>週齢<rt>しゅうれい</rt></ruby>","6 weeks old","អាយុ ៦ សប្តាហ៍"],["16<ruby>週齢<rt>しゅうれい</rt></ruby>","16 weeks old","អាយុ ១៦ សប្តាហ៍"],["24<ruby>週齢<rt>しゅうれい</rt></ruby>","24 weeks old","អាយុ ២៤ សប្តាហ៍"]],"ans":1,"exp":"<ruby>子牛<rt>こうし</rt></ruby>の<ruby>早期離乳方式<rt>そうきりにゅうほうしき</rt></ruby>では、6<ruby>週齢<rt>しゅうれい</rt></ruby>での<ruby>離乳<rt>りにゅう</rt></ruby>が<ruby>推奨<rt>すいしょう</rt></ruby>されています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.49）","enExp":"Under early weaning schemes, dairy calves are typically weaned at 6 weeks of age.","kmExp":"វិធីផ្តាច់ដោះកូនគោនៅអាយុដំបូង គឺគេអនុវត្តការផ្តាច់ដោះនៅពេលកូនគោមានអាយុ ៦ សប្តាហ៍។ (សៀវភៅ ទំព័រ ៤៩)"},{"id":"Q0117","q":"<ruby>子牛<rt>こうし</rt></ruby>の<ruby>離乳用<rt>りにゅうよう</rt></ruby><ruby>固形飼料<rt>こけいしりょう</rt></ruby>（<ruby>人工乳<rt>じんこうにゅう</rt></ruby>）を<ruby>何<rt>なん</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>びますか。","en":"What is the specialized grain/concentrate starter feed for young pre-weaning calves called?","km":"តើចំណីគ្រាប់រឹងសម្រាប់បង្វឹកកូនគោឱ្យផ្តាច់ដោះ (ទឹកដោះសិប្បនិម្មិតរឹង) ហៅថាអ្វី?","options":[["カーフスターター","Calf starter (カーフスターター)","ខាហ្វស្តាតធ័រ (Calf Starter)"],["サイレージ","Silage","ស្មៅផ្អាប់"],["ビートパルプ","Beet pulp","កាកស្ករ"],["エコフィード","Ecofeed","អេកូហ្វីដ"]],"ans":0,"exp":"<ruby>生後<rt>せいご</rt></ruby>1<ruby>週齢頃<rt>しゅうれいごろ</rt></ruby>から<ruby>与<rt>あた</rt></ruby>える<ruby>離乳用<rt>りにゅうよう</rt></ruby><ruby>濃厚飼料<rt>のうこうしりょう</rt></ruby>を「カーフスターター」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.49）","enExp":"Dry starter grain feed designed to stimulate early rumen development is called calf starter.","kmExp":"ចំណីប្រមូលផ្តុំដែលដាក់ឱ្យកូនគោស៊ីចាប់ពីអាយុ ១ សប្តាហ៍ដើម្បីបង្វឹកក្រពះ ហៅថា «Calf Starter»។ (សៀវភៅ ទំព័រ ៤៩)"},{"id":"Q0118","q":"<ruby>牛<rt>うし</rt></ruby>の<ruby>皮下脂肪<rt>ひかしぼう</rt></ruby>の<ruby>蓄積程度<rt>ちくせきていど</rt></ruby>を1.0～5.0の<ruby>数値<rt>すうち</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>すものはどれか。","en":"What scoring system rates cattle subcutaneous body fat on a scale from 1.0 to 5.0?","km":"តើប្រព័ន្ធវាយតម្លៃកម្រិតខ្លាញ់ក្រោមស្បែករបស់គោជាពិន្ទុពី ១.០ ដល់ ៥.០ ហៅថាអ្វី?","options":[["BCS（ボディコンディションスコア）","Body Condition Score (BCS)","BCS (Body Condition Score)"],["DG（デイリーゲイン）","Daily gain","DG"],["TDN","TDN","TDN"],["F1","F1","F1"]],"ans":0,"exp":"<ruby>牛<rt>うし</rt></ruby>の<ruby>皮下脂肪<rt>ひかしぼう</rt></ruby>の<ruby>厚<rt>あつ</rt></ruby>みを<ruby>目視<rt>もくし</rt></ruby>や<ruby>触診<rt>しょくしん</rt></ruby>で1.0～5.0の<ruby>点数<rt>てんすう</rt></ruby>で<ruby>判定<rt>はんてい</rt></ruby>する<ruby>指標<rt>しひょう</rt></ruby>をBCSといいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.51）","enExp":"Body Condition Score (BCS) evaluates dairy cattle nutritional reserves on a 1.0 to 5.0 scale.","kmExp":"ការវាស់ស្ទង់កម្រិតខ្លាញ់រាងកាយគោដោយមើលនិងស្ទាបឆ្អឹងត្រគាក ហៅកាត់ថា BCS (១.០ ដល់ ៥.០)។ (សៀវភៅ ទំព័រ ៥១)"},{"id":"Q0119","q":"<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の<ruby>分娩時<rt>ぶんべんじ</rt></ruby>における<ruby>理想的<rt>りそうてき</rt></ruby>なBCSの<ruby>目標値<rt>もくひょうち</rt></ruby>はどれか。","en":"What is the recommended target Body Condition Score (BCS) for a dairy cow at calving?","km":"តើពិន្ទុ BCS តាមឧត្តមគតិសម្រាប់គោទឹកដោះនៅពេលកើតកូនគឺប៉ុន្មាន?","options":[["1.50","1.50","១.៥០ (ស្គមខ្លាំង)"],["2.00","2.00","២.០០"],["3.50（3.25～3.75）","3.50 (3.25 - 3.75)","៣.៥០ (ចន្លោះ ៣.២៥ ទៅ ៣.៧៥)"],["4.75","4.75","៤.៧៥ (ធាត់ខ្លាំង)"]],"ans":2,"exp":"<ruby>分娩時<rt>ぶんべんじ</rt></ruby>のBCSは3.50<ruby>程度<rt>ていど</rt></ruby>（3.25～3.75の<ruby>範囲<rt>はんい</rt></ruby>）が<ruby>理想的<rt>りそうてき</rt></ruby>とされています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.51）","enExp":"The target calving BCS for dairy cattle is approximately 3.50 (range 3.25 to 3.75).","kmExp":"ពិន្ទុ BCS ល្អបំផុតនៅពេលកើតកូនគឺប្រហែល ៣.៥០ (ចន្លោះពី ៣.២៥ ដល់ ៣.៧៥)។ (សៀវភៅ ទំព័រ ៥១)"},{"id":"Q0120","q":"<ruby>堆肥<rt>たいひ</rt></ruby>の<ruby>発酵<rt>はっこう</rt></ruby>を<ruby>促進<rt>そくしん</rt></ruby>するため、<ruby>空気<rt>くうき</rt></ruby>を<ruby>混<rt>ま</rt></ruby>ぜる<ruby>攪拌作業<rt>かくはんさぎょう</rt></ruby>を<ruby>何<rt>なん</rt></ruby>といいますか。","en":"What is the periodic turning and mixing of compost piles to introduce oxygen called?","km":"តើសកម្មភាពកូរត្រឡប់គំនរជីកំប៉ុសដើម្បីបញ្ចូលអុកស៊ីសែនហៅថាអ្វី?","options":[["<ruby>切<rt>き</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>し","Compost turning (切り返し)","ការត្រឡប់ជី (ឃីរីខាអេស៊ិ)"],["<ruby>脱水<rt>だっすい</rt></ruby>","Dewatering","ការដកទឹកចេញ"],["<ruby>削蹄<rt>さくてい</rt></ruby>","Hoof trimming","ការកាត់ក្រចក"],["<ruby>除角<rt>じょかく</rt></ruby>","Dehorning","ការកាត់ / ដុតស្នែងចេញ"]],"ans":0,"exp":"<ruby>好気性微生物<rt>こうきせいびせいぶつ</rt></ruby>に<ruby>酸素<rt>さんそ</rt></ruby>を<ruby>供給<rt>きょうきゅう</rt></ruby>するため、<ruby>堆肥<rt>たいひ</rt></ruby>を<ruby>混<rt>ま</rt></ruby>ぜる「<ruby>切<rt>き</rt></ruby>り返し」をおこないます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.53）","enExp":"Turning compost aerates the pile and ensures uniform decomposition by aerobic microorganisms.","kmExp":"ការកូរត្រឡប់គំនរជី (ឃីរីខាអេស៊ិ) ជួយផ្តល់អុកស៊ីសែនដល់បាក់តេរីធ្វើការបំបែកសារធាតុសរីរាង្គ។ (សៀវភៅ ទំព័រ ៥៣)"},{"id":"Q0121","q":"<ruby>日本の和牛<rt>にほんのわぎゅう</rt></ruby>の4<ruby>品種<rt>ひんしゅ</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which of the following is NOT one of the four official Japanese Wagyu breeds?","km":"តើមួយណាដែលមិនមែនជាពូជមួយក្នុងចំណោមពូជគោ Wagyu ទាំង ៤ របស់ជប៉ុន?","options":[["<ruby>黒毛和種<rt>くろげわしゅ</rt></ruby>","Japanese Black","ពូជគោខ្មៅ (Kuroge)"],["<ruby>褐毛和種<rt>あかげわしゅ</rt></ruby>","Japanese Brown","ពូជគោត្នោត (Akage)"],["ホルスタイン<ruby>種<rt>しゅ</rt></ruby>","Holstein","ពូជហូលស្តាញ (Holstein)"],["<ruby>無角和種<rt>むかくわしゅ</rt></ruby>","Japanese Polled","ពូជគោគ្មានស្នែង (Mukaku)"]],"ans":2,"exp":"<ruby>和牛<rt>わぎゅう</rt></ruby>4<ruby>品種<rt>ひんしゅ</rt></ruby>は<ruby>黒毛和種<rt>くろげわしゅ</rt></ruby>、<ruby>褐毛和種<rt>あかげわしゅ</rt></ruby>、<ruby>日本短角種<rt>にほんたんかくしゅ</rt></ruby>、<ruby>無角和種<rt>むかくわしゅ</rt></ruby>です。ホルスタインは<ruby>外来<rt>がいらい</rt></ruby>の<ruby>乳用種<rt>にゅうようしゅ</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.55）","enExp":"The four indigenous Wagyu breeds are Black, Brown, Shorthorn, and Polled. Holstein is a dairy breed.","kmExp":"គោ Wagyu ទាំង ៤ ពូជគឺ គោខ្មៅ គោត្នោត គោស្នែងខ្លី និងគោគ្មានស្នែង។ ហូលស្តាញជាគោទឹកដោះ។ (សៀវភៅ ទំព័រ ៥៥)"},{"id":"Q0122","q":"<ruby>子牛<rt>こうし</rt></ruby>に<ruby>代用乳<rt>だいようにゅう</rt></ruby>を<ruby>飲<rt>の</rt></ruby>ませる<ruby>時<rt>とき</rt></ruby>、<ruby>最適<rt>さいてき</rt></ruby>なミルクの<ruby>温度<rt>おんど</rt></ruby>はどれか。","en":"What is the ideal feeding temperature of milk replacer for calves?","km":"នៅពេលបញ្ចុកទឹកដោះម្សៅកូនគោ តើសីតុណ្ហភាពទឹកដោះដែលល្អបំផុតគឺប៉ុន្មាន?","options":[["<ruby>20～25℃<rt>にじゅう から にじゅうごど</rt></ruby>","20 - 25 °C","២០ ទៅ ២៥ ℃"],["<ruby>38～40℃<rt>さんじゅうはち から よんじゅうど</rt></ruby>","38 - 40 °C","៣៨ ទៅ ៤០ ℃ (ស្មើកម្តៅទឹកដោះម្តាយ)"],["<ruby>55～60℃<rt>ごじゅうご から ろくじゅうど</rt></ruby>","55 - 60 °C","៥៥ ទៅ ៦០ ℃"],["<ruby>70℃以上<rt>ななじゅうどいじょう</rt></ruby>","Above 70 °C","លើសពី ៧០ ℃"]],"kmExp":"កូនគោត្រូវបៅទឹកដោះម្សៅក្នុងសីតុណ្ហភាពពី ៣៨ ទៅ ៤០ ℃ ដូចគ្នានឹងទឹកដោះម្តាយវាដែរ។ (សៀវភៅ ទំព័រ ៥៨)","ans":1,"exp":"<ruby>子牛<rt>こうし</rt></ruby>が<ruby>飲<rt>の</rt></ruby>むときのミルクの<ruby>温度<rt>おんど</rt></ruby>は、<ruby>母乳<rt>ぼにゅう</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>約<rt>やく</rt></ruby>38～40℃にするのが<ruby>基本<rt>きほん</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.58）","enExp":"Calf milk replacer should be fed at normal maternal body temperature, roughly 38-40°C."},{"id":"Q0123","q":"<ruby>肉用牛<rt>にくようぎゅう</rt></ruby>の<ruby>雄子牛<rt>おすこうし</rt></ruby>の<ruby>去勢時期<rt>きょせいじき</rt></ruby>として<ruby>適切<rt>てきせつ</rt></ruby>なものはどれか。","en":"By what age is castration of male beef calves typically recommended?","km":"តើការក្រៀវកូនគោឈ្មោលយកសាច់ ត្រូវធ្វើឡើងមិនឱ្យហួសពីអាយុប៉ុន្មាន?","options":[["<ruby>生後4～5か月まで<rt>せいごよん から ごかげつまで</rt></ruby>","By 4 - 5 months of age","មិនឱ្យលើសពីអាយុ ៤ ទៅ ៥ ខែ"],["<ruby>生後12か月<rt>せいごじゅうにかげつ</rt></ruby>","12 months old","អាយុ ១២ ខែ"],["<ruby>生後20か月<rt>せいごにじゅっかげつ</rt></ruby>","20 months old","អាយុ ២០ ខែ"],["<ruby>出荷直前<rt>しゅっかちょくぜん</rt></ruby>","Right before slaughter","ពេលជិតបញ្ជូនលក់"]],"ans":0,"exp":"<ruby>雄子牛<rt>おすこうし</rt></ruby>の<ruby>去勢<rt>きょせい</rt></ruby>は<ruby>遅<rt>おそ</rt></ruby>くとも<ruby>生後<rt>せいご</rt></ruby>4～5か<ruby>月<rt>げつ</rt></ruby>までにおこないます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.59）","enExp":"Castration of male calves should be completed before 4-5 months of age to reduce stress and complications.","kmExp":"ការក្រៀវកូនគោឈ្មោល យ៉ាងយូរបំផុតត្រូវធ្វើឡើងនៅអាយុ ៤ ទៅ ៥ ខែ។ (សៀវភៅ ទំព័រ ៥៩)"},{"id":"Q0124","q":"<ruby>黒毛和種<rt>くろげわしゅ</rt></ruby>の<ruby>霜降<rt>しもふ</rt></ruby>りを<ruby>良<rt>よ</rt></ruby>くするために、<ruby>給与調節<rt>きゅうよちょうせつ</rt></ruby>されるビタミンはどれか。","en":"Which vitamin level is carefully controlled in Wagyu beef fattening to enhance marbling?","km":"តើវីតាមីនមួយណាដែលគេកម្រិតក្នុងការផ្តល់ចំណីគោ Wagyu ដើម្បីបង្កើនជាតិខ្លាញ់សរសៃ (Shimofuri)?","options":[["ビタミンA","Vitamin A","វីតាមីន A (Vitamin A)"],["ビタミンC","Vitamin C","វីតាមីន C"],["ビタミンD","Vitamin D","វីតាមីន D"],["ビタミンK","Vitamin K","វីតាមីន K"]],"ans":0,"exp":"<ruby>和牛<rt>わぎゅう</rt></ruby>の<ruby>脂肪交雑<rt>しぼうこうざつ</rt></ruby>（<ruby>霜降<rt>しもふ</rt></ruby>り）を<ruby>高<rt>たか</rt></ruby>めるために、ビタミンAの<ruby>給与量<rt>きゅうよりょう</rt></ruby>のコントロールが<ruby>行<rt>おこな</rt></ruby>われます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.61）","enExp":"Restricting dietary Vitamin A during mid-fattening promotes intramuscular marbling in Wagyu cattle.","kmExp":"គេគ្រប់គ្រងនិងកាត់បន្ថយវីតាមីន A ក្នុងដំណាក់កាលបំប៉នសាច់ ដើម្បីជួយឱ្យខ្លាញ់សរសៃជ្រាបចូលសាច់បានល្អ។ (សៀវភៅ ទំព័រ ៦១)"},{"id":"Q0125","q":"<ruby>牛<rt>うし</rt></ruby>のルーメン<ruby>内<rt>ない</rt></ruby>にガスがたまり、<ruby>左腹部<rt>ひだりふくぶ</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きく<ruby>膨<rt>ふく</rt></ruby>れる<ruby>病気<rt>びょうき</rt></ruby>はどれか。","en":"What condition is characterized by excessive gas accumulation in the rumen swelling the left flank?","km":"តើជំងឺអ្វីដែលបណ្តាលមកពីការកកើតហ្គាសក្នុងក្រពះរូមេន ធ្វើឱ្យប៉ោងពោះផ្នែកខាងឆ្វេងយ៉ាងខ្លាំង?","options":[["<ruby>鼓腸症<rt>こちょうしょう</rt></ruby>","Bloat (Tympanites)","ជំងឺហើមពោះទល់ខ្យល់ (កូឆូសូ)"],["<ruby>乳房炎<rt>にゅうぼうえん</rt></ruby>","Mastitis","ជំងឺរលាកដោះ"],["<ruby>尿石症<rt>にょうせきしょう</rt></ruby>","Urinary calculi","ជំងឺគ្រួសផ្លូវនោម"],["<ruby>白血病<rt>はっけつびょう</rt></ruby>","Leukemia","ជំងឺមហារីកឈាម"]],"ans":0,"exp":"<ruby>第1胃<rt>だいいちい</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>したガスが<ruby>排泄<rt>はいせつ</rt></ruby>できず<ruby>腹部<rt>ふくぶ</rt></ruby>が<ruby>膨<rt>ふく</rt></ruby>れる<ruby>病気<rt>びょうき</rt></ruby>を「<ruby>鼓腸症<rt>こちょうしょう</rt></ruby>」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.60）","enExp":"Bloat (tympanites) occurs when fermentation gases fail to eructate, distending the left abdominal flank.","kmExp":"ជំងឺហើមពោះទល់ខ្យល់ (កូឆូសូ) កើតឡើងនៅពេលហ្គាសក្នុងក្រពះរូមេនមិនអាចភើចេញក្រៅបាន។ (សៀវភៅ ទំព័រ ៦០)"},{"id":"Q0126","q":"<ruby>牛<rt>うし</rt></ruby>の<ruby>健康管理<rt>けんこうかんり</rt></ruby>のために、<ruby>伸<rt>の</rt></ruby>びすぎたひづめを<ruby>削<rt>けず</rt></ruby>る<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What is the regular maintenance practice of trimming overgrown cattle hooves called?","km":"តើសកម្មភាពកាត់សម្អាតក្រចកជើងគោដែលដុះវែងខុសទ្រង់ទ្រាយហៅថាអ្វី?","options":[["<ruby>削蹄<rt>さくてい</rt></ruby>","Hoof trimming (削蹄)","ការកាត់ក្រចក (សាក់ថេ)"],["<ruby>除角<rt>じょかく</rt></ruby>","Dehorning","ការកាត់ / ដុតស្នែងចេញ"],["<ruby>断尾<rt>だんび</rt></ruby>","Tail docking","ការកាត់កន្ទុយ"],["<ruby>断嘴<rt>だんし</rt></ruby>","Debeaking","ការកាត់ចំពុះ"]],"ans":0,"exp":"<ruby>蹄<rt>ひづめ</rt></ruby>が<ruby>変形<rt>へんけい</rt></ruby>すると<ruby>歩行困難<rt>ほこうこんなん</rt></ruby>や<ruby>蹄病<rt>ていびょう</rt></ruby>になるため、<ruby>定期的<rt>ていきてき</rt></ruby>な「<ruby>削蹄<rt>さくてい</rt></ruby>」が<ruby>必要<rt>ひつよう</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.60）","enExp":"Periodic hoof trimming (Sakutei) maintains proper weight distribution and prevents foot rot and lameness.","kmExp":"ការកាត់ក្រចក (សាក់ថេ) ជួយឱ្យគោមានលំនឹងជើងល្អ មិនឈឺជើង និងការពារជំងឺរលាកក្រចក។ (សៀវភៅ ទំព័រ ៦០)"},{"id":"Q0127","q":"<ruby>黒豚<rt>くろぶた</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ばれ、<ruby>肢<rt>あし</rt></ruby>の<ruby>先<rt>さき</rt></ruby>、<ruby>顔<rt>かお</rt></ruby>の<ruby>先<rt>さき</rt></ruby>、<ruby>尾<rt>お</rt></ruby>の<ruby>先<rt>さき</rt></ruby>が<ruby>白<rt>しろ</rt></ruby>い「<ruby>六白<rt>ろっぱく</rt></ruby>」の<ruby>豚<rt>ぶた</rt></ruby>の<ruby>品種<rt>ひんしゅ</rt></ruby>はどれか。","en":"Which pig breed is characterized by a black coat with white markings on the four feet, face, and tail tip (Roppaku)?","km":"តើពូជជ្រូកខ្មៅណាដែលមានចំណុចស ៦ កន្លែង (ចុងជើងទាំង៤ ចុងច្រមុះ និងចុងកន្ទុយ) ហៅថា រ៉ុបប៉ាគូ?","options":[["ランドレース","Landrace","ឡង់ដ្រេស"],["バークシャー","Berkshire (バークシャー)","ប៊ឺកស៊ែរ (Berkshire)"],["デュロック","Duroc","ឌូរ៉ុក"],["大ヨークシャー","Large White","យ៉កស៊ែរធំ"]],"ans":1,"exp":"バークシャー<ruby>種<rt>しゅ</rt></ruby>は「<ruby>黒豚<rt>くろぶた</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ばれ、4つの<ruby>足先<rt>あしさき</rt></ruby>・<ruby>鼻先<rt>はなさき</rt></ruby>・<ruby>尾先<rt>おさき</rt></ruby>の6か<ruby>所<rt>しょ</rt></ruby>が<ruby>白<rt>しろ</rt></ruby>い（<ruby>六白<rt>ろっぱく</rt></ruby>）のが<ruby>特徴<rt>とくちょう</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.12）","enExp":"Berkshire pigs feature the \"six white points\" (Roppaku) on their feet, snout, and tail switch.","kmExp":"ពូជជ្រូកប៊ឺកស៊ែរ (Berkshire) ខ្លួនខ្មៅតែមានចុងជើង ច្រមុះ និងកន្ទុយពណ៌ស ដែលគេហៅថា «រ៉ុបប៉ាគូ»។ (សៀវភៅ ទំព័រ ១២)"},{"id":"Q0128","q":"<ruby>豚<rt>ぶた</rt></ruby>の<ruby>身体部位<rt>しんたいぶい</rt></ruby>で、<ruby>背<rt>せ</rt></ruby>と<ruby>尻<rt>しり</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にある<ruby>部位<rt>ぶい</rt></ruby>はどれか。","en":"Which anatomical section of a pig body is located between the back and the rump?","km":"នៅលើដងខ្លួនជ្រូក តើផ្នែកណាដែលស្ថិតនៅចន្លោះខ្នង (背) និងត្រគាក/គូទ (尻)?","options":[["<ruby>腰<rt>こし</rt></ruby>","Loin (腰)","ចង្កេះ (Koshi)"],["<ruby>肩<rt>かた</rt></ruby>","Shoulder","ស្មា"],["<ruby>胸<rt>むね</rt></ruby>","Chest","ទ្រូង"],["<ruby>鼻<rt>はな</rt></ruby>","Snout","ច្រមុះ"]],"ans":0,"exp":"<ruby>豚<rt>ぶた</rt></ruby>の<ruby>背中<rt>せなか</rt></ruby>から<ruby>後方<rt>こうほう</rt></ruby>にかけては、「<ruby>頚<rt>けい</rt></ruby> → <ruby>肩<rt>かた</rt></ruby> → <ruby>背<rt>せ</rt></ruby> → <ruby>腰<rt>こし</rt></ruby> → <ruby>尻<rt>しり</rt></ruby>」の<ruby>順<rt>じゅん</rt></ruby>にならんでいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.14）","enExp":"In swine anatomy, the loin (Koshi) is positioned between the back (Se) and the rump (Shiri).","kmExp":"តាមកាយវិភាគវិទ្យារបស់ជ្រូក ផ្នែកចង្កេះ (ខូស៊ី) ស្ថិតនៅចន្លោះខ្នង និងត្រគាក។ (សៀវភៅ ទំព័រ ១៤)"},{"id":"Q0129","q":"<ruby>生まれたばかりの子豚<rt>うまれたばかりのこぶた</rt></ruby>に<ruby>不足<rt>ふそく</rt></ruby>しやすく、<ruby>注射<rt>ちゅうしゃ</rt></ruby>などで<ruby>補給<rt>ほきゅう</rt></ruby>する<ruby>成分<rt>せいぶん</rt></ruby>はどれか。","en":"Which essential element is naturally deficient in newborn piglets and typically supplemented via injection?","km":"តើសារធាតុសំខាន់អ្វីដែលកូនជ្រូកទើបកើតខ្វះខាតខ្លាំងបំផុត ហើយត្រូវចាក់ថ្នាំបំពេញបន្ថែម?","options":[["カルシウム","Calcium","កាល់ស្យូម"],["<ruby>鉄分<rt>てつぶん</rt></ruby>（鉄剤）","Iron (鉄分)","ជាតិដែក (Iron)"],["ビタミンC","Vitamin C","វីតាមីន C"],["ナトリウム","Sodium","សូដ្យូម"]],"ans":1,"exp":"<ruby>子豚<rt>こぶた</rt></ruby>は<ruby>母乳<rt>ぼにゅう</rt></ruby>だけでは<ruby>鉄分<rt>てつぶん</rt></ruby>が<ruby>不足<rt>ふそく</rt></ruby>して<ruby>貧血<rt>ひんけつ</rt></ruby>になりやすいため、<ruby>生後早期<rt>せいごそうき</rt></ruby>に<ruby>鉄剤<rt>てつざい</rt></ruby>を<ruby>投与<rt>とうよ</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.67）","enExp":"Sow milk is deficient in iron; piglets need an iron injection early to prevent nutritional anemia.","kmExp":"ទឹកដោះមេជ្រូកមានជាតិដែកតិចណាស់ ដូច្នេះកូនជ្រូកងាយស្លេកស្លាំង ទើបគេត្រូវចាក់ថ្នាំជាតិដែកឱ្យវា។ (សៀវភៅ ទំព័រ ៦៧)"},{"id":"Q0130","q":"<ruby>肥育豚<rt>ひいくとん</rt></ruby>が<ruby>体重<rt>たいじゅう</rt></ruby>100kgのとき、1<ruby>頭当<rt>とうあ</rt></ruby>たり<ruby>最低限必要<rt>さいていげんひつよう</rt></ruby>な<ruby>床面積<rt>ゆかめんせき</rt></ruby>はどれか。","en":"What is the minimum floor space required per pig for a 100 kg fattening hog?","km":"សម្រាប់ជ្រូកសាច់ទម្ងន់ ១០០ គីឡូក្រាម តើទំហំផ្ទៃក្រឡាកម្រាលអប្បបរមាដែលត្រូវការក្នុង ១ ក្បាលគឺប៉ុន្មាន?","options":[["0.2 ㎡","0.2 m²","០.២ ម៉ែត្រការ៉េ"],["0.5 ㎡","0.5 m²","០.៥ ម៉ែត្រការ៉េ"],["1.0 ㎡","1.0 m²","១.០ ម៉ែត្រការ៉េ"],["3.0 ㎡","3.0 m²","៣.០ ម៉ែត្រការ៉េ"]],"ans":2,"exp":"<ruby>飼育密度<rt>しいくみつど</rt></ruby>のストレスを<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>体重<rt>たいじゅう</rt></ruby>50kgで0.7㎡、100kgでは1.0㎡の<ruby>床面積<rt>ゆかめんせき</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.68）","enExp":"To minimize social aggression, at least 1.0 m² of pen floor space per 100 kg pig is necessary.","kmExp":"ដើម្បីការពារកុំឱ្យចង្អៀតខាំគ្នា ជ្រូកទម្ងន់ ១០០ គីឡូក្រាម ត្រូវការផ្ទៃក្រឡាយ៉ាងតិច ១.០ ម៉ែត្រការ៉េ/ក្បាល។ (សៀវភៅ ទំព័រ ៦៨)"},{"id":"Q0131","q":"<ruby>豚<rt>ぶた</rt></ruby>が<ruby>排便<rt>はいべん</rt></ruby>・<ruby>排尿<rt>はいにょう</rt></ruby>する<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>特徴<rt>とくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which area within a pen is typically chosen by pigs for defecation and urination?","km":"តើទីតាំងបែបណាដែលសត្វជ្រូកតែងតែជ្រើសរើសដើម្បីបន្ទោរបង់លាមកនិងទឹកនោម?","options":[["えさを<ruby>食<rt>た</rt></ruby>べる<ruby>飼槽<rt>しそう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>","Inside the feeder","ក្នុងស្នូកចំណី"],["<ruby>寝<rt>ね</rt></ruby>るベッドの<ruby>中央<rt>ちゅうおう</rt></ruby>","Center of sleeping bed","កណ្តាលកន្លែងដេក"],["<ruby>低<rt>ひく</rt></ruby>く、<ruby>湿<rt>しめ</rt></ruby>ったところや<ruby>柵<rt>さく</rt></ruby>のあたり","Low, damp areas and along pen partitions","កន្លែងទាប សើម ឬក្បែររបងព្រំប្រទល់"],["<ruby>部屋<rt>へや</rt></ruby>の<ruby>一番高<rt>いちばんたか</rt></ruby>い<ruby>乾燥<rt>かんそう</rt></ruby>した<ruby>場所<rt>ばしょ</rt></ruby>","Highest, driest spot","កន្លែងខ្ពស់និងស្ងួតជាងគេ"]],"ans":2,"exp":"<ruby>豚<rt>ぶた</rt></ruby>は<ruby>清潔好<rt>せいけつず</rt></ruby>きで、<ruby>寝床<rt>ねどこ</rt></ruby>と<ruby>区別<rt>くべつ</rt></ruby>し、<ruby>低<rt>ひく</rt></ruby>く<ruby>湿<rt>しめ</rt></ruby>った<ruby>場所<rt>ばしょ</rt></ruby>や<ruby>隣<rt>となり</rt></ruby>との<ruby>柵<rt>さく</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くに<ruby>排泄<rt>はいせつ</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.69）","enExp":"Pigs are clean animals that separate dunging zones (usually lower, wetter boundary areas) from resting spots.","kmExp":"ជ្រូកជាសត្វចេះស្រឡាញ់អនាម័យកន្លែងដេក ដោយវាជ្រើសរើសកន្លែងទាប សើម ឬក្បែររបងដើម្បីបន្ទោរបង់។ (សៀវភៅ ទំព័រ ៦៩)"},{"id":"Q0132","q":"<ruby>豚<rt>ぶた</rt></ruby>の<ruby>体高<rt>たいこう</rt></ruby>は、<ruby>地面<rt>じめん</rt></ruby>からどこの<ruby>部位<rt>ぶい</rt></ruby>までの<ruby>高<rt>たか</rt></ruby>さを<ruby>測<rt>はか</rt></ruby>りますか。","en":"Swine withers height (body height) is measured from the ground to which anatomical point?","km":"តើការវាស់កម្ពស់ដងខ្លួនជ្រូក (体高) ត្រូវវាស់ពីដីទៅដល់ត្រង់ណា?","options":[["<ruby>頭<rt>あたま</rt></ruby>のてっぺん","Top of head","កំពូលក្បាល"],["<ruby>肩<rt>かた</rt></ruby>の<ruby>最高部<rt>さいこうぶ</rt></ruby>（き甲）","Highest point of shoulder (withers)","ចំណុចខ្ពស់បំផុតនៃស្មា"],["<ruby>耳<rt>みみ</rt></ruby>の<ruby>先<rt>さき</rt></ruby>","Ear tip","ចុងត្រចៀក"],["<ruby>尻<rt>しり</rt></ruby>の<ruby>後端<rt>こうたん</rt></ruby>","Rear end of rump","គូទខាងក្រោយ"]],"ans":1,"exp":"<ruby>豚<rt>ぶた</rt></ruby>の<ruby>体高<rt>たいこう</rt></ruby>は、<ruby>前肢<rt>ぜんし</rt></ruby>の<ruby>蹄<rt>ひづめ</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>から<ruby>肩<rt>かた</rt></ruby>（き<ruby>甲<rt>こう</rt></ruby>）の<ruby>最高点<rt>さいこうてん</rt></ruby>までの<ruby>垂直高<rt>すいちょくこう</rt></ruby>を<ruby>測<rt>はか</rt></ruby>ります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.71）","enExp":"Body height in pigs is measured vertically from the ground surface to the highest point of the withers.","kmExp":"កម្ពស់ជ្រូក ត្រូវវាស់ជាបន្ទាត់បញ្ឈរពីបាតជើងមុខ ឡើងទៅដល់ចំណុចខ្ពស់បំផុតនៃស្មារបស់វា។ (សៀវភៅ ទំព័រ ៧១)"},{"id":"Q0133","q":"「特定病原菌不在」の<ruby>衛生管理基準<rt>えいせいかんりきじゅん</rt></ruby>をクリアした<ruby>豚<rt>ぶた</rt></ruby>を<ruby>何<rt>なん</rt></ruby>と<ruby>言<rt>い</rt></ruby>いますか。","en":"What are pigs certified free from specific designated pathogens called?","km":"តើជ្រូកដែលចិញ្ចឹមតាមស្តង់ដារអនាម័យតឹងរ៉ឹង ដោយគ្មានភ្នាក់ងារបង្កជំងឺជាក់លាក់ហៅថាអ្វី?","options":[["SPF<ruby>豚<rt>とん</rt></ruby>","SPF pig (Specific Pathogen Free)","ជ្រូក SPF (SPF Ton)"],["F1<ruby>豚<rt>とん</rt></ruby>","F1 pig","ជ្រូក F1"],["エコ<ruby>豚<rt>とん</rt></ruby>","Eco pig","ជ្រូកអេកូ"],["バークシャー","Berkshire","ប៊ឺកស៊ែរ"]],"ans":0,"exp":"マイコプラズマ<ruby>性肺炎<rt>せいはいえん</rt></ruby>や<ruby>豚赤痢<rt>ぶたせきり</rt></ruby>などの<ruby>特定病原体<rt>とくていびょうげんたい</rt></ruby>を<ruby>持<rt>も</rt></ruby>たない<ruby>豚<rt>ぶた</rt></ruby>を「SPF<ruby>豚<rt>とん</rt></ruby>」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.71）","enExp":"Specific Pathogen Free (SPF) pigs are rigorously bred and managed free of targeted chronic diseases.","kmExp":"ជ្រូកដែលគ្មានផ្ទុកភ្នាក់ងារបង្កជំងឺជាក់លាក់ដូចជារលាកសួត ឬរាកមួល ហៅថា «ជ្រូក SPF»។ (សៀវភៅ ទំព័រ ៧១)"},{"id":"Q0134","q":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>群<rt>むれ</rt></ruby>のなかで、つつき<ruby>合<rt>あ</rt></ruby>いによって<ruby>決<rt>き</rt></ruby>まる<ruby>社会的一位順位<rt>しゃかいてきじゅんい</rt></ruby>を<ruby>何<rt>なん</rt></ruby>というか。","en":"What is the natural behavioral social hierarchy formed in a flock of chickens through pecking called?","km":"តើឋានានុក្រមសង្គមក្នុងហ្វូងមាន់ ដែលបង្កើតឡើងតាមរយៈការចឹកដណ្តើមអំណាចគ្នាហៅថាអ្វី?","options":[["ペックオーダー（つつき順位）","Peck order","ផេកអ័រឌ័រ (Peck Order)"],["カンニバリズム","Cannibalism","ការស៊ីសាច់គ្នា"],["クラッチ","Clutch","ខ្លាតឆ៍ (វដ្តពង)"],["デビーク","Debeaking","ការកាត់ចំពុះ"]],"ans":0,"exp":"<ruby>鶏<rt>にわとり</rt></ruby>はつつき<ruby>行動<rt>こうどう</rt></ruby>によって<ruby>個体間<rt>こたいかん</rt></ruby>の<ruby>順位<rt>じゅんい</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>群<rt>むれ</rt></ruby>の<ruby>秩序<rt>ちつじょ</rt></ruby>を<ruby>保<rt>たも</rt></ruby>ちます。これを「ペックオーダー」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.73）","enExp":"The social dominance hierarchy established among domestic fowl is universally called the peck order.","kmExp":"ការចឹកដណ្តើមឋានៈគ្នាក្នុងហ្វូងមាន់ដើម្បីរក្សាសណ្តាប់ធ្នាប់សង្គមរបស់វា ហៅថា «ផេកអ័រឌ័រ» (Peck Order)។ (សៀវភៅ ទំព័រ ៧៣)"},{"id":"Q0135","q":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>消化管<rt>しょうかかん</rt></ruby>のなかで、<ruby>盲腸<rt>もうちょう</rt></ruby>は<ruby>何本<rt>なんほん</rt></ruby>ありますか。","en":"How many ceca (blind pouches) does a chicken gastrointestinal tract have?","km":"នៅក្នុងប្រព័ន្ធរំលាយអាហាររបស់សត្វមាន់ តើខ្នែងពោះវៀន (Cecum) មានចំនួនប៉ុន្មាន?","options":[["1<ruby>本<rt>ほん</rt></ruby>","1","១"],["2<ruby>本<rt>ほん</rt></ruby>（一対）","2 (one pair)","២ (មួយគូ)"],["3<ruby>本<rt>ほん</rt></ruby>","3","៣"],["4<ruby>本<rt>ほん</rt></ruby>","4","៤"]],"ans":1,"exp":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>盲腸<rt>もうちょう</rt></ruby>は<ruby>一対<rt>いっつい</rt></ruby>（2<ruby>本<rt>ほん</rt></ruby>）あり、<ruby>内容物<rt>ないようぶつ</rt></ruby>を<ruby>長時間<rt>ちょうじかん</rt></ruby>とどめて<ruby>発酵<rt>はっこう</rt></ruby>させます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.77）","enExp":"Avian anatomy features paired ceca (two blind pouches) branching at the junction of the ileum and colon.","kmExp":"ខ្នែងពោះវៀនរបស់មាន់មានមួយគូ (២ ដើម) ដែលផ្ទុកចំណីដើម្បីបំបាក់និងស្រូបយកជីវជាតិ។ (សៀវភៅ ទំព័រ ៧៧)"},{"id":"Q0136","q":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>排泄<rt>はいせつ</rt></ruby>について、<ruby>糞<rt>ふん</rt></ruby>と<ruby>尿<rt>にょう</rt></ruby>はどのように<ruby>出<rt>で</rt></ruby>ますか。","en":"How are feces and urine excreted from a chicken body?","km":"តើការបន្ទោរបង់លាមក និងទឹកនោមរបស់សត្វមាន់ប្រព្រឹត្តទៅតាមរបៀបណា?","options":[["<ruby>別々<rt>べつべつ</rt></ruby>の<ruby>穴<rt>あな</rt></ruby>から<ruby>出<rt>で</rt></ruby>る","Through separate orifices","ចេញតាមរន្ធដាច់ដោយឡែកពីគ្នា"],["<ruby>総排泄腔<rt>そうはいせつこう</rt></ruby>から<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>出<rt>で</rt></ruby>る","Together via the cloaca (vent)","ចេញមកជាមួយគ្នាព្រមគ្នាតាមរន្ធរួម (Cloaca)"],["<ruby>汗<rt>あせ</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>皮膚<rt>ひふ</rt></ruby>から<ruby>蒸発<rt>じょうはつ</rt></ruby>する","Evaporates via skin sweat","បញ្ចេញតាមញើសលើស្បែក"],["<ruby>尿<rt>にょう</rt></ruby>はまったく<ruby>排泄<rt>はいせつ</rt></ruby>されない","Urine is never excreted","មាន់មិនបញ្ចេញទឹកនោមទាល់តែសោះ"]],"ans":1,"exp":"<ruby>鶏<rt>にわとり</rt></ruby>は<ruby>総排泄腔<rt>そうはいせつこう</rt></ruby>を<ruby>持<rt>も</rt></ruby>ち、<ruby>糞<rt>ふん</rt></ruby>の<ruby>表面<rt>ひょうめん</rt></ruby>に<ruby>白色<rt>はくしょく</rt></ruby>の<ruby>尿酸<rt>にょうさん</rt></ruby>（<ruby>尿<rt>にょう</rt></ruby>）をのせて<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>排泄<rt>はいせつ</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.77）","enExp":"Avian species discharge feces and pasty white uric acid urine together through the cloaca.","kmExp":"មាន់មានរន្ធគូទរួម (Cloaca) ដោយបញ្ចេញលាមក និងទឹកនោម (ជាតិអាស៊ីតអ៊ុយរិកពណ៌ស) មកជាមួយគ្នា។ (សៀវភៅ ទំព័រ ៧៧)"},{"id":"Q0137","q":"<ruby>鶏卵<rt>けいらん</rt></ruby>の<ruby>卵殻<rt>らんかく</rt></ruby>（カラ）は、<ruby>卵管<rt>らんかん</rt></ruby>のどの<ruby>部分<rt>ぶぶん</rt></ruby>で<ruby>形成<rt>けいせい</rt></ruby>されますか。","en":"In which part of the avian oviduct is the hard outer eggshell synthesized?","km":"នៅក្នុងបំពង់អូវែរបស់មេមាន់ តើផ្នែកណាដែលផលិតសំបកពងរឹង (Eggshell)?","options":[["<ruby>漏斗部<rt>ろうとぶ</rt></ruby>","Infundibulum","ចីវលោ (Infundibulum)"],["<ruby>膨大部<rt>ぼうだいぶ</rt></ruby>","Magnum","ផ្នែករីកធំ (Magnum ផលិតពងស)"],["<ruby>峡部<rt>きょうぶ</rt></ruby>","Isthmus","ផ្នែកចង្អៀត (Isthmus ផលិតភ្នាសសំបក)"],["<ruby>子宮部<rt>しきゅうぶ</rt></ruby>","Uterus (shell gland)","ស្បូន ឬក្រពេញសំបកពង (Uterus)"]],"ans":3,"exp":"<ruby>卵白<rt>らんぱく</rt></ruby>は<ruby>膨大部<rt>ぼうだいぶ</rt></ruby>、<ruby>卵殻膜<rt>らんかくまく</rt></ruby>は<ruby>峡部<rt>きょうぶ</rt></ruby>、<ruby>硬<rt>かた</rt></ruby>い<ruby>卵殻<rt>らんかく</rt></ruby>は<ruby>子宮部<rt>しきゅうぶ</rt></ruby>で<ruby>形成<rt>けいせい</rt></ruby>されます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.86）","enExp":"The calcified eggshell is formed in the uterus (shell gland), where the egg resides for ~20 hours.","kmExp":"ពងសផលិតនៅ Magnum, ភ្នាសសំបកផលិតនៅ Isthmus, រីឯសំបកពងរឹងគឺផលិតនៅស្បូន (Uterus)។ (សៀវភៅ ទំព័រ ៨៦)"},{"id":"Q0138","q":"<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>排卵<rt>はいらん</rt></ruby>から<ruby>放卵<rt>ほうらん</rt></ruby>（<ruby>産卵<rt>さんらん</rt></ruby>）までにかかる<ruby>時間<rt>じかん</rt></ruby>はどれくらいですか。","en":"Approximately how long does it take from ovulation to oviposition in a layer hen?","km":"ចាប់តាំងពីការធ្លាក់អូវុល រហូតដល់ពងធ្លាក់ចេញមកក្រៅ តើត្រូវចំណាយពេលប៉ុន្មានម៉ោង?","options":[["<ruby>約1時間<rt>やくいちじかん</rt></ruby>","About 1 hour","ប្រហែល ១ ម៉ោង"],["<ruby>約6時間<rt>やくろくじかん</rt></ruby>","About 6 hours","ប្រហែល ៦ ម៉ោង"],["<ruby>約25～26時間<rt>やくにじゅうご から にじゅうろくじかん</rt></ruby>","About 25 - 26 hours","ប្រហែល ២៥ ទៅ ២៦ ម៉ោង"],["<ruby>約48時間<rt>やくよんじゅうはちじかん</rt></ruby>","About 48 hours","ប្រហែល ៤៨ ម៉ោង"]],"ans":2,"exp":"<ruby>排卵<rt>はいらん</rt></ruby>から<ruby>次<rt>つぎ</rt></ruby>の<ruby>排卵<rt>はいらん</rt></ruby>（<ruby>卵<rt>たまご</rt></ruby>の<ruby>形成<rt>けいせい</rt></ruby>）までは<ruby>約<rt>やく</rt></ruby>25～26<ruby>時間<rt>じかん</rt></ruby>かかります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.86）","enExp":"The formation and progression of a complete egg through the oviduct requires 25-26 hours.","kmExp":"ដំណើរការនៃការកកើតពងមាន់មួយ រហូតដល់ពងចេញមកក្រៅ ត្រូវចំណាយពេលប្រហែល ២៥ ទៅ ២៦ ម៉ោង។ (សៀវភៅ ទំព័រ ៨៦)"},{"id":"Q0139","q":"<ruby>健康<rt>けんこう</rt></ruby>な<ruby>成鶏<rt>せいけい</rt></ruby>（<ruby>大人の鶏<rt>おとなのにわとり</rt></ruby>）の<ruby>平熱<rt>へいねつ</rt></ruby>（<ruby>体温<rt>たいおん</rt></ruby>）は<ruby>約何度<rt>やくなんど</rt></ruby>ですか。","en":"What is the normal body temperature of a healthy adult chicken?","km":"តើសីតុណ្ហភាពរាងកាយធម្មតារបស់មាន់ពេញវ័យដែលមានសុខភាពល្អគឺប្រហែលប៉ុន្មានអង្សាសេ?","options":[["<ruby>約37℃<rt>やくさんじゅうななど</rt></ruby>","About 37 °C","ប្រហែល ៣៧ ℃"],["<ruby>約38.5℃<rt>やくさんじゅうはちてんごど</rt></ruby>","About 38.5 °C","ប្រហែល ៣៨.៥ ℃"],["<ruby>約41℃<rt>やくよんじゅういちど</rt></ruby>","About 41 °C","ប្រហែល ៤១ ℃"],["<ruby>約45℃<rt>やくよんじゅうごど</rt></ruby>","About 45 °C","ប្រហែល ៤៥ ℃"]],"ans":2,"exp":"<ruby>鶏<rt>にわとり</rt></ruby>は<ruby>代謝<rt>たいしゃ</rt></ruby>が<ruby>高<rt>たか</rt></ruby>いため<ruby>体温<rt>たいおん</rt></ruby>が<ruby>高<rt>たか</rt></ruby>く、<ruby>健康<rt>けんこう</rt></ruby>な<ruby>成鶏<rt>せいけい</rt></ruby>の<ruby>平熱<rt>へいねつ</rt></ruby>は<ruby>約<rt>やく</rt></ruby>41℃です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.87）","enExp":"Due to a rapid metabolic rate, the core body temperature of adult poultry is around 41°C.","kmExp":"មាន់មានដំណើរមេតាបូលីសលឿន ធ្វើឱ្យកម្តៅរាងកាយធម្មតារបស់វាឡើងខ្ពស់ដល់ប្រហែល ៤១ ℃។ (សៀវភៅ ទំព័រ ៨៧)"},{"id":"Q0140","q":"<ruby>採卵鶏<rt>さいらんけい</rt></ruby>に<ruby>絶食<rt>ぜっしょく</rt></ruby>などをさせて<ruby>羽<rt>はね</rt></ruby>を<ruby>生<rt>は</rt></ruby>え<ruby>替<rt>か</rt></ruby>わらせ、<ruby>産卵期間<rt>さんらんきかん</rt></ruby>を<ruby>延長<rt>えんちょう</rt></ruby>する<ruby>技術<rt>ぎじゅつ</rt></ruby>はどれか。","en":"What management practice induces molting to rejuvenate eggshell quality and extend laying life?","km":"តើបច្ចេកទេសបង្ខំឱ្យមាន់ជម្រុះរោមដើម្បីឱ្យវាពងឡើងវិញនិងពន្យារអាយុកាលពងហៅថាអ្វី?","options":[["<ruby>強制換羽<rt>きょうせいかんう</rt></ruby>（誘導換羽）","Induced/Forced molting","ការបង្ខំឱ្យជម្រុះរោម (ខ្យូសេកាន់អ៊ុ)"],["<ruby>断嘴<rt>だんし</rt></ruby>","Debeaking","ការកាត់ចំពុះ"],["<ruby>検卵<rt>けんらん</rt></ruby>","Candling","ការឆ្លុះពង"],["<ruby>淘汰<rt>とうた</rt></ruby>","Culling","ការជម្រុះចោល"]],"ans":0,"exp":"<ruby>産卵率<rt>さんらんりつ</rt></ruby>や<ruby>卵殻質<rt>らんかくしつ</rt></ruby>を<ruby>回復<rt>かいふく</rt></ruby>させるため、<ruby>人工的<rt>じんこうてき</rt></ruby>に<ruby>換羽<rt>かんう</rt></ruby>を起こさせることを「<ruby>強制換羽<rt>きょうせいかんう</rt></ruby>」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.88）","enExp":"Forced or induced molting (Kyosei-kan-u) rests the reproductive tract to restore laying rate and shell strength.","kmExp":"ការបង្ខំឱ្យជម្រុះរោម (ខ្យូសេកាន់អ៊ុ) ជួយស្តារគុណភាពសំបកពង និងពន្យាររយៈពេលពងរបស់មេមាន់។ (សៀវភៅ ទំព័រ ៨៨)"},{"id":"Q0141","q":"<ruby>鶏卵<rt>けいらん</rt></ruby>の<ruby>取引規格<rt>とりひききかく</rt></ruby>で、Mサイズの<ruby>重<rt>おも</rt></ruby>さの<ruby>基準<rt>きじゅん</rt></ruby>はどれか。","en":"What is the weight standard for Size-M chicken eggs according to Japanese commercial criteria?","km":"យោងតាមស្តង់ដារជួញដូរស៊ុតនៅជប៉ុន តើស៊ុតទំហំ M ត្រូវមានទម្ងន់ប៉ុន្មានក្រាម?","options":[["46g<ruby>以上<rt>いじょう</rt></ruby>52g<ruby>未満<rt>みまん</rt></ruby>","46g to under 52g","៤៦ ក្រាម ដល់ក្រោម ៥២ ក្រាម (S)"],["52g<ruby>以上<rt>いじょう</rt></ruby>58g<ruby>未満<rt>みまん</rt></ruby>","52g to under 58g","៥២ ក្រាម ដល់ក្រោម ៥៨ ក្រាម (MS)"],["58g<ruby>以上<rt>いじょう</rt></ruby>64g<ruby>未満<rt>みまん</rt></ruby>","58g to under 64g","៥៨ ក្រាម ដល់ក្រោម ៦៤ ក្រាម (M)"],["64g<ruby>以上<rt>いじょう</rt></ruby>70g<ruby>未満<rt>みまん</rt></ruby>","64g to under 70g","៦៤ ក្រាម ដល់ក្រោម ៧០ ក្រាម (L)"]],"ans":2,"exp":"<ruby>鶏卵<rt>けいらん</rt></ruby>の<ruby>取引規格<rt>とりひききかく</rt></ruby>では、Mサイズは58g<ruby>以上<rt>いじょう</rt></ruby>64g<ruby>未満<rt>みまん</rt></ruby>と<ruby>定<rt>さだ</rt></ruby>められています。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.89）","enExp":"Commercial egg sorting classifies Size M as weighing between 58 grams and under 64 grams.","kmExp":"ស្តង់ដារលក់ស៊ុតនៅប្រទេសជប៉ុន ទំហំ M គឺកំណត់ពី ៥៨ ក្រាម ដល់ក្រោម ៦៤ ក្រាម។ (សៀវភៅ ទំព័រ ៨៩)"},{"id":"Q0142","q":"<ruby>卵白<rt>らんぱく</rt></ruby>の<ruby>盛<rt>も</rt></ruby>り<ruby>上<rt>あ</rt></ruby>がり<ruby>高<rt>たか</rt></ruby>さと<ruby>卵重<rt>らんじゅう</rt></ruby>から<ruby>計算<rt>けいさん</rt></ruby>される、<ruby>卵<rt>たまご</rt></ruby>の<ruby>鮮度<rt>せんど</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>はどれか。","en":"What international index measures egg freshness based on thick albumen height and egg weight?","km":"តើសន្ទស្សន៍ដែលវាស់កម្រិតភាពស្រស់នៃស៊ុត ដោយផ្អែកលើកម្ពស់ពងសខាប់ និងទម្ងន់ស៊ុតហៅថាអ្វី?","options":[["ハウユニット（HU）","Haugh Unit (HU)","ហាវយូនីត (Haugh Unit - HU)"],["DG","DG","DG"],["BCS","BCS","BCS"],["TDN","TDN","TDN"]],"ans":0,"exp":"<ruby>濃厚卵白<rt>のうこうらんぱく</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さと<ruby>卵重<rt>らんじゅう</rt></ruby>から「ハウユニット（HU）」が<ruby>計算<rt>けいさん</rt></ruby>され、<ruby>鮮度<rt>せんど</rt></ruby>の<ruby>指標<rt>しひょう</rt></ruby>になります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.90）","enExp":"The Haugh Unit (HU) is the standard objective measurement for thick albumen freshness.","kmExp":"កម្រិតភាពស្រស់នៃពងមាន់ត្រូវបានវាស់ជាសន្ទស្សន៍ហៅថា «ហាវយូនីត» (Haugh Unit)។ (សៀវភៅ ទំព័រ ៩០)"},{"id":"Q0143","q":"<ruby>養鶏場<rt>ようけいじょう</rt></ruby>で<ruby>鶏<rt>にわとり</rt></ruby>から<ruby>吸血<rt>きゅうけつ</rt></ruby>し、<ruby>貧血<rt>ひんけつ</rt></ruby>や<ruby>産卵低下<rt>さんらんていか</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>起<rt>お</rt></ruby>こす<ruby>外部寄生虫<rt>がいぶきせいちゅう</rt></ruby>はどれか。","en":"Which notorious avian external parasite sucks blood at night, causing anemia and egg drop?","km":"តើសត្វល្អិតចង្រៃខាងក្រៅណាដែលបឺតឈាមមាន់នៅពេលយប់ ធ្វើឱ្យមាន់ខ្វះឈាម និងថយចុះការពង?","options":[["ワクモ","Poultry red mite (Dermanyssus gallinae)","ចៃក្រហម ឬវ៉ាគូម៉ូ (Wakumo)"],["ミツバチ","Honeybee","ឃ្មុំ"],["豚回虫","Ascaris suum","ដង្កូវព្រូនជ្រូក"],["トンボ","Dragonfly","កណ្ដូប"]],"ans":0,"exp":"ワクモは<ruby>鶏<rt>にわとり</rt></ruby>の<ruby>外部寄生虫<rt>がいぶきせいちゅう</rt></ruby>で、<ruby>夜間<rt>やかん</rt></ruby>に<ruby>吸血<rt>きゅうけつ</rt></ruby>して<ruby>貧血<rt>ひんけつ</rt></ruby>や<ruby>産卵低下<rt>さんらんていか</rt></ruby>、<ruby>汚卵<rt>おらん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になります。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.92）","enExp":"The poultry red mite (Wakumo) is a major blood-feeding nocturnal ectoparasite in poultry barns.","kmExp":"ចៃក្រហម (Wakumo) តែងតែលួចបឺតឈាមមាន់នៅពេលយប់ ធ្វើឱ្យមាន់ស្លេកស្លាំង និងប្រឡាក់ស៊ុត។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"Q0144","q":"<ruby>高病原性鳥インフルエンザ<rt>こうびょうげんせいとりいんふるえんざ</rt></ruby>（<ruby>強毒<rt>きょうどく</rt></ruby>）の<ruby>致死率<rt>ちしりつ</rt></ruby>は、4～5<ruby>日<rt>にち</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にどれくらいになりますか。","en":"What is the mortality rate of highly pathogenic avian influenza (HPAI) within 4 to 5 days?","km":"តើអត្រាស្លាប់នៃជំងឺគ្រុនផ្តាសាយបក្សីកម្រិតធ្ងន់ (HPAI) អាចឡើងដល់ប៉ុន្មានភាគរយក្នុងរយៈពេល ៤ ទៅ ៥ ថ្ងៃ?","options":[["<ruby>約5％<rt>やくごパーセント</rt></ruby>","About 5%","ប្រហែល ៥%"],["<ruby>約20％<rt>やくにじゅうパーセント</rt></ruby>","About 20%","ប្រហែល ២០%"],["<ruby>約50％<rt>やくごじゅうパーセント</rt></ruby>","About 50%","ប្រហែល ៥០%"],["100％","100%","ឡើងដល់ ១០០%"]],"ans":3,"exp":"<ruby>高病原性<rt>こうびょうげんせい</rt></ruby>・<ruby>強毒<rt>きょうどく</rt></ruby>タイプの<ruby>鳥<rt>とり</rt></ruby>インフルエンザウイルスは、<ruby>発生確認後<rt>はっせいかくにんご</rt></ruby>4～5<ruby>日<rt>にち</rt></ruby>で100％の<ruby>致死率<rt>ちしりつ</rt></ruby>を<ruby>示<rt>しめ</rt></ruby>します。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.93）","enExp":"Highly pathogenic avian influenza strains can cause up to 100% mortality in domestic flocks within 4-5 days.","kmExp":"ជំងឺគ្រុនផ្តាសាយបក្សីប្រភេទកាចសាហាវខ្លាំង អាចសម្លាប់សត្វមាន់រហូតដល់ ១០០% ក្នុងរយៈពេលត្រឹមតែ ៤ ទៅ ៥ ថ្ងៃ។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"Q0145","q":"<ruby>馬<rt>うま</rt></ruby>が<ruby>生<rt>う</rt></ruby>まれたその<ruby>年<rt>とし</rt></ruby>の<ruby>呼<rt>よ</rt></ruby>び<ruby>名<rt>な</rt></ruby>はどれか。","en":"What is a foal called during the calendar year in which it was born in Japan?","km":"នៅក្នុងការចិញ្ចឹមសេះ តើសេះដែលទើបនឹងកើតក្នុងឆ្នាំដំបូងគេហៅថាអ្វី?","options":[["<ruby>当歳<rt>とうさい</rt></ruby>","Foal / Weanling of the year (当歳)","ថូសៃ (当歳 - Tōsai)"],["1<ruby>歳<rt>いっさい</rt></ruby>","Yearling (1 year old)","១ ខួប (Issai)"],["2<ruby>歳<rt>にさい</rt></ruby>","2-year-old","២ ខួប (Nisai)"],["<ruby>古馬<rt>こば</rt></ruby>","Older horse","សេះចាស់"]],"ans":0,"exp":"<ruby>馬<rt>うま</rt></ruby>の<ruby>年齢<rt>ねんれい</rt></ruby>は、<ruby>生<rt>う</rt></ruby>まれた<ruby>年<rt>とし</rt></ruby>を「<ruby>当歳<rt>とうさい</rt></ruby>」、<ruby>生後<rt>せいご</rt></ruby>2<ruby>年目以降<rt>ねんめいこう</rt></ruby>を1<ruby>歳<rt>さい</rt></ruby>、2<ruby>歳<rt>さい</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>びます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.28）","enExp":"Under thoroughbred age conventions, a horse in its birth year is termed \"Tōsai\" (foal of current year).","kmExp":"សេះដែលទើបកើតក្នុងឆ្នាំដំបូងគេហៅថា «ថូសៃ» (Tōsai) ហើយឈានចូលឆ្នាំបន្ទាប់ទើបគិតជា ១ ខួប ២ ខួប។ (សៀវភៅ ទំព័រ ២៨)"},{"id":"Q0146","q":"<ruby>馬<rt>うま</rt></ruby>に<ruby>鞍<rt>くら</rt></ruby>やハミをつけたり、<ruby>人<rt>ひと</rt></ruby>が<ruby>背中<rt>せなか</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ることに<ruby>慣<rt>な</rt></ruby>れさせる<ruby>訓練<rt>くんれん</rt></ruby>はどれか。","en":"What is the early training process of getting a young horse accustomed to tack and a rider called?","km":"តើការបង្ហាត់សេះជំទង់ឱ្យចេះស៊ាំនឹងការដាក់កែប បង្ហៀរ និងឱ្យមនុស្សជិះលើខ្នងហៅថាអ្វី?","options":[["<ruby>騎乗馴致<rt>きじょうじゅんち</rt></ruby>","Breaking / Backing habituation","ឃីជូជុនឈី (騎乗馴致)"],["<ruby>調教<rt>ちょうきょう</rt></ruby>","Race training","ការហ្វឹកហាត់ប្រណាំង"],["<ruby>削蹄<rt>さくてい</rt></ruby>","Hoof trimming","ការកាត់ក្រចក"],["<ruby>離乳<rt>りにゅう</rt></ruby>","Weaning","ការផ្តាច់ដោះ"]],"ans":0,"exp":"1<ruby>歳<rt>さい</rt></ruby>の<ruby>秋<rt>あき</rt></ruby>ごろから、<ruby>馬具<rt>ばぐ</rt></ruby>の<ruby>装着<rt>そうちゃく</rt></ruby>や<ruby>人<rt>ひと</rt></ruby>が<ruby>背中<rt>せなか</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ることに<ruby>慣<rt>な</rt></ruby>れさせる「<ruby>騎乗馴致<rt>きじょうじゅんち</rt></ruby>」を<ruby>始<rt>はじ</rt></ruby>めます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.28）","enExp":"Habituating young yearlings to saddling, bridling, and carrying a rider is called Kijō-junchi.","kmExp":"ការបង្ហាត់សេះឱ្យស៊ាំនឹងការដាក់ប្រដាប់ប្រដាជិះ និងទម្លាប់ឱ្យមនុស្សជិះលើខ្នង ហៅថា «ឃីជូជុនឈី»។ (សៀវភៅ ទំព័រ ២៨)"},{"id":"Q0147","q":"ミツバチの<ruby>働<rt>はたら</rt></ruby>きバチの<ruby>性別<rt>せいべつ</rt></ruby>はどちらですか。","en":"What is the biological sex of worker honeybees?","km":"តើឃ្មុំកម្មករ (Worker bees) នៅក្នុងសំបុកឃ្មុំមានភេទអ្វី?","options":[["すべて<ruby>雌<rt>めす</rt></ruby>","All female","ញីទាំងអស់ (Female)"],["すべて<ruby>雄<rt>おす</rt></ruby>","All male","ឈ្មោលទាំងអស់ (Male)"],["<ruby>雄<rt>おす</rt></ruby>と<ruby>雌<rt>めす</rt></ruby>が<ruby>半分<rt>はんぶん</rt></ruby>ずつ","Half male, half female","ឈ្មោលពាក់កណ្តាល ញីពាក់កណ្តាល"],["<ruby>性別<rt>せいべつ</rt></ruby>はない","Asexual","គ្មានភេទ"]],"ans":0,"exp":"<ruby>働<rt>はたら</rt></ruby>きバチはすべて<ruby>雌<rt>めす</rt></ruby>ですが、<ruby>卵巣<rt>らんそう</rt></ruby>は<ruby>発達<rt>はったつ</rt></ruby>しておらず<ruby>通常<rt>つうじょう</rt></ruby>は<ruby>産卵<rt>さんらん</rt></ruby>しません。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.31）","enExp":"All worker honeybees are female, though their reproductive systems are normally undeveloped.","kmExp":"ឃ្មុំកម្មករទាំងអស់គឺជាសត្វញី ប៉ុន្តែក្រពេញបន្តពូជរបស់វាមិនលូតលាស់សម្រាប់ពងកូនឡើយ។ (សៀវភៅ ទំព័រ ៣១)"},{"id":"Q0148","q":"ミツバチの<ruby>雄<rt>おす</rt></ruby>バチの<ruby>主<rt>おも</rt></ruby>な<ruby>役目<rt>やくめ</rt></ruby>はどれですか。","en":"What is the primary biological role of drone (male) honeybees?","km":"តើតួនាទីចម្បងតែមួយគត់របស់ឃ្មុំឈ្មោល (Drone) គឺអ្វី?","options":[["<ruby>巣<rt>す</rt></ruby>の<ruby>掃除<rt>そうじ</rt></ruby>をする","Cleaning the hive","បោសសម្អាតសំបុក"],["<ruby>花<rt>はな</rt></ruby>のミツを<ruby>採<rt>と</rt></ruby>る","Foraging for nectar","រកទឹកផ្អែមនិងលំអងផ្កា"],["<ruby>空中<rt>くうちゅう</rt></ruby>で<ruby>女王蜂<rt>じょおうばち</rt></ruby>と<ruby>交尾<rt>こうび</rt></ruby>する","Mating with virgin queen in flight","ហោះហើរបង្កាត់ពូជជាមួយមហាក្សត្រីលើអាកាស"],["<ruby>門番<rt>もんばん</rt></ruby>として<ruby>敵<rt>てき</rt></ruby>と<ruby>戦<rt>たたか</rt></ruby>う","Guarding the hive entrance","យាមទ្វារសំបុកការពារសត្រូវ"]],"ans":2,"exp":"<ruby>雄<rt>おす</rt></ruby>バチは<ruby>巣<rt>す</rt></ruby>のなかでは<ruby>仕事<rt>しごと</rt></ruby>をせず、<ruby>空中<rt>くうちゅう</rt></ruby>で<ruby>新<rt>あたら</rt></ruby>しい<ruby>女王蜂<rt>じょおうばち</rt></ruby>と<ruby>交尾<rt>こうび</rt></ruby>するのが<ruby>唯一<rt>ゆいいつ</rt></ruby>の<ruby>役目<rt>やくめ</rt></ruby>です。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.31）","enExp":"Drones perform no hive maintenance or foraging; their sole function is to mate with a queen in flight.","kmExp":"ឃ្មុំឈ្មោលមិនធ្វើការងារក្នុងសំបុកទេ តួនាទីរបស់វាគឺហោះទៅបង្កាត់ពូជជាមួយមហាក្សត្រីថ្មីលើអាកាស។ (សៀវភៅ ទំព័រ ៣១)"},{"id":"Q0149","q":"<ruby>夏<rt>なつ</rt></ruby>の<ruby>蜜源<rt>みつげん</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ない<ruby>時期<rt>じき</rt></ruby>に、ミツバチが<ruby>巣箱<rt>すばこ</rt></ruby>から<ruby>逃<rt>に</rt></ruby>げて<ruby>帰<rt>かえ</rt></ruby>ってこなくなることを<ruby>何<rt>なん</rt></ruby>というか。","en":"What is it called when an entire honeybee colony completely abandons its hive box in summer?","km":"នៅរដូវក្តៅខ្សត់ផ្កា តើបាតុភូតដែលហ្វូងឃ្មុំនាំគ្នាហោះបោះបង់សំបុកចោលលែងត្រឡប់មកវិញហៅថាអ្វី?","options":[["<ruby>分蜂<rt>ぶんぽう</rt></ruby>","Swarming","ការបំបែកហ្វូង"],["<ruby>逃去<rt>とうきょ</rt></ruby>","Absconding (逃去)","ការរត់ចោលសំបុក (ថូឃ្យូ)"],["<ruby>越冬<rt>えっとう</rt></ruby>","Overwintering","ការឆ្លងរដូវរងា"],["<ruby>貯蜜<rt>ちょみつ</rt></ruby>","Honey storage","ការផ្ទុកទឹកឃ្មុំ"]],"ans":1,"exp":"<ruby>蜜源<rt>みつげん</rt></ruby>が<ruby>不足<rt>ふそく</rt></ruby>する<ruby>夏<rt>なつ</rt></ruby>などに、ミツバチが<ruby>新天地<rt>しんてんち</rt></ruby>を<ruby>求<rt>もと</rt></ruby>めて<ruby>巣箱<rt>すばこ</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てて<ruby>逃<rt>に</rt></ruby>げ<ruby>出<rt>だ</rt></ruby>すことを「<ruby>逃去<rt>とうきょ</rt></ruby>」といいます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.33）","enExp":"Absconding (Tōkyo) occurs when bees completely abandon an unfavorable hive due to food shortages.","kmExp":"នៅពេលខ្វះខាតចំណីក្នុងរដូវក្តៅ ហ្វូងឃ្មុំតែងតែហោះរត់ចោលប្រអប់សំបុក ដែលហៅថា «ថូឃ្យូ» (Absconding)។ (សៀវភៅ ទំព័រ ៣៣)"},{"id":"Q0150","q":"<ruby>畜舎<rt>ちくしゃ</rt></ruby>の<ruby>消毒薬<rt>しょうどくやく</rt></ruby>として<ruby>広<rt>ひろ</rt></ruby>く<ruby>使<rt>つか</rt></ruby>われ、<ruby>生石灰<rt>せいせっかい</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えてできるアルカリ<ruby>性<rt>せい</rt></ruby>の<ruby>物質<rt>ぶっしつ</rt></ruby>はどれか。","en":"Which alkaline disinfectant widely used in barns is produced by adding water to quicklime?","km":"តើសារធាតុសម្លាប់មេរោគកម្រិតអាល់កាឡាំង ដែលបានមកពីការបន្ថែមទឹកលើកំបោររស់ ហើយនិយមបាចក្នុងក្រោលសត្វគឺអ្វី?","options":[["<ruby>消石灰<rt>しょうせっかい</rt></ruby>（水酸化カルシウム）","Slaked lime (hydrated lime)","កំបោរស្លាប់ (Slaked lime)"],["エタノール","Ethanol","អេតាណុល"],["塩素酸ナトリウム","Sodium chlorate","ក្លរ៉ាតសូដ្យូម"],["食塩","Table salt","អំបិលសម្ល"]],"ans":0,"exp":"<ruby>生石灰<rt>せいせっかい</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えてできる「<ruby>消石灰<rt>しょうせっかい</rt></ruby>」は、<ruby>強アルカリ性<rt>きょうあるかりせい</rt></ruby>で<ruby>消毒効果<rt>しょうどくこうか</rt></ruby>が<ruby>高<rt>たか</rt></ruby>く、<ruby>畜舎周囲<rt>ちくしゃしゅうい</rt></ruby>に<ruby>散布<rt>さんぷ</rt></ruby>されます。（<ruby>教科書<rt>きょうかしょ</rt></ruby> p.117）","enExp":"Slaked lime (calcium hydroxide) is a strongly alkaline, economical powder disinfectant for farm biosecurity.","kmExp":"កំបោរស្លាប់ (សូសេកខៃ) មានជាតិអាល់កាឡាំងខ្លាំង សម្លាប់មេរោគបានល្អ និងនិយមបាចជុំវិញក្រោលសត្វ។ (សៀវភៅ ទំព័រ ១១៧)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? '🔤 បើកអង់គ្លេស' : '🔤 បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? '🇰🇭 បើកអក្សរខ្មែរ' : '🇯🇵 បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'KH➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'KH';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ QUESTION ON CLICK
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS SEQUENTIALLY
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ ENGINE RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score}`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">🔤 ${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">🇰🇭 ${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">🔤 ${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">🔤 ${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const pass = score >= (total * 0.6);
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${score} / ${total}`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${score} / ${total}</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'lessons/quiz/lsquiz3_quiz.html',title:'លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៣',ts:Date.now()}));}catch(e){}
+</script>
+<a href="../../index.html" onclick="if(history.length>1){history.back();return false;}" style="position:fixed;top:10px;left:10px;z-index:99999;background:rgba(17,24,39,.85);color:#fff;padding:8px 14px;border-radius:999px;font-size:15px;text-decoration:none;font-family:sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)">‹ ថយក្រោយ</a>
+</body>
+</html>
