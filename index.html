@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📖 កម្មវិធីរៀន</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f82f9">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;padding:12px;max-width:480px;margin:auto;min-height:100vh}
+
+        /* ===== HEADER (home) ===== */
+        .header{background:linear-gradient(135deg,#4f82f9,#4f82f9);color:#fff;padding:12px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+        .app-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+        .app-title .app-icon{font-size:34px;line-height:1}
+        .app-title h1{font-size:19px;line-height:1.25}
+        .header-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+        .header button{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:20px;padding:6px 2px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;text-align:center;width:100%;height:34px;display:flex;align-items:center;justify-content:center;gap:3px}
+        .header button:active{transform:scale(0.92)}
+
+        /* ===== SCREEN BAR (sub-screens) ===== */
+        .screen-bar{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#4f82f9,#4f82f9);color:#fff;padding:10px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15);display:flex;align-items:center;gap:10px}
+        .screen-bar .back{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+        .screen-bar .back:active{transform:scale(0.92)}
+        .screen-bar h2{font-size:16px;line-height:1.3}
+
+        /* ===== SEARCH ===== */
+        .search-box{margin-bottom:12px}
+        .search-box input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;color:#2d3748;outline:none}
+        .search-box input:focus{border-color:#4f82f9}
+        .no-result{text-align:center;color:#a0aec0;font-size:14px;padding:20px 0}
+
+        /* ===== TOAST ===== */
+        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3748;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+        .toast.show{opacity:1}
+
+        /* ===== SCREENS ===== */
+        .screen{display:none}
+        .screen.active{display:block}
+
+        /* ===== CATEGORY CARDS ===== */
+        .cat-card{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:14px}
+        .cat-card:active{transform:scale(0.98)}
+        .cat-card .big-icon{font-size:40px;line-height:1}
+        .cat-card h3{font-size:17px;color:#2d3748;margin-bottom:3px}
+        .cat-card p{font-size:13px;color:#718096}
+        .cat-card .chev{margin-left:auto;color:#a0aec0;font-size:26px}
+        .cat-card.disabled{opacity:0.55;cursor:default}
+
+        /* ===== SET LIST ===== */
+        .set-list{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:12px}
+        .set-item{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #f0f4f8;font-size:14px;font-weight:500;color:#2d3748;text-decoration:none;line-height:1.5}
+        .set-item:last-child{border-bottom:none}
+        .set-item:active{background:#ebf8ff}
+        .set-item .chev{margin-left:auto;color:#a0aec0;font-size:20px;flex:none}
+
+        .contents-group{font-size:15px;font-weight:700;color:#2b6cb0;margin:16px 2px 8px}
+        .contents-group:first-child{margin-top:0}
+
+        /* ===== HOME WELCOME ===== */
+        .welcome{text-align:center;padding:18px 0 6px;color:#a0aec0}
+        .welcome .icon{font-size:56px;margin-bottom:10px;opacity:0.5}
+        .welcome p{font-size:14px;line-height:1.8;color:#4a5568}
+
+        /* ===== GUIDE ===== */
+        .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px}
+        .guide h3{font-size:15px;color:#2b6cb0;margin:16px 0 6px}
+        .guide h3:first-child{margin-top:0}
+        .guide p,.guide li{font-size:14px;line-height:1.9;color:#4a5568}
+        .guide ul{padding-left:20px}
+        .guide .tip{background:#ebf8ff;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:14px;color:#2c5282;line-height:1.8}
+
+        @media(max-width:420px){.app-title h1{font-size:17px}.screen-bar h2{font-size:15px}}
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== SCREEN: HOME ===== -->
+    <div class="screen active" id="screen-home">
+        <div class="header">
+            <div class="app-title">
+                <span class="app-icon">📖</span>
+                <div><h1>កម្មវិធីរៀន</h1></div>
+            </div>
+            <div class="header-grid">
+                <button onclick="go('menu')">📚 មាតិកា</button>
+                <button onclick="continueLast()">🕘 រៀនបន្ត</button>
+                <button onclick="go('guide')">ℹ️ របៀបប្រើ</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="welcome">
+                <div class="icon">📚</div>
+                <h1 style="font-size:24px;color:#2d3748;margin-bottom:8px">ស្វាគមន៍!</h1>
+                <p>មកកាន់កម្មវិធីរៀន<br>
+                ចុច <strong>"មាតិកា"</strong> ដើម្បីជ្រើសរើសមេរៀន<br>
+                ឬចុច <strong>"រៀនបន្ត"</strong> ដើម្បីរៀនមេរៀនចុងក្រោយ</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size:15px;color:#2b6cb0;margin-bottom:8px">📊 ទិន្នន័យក្នុងកម្មវិធី</h3>
+            <p style="font-size:14px;line-height:2;color:#4a5568">🐄 ចិញ្ចឹមសត្វ<br>🦺 សុវត្ថិភាព</p>
+        </div>
+
+        <p style="font-size:12px;line-height:1.8;color:#718096;text-align:center;margin:4px 8px 0">មេរៀនរៀបចំឡើងផ្អែកលើសៀវភៅមេរៀនផ្លូវការរបស់ 全国農業会議所 (農業技能測定試験 学習用テキスト)។ រូបភាពខ្លះកាត់ចេញពីសៀវភៅទាំងនោះ។</p>
+    </div>
+
+    <!-- ===== SCREEN: TYPE - VOCAB ===== -->
+    <div class="screen" id="screen-type-vocab">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ពាក្យគន្លឹះ</h2></div>
+        <div class="cat-card" onclick="go('sets-sw')">
+            <span class="big-icon">📘</span>
+            <div><h3>ពាក្យគន្លឹះសុវត្ថិភាព</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('sets-lw')">
+            <span class="big-icon">📗</span>
+            <div><h3>ពាក្យគន្លឹះចិញ្ចឹមសត្វ</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: TYPE - QUIZ ===== -->
+    <div class="screen" id="screen-type-quiz">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>មេរៀនលំហាត់</h2></div>
+        <div class="cat-card" onclick="go('sets-sq')">
+            <span class="big-icon">📙</span>
+            <div><h3>លំហាត់សុវត្ថិភាព</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('sets-lq')">
+            <span class="big-icon">📙</span>
+            <div><h3>លំហាត់ចិញ្ចឹមសត្វ</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: SETS ===== -->
+    <div class="screen" id="screen-sets-sw">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ពាក្យគន្លឹះសុវត្ថិភាព</h2></div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/keywords/safety1_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់សុវត្ថិភាពវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/safety2_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់សុវត្ថិភាពវគ្គទី ២</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-sets-lw">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ពាក្យគន្លឹះចិញ្ចឹមសត្វ</h2></div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/keywords/lsquiz1_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz2_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ២</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz3_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៣</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz4_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៤</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz5_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៥</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz6_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៦</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz7_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៧</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/lsquiz8_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៨</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះរូបភាព</div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/keywords/asat1_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/asat2_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ២</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/asat3_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៣</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/keywords/asat4_keywords.html"><span>📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៤</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-sets-sq">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>លំហាត់សុវត្ថិភាព</h2></div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/quiz/safety1_quiz.html"><span>📚 លំហាត់សុវត្ថិភាពវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/safety2_quiz.html"><span>📚 លំហាត់សុវត្ថិភាពវគ្គទី ២</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <div class="screen" id="screen-sets-lq">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>លំហាត់ចិញ្ចឹមសត្វ</h2></div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/quiz/lsquiz1_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz2_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ២</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz3_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៣</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz4_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៤</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz5_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៥</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz6_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៦</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz7_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៧</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/lsquiz8_quiz.html"><span>📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៨</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">លំហាត់រូបភាព</div>
+        <div class="set-list">
+                <a class="set-item" href="lessons/quiz/asat1_quiz.html"><span>📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ១</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/asat2_quiz.html"><span>📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ២</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/asat3_quiz.html"><span>📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៣</span><span class="chev">›</span></a>
+                <a class="set-item" href="lessons/quiz/asat4_quiz.html"><span>📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៤</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: MENU ===== -->
+    <div class="screen" id="screen-menu">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>📚 មាតិកា</h2></div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 ស្វែងរកឈ្មោះមេរៀន..." oninput="onSearch()">
+        </div>
+        <div class="cat-card" onclick="go('type-vocab')">
+            <span class="big-icon">📘</span>
+            <div><h3>ពាក្យគន្លឹះ</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('type-quiz')">
+            <span class="big-icon">📙</span>
+            <div><h3>មេរៀនលំហាត់</h3><p></p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card disabled">
+            <span class="big-icon">📕</span>
+            <div><h3>មេរៀនថ្មី</h3><p>នឹងបន្ថែមជាបន្តបន្ទាប់ទៀត ⏳</p></div>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: GUIDE ===== -->
+    <div class="screen" id="screen-guide">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ℹ️ របៀបប្រើ</h2></div>
+        <div class="card guide">
+            <h3>📚 ជ្រើសរើសមេរៀន</h3>
+            <p>ចុចប៊ូតុង <strong>មាតិកា</strong> នៅទំព័រដើម រួចជ្រើសប្រភេទមេរៀន (ពាក្យគន្លឹះ ឬលំហាត់) រួចជ្រើសមុខវិជ្ជា រួចចុចលើឈុតដែលចង់រៀន។ ប្រអប់ <strong>ស្វែងរក</strong> នៅទំព័រមាតិកា ជួយរកឈ្មោះមេរៀនបានលឿន។ បើចង់ត្រឡប់ក្រោយ ចុចប៊ូតុង <strong>‹</strong> នៅខាងលើ។</p>
+            <h3>🕘 រៀនបន្ត</h3>
+            <p>កម្មវិធីចងចាំមេរៀនដែលអ្នកបើកចុងក្រោយ។ ពេលបើកកម្មវិធីលើកក្រោយ ចុច <strong>រៀនបន្ត</strong> នៅទំព័រដើម ដើម្បីចូលមេរៀននោះតែម្ដង។</p>
+            <h3>🔊 ក្នុងទំព័រមេរៀន</h3>
+            <ul>
+                <li><strong>ប៊ូតុងសម្លេង</strong> — ស្ដាប់ការបញ្ចេញសម្លេងភាសាជប៉ុន និងខ្មែរ</li>
+                <li><strong>អាន១ចប់</strong> — អានមេរៀនទាំងមូលពីដើមដល់ចប់ដោយស្វ័យប្រវត្តិ (ស្ដាប់ពេលធ្វើការបាន)</li>
+                <li><strong>អង់គ្លេស</strong> — បង្ហាញ/លាក់អត្ថបទអង់គ្លេស</li>
+                <li><strong>ខ្មែរ</strong> — បង្ហាញ/លាក់អត្ថបទខ្មែរ</li>
+                <li><strong>ふり</strong> — បង្ហាញ/លាក់អក្សរអានពីលើអក្សរជប៉ុន (furigana)</li>
+                <li><strong>GTTS</strong> — ជ្រើសរើសប្រភពសម្លេង</li>
+            </ul>
+            <div class="tip">💡 <strong>គន្លឹះ៖</strong> រៀនជាភាសាជប៉ុនជាមុន ហើយប្រើអត្ថបទខ្មែរសម្រាប់ផ្ទៀងផ្ទាត់ន័យនៅពេលជាប់គាំង។</div>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: SEARCH RESULTS ===== -->
+    <div class="screen" id="screen-search">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>🔍 លទ្ធផលស្វែងរក</h2></div>
+        <div class="set-list" id="searchResults"></div>
+        <div class="no-result" id="noResult" style="display:none">រកមិនឃើញមេរៀនទេ 🔍</div>
+    </div>
+
+    <script>
+        var ALL_LESSONS = [{"href": "lessons/keywords/safety1_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់សុវត្ថិភាពវគ្គទី ១"}, {"href": "lessons/keywords/safety2_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់សុវត្ថិភាពវគ្គទី ២"}, {"href": "lessons/keywords/lsquiz1_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ១"}, {"href": "lessons/keywords/lsquiz2_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ២"}, {"href": "lessons/keywords/lsquiz3_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៣"}, {"href": "lessons/keywords/lsquiz4_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៤"}, {"href": "lessons/keywords/lsquiz5_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៥"}, {"href": "lessons/keywords/lsquiz6_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៦"}, {"href": "lessons/keywords/lsquiz7_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៧"}, {"href": "lessons/keywords/lsquiz8_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់ចិញ្ចឹមសត្វវគ្គទី ៨"}, {"href": "lessons/keywords/asat1_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ១"}, {"href": "lessons/keywords/asat2_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ២"}, {"href": "lessons/keywords/asat3_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៣"}, {"href": "lessons/keywords/asat4_keywords.html", "label": "📚 ពាក្យគន្លឹះក្នុងលំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៤"}, {"href": "lessons/quiz/safety1_quiz.html", "label": "📚 លំហាត់សុវត្ថិភាពវគ្គទី ១"}, {"href": "lessons/quiz/safety2_quiz.html", "label": "📚 លំហាត់សុវត្ថិភាពវគ្គទី ២"}, {"href": "lessons/quiz/lsquiz1_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ១"}, {"href": "lessons/quiz/lsquiz2_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ២"}, {"href": "lessons/quiz/lsquiz3_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៣"}, {"href": "lessons/quiz/lsquiz4_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៤"}, {"href": "lessons/quiz/lsquiz5_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៥"}, {"href": "lessons/quiz/lsquiz6_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៦"}, {"href": "lessons/quiz/lsquiz7_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៧"}, {"href": "lessons/quiz/lsquiz8_quiz.html", "label": "📚 លំហាត់ចិញ្ចឹមសត្វវគ្គទី ៨"}, {"href": "lessons/quiz/asat1_quiz.html", "label": "📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ១"}, {"href": "lessons/quiz/asat2_quiz.html", "label": "📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ២"}, {"href": "lessons/quiz/asat3_quiz.html", "label": "📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៣"}, {"href": "lessons/quiz/asat4_quiz.html", "label": "📚 លំហាត់រូបភាពចិញ្ចឹមសត្វវគ្គទី ៤"}];
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+            document.getElementById('screen-' + id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // ===== history-based navigation: every screen is a history entry,
+        // so the phone back button walks back through the screens =====
+        var PARENT = {
+            'menu': 'home',
+            'guide': 'home',
+            'type-vocab': 'menu',
+            'type-quiz': 'menu',
+            'sets-sw': 'type-vocab',
+            'sets-lw': 'type-vocab',
+            'sets-sq': 'type-quiz',
+            'sets-lq': 'type-quiz',
+            'search': 'menu'
+        };
+        var historyOK = true;
+        var curState = { screen: 'home', depth: 0 };
+
+        function safePush(st) {
+            if (!historyOK) return;
+            try { history.pushState(st, ''); } catch (e) { historyOK = false; }
+        }
+
+        function safeReplace(st) {
+            if (!historyOK) return;
+            try { history.replaceState(st, ''); } catch (e) { historyOK = false; }
+        }
+
+        function renderState(st) {
+            if (!st || !st.screen || !document.getElementById('screen-' + st.screen)) {
+                st = { screen: 'home', depth: 0 };
+            }
+            var prev = curState.screen;
+            curState = st;
+            if (st.screen === 'search') {
+                var q = st.query || '';
+                var inp = document.getElementById('searchInput');
+                if (inp && inp.value !== q) inp.value = q;
+                renderSearchResults(q);
+            } else if (prev === 'search') {
+                var inp2 = document.getElementById('searchInput');
+                if (inp2) inp2.value = '';
+            }
+            showScreen(st.screen);
+        }
+
+        function go(id) {
+            if (id === curState.screen) { showScreen(id); return; }
+            var st = { screen: id, depth: (curState.depth || 0) + 1 };
+            safePush(st);
+            renderState(st);
+        }
+
+        function goBack() {
+            if (historyOK && (curState.depth || 0) > 0) { history.back(); return; }
+            // fallback: no history entry of ours to pop - show the parent screen
+            var st = { screen: PARENT[curState.screen] || 'home', depth: 0 };
+            safeReplace(st);
+            renderState(st);
+        }
+
+        window.addEventListener('popstate', function(ev) {
+            renderState(ev.state);
+        });
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(function() { t.classList.remove('show'); }, 3000);
+        }
+
+        // ===== remember last opened lesson =====
+        function bindLessonLinks(scope) {
+            scope.querySelectorAll('a.set-item').forEach(function(a) {
+                a.addEventListener('click', function() {
+                    try {
+                        localStorage.setItem('lastLesson', JSON.stringify({ href: a.getAttribute('href'), label: a.textContent.trim() }));
+                    } catch(e) {}
+                });
+            });
+        }
+        bindLessonLinks(document);
+
+        function continueLast() {
+            var saved = null;
+            try { saved = localStorage.getItem('lastLesson'); } catch(e) {}
+            if (saved) {
+                try {
+                    var info = JSON.parse(saved);
+                    var dest = info && (info.href || info.path); if (dest) { window.location.href = dest; return; }
+                } catch(e) {}
+            }
+            showToast('🕘 មិនទាន់មានមេរៀនដែលបានបើកទេ');
+        }
+
+        // ===== search lesson names =====
+        function renderSearchResults(q) {
+            var box = document.getElementById('searchResults');
+            box.innerHTML = '';
+            var n = 0;
+            ALL_LESSONS.forEach(function(L) {
+                if (L.label.indexOf(q) !== -1 || L.href.indexOf(q) !== -1) {
+                    var a = document.createElement('a');
+                    a.className = 'set-item';
+                    a.href = L.href;
+                    a.innerHTML = '<span></span><span class="chev">›</span>';
+                    a.querySelector('span').textContent = L.label;
+                    box.appendChild(a);
+                    n++;
+                }
+            });
+            document.getElementById('noResult').style.display = n ? 'none' : 'block';
+            bindLessonLinks(box);
+        }
+
+        function onSearch() {
+            var q = document.getElementById('searchInput').value.trim();
+            if (q === '') {
+                if (curState.screen === 'search') goBack();
+                return;
+            }
+            if (curState.screen === 'search') {
+                // already on the results screen: update the entry, don't stack a new one per keystroke
+                var st = { screen: 'search', query: q, depth: curState.depth || 0 };
+                safeReplace(st);
+                curState = st;
+                renderSearchResults(q);
+            } else {
+                var st2 = { screen: 'search', query: q, depth: (curState.depth || 0) + 1 };
+                safePush(st2);
+                renderState(st2);
+            }
+        }
+
+        // ===== initial screen: if this history entry already names a screen
+        // (e.g. coming back from a lesson page), restore it instead of home =====
+        (function initNav() {
+            var st = null;
+            try { st = history.state; } catch (e) {}
+            if (st && st.screen && document.getElementById('screen-' + st.screen)) {
+                if (typeof st.depth !== 'number') {
+                    st = { screen: st.screen, query: st.query, depth: st.screen === 'home' ? 0 : 1 };
+                }
+                renderState(st);
+            } else {
+                var home = { screen: 'home', depth: 0 };
+                safeReplace(home);
+                renderState(home);
+            }
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').catch(function(e) {});
+            });
+        }
+    </script>
+</body>
+</html>
