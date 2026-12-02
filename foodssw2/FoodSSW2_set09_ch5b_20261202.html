@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៩ — ជំពូកទី ៥ សុវត្ថិភាពការងារ ផ្នែកទី ២ (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ៩ ជំពូកទី ៥ សុវត្ថិភាពការងារ ផ្នែកទី ២ ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S901","q":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>１<ruby>号学習用<rt>ごうがくしゅうよう</rt></ruby>テキストで<ruby>学<rt>まな</rt></ruby>んだことはどれか。","en":"What was learned in the Specified Skilled Worker No. 1 learning text?","km":"តើក្នុងសៀវភៅសិក្សាសម្រាប់ជំនាញជាក់លាក់លេខ ១ បានរៀនអំពីអ្វី?","options":[["<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>や<ruby>災害<rt>さいがい</rt></ruby>と<ruby>思<rt>おも</rt></ruby>われる<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたとき、<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>がどのように<ruby>行動<rt>こうどう</rt></ruby>するか","How workers at the work site should act when they find an abnormal state or a situation that looks like a disaster","ពេលរកឃើញស្ថានភាពមិនប្រក្រតី ឬស្ថានភាពដែលទំនងជាគ្រោះមហន្តរាយ តើកម្មករនៅកន្លែងធ្វើការគួរធ្វើសកម្មភាពបែបណា"],["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>だけ","Only how the supervisor reports to the company","តែវិធីដែលអ្នកគ្រប់គ្រងក្រុមរាយការណ៍ទៅក្រុមហ៊ុន"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>修理<rt>しゅうり</rt></ruby>のしかた","How to repair machines","វិធីជួសជុលម៉ាស៊ីន"],["<ruby>健康診断<rt>けんこうしんだん</rt></ruby>の<ruby>受<rt>う</rt></ruby>け<ruby>方<rt>かた</rt></ruby>","How to receive a health checkup","វិធីទទួលការពិនិត្យសុខភាព"]],"ans":0,"exp":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>１<ruby>号学習用<rt>ごうがくしゅうよう</rt></ruby>テキストでは、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>や<ruby>災害<rt>さいがい</rt></ruby>と<ruby>思<rt>おも</rt></ruby>われる<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたときに、<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>がどのように<ruby>行動<rt>こうどう</rt></ruby>するかを<ruby>学<rt>まな</rt></ruby>びました。（テキスト p.128）","enExp":"In the No. 1 learning text, students learned how workers at the work site should act when they find an abnormal state or a situation that looks like a disaster. (Textbook p.128)","kmExp":"ក្នុងសៀវភៅសិក្សាលេខ ១ បានរៀនថា ពេលរកឃើញស្ថានភាពមិនប្រក្រតី ឬស្ថានភាពដែលទំនងជាគ្រោះមហន្តរាយ តើកម្មករនៅកន្លែងធ្វើការគួរធ្វើសកម្មភាពបែបណា។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S902","q":"このテキストの<ruby>第<rt>だい</rt></ruby>５<ruby>章<rt>しょう</rt></ruby>６では、どのようなことを<ruby>詳<rt>くわ</rt></ruby>しく<ruby>説明<rt>せつめい</rt></ruby>しているか。","en":"What does section 6 of Chapter 5 of this textbook explain in detail?","km":"តើក្នុងជំពូកទី ៥ ផ្នែកទី ៦ នៃសៀវភៅនេះ ពន្យល់លម្អិតអំពីអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>異常<rt>いじょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたときの<ruby>行動<rt>こうどう</rt></ruby>だけ","Only how workers act when they find an abnormality","តែសកម្មភាពរបស់កម្មករពេលរកឃើញភាពមិនប្រក្រតី"],["<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>立場<rt>たちば</rt></ruby>から、<ruby>異常時<rt>いじょうじ</rt></ruby>、<ruby>災害発生時<rt>さいがいはっせいじ</rt></ruby>にどのように<ruby>行動<rt>こうどう</rt></ruby>するか","From the supervisor's standpoint, how to act at abnormal times and when a disaster occurs","ពីជំហររបស់អ្នកគ្រប់គ្រងក្រុម តើគួរធ្វើសកម្មភាពបែបណាពេលមានភាពមិនប្រក្រតី និងពេលមានគ្រោះមហន្តរាយ"],["<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>災害<rt>さいがい</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べる<ruby>方法<rt>ほうほう</rt></ruby>","How the company investigates the causes of disasters","វិធីដែលក្រុមហ៊ុនស៊ើបរកមូលហេតុគ្រោះមហន្តរាយ"],["<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>の<ruby>呼<rt>よ</rt></ruby>び<ruby>方<rt>かた</rt></ruby>だけ","Only how to call an ambulance","តែវិធីហៅរថយន្តសង្គ្រោះបន្ទាន់"]],"ans":1,"exp":"<ruby>第<rt>だい</rt></ruby>５<ruby>章<rt>しょう</rt></ruby>６では、<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>立場<rt>たちば</rt></ruby>から、<ruby>異常時<rt>いじょうじ</rt></ruby>、<ruby>災害発生時<rt>さいがいはっせいじ</rt></ruby>にどのように<ruby>行動<rt>こうどう</rt></ruby>するかを<ruby>詳<rt>くわ</rt></ruby>しく<ruby>説明<rt>せつめい</rt></ruby>します。（テキスト p.128）","enExp":"Section 6 of Chapter 5 explains in detail, from the supervisor's standpoint, how to act at abnormal times and when a disaster occurs. (Textbook p.128)","kmExp":"ជំពូកទី ៥ ផ្នែកទី ៦ ពន្យល់លម្អិតថា ពីជំហររបស់អ្នកគ្រប់គ្រងក្រុម តើគួរធ្វើសកម្មភាពបែបណាពេលមានភាពមិនប្រក្រតី និងពេលមានគ្រោះមហន្តរាយកើតឡើង។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S903","q":"<ruby>異常<rt>いじょう</rt></ruby>とは、どのようなことか。","en":"What does 'abnormal' mean?","km":"តើ «ភាពមិនប្រក្រតី» មានន័យដូចម្ដេច?","options":[["<ruby>機械<rt>きかい</rt></ruby>が<ruby>古<rt>ふる</rt></ruby>くなること","A machine getting old","ម៉ាស៊ីនកាន់តែចាស់"],["<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きること","An accident happening","គ្រោះថ្នាក់កើតឡើង"],["<ruby>正常<rt>せいじょう</rt></ruby>でないこと","Not being normal","មិនមែនជាស្ថានភាពប្រក្រតី"],["<ruby>部下<rt>ぶか</rt></ruby>が<ruby>休<rt>やす</rt></ruby>むこと","A subordinate taking time off","កម្មករសុំឈប់សម្រាក"]],"ans":2,"exp":"「<ruby>異常<rt>いじょう</rt></ruby>」は、<ruby>正常<rt>せいじょう</rt></ruby>でないことです。（テキスト p.128）","enExp":"'Abnormal' means not normal. (Textbook p.128)","kmExp":"«ភាពមិនប្រក្រតី» គឺជាស្ថានភាពដែលមិនប្រក្រតី។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S904","q":"<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>をみつけるためには、どのようなことが<ruby>大切<rt>たいせつ</rt></ruby>か。","en":"What is important in order to find abnormal states?","km":"ដើម្បីរកឃើញស្ថានភាពមិនប្រក្រតី តើអ្វីដែលសំខាន់?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>一人<rt>ひとり</rt></ruby>で<ruby>全部<rt>ぜんぶ</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>を<ruby>見<rt>み</rt></ruby>ること","The supervisor watching all the machines alone","អ្នកគ្រប់គ្រងក្រុមមើលម៉ាស៊ីនទាំងអស់តែម្នាក់ឯង"],["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>を<ruby>報告<rt>ほうこく</rt></ruby>させないこと","Not letting subordinates report abnormalities","មិនឲ្យកម្មកររាយការណ៍អំពីភាពមិនប្រក្រតី"],["<ruby>異常<rt>いじょう</rt></ruby>が<ruby>起<rt>お</rt></ruby>きてから<ruby>基準<rt>きじゅん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ること","Making the criteria after an abnormality occurs","បង្កើតលក្ខណៈវិនិច្ឆ័យបន្ទាប់ពីភាពមិនប្រក្រតីកើតឡើង"],["<ruby>正常<rt>せいじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>客観的<rt>きゃっかんてき</rt></ruby>に<ruby>決<rt>き</rt></ruby>めて<ruby>示<rt>しめ</rt></ruby>してあること","That judgement criteria for the normal state are decided objectively and shown","កំណត់លក្ខណៈវិនិច្ឆ័យនៃស្ថានភាពប្រក្រតីឲ្យច្បាស់លាស់ដោយមិនលំអៀង ហើយបង្ហាញទុកជាមុន"]],"ans":3,"exp":"<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>をみつけるためには、<ruby>正常<rt>せいじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>客観的<rt>きゃっかんてき</rt></ruby>に<ruby>決<rt>き</rt></ruby>めて<ruby>示<rt>しめ</rt></ruby>してあることが<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.128）","enExp":"To find abnormal states, it is important that judgement criteria for the normal state are decided objectively and shown. (Textbook p.128)","kmExp":"ដើម្បីរកឃើញស្ថានភាពមិនប្រក្រតី វាសំខាន់ណាស់ដែលលក្ខណៈវិនិច្ឆ័យនៃស្ថានភាពប្រក្រតីត្រូវបានកំណត់ឲ្យច្បាស់លាស់ដោយមិនលំអៀង ហើយបង្ហាញទុកជាមុន។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S905","q":"どのようなときが、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>といえるか。","en":"When can a state be called abnormal?","km":"តើពេលណាដែលអាចហៅថាជាស្ថានភាពមិនប្រក្រតី?","options":[["<ruby>正常<rt>せいじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>からはずれたとき","When it deviates from the judgement criteria for the normal state","ពេលស្ថានភាពខុសចេញពីលក្ខណៈវិនិច្ឆ័យនៃស្ថានភាពប្រក្រតី"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>音<rt>おと</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きいとき","When the machine is noisy","ពេលម៉ាស៊ីនមានសម្លេងរំខានខ្លាំង"],["<ruby>部下<rt>ぶか</rt></ruby>が<ruby>疲<rt>つか</rt></ruby>れているとき","When a subordinate is tired","ពេលកម្មករអស់កម្លាំង"],["<ruby>仕事<rt>しごと</rt></ruby>が<ruby>忙<rt>いそが</rt></ruby>しいとき","When work is busy","ពេលការងារមមាញឹក"]],"ans":0,"exp":"その<ruby>基準<rt>きじゅん</rt></ruby>からはずれたときが、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>といえます。（テキスト p.128）","enExp":"A state is abnormal when it deviates from those criteria. (Textbook p.128)","kmExp":"ពេលស្ថានភាពខុសចេញពីលក្ខណៈវិនិច្ឆ័យនោះ គឺជាស្ថានភាពមិនប្រក្រតី។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S906","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>「<ruby>早期発見<rt>そうきはっけん</rt></ruby>」とは、どのようなことか。","en":"What is 'early detection' among the supervisor's actions at abnormal times?","km":"ក្នុងសកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុមពេលមានភាពមិនប្រក្រតី តើ «ការរកឃើញតាំងពីដំបូង» មានន័យដូចម្ដេច?","options":[["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>上司<rt>じょうし</rt></ruby>に<ruby>早<rt>はや</rt></ruby>く<ruby>報告<rt>ほうこく</rt></ruby>すること","Reporting an abnormality to the boss quickly","រាយការណ៍ភាពមិនប្រក្រតីទៅថ្នាក់លើឲ្យបានលឿន"],["<ruby>職場<rt>しょくば</rt></ruby>をパトロール（<ruby>巡回<rt>じゅんかい</rt></ruby>）して<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>見<rt>み</rt></ruby>つけること","Patrolling the workplace to find abnormalities early","ដើរត្រួតពិនិត្យជុំវិញកន្លែងធ្វើការ ដើម្បីរកឃើញភាពមិនប្រក្រតីឲ្យបានលឿន"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>修理<rt>しゅうり</rt></ruby>すること","Repairing machines quickly","ជួសជុលម៉ាស៊ីនឲ្យបានលឿន"],["<ruby>部下<rt>ぶか</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>帰<rt>かえ</rt></ruby>らせること","Sending subordinates home early","ឲ្យកម្មករត្រឡប់ទៅផ្ទះលឿន"]],"ans":1,"exp":"①<ruby>早期発見<rt>そうきはっけん</rt></ruby>では、<ruby>職場<rt>しょくば</rt></ruby>をパトロール（<ruby>巡回<rt>じゅんかい</rt></ruby>）して<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>見<rt>み</rt></ruby>つけます。（テキスト p.128）","enExp":"In step 1, early detection, the supervisor patrols the workplace to find abnormalities early. (Textbook p.128)","kmExp":"ក្នុងជំហានទី ១ «ការរកឃើញតាំងពីដំបូង» អ្នកគ្រប់គ្រងក្រុមដើរត្រួតពិនិត្យជុំវិញកន្លែងធ្វើការ ដើម្បីរកឃើញភាពមិនប្រក្រតីឲ្យបានលឿន។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S907","q":"<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>見<rt>み</rt></ruby>つけることが<ruby>大切<rt>たいせつ</rt></ruby>なのは、なぜか。","en":"Why is it important to find abnormalities early?","km":"ហេតុអ្វីបានជាការរកឃើញភាពមិនប្រក្រតីឲ្យបានលឿនមានសារៈសំខាន់?","options":[["<ruby>上司<rt>じょうし</rt></ruby>にほめられるから","Because the boss will praise you","ព្រោះនឹងទទួលបានការសរសើរពីថ្នាក់លើ"],["<ruby>仕事<rt>しごと</rt></ruby>が<ruby>早<rt>はや</rt></ruby>く<ruby>終<rt>お</rt></ruby>わるから","Because work finishes sooner","ព្រោះការងារនឹងចប់លឿន"],["<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>に<ruby>気付<rt>きづ</rt></ruby>かないと、<ruby>大<rt>おお</rt></ruby>きな<ruby>異常<rt>いじょう</rt></ruby>になるから","Because if an abnormal state goes unnoticed, it becomes a big abnormality","ព្រោះបើមិនកត់សម្គាល់ស្ថានភាពមិនប្រក្រតី វានឹងក្លាយជាភាពមិនប្រក្រតីធំ"],["パトロールが<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>決<rt>き</rt></ruby>まりだから","Because patrolling is a company rule","ព្រោះការដើរត្រួតពិនិត្យជាក្បួនរបស់ក្រុមហ៊ុន"]],"ans":2,"exp":"<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>に<ruby>気付<rt>きづ</rt></ruby>かないと、<ruby>大<rt>おお</rt></ruby>きな<ruby>異常<rt>いじょう</rt></ruby>になるからです。（テキスト p.128）","enExp":"Because if you do not notice an abnormal state, it becomes a big abnormality. (Textbook p.128)","kmExp":"ព្រោះបើមិនកត់សម្គាល់ស្ថានភាពមិនប្រក្រតីទេ វានឹងក្លាយជាភាពមិនប្រក្រតីធំ។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S908","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>「<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>」とは、どのようなことか。","en":"What is 'accurate grasping' among the supervisor's actions at abnormal times?","km":"ក្នុងសកម្មភាពពេលមានភាពមិនប្រក្រតី តើ «ការយល់ដឹងឲ្យបានត្រឹមត្រូវ» មានន័យដូចម្ដេច?","options":[["<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>し、<ruby>緊急連絡<rt>きんきゅうれんらく</rt></ruby>や<ruby>応急措置<rt>おうきゅうそち</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かどうかを<ruby>判断<rt>はんだん</rt></ruby>すること","Grasping the abnormal state accurately and judging whether emergency contact or emergency measures are needed","យល់ដឹងស្ថានភាពមិនប្រក្រតីឲ្យបានត្រឹមត្រូវ ហើយវិនិច្ឆ័យថាតើត្រូវការការទាក់ទងបន្ទាន់ ឬវិធានការបណ្ដោះអាសន្នបន្ទាន់ឬអត់"],["<ruby>異常<rt>いじょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>一人<rt>ひとり</rt></ruby>で<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>調<rt>しら</rt></ruby>べること","Investigating all the causes of the abnormality alone","ស៊ើបរកមូលហេតុនៃភាពមិនប្រក្រតីតែម្នាក់ឯងឲ្យអស់"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>して<ruby>何<rt>なに</rt></ruby>もしないこと","Recording the abnormality and doing nothing","កត់ត្រាភាពមិនប្រក្រតីទុក ហើយមិនធ្វើអ្វី"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>部下<rt>ぶか</rt></ruby>に<ruby>知<rt>し</rt></ruby>らせないこと","Not telling subordinates about the abnormality","មិនប្រាប់កម្មករអំពីភាពមិនប្រក្រតី"]],"ans":0,"exp":"②<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>では、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>し、<ruby>緊急連絡<rt>きんきゅうれんらく</rt></ruby>や、<ruby>応急措置<rt>おうきゅうそち</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かどうかを<ruby>判断<rt>はんだん</rt></ruby>します。（テキスト p.128）","enExp":"In step 2, accurate grasping, the supervisor grasps the abnormal state accurately and judges whether emergency contact or emergency measures are needed. (Textbook p.128)","kmExp":"ក្នុងជំហានទី ២ «ការយល់ដឹងឲ្យបានត្រឹមត្រូវ» ត្រូវយល់ដឹងស្ថានភាពមិនប្រក្រតីឲ្យបានត្រឹមត្រូវ ហើយវិនិច្ឆ័យថាតើត្រូវការការទាក់ទងបន្ទាន់ ឬវិធានការបណ្ដោះអាសន្នបន្ទាន់ឬអត់។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S909","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の「<ruby>応急措置<rt>おうきゅうそち</rt></ruby>」の<ruby>例<rt>れい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct example of the 'emergency measures' taken at abnormal times?","km":"តើឧទាហរណ៍ណាមួយដែលត្រឹមត្រូវសម្រាប់ «វិធានការបណ្ដោះអាសន្នបន្ទាន់» ពេលមានភាពមិនប្រក្រតី?","options":[["<ruby>異常<rt>いじょう</rt></ruby>のある<ruby>設備<rt>せつび</rt></ruby>を<ruby>使<rt>つか</rt></ruby>い<ruby>続<rt>つづ</rt></ruby>けること","Continuing to use equipment that has an abnormality","បន្តប្រើប្រាស់ឧបករណ៍ដែលមានភាពមិនប្រក្រតី"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>するだけのこと","Only recording the abnormality","គ្រាន់តែកត់ត្រាភាពមិនប្រក្រតីទុក"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>まで<ruby>待<rt>ま</rt></ruby>つこと","Waiting until the next day about the abnormality","រង់ចាំរហូតដល់ថ្ងៃបន្ទាប់សម្រាប់ភាពមិនប្រក្រតី"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用禁止<rt>しようきんし</rt></ruby>（<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）や、<ruby>修理交換<rt>しゅうりこうかん</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>","Prohibiting the use of equipment (including posting a prohibition sign) and instructing repair or replacement","ការហាមប្រើប្រាស់ឧបករណ៍ (រួមទាំងការបិទស្លាកហាម) និងការណែនាំឲ្យជួសជុល ឬប្ដូរថ្មី"]],"ans":3,"exp":"<ruby>応急措置<rt>おうきゅうそち</rt></ruby>の<ruby>例<rt>れい</rt></ruby>として、<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用禁止<rt>しようきんし</rt></ruby>（<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）や、<ruby>修理交換<rt>しゅうりこうかん</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>などがあります。（テキスト p.129）","enExp":"Examples of emergency measures include prohibiting the use of equipment (including posting a prohibition sign) and instructing repair or replacement. (Textbook p.129)","kmExp":"ឧទាហរណ៍នៃវិធានការបណ្ដោះអាសន្នបន្ទាន់ រួមមានការហាមប្រើប្រាស់ឧបករណ៍ (រួមទាំងការបិទស្លាកហាម) និងការណែនាំឲ្យជួសជុល ឬប្ដូរថ្មី។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S910","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の「<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>」について、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておくことはどれか。","en":"Regarding 'report, contact, consult' at abnormal times, what should the supervisor decide in advance?","km":"ទាក់ទងនឹង «ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ» ពេលមានភាពមិនប្រក្រតី តើអ្នកគ្រប់គ្រងក្រុមត្រូវកំណត់អ្វីទុកជាមុន?","options":[["<ruby>異常<rt>いじょう</rt></ruby>が<ruby>起<rt>お</rt></ruby>きた<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>掃除<rt>そうじ</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>","How to clean the place where the abnormality occurred","វិធីសម្អាតកន្លែងដែលមានភាពមិនប្រក្រតី"],["<ruby>職場<rt>しょくば</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>からの<ruby>報告<rt>ほうこく</rt></ruby>、<ruby>上司<rt>じょうし</rt></ruby>への<ruby>連絡<rt>れんらく</rt></ruby>などの<ruby>方法<rt>ほうほう</rt></ruby>","The methods for reports from subordinates at the workplace and contact to the boss, and so on","វិធីរាយការណ៍ពីកម្មករក្រោមបង្គាប់នៅកន្លែងធ្វើការ និងវិធីទាក់ទងទៅថ្នាក់លើ"],["<ruby>修理<rt>しゅうり</rt></ruby>に<ruby>使<rt>つか</rt></ruby>う<ruby>道具<rt>どうぐ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>","The names of tools used for repair","ឈ្មោះឧបករណ៍សម្រាប់ជួសជុល"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>休<rt>やす</rt></ruby>みの<ruby>日<rt>ひ</rt></ruby>","Subordinates' days off","ថ្ងៃឈប់សម្រាករបស់កម្មករ"]],"ans":1,"exp":"④<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>では、<ruby>職場<rt>しょくば</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>からの<ruby>報告<rt>ほうこく</rt></ruby>、<ruby>上司<rt>じょうし</rt></ruby>への<ruby>連絡<rt>れんらく</rt></ruby>などの<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておきます。（テキスト p.129）","enExp":"In step 4, report/contact/consult, the methods for reports from subordinates and contact to the boss are decided in advance. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ៤ «ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ» ត្រូវកំណត់ទុកជាមុននូវវិធីរាយការណ៍ពីកម្មករក្រោមបង្គាប់ និងវិធីទាក់ទងទៅថ្នាក់លើ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S911","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の「<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about 'education and training' at abnormal times is correct?","km":"តើឃ្លាណាមួយអំពី «ការអប់រំ និងការបណ្ដុះបណ្ដាល» ពេលមានភាពមិនប្រក្រតី ដែលត្រឹមត្រូវ?","options":[["<ruby>異常<rt>いじょう</rt></ruby>が<ruby>起<rt>お</rt></ruby>きたときだけ、<ruby>部下<rt>ぶか</rt></ruby>を<ruby>集<rt>あつ</rt></ruby>めて<ruby>叱<rt>しか</rt></ruby>ること","Gathering subordinates and scolding them only when an abnormality occurs","ប្រមូលកម្មករមកស្ដីបន្ទោសតែពេលមានភាពមិនប្រក្រតី"],["<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めずに、その<ruby>場<rt>ば</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>えること","Thinking on the spot without deciding procedures","គិតនៅនឹងកន្លែងដោយមិនកំណត់នីតិវិធី"],["<ruby>発生<rt>はっせい</rt></ruby>した<ruby>異常<rt>いじょう</rt></ruby>が<ruby>放置<rt>ほうち</rt></ruby>されないように<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>職場内<rt>しょくばない</rt></ruby>で<ruby>周知<rt>しゅうち</rt></ruby>して、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>をすること","Deciding procedures so that abnormalities that occur are not left unattended, making them known throughout the workplace, and educating and training on a daily basis","កំណត់នីតិវិធីកុំឲ្យភាពមិនប្រក្រតីដែលកើតឡើងត្រូវបានទុកចោល ផ្សព្វផ្សាយឲ្យដឹងទូទាំងកន្លែងធ្វើការ និងអប់រំ បណ្ដុះបណ្ដាលជាប្រចាំ"],["<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>だけが<ruby>行<rt>おこな</rt></ruby>い、<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>何<rt>なに</rt></ruby>もしないこと","Education and training being done only by the company, with the supervisor doing nothing","ការអប់រំ និងបណ្ដុះបណ្ដាលធ្វើដោយក្រុមហ៊ុនតែប៉ុណ្ណោះ ហើយអ្នកគ្រប់គ្រងក្រុមមិនធ្វើអ្វី"]],"ans":2,"exp":"⑤<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>では、<ruby>発生<rt>はっせい</rt></ruby>した<ruby>異常<rt>いじょう</rt></ruby>が<ruby>放置<rt>ほうち</rt></ruby>されないように<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>職場内<rt>しょくばない</rt></ruby>で<ruby>周知<rt>しゅうち</rt></ruby>して、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>をします。（テキスト p.129）","enExp":"In step 5, education and training, procedures are decided so that abnormalities that occur are not left unattended, they are made known throughout the workplace, and education and training are carried out daily. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ៥ «ការអប់រំ និងការបណ្ដុះបណ្ដាល» ត្រូវកំណត់នីតិវិធីកុំឲ្យភាពមិនប្រក្រតីដែលកើតឡើងត្រូវបានទុកចោល ផ្សព្វផ្សាយឲ្យដឹងទូទាំងកន្លែងធ្វើការ និងអប់រំ បណ្ដុះបណ្ដាលជាប្រចាំ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S912","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>で、<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the supervisor's actions at abnormal times is listed first?","km":"ក្នុងចំណោមសកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុមពេលមានភាពមិនប្រក្រតី តើសកម្មភាពណាត្រូវបានរៀបរាប់មុនគេ?","options":[["<ruby>早期発見<rt>そうきはっけん</rt></ruby>","Early detection","ការរកឃើញតាំងពីដំបូង"],["<ruby>応急措置<rt>おうきゅうそち</rt></ruby>","Emergency measures","វិធានការបណ្ដោះអាសន្នបន្ទាន់"],["<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>予防措置<rt>よぼうそち</rt></ruby>","Recurrence prevention and preventive measures","ការការពារការកើតឡើងវិញ និងវិធានការបង្ការ"],["<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>","Report, contact, consult","ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ"]],"ans":0,"exp":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>は、①<ruby>早期発見<rt>そうきはっけん</rt></ruby>、②<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>、③<ruby>応急措置<rt>おうきゅうそち</rt></ruby>、④<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>、⑤<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>、⑥<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>予防措置<rt>よぼうそち</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>に<ruby>挙<rt>あ</rt></ruby>げられています。（テキスト p.128〜129）","enExp":"The supervisor's actions at abnormal times are listed in the order: 1) early detection, 2) accurate grasping, 3) emergency measures, 4) report/contact/consult, 5) education and training, 6) recurrence prevention and preventive measures. (Textbook pp.128-129)","kmExp":"សកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុមពេលមានភាពមិនប្រក្រតី ត្រូវបានរៀបរាប់តាមលំដាប់៖ ទី ១ ការរកឃើញតាំងពីដំបូង ទី ២ ការយល់ដឹងឲ្យបានត្រឹមត្រូវ ទី ៣ វិធានការបណ្ដោះអាសន្នបន្ទាន់ ទី ៤ ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ ទី ៥ ការអប់រំ និងការបណ្ដុះបណ្ដាល ទី ៦ ការការពារការកើតឡើងវិញ និងវិធានការបង្ការ។ (សៀវភៅ ទំព័រ ១២៨-១២៩)"},{"id":"S913","q":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>として、テキストに<ruby>挙<rt>あ</rt></ruby>げられていないものはどれか。","en":"Which of the following is NOT listed in the textbook as one of the supervisor's actions at abnormal times?","km":"តើសកម្មភាពណាខាងក្រោមដែលមិនត្រូវបានរៀបរាប់ក្នុងសៀវភៅ ជាសកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុមពេលមានភាពមិនប្រក្រតី?","options":[["<ruby>早期発見<rt>そうきはっけん</rt></ruby>","Early detection","ការរកឃើញតាំងពីដំបូង"],["<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>","Accurate grasping","ការយល់ដឹងឲ្យបានត្រឹមត្រូវ"],["<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>予防措置<rt>よぼうそち</rt></ruby>","Recurrence prevention and preventive measures","ការការពារការកើតឡើងវិញ និងវិធានការបង្ការ"],["<ruby>健康診断<rt>けんこうしんだん</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>","Carrying out health checkups","ការអនុវត្តការពិនិត្យសុខភាព"]],"ans":3,"exp":"<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>は、<ruby>早期発見<rt>そうきはっけん</rt></ruby>、<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>、<ruby>応急措置<rt>おうきゅうそち</rt></ruby>、<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>、<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>、<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>予防措置<rt>よぼうそち</rt></ruby>の６つです。<ruby>健康診断<rt>けんこうしんだん</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>は<ruby>入<rt>はい</rt></ruby>っていません。（テキスト p.128〜129）","enExp":"The supervisor's actions at abnormal times are six: early detection, accurate grasping, emergency measures, report/contact/consult, education and training, and recurrence prevention and preventive measures. Carrying out health checkups is not among them. (Textbook pp.128-129)","kmExp":"សកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុមពេលមានភាពមិនប្រក្រតីមាន ៦ គឺ ការរកឃើញតាំងពីដំបូង ការយល់ដឹងឲ្យបានត្រឹមត្រូវ វិធានការបណ្ដោះអាសន្នបន្ទាន់ ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ ការអប់រំ និងការបណ្ដុះបណ្ដាល និងការការពារការកើតឡើងវិញ និងវិធានការបង្ការ។ ការអនុវត្តការពិនិត្យសុខភាពមិនស្ថិតក្នុងចំណោមនោះទេ។ (សៀវភៅ ទំព័រ ១២៨-១២៩)"},{"id":"S914","q":"<ruby>職長<rt>しょくちょう</rt></ruby>がパトロールをしていると、<ruby>機械<rt>きかい</rt></ruby>から<ruby>普段<rt>ふだん</rt></ruby>と<ruby>違<rt>ちが</rt></ruby>う<ruby>音<rt>おと</rt></ruby>がしていることに<ruby>気付<rt>きづ</rt></ruby>いた。<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>次<rt>つぎ</rt></ruby>にすべきことはどれか。","en":"While patrolling, the supervisor notices that a machine is making a different sound from usual. What should the supervisor do next?","km":"ពេលកំពុងដើរត្រួតពិនិត្យ អ្នកគ្រប់គ្រងក្រុមកត់សម្គាល់ឃើញថា ម៉ាស៊ីនមានសម្លេងខុសពីធម្មតា។ តើអ្នកគ្រប់គ្រងក្រុមគួរធ្វើអ្វីបន្តទៀត?","options":[["<ruby>次<rt>つぎ</rt></ruby>のパトロールまで<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>る","Watch the situation until the next patrol","តាមដានសភាពរហូតដល់ការដើរត្រួតពិនិត្យលើកក្រោយ"],["<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>し、<ruby>緊急連絡<rt>きんきゅうれんらく</rt></ruby>や<ruby>応急措置<rt>おうきゅうそち</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かどうか<ruby>判断<rt>はんだん</rt></ruby>する","Grasp the abnormal state accurately and judge whether emergency contact or emergency measures are needed","យល់ដឹងស្ថានភាពមិនប្រក្រតីឲ្យបានត្រឹមត្រូវ ហើយវិនិច្ឆ័យថាតើត្រូវការការទាក់ទងបន្ទាន់ ឬវិធានការបណ្ដោះអាសន្នបន្ទាន់ឬអត់"],["すぐに<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>だけして、<ruby>現場<rt>げんば</rt></ruby>を<ruby>離<rt>はな</rt></ruby>れる","Only report to the boss right away and leave the site","រាយការណ៍ទៅថ្នាក់លើភ្លាមៗតែប៉ុណ្ណោះ ហើយចាកចេញពីកន្លែងកើតហេតុ"],["<ruby>音<rt>おと</rt></ruby>のことは<ruby>部下<rt>ぶか</rt></ruby>に<ruby>知<rt>し</rt></ruby>らせない","Not tell the subordinates about the sound","មិនប្រាប់កម្មករអំពីសម្លេងនោះ"]],"ans":1,"exp":"<ruby>異常<rt>いじょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたら、<ruby>正確<rt>せいかく</rt></ruby>な<ruby>把握<rt>はあく</rt></ruby>として、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>し、<ruby>緊急連絡<rt>きんきゅうれんらく</rt></ruby>や<ruby>応急措置<rt>おうきゅうそち</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かどうかを<ruby>判断<rt>はんだん</rt></ruby>します。（テキスト p.128）","enExp":"When an abnormality is found, as accurate grasping, the supervisor grasps the abnormal state accurately and judges whether emergency contact or emergency measures are needed. (Textbook p.128)","kmExp":"ពេលរកឃើញភាពមិនប្រក្រតី ក្នុងនាមជាការយល់ដឹងឲ្យបានត្រឹមត្រូវ អ្នកគ្រប់គ្រងក្រុមត្រូវយល់ដឹងស្ថានភាពមិនប្រក្រតីឲ្យបានត្រឹមត្រូវ ហើយវិនិច្ឆ័យថាតើត្រូវការការទាក់ទងបន្ទាន់ ឬវិធានការបណ្ដោះអាសន្នបន្ទាន់ឬអត់។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"S915","q":"<ruby>設備<rt>せつび</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかり、そのまま<ruby>使<rt>つか</rt></ruby>うと<ruby>危険<rt>きけん</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>である。<ruby>職長<rt>しょくちょう</rt></ruby>がとる<ruby>応急措置<rt>おうきゅうそち</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"An abnormality is found in a piece of equipment, and it is dangerous to keep using it as it is. Which emergency measure should the supervisor take?","km":"បានរកឃើញភាពមិនប្រក្រតីនៅឧបករណ៍មួយ ហើយបើបន្តប្រើប្រាស់វានឹងមានគ្រោះថ្នាក់។ តើវិធានការបណ្ដោះអាសន្នបន្ទាន់ណាដែលអ្នកគ្រប់គ្រងក្រុមគួរអនុវត្ត?","options":[["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>して、そのまま<ruby>使<rt>つか</rt></ruby>い<ruby>続<rt>つづ</rt></ruby>けさせる","Warn the subordinates and let them keep using it as it is","ព្រមានកម្មករ ហើយឲ្យពួកគេបន្តប្រើប្រាស់ដូចដើម"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>して、<ruby>修理<rt>しゅうり</rt></ruby>は<ruby>来月<rt>らいげつ</rt></ruby>にする","Record the abnormality and do the repair next month","កត់ត្រាភាពមិនប្រក្រតីទុក ហើយជួសជុលនៅខែក្រោយ"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用<rt>しよう</rt></ruby>を<ruby>禁止<rt>きんし</rt></ruby>し、<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>をする","Prohibit the use of the equipment and post a prohibition sign","ហាមប្រើប្រាស់ឧបករណ៍នោះ ហើយបិទស្លាកហាម"],["<ruby>異常<rt>いじょう</rt></ruby>のある<ruby>設備<rt>せつび</rt></ruby>を<ruby>別<rt>べつ</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>に<ruby>移<rt>うつ</rt></ruby>す","Move the equipment with the abnormality to another workplace","ផ្លាស់ឧបករណ៍ដែលមានភាពមិនប្រក្រតីទៅកន្លែងធ្វើការផ្សេង"]],"ans":2,"exp":"すぐに<ruby>対応<rt>たいおう</rt></ruby>できることがあれば<ruby>応急的<rt>おうきゅうてき</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>をとります。<ruby>例<rt>れい</rt></ruby>として、<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用禁止<rt>しようきんし</rt></ruby>（<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）があります。（テキスト p.129）","enExp":"If there is something that can be dealt with immediately, emergency measures are taken. An example is prohibiting the use of equipment (including posting a prohibition sign). (Textbook p.129)","kmExp":"បើមានអ្វីដែលអាចឆ្លើយតបបានភ្លាមៗ ត្រូវអនុវត្តវិធានការបណ្ដោះអាសន្នបន្ទាន់។ ឧទាហរណ៍ គឺការហាមប្រើប្រាស់ឧបករណ៍ (រួមទាំងការបិទស្លាកហាម)។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S916","q":"<ruby>設備<rt>せつび</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>が<ruby>直<rt>なお</rt></ruby>った<ruby>後<rt>あと</rt></ruby>、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>検討<rt>けんとう</rt></ruby>すべきことはどれか。","en":"After the equipment abnormality has been fixed, what should the supervisor consider?","km":"បន្ទាប់ពីភាពមិនប្រក្រតីរបស់ឧបករណ៍ត្រូវបានជួសជុលរួច តើអ្នកគ្រប់គ្រងក្រុមគួរពិនិត្យពិចារណាអ្វី?","options":[["<ruby>同<rt>おな</rt></ruby>じ<ruby>異常<rt>いじょう</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>しないように<ruby>再発防止措置<rt>さいはつぼうしそち</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>し、<ruby>似<rt>に</rt></ruby>た<ruby>異常<rt>いじょう</rt></ruby>の<ruby>予防措置<rt>よぼうそち</rt></ruby>も<ruby>検討<rt>けんとう</rt></ruby>する","Consider recurrence-prevention measures so the same abnormality does not occur, and also consider preventive measures for similar abnormalities","ពិចារណាវិធានការការពារការកើតឡើងវិញកុំឲ្យភាពមិនប្រក្រតីដដែលកើតឡើង ហើយពិចារណាវិធានការបង្ការសម្រាប់ភាពមិនប្រក្រតីស្រដៀងគ្នាផងដែរ"],["<ruby>異常<rt>いじょう</rt></ruby>のことは<ruby>忘<rt>わす</rt></ruby>れて、<ruby>何<rt>なに</rt></ruby>も<ruby>検討<rt>けんとう</rt></ruby>しない","Forget about the abnormality and consider nothing","ភ្លេចរឿងភាពមិនប្រក្រតី ហើយមិនពិចារណាអ្វីទាំងអស់"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>した<ruby>部下<rt>ぶか</rt></ruby>だけを<ruby>叱<rt>しか</rt></ruby>る","Only scold the subordinate who caused the abnormality","ស្ដីបន្ទោសតែកម្មករដែលបង្កភាពមិនប្រក្រតី"],["<ruby>異常<rt>いじょう</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる","Throw away the record of the abnormality","បោះចោលកំណត់ត្រានៃភាពមិនប្រក្រតី"]],"ans":0,"exp":"⑥<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>予防措置<rt>よぼうそち</rt></ruby>では、<ruby>同<rt>おな</rt></ruby>じ<ruby>異常<rt>いじょう</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>しないように<ruby>再発防止措置<rt>さいはつぼうしそち</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>するとともに、<ruby>似<rt>に</rt></ruby>た<ruby>異常<rt>いじょう</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>しないように<ruby>予防措置<rt>よぼうそち</rt></ruby>も<ruby>検討<rt>けんとう</rt></ruby>します。（テキスト p.129）","enExp":"In step 6, recurrence prevention and preventive measures, the supervisor considers recurrence-prevention measures so the same abnormality does not occur, and also considers preventive measures so similar abnormalities do not occur. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ៦ «ការការពារការកើតឡើងវិញ និងវិធានការបង្ការ» ត្រូវពិចារណាវិធានការការពារការកើតឡើងវិញកុំឲ្យភាពមិនប្រក្រតីដដែលកើតឡើង ហើយពិចារណាវិធានការបង្ការកុំឲ្យភាពមិនប្រក្រតីស្រដៀងគ្នាកើតឡើងផងដែរ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S917","q":"<ruby>新<rt>あたら</rt></ruby>しい<ruby>部下<rt>ぶか</rt></ruby>が<ruby>職場<rt>しょくば</rt></ruby>に<ruby>入<rt>はい</rt></ruby>った。<ruby>発生<rt>はっせい</rt></ruby>した<ruby>異常<rt>いじょう</rt></ruby>が<ruby>放置<rt>ほうち</rt></ruby>されないように、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>日頃<rt>ひごろ</rt></ruby>からすべきことはどれか。","en":"A new subordinate has joined the workplace. What should the supervisor do on a daily basis so that abnormalities that occur are not left unattended?","km":"កម្មករថ្មីម្នាក់បានចូលមកកន្លែងធ្វើការ។ ដើម្បីកុំឲ្យភាពមិនប្រក្រតីដែលកើតឡើងត្រូវបានទុកចោល តើអ្នកគ្រប់គ្រងក្រុមគួរធ្វើអ្វីជាប្រចាំ?","options":[["<ruby>異常<rt>いじょう</rt></ruby>が<ruby>起<rt>お</rt></ruby>きるまで<ruby>何<rt>なに</rt></ruby>も<ruby>教<rt>おし</rt></ruby>えない","Teach nothing until an abnormality occurs","មិនបង្រៀនអ្វីរហូតដល់មានភាពមិនប្រក្រតីកើតឡើង"],["<ruby>異常<rt>いじょう</rt></ruby>のことは<ruby>上司<rt>じょうし</rt></ruby>だけに<ruby>知<rt>し</rt></ruby>らせる","Tell only the boss about abnormalities","ប្រាប់តែថ្នាក់លើអំពីភាពមិនប្រក្រតី"],["<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めず、<ruby>異常<rt>いじょう</rt></ruby>が<ruby>起<rt>お</rt></ruby>きてから<ruby>考<rt>かんが</rt></ruby>える","Not decide procedures and think only after an abnormality occurs","មិនកំណត់នីតិវិធី ហើយគិតតែបន្ទាប់ពីភាពមិនប្រក្រតីកើតឡើង"],["<ruby>異常<rt>いじょう</rt></ruby>のときの<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>職場内<rt>しょくばない</rt></ruby>で<ruby>周知<rt>しゅうち</rt></ruby>して、<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>をする","Decide the procedures for abnormal times, make them known throughout the workplace, and carry out education and training","កំណត់នីតិវិធីសម្រាប់ពេលមានភាពមិនប្រក្រតី ផ្សព្វផ្សាយឲ្យដឹងទូទាំងកន្លែងធ្វើការ និងអប់រំ បណ្ដុះបណ្ដាល"]],"ans":3,"exp":"<ruby>発生<rt>はっせい</rt></ruby>した<ruby>異常<rt>いじょう</rt></ruby>が<ruby>放置<rt>ほうち</rt></ruby>されないように<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>職場内<rt>しょくばない</rt></ruby>で<ruby>周知<rt>しゅうち</rt></ruby>して、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>教育<rt>きょういく</rt></ruby>・<ruby>訓練<rt>くんれん</rt></ruby>をします。（テキスト p.129）","enExp":"Procedures are decided so that abnormalities that occur are not left unattended, they are made known throughout the workplace, and education and training are carried out on a daily basis. (Textbook p.129)","kmExp":"ត្រូវកំណត់នីតិវិធីកុំឲ្យភាពមិនប្រក្រតីដែលកើតឡើងត្រូវបានទុកចោល ផ្សព្វផ្សាយឲ្យដឹងទូទាំងកន្លែងធ្វើការ និងអប់រំ បណ្ដុះបណ្ដាលជាប្រចាំ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S918","q":"<ruby>部下<rt>ぶか</rt></ruby>が<ruby>異常<rt>いじょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたが、どのように<ruby>報告<rt>ほうこく</rt></ruby>するか<ruby>分<rt>わ</rt></ruby>からず、<ruby>時間<rt>じかん</rt></ruby>がたってしまった。<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておくべきだったことはどれか。","en":"A subordinate found an abnormality but did not know how to report it, and time passed. What should the supervisor have decided in advance?","km":"កម្មករម្នាក់បានរកឃើញភាពមិនប្រក្រតី ប៉ុន្តែមិនដឹងថាត្រូវរាយការណ៍យ៉ាងដូចម្ដេច ធ្វើឲ្យពេលវេលាកន្លងផុតទៅ។ តើអ្នកគ្រប់គ្រងក្រុមគួរកំណត់អ្វីទុកជាមុន?","options":[["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけた<ruby>部下<rt>ぶか</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>","The name of the subordinate who found the abnormality","ឈ្មោះរបស់កម្មករដែលរកឃើញភាពមិនប្រក្រតី"],["<ruby>部下<rt>ぶか</rt></ruby>からの<ruby>報告<rt>ほうこく</rt></ruby>、<ruby>上司<rt>じょうし</rt></ruby>への<ruby>連絡<rt>れんらく</rt></ruby>などの<ruby>方法<rt>ほうほう</rt></ruby>","The methods for reports from subordinates and contact to the boss, and so on","វិធីរាយការណ៍ពីកម្មករ និងវិធីទាក់ទងទៅថ្នាក់លើ"],["<ruby>修理<rt>しゅうり</rt></ruby>にかかる<ruby>費用<rt>ひよう</rt></ruby>","The cost of repairs","ថ្លៃចំណាយសម្រាប់ការជួសជុល"],["<ruby>異常<rt>いじょう</rt></ruby>のときの<ruby>休<rt>やす</rt></ruby>みの<ruby>取<rt>と</rt></ruby>り<ruby>方<rt>かた</rt></ruby>","How to take time off at abnormal times","វិធីសុំឈប់សម្រាកពេលមានភាពមិនប្រក្រតី"]],"ans":1,"exp":"<ruby>報<rt>ほう</rt></ruby>・<ruby>連<rt>れん</rt></ruby>・<ruby>相<rt>そう</rt></ruby>では、<ruby>職場<rt>しょくば</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>からの<ruby>報告<rt>ほうこく</rt></ruby>、<ruby>上司<rt>じょうし</rt></ruby>への<ruby>連絡<rt>れんらく</rt></ruby>などの<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておきます。（テキスト p.129）","enExp":"In report/contact/consult, the methods for reports from subordinates at the workplace and contact to the boss are decided in advance. (Textbook p.129)","kmExp":"ក្នុង «ការរាយការណ៍ ការទាក់ទង ការពិគ្រោះ» ត្រូវកំណត់ទុកជាមុននូវវិធីរាយការណ៍ពីកម្មករនៅកន្លែងធ្វើការ និងវិធីទាក់ទងទៅថ្នាក់លើ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S919","q":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>、<ruby>何<rt>なに</rt></ruby>を<ruby>第一<rt>だいいち</rt></ruby>に<ruby>考<rt>かんが</rt></ruby>えなければならないか。","en":"When a disaster or accident occurs, what must be thought of first?","km":"ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុកើតឡើង តើត្រូវគិតដល់អ្វីមុនគេ?","options":[["<ruby>機械<rt>きかい</rt></ruby>を<ruby>止<rt>と</rt></ruby>めないこと","Not stopping the machines","ការមិនបញ្ឈប់ម៉ាស៊ីន"],["<ruby>仕事<rt>しごと</rt></ruby>の<ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>","The progress of the work","ដំណើរការនៃការងារ"],["<ruby>人<rt>ひと</rt></ruby>の<ruby>命<rt>いのち</rt></ruby>（<ruby>人命尊重<rt>じんめいそんちょう</rt></ruby>を<ruby>重視<rt>じゅうし</rt></ruby>する）","Human life (valuing respect for human life)","ជីវិតមនុស្ស (ការឲ្យតម្លៃលើការគោរពជីវិតមនុស្ស)"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>","The company's costs","ថ្លៃចំណាយរបស់ក្រុមហ៊ុន"]],"ans":2,"exp":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>人<rt>ひと</rt></ruby>の<ruby>命<rt>いのち</rt></ruby>を<ruby>第一<rt>だいいち</rt></ruby>に<ruby>考<rt>かんが</rt></ruby>えて（<ruby>人命尊重<rt>じんめいそんちょう</rt></ruby>を<ruby>重視<rt>じゅうし</rt></ruby>し）、すぐに<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>を<ruby>取<rt>と</rt></ruby>ります。（テキスト p.129）","enExp":"When a disaster or accident occurs, think of human life first (value respect for human life) and take appropriate measures immediately. (Textbook p.129)","kmExp":"ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុកើតឡើង ត្រូវគិតដល់ជីវិតមនុស្សមុនគេ (ឲ្យតម្លៃលើការគោរពជីវិតមនុស្ស) ហើយអនុវត្តវិធានការសមស្របភ្លាមៗ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S920","q":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>のときに、すぐに<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>を<ruby>取<rt>と</rt></ruby>れるように、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>必要<rt>ひつよう</rt></ruby>なことはどれか。","en":"What is needed on a daily basis so that appropriate measures can be taken immediately when a disaster or accident happens?","km":"ដើម្បីអាចអនុវត្តវិធានការសមស្របភ្លាមៗពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុ តើអ្វីដែលត្រូវការជាប្រចាំ?","options":[["<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>理解<rt>りかい</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>","Sufficient understanding and training","ការយល់ដឹងគ្រប់គ្រាន់ និងការបណ្ដុះបណ្ដាល"],["たくさんの<ruby>書類<rt>しょるい</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ること","Making many documents","ការបង្កើតឯកសារច្រើន"],["<ruby>部下<rt>ぶか</rt></ruby>を<ruby>少<rt>すく</rt></ruby>なくすること","Reducing the number of subordinates","ការកាត់បន្ថយចំនួនកម្មករ"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しくすること","Replacing machines with new ones","ការប្ដូរម៉ាស៊ីនថ្មី"]],"ans":0,"exp":"すぐに<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>を<ruby>取<rt>と</rt></ruby>れるように、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>理解<rt>りかい</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.129）","enExp":"Sufficient understanding and training on a daily basis are needed so that appropriate measures can be taken immediately. (Textbook p.129)","kmExp":"ដើម្បីអាចអនុវត្តវិធានការសមស្របភ្លាមៗ ត្រូវការការយល់ដឹងគ្រប់គ្រាន់ និងការបណ្ដុះបណ្ដាលជាប្រចាំ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S921","q":"<ruby>災害<rt>さいがい</rt></ruby>・<ruby>事故発生時<rt>じこはっせいじ</rt></ruby>に、<ruby>職長<rt>しょくちょう</rt></ruby>はどのように<ruby>行動<rt>こうどう</rt></ruby>のしかたを<ruby>決<rt>き</rt></ruby>めるか。","en":"At a disaster or accident, how does the supervisor decide how to act?","km":"ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុ តើអ្នកគ្រប់គ្រងក្រុមសម្រេចវិធីធ្វើសកម្មភាពយ៉ាងដូចម្ដេច?","options":[["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>言<rt>い</rt></ruby>うとおりに<ruby>行動<rt>こうどう</rt></ruby>する","Act exactly as the subordinates say","ធ្វើសកម្មភាពតាមអ្វីដែលកម្មករប្រាប់"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>があるまで<ruby>何<rt>なに</rt></ruby>もしない","Do nothing until the boss gives instructions","មិនធ្វើអ្វីរហូតដល់ថ្នាក់លើបញ្ជា"],["いつもと<ruby>同<rt>おな</rt></ruby>じ<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>行動<rt>こうどう</rt></ruby>する","Act in the same way as always","ធ្វើសកម្មភាពតាមវិធីដដែលដូចសព្វដង"],["<ruby>現場<rt>げんば</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>、<ruby>理解<rt>りかい</rt></ruby>して<ruby>行動<rt>こうどう</rt></ruby>のしかたを<ruby>判断<rt>はんだん</rt></ruby>する","Grasp and understand the situation at the site and judge how to act","យល់ដឹង និងយល់ច្បាស់ពីស្ថានការណ៍នៅកន្លែងកើតហេតុ ហើយវិនិច្ឆ័យវិធីធ្វើសកម្មភាព"]],"ans":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>現場<rt>げんば</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>、<ruby>理解<rt>りかい</rt></ruby>して<ruby>行動<rt>こうどう</rt></ruby>のしかたを<ruby>判断<rt>はんだん</rt></ruby>します。（テキスト p.129）","enExp":"The supervisor grasps and understands the situation at the site and judges how to act. (Textbook p.129)","kmExp":"អ្នកគ្រប់គ្រងក្រុមយល់ដឹង និងយល់ច្បាស់ពីស្ថានការណ៍នៅកន្លែងកើតហេតុ ហើយវិនិច្ឆ័យវិធីធ្វើសកម្មភាព។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S922","q":"<ruby>災害<rt>さいがい</rt></ruby>・<ruby>事故発生時<rt>じこはっせいじ</rt></ruby>の「<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>」で、<ruby>機械<rt>きかい</rt></ruby>をただちに<ruby>非常停止<rt>ひじょうていし</rt></ruby>するのは、なぜか。","en":"In the 'emergency measures' at a disaster or accident, why are machines stopped immediately with the emergency stop?","km":"ក្នុង «វិធានការបន្ទាន់» ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុ ហេតុអ្វីបានជាត្រូវបញ្ឈប់ម៉ាស៊ីនភ្លាមៗដោយប៊ូតុងបញ្ឈប់បន្ទាន់?","options":[["<ruby>仕事<rt>しごと</rt></ruby>を<ruby>早<rt>はや</rt></ruby>く<ruby>終<rt>お</rt></ruby>わらせるため","To finish the work sooner","ដើម្បីបញ្ចប់ការងារឲ្យបានលឿន"],["<ruby>二次災害<rt>にじさいがい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するため","To prevent secondary disasters","ដើម្បីការពារគ្រោះមហន្តរាយបន្ទាប់បន្សំ"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>休<rt>やす</rt></ruby>ませるため","To let the machines rest","ដើម្បីឲ្យម៉ាស៊ីនសម្រាក"],["<ruby>上司<rt>じょうし</rt></ruby>に<ruby>見<rt>み</rt></ruby>せるため","To show the boss","ដើម្បីបង្ហាញថ្នាក់លើ"]],"ans":1,"exp":"①<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>では、ただちに<ruby>機械<rt>きかい</rt></ruby>を<ruby>非常停止<rt>ひじょうていし</rt></ruby>するなどの<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>して<ruby>二次災害<rt>にじさいがい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>します。（テキスト p.129）","enExp":"In step 1, emergency measures, emergency measures such as stopping machines immediately with the emergency stop are carried out to prevent secondary disasters. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ១ «វិធានការបន្ទាន់» ត្រូវអនុវត្តវិធានការបន្ទាន់ ដូចជាការបញ្ឈប់ម៉ាស៊ីនភ្លាមៗដោយប៊ូតុងបញ្ឈប់បន្ទាន់ ដើម្បីការពារគ្រោះមហន្តរាយបន្ទាប់បន្សំ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S923","q":"<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>とともに、<ruby>被災者<rt>ひさいしゃ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>してとる<ruby>措置<rt>そち</rt></ruby>はどれか。","en":"Together with the emergency measures, what measures are taken for the injured person?","km":"រួមជាមួយវិធានការបន្ទាន់ តើវិធានការអ្វីដែលត្រូវអនុវត្តចំពោះអ្នករងគ្រោះ?","options":[["<ruby>被災者<rt>ひさいしゃ</rt></ruby>を<ruby>一人<rt>ひとり</rt></ruby>で<ruby>家<rt>いえ</rt></ruby>に<ruby>帰<rt>かえ</rt></ruby>らせる","Send the injured person home alone","ឲ្យអ្នករងគ្រោះត្រឡប់ទៅផ្ទះតែម្នាក់ឯង"],["<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>を<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>まで<ruby>見<rt>み</rt></ruby>る","Watch the injured person's condition until the next day","តាមដានសភាពរបស់អ្នករងគ្រោះរហូតដល់ថ្ងៃបន្ទាប់"],["<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>応急手当<rt>おうきゅうてあて</rt></ruby>など<ruby>救急措置<rt>きゅうきゅうそち</rt></ruby>をとる","Take first-aid measures such as emergency treatment of the injured person","អនុវត្តវិធានការសង្គ្រោះបន្ទាន់ ដូចជាការសង្គ្រោះបឋមដល់អ្នករងគ្រោះ"],["<ruby>被災者<rt>ひさいしゃ</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けさせる","Make the injured person continue working","ឲ្យអ្នករងគ្រោះបន្តធ្វើការ"]],"ans":2,"exp":"<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>とともに、<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>応急手当<rt>おうきゅうてあて</rt></ruby>など<ruby>救急措置<rt>きゅうきゅうそち</rt></ruby>をとります。（テキスト p.129）","enExp":"Together with the emergency measures, first-aid measures such as emergency treatment of the injured person are taken. (Textbook p.129)","kmExp":"រួមជាមួយវិធានការបន្ទាន់ ត្រូវអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ ដូចជាការសង្គ្រោះបឋមដល់អ្នករងគ្រោះ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S924","q":"<ruby>災害<rt>さいがい</rt></ruby>・<ruby>事故発生時<rt>じこはっせいじ</rt></ruby>の「<ruby>報告<rt>ほうこく</rt></ruby>・<ruby>連絡<rt>れんらく</rt></ruby>」で、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>することはどれか。","en":"In 'report and contact' at a disaster or accident, what does the supervisor report to the boss?","km":"ក្នុង «ការរាយការណ៍ និងការទាក់ទង» ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុ តើអ្នកគ្រប់គ្រងក្រុមរាយការណ៍អ្វីទៅថ្នាក់លើ?","options":[["<ruby>現場<rt>げんば</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>と<ruby>行<rt>おこな</rt></ruby>った<ruby>措置<rt>そち</rt></ruby>","The state of the site and the measures taken","សភាពនៅកន្លែងកើតហេតុ និងវិធានការដែលបានអនុវត្ត"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>年齢<rt>ねんれい</rt></ruby>","Subordinates' names and ages","ឈ្មោះ និងអាយុរបស់កម្មករ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>来月<rt>らいげつ</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>","The company's plan for next month","ផែនការរបស់ក្រុមហ៊ុនសម្រាប់ខែក្រោយ"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>","The price of the machines","តម្លៃរបស់ម៉ាស៊ីន"]],"ans":0,"exp":"②<ruby>報告<rt>ほうこく</rt></ruby>・<ruby>連絡<rt>れんらく</rt></ruby>では、<ruby>現場<rt>げんば</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>と<ruby>行<rt>おこな</rt></ruby>った<ruby>措置<rt>そち</rt></ruby>を<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。（テキスト p.129）","enExp":"In step 2, report and contact, the supervisor reports the state of the site and the measures taken to the boss. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ២ «ការរាយការណ៍ និងការទាក់ទង» អ្នកគ្រប់គ្រងក្រុមរាយការណ៍ទៅថ្នាក់លើនូវសភាពនៅកន្លែងកើតហេតុ និងវិធានការដែលបានអនុវត្ត។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S925","q":"<ruby>消防車<rt>しょうぼうしゃ</rt></ruby>や<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>ぶかどうかについて、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>予<rt>あらかじ</rt></ruby>めしておくことはどれか。","en":"Regarding whether to call a fire engine or an ambulance, what should the supervisor do in advance?","km":"ទាក់ទងនឹងការសម្រេចថាត្រូវហៅរថយន្តពន្លត់អគ្គីភ័យ ឬរថយន្តសង្គ្រោះបន្ទាន់ឬអត់ តើអ្នកគ្រប់គ្រងក្រុមគួរធ្វើអ្វីទុកជាមុន?","options":[["<ruby>消防署<rt>しょうぼうしょ</rt></ruby>の<ruby>電話番号<rt>でんわばんごう</rt></ruby>を<ruby>部下<rt>ぶか</rt></ruby>に<ruby>教<rt>おし</rt></ruby>えないこと","Not teaching subordinates the fire station's phone number","ការមិនប្រាប់កម្មករនូវលេខទូរស័ព្ទរបស់ស្ថានីយ៍ពន្លត់អគ្គីភ័យ"],["<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>ばないことを<ruby>決<rt>き</rt></ruby>めておくこと","Deciding in advance not to call an ambulance","ការសម្រេចទុកជាមុនថាមិនហៅរថយន្តសង្គ្រោះបន្ទាន់"],["<ruby>現場<rt>げんば</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>見<rt>み</rt></ruby>ないで<ruby>決<rt>き</rt></ruby>めること","Deciding without looking at the state of the site","ការសម្រេចដោយមិនមើលសភាពនៅកន្លែងកើតហេតុ"],["<ruby>消防<rt>しょうぼう</rt></ruby>や<ruby>緊急<rt>きんきゅう</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>理解<rt>りかい</rt></ruby>しておくこと","Understanding the judgement criteria for fire and emergency cases in advance","ការយល់ដឹងទុកជាមុននូវលក្ខណៈវិនិច្ឆ័យសម្រាប់ករណីអគ្គីភ័យ និងករណីបន្ទាន់"]],"ans":3,"exp":"<ruby>現場<rt>げんば</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>によっては、<ruby>消防車<rt>しょうぼうしゃ</rt></ruby>や<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>ぶことが<ruby>必要<rt>ひつよう</rt></ruby>となるので、<ruby>消防<rt>しょうぼう</rt></ruby>や<ruby>緊急<rt>きんきゅう</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>理解<rt>りかい</rt></ruby>しておきます。（テキスト p.129）","enExp":"Depending on the state of the site, it may be necessary to call a fire engine or an ambulance, so the judgement criteria for fire and emergency cases are understood in advance. (Textbook p.129)","kmExp":"អាស្រ័យលើសភាពនៅកន្លែងកើតហេតុ អាចនឹងត្រូវហៅរថយន្តពន្លត់អគ្គីភ័យ ឬរថយន្តសង្គ្រោះបន្ទាន់ ដូច្នេះត្រូវយល់ដឹងទុកជាមុននូវលក្ខណៈវិនិច្ឆ័យសម្រាប់ករណីអគ្គីភ័យ និងករណីបន្ទាន់។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S926","q":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>教育<rt>きょういく</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>なのは、なぜか。","en":"Why are education and training about disasters and accidents necessary?","km":"ហេតុអ្វីបានជាការអប់រំ និងការបណ្ដុះបណ្ដាលអំពីគ្រោះមហន្តរាយ និងឧប្បត្តិហេតុចាំបាច់?","options":[["<ruby>部下<rt>ぶか</rt></ruby>が<ruby>新<rt>あたら</rt></ruby>しい<ruby>機械<rt>きかい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>いたいから","Because subordinates want to use new machines","ព្រោះកម្មករចង់ប្រើម៉ាស៊ីនថ្មី"],["<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>すると、あわててしまい<ruby>判断<rt>はんだん</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>う<ruby>可能性<rt>かのうせい</rt></ruby>があるから","Because when a disaster or accident occurs, people panic and may make wrong judgements","ព្រោះពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុកើតឡើង មនុស្សនឹងភ័យស្លន់ស្លោ ហើយអាចវិនិច្ឆ័យខុស"],["<ruby>上司<rt>じょうし</rt></ruby>が<ruby>現場<rt>げんば</rt></ruby>にいないことが<ruby>多<rt>おお</rt></ruby>いから","Because the boss is often not at the site","ព្រោះថ្នាក់លើជាញឹកញាប់មិននៅកន្លែងកើតហេតុ"],["<ruby>訓練<rt>くんれん</rt></ruby>をすると<ruby>仕事<rt>しごと</rt></ruby>が<ruby>楽<rt>らく</rt></ruby>になるから","Because training makes the work easier","ព្រោះការបណ្ដុះបណ្ដាលធ្វើឲ្យការងារកាន់តែងាយស្រួល"]],"ans":1,"exp":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>すると、あわててしまい<ruby>判断<rt>はんだん</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>う<ruby>可能性<rt>かのうせい</rt></ruby>があります。このため、<ruby>教育<rt>きょういく</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.130）","enExp":"When a disaster or accident occurs, people panic and may make wrong judgements. For this reason, education and training are carried out. (Textbook p.130)","kmExp":"ពេលមានគ្រោះមហន្តរាយ ឬឧប្បត្តិហេតុកើតឡើង មនុស្សនឹងភ័យស្លន់ស្លោ ហើយអាចវិនិច្ឆ័យខុស។ ដោយហេតុនេះ ត្រូវធ្វើការអប់រំ និងការបណ្ដុះបណ្ដាល។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S927","q":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>教育<rt>きょういく</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>は、どのように<ruby>行<rt>おこな</rt></ruby>うか。","en":"How are education and training about disasters and accidents carried out?","km":"តើការអប់រំ និងការបណ្ដុះបណ្ដាលអំពីគ្រោះមហន្តរាយ និងឧប្បត្តិហេតុ ត្រូវបានធ្វើឡើងយ៉ាងដូចម្ដេច?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>一人<rt>ひとり</rt></ruby>で<ruby>決<rt>き</rt></ruby>めて<ruby>行<rt>おこな</rt></ruby>う","The supervisor decides and carries them out alone","អ្នកគ្រប់គ្រងក្រុមសម្រេច និងធ្វើតែម្នាក់ឯង"],["<ruby>部下<rt>ぶか</rt></ruby>がしたいときだけ<ruby>行<rt>おこな</rt></ruby>う","Only when subordinates want to do them","ធ្វើតែពេលកម្មករចង់ធ្វើ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>のもとで<ruby>行<rt>おこな</rt></ruby>う","Under the company's instructions","ធ្វើក្រោមការណែនាំរបស់ក្រុមហ៊ុន"],["<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きた<ruby>後<rt>あと</rt></ruby>だけ<ruby>行<rt>おこな</rt></ruby>う","Only after an accident has happened","ធ្វើតែបន្ទាប់ពីឧប្បត្តិហេតុបានកើតឡើង"]],"ans":2,"exp":"<ruby>教育<rt>きょういく</rt></ruby>と<ruby>訓練<rt>くんれん</rt></ruby>を<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>のもとで<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.130）","enExp":"Education and training are carried out under the company's instructions. (Textbook p.130)","kmExp":"ការអប់រំ និងការបណ្ដុះបណ្ដាលត្រូវបានធ្វើក្រោមការណែនាំរបស់ក្រុមហ៊ុន។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S928","q":"<ruby>災害<rt>さいがい</rt></ruby>・<ruby>事故発生時<rt>じこはっせいじ</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>「<ruby>再発<rt>さいはつ</rt></ruby>および<ruby>同<rt>おな</rt></ruby>じような<ruby>災害<rt>さいがい</rt></ruby>の<ruby>防止<rt>ぼうし</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about 'prevention of recurrence and similar disasters' among the supervisor's actions is correct?","km":"តើឃ្លាណាមួយអំពី «ការការពារការកើតឡើងវិញ និងគ្រោះមហន្តរាយស្រដៀងគ្នា» ក្នុងសកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុម ដែលត្រឹមត្រូវ?","options":[["<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>究明<rt>きゅうめい</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みに<ruby>協力<rt>きょうりょく</rt></ruby>し、<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>災害<rt>さいがい</rt></ruby>の<ruby>予防<rt>よぼう</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>対策<rt>たいさく</rt></ruby>をとる","Cooperate with the company's efforts to investigate the causes of disasters and accidents, and take measures to prevent recurrence and similar disasters","សហការជាមួយកិច្ចខិតខំរបស់ក្រុមហ៊ុនក្នុងការស៊ើបរកមូលហេតុនៃគ្រោះមហន្តរាយ និងឧប្បត្តិហេតុ ហើយអនុវត្តវិធានការការពារការកើតឡើងវិញ និងគ្រោះមហន្តរាយស្រដៀងគ្នា"],["<ruby>原因<rt>げんいん</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>調<rt>しら</rt></ruby>べるので、<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>何<rt>なに</rt></ruby>もしない","The company investigates the causes, so the supervisor does nothing","ក្រុមហ៊ុនជាអ្នកស៊ើបរកមូលហេតុ ដូច្នេះអ្នកគ្រប់គ្រងក្រុមមិនធ្វើអ្វី"],["<ruby>事故<rt>じこ</rt></ruby>のことは<ruby>職場<rt>しょくば</rt></ruby>の<ruby>外<rt>そと</rt></ruby>に<ruby>知<rt>し</rt></ruby>らせない","Not let people outside the workplace know about the accident","មិនឲ្យអ្នកនៅក្រៅកន្លែងធ្វើការដឹងអំពីឧប្បត្តិហេតុ"],["<ruby>同<rt>おな</rt></ruby>じ<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きるまで<ruby>待<rt>ま</rt></ruby>つ","Wait until the same accident happens again","រង់ចាំរហូតដល់ឧប្បត្តិហេតុដដែលកើតឡើងម្ដងទៀត"]],"ans":0,"exp":"④では、<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>究明<rt>きゅうめい</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みに<ruby>協力<rt>きょうりょく</rt></ruby>し、<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>災害<rt>さいがい</rt></ruby>の<ruby>予防<rt>よぼう</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>対策<rt>たいさく</rt></ruby>をとります。（テキスト p.130）","enExp":"In step 4, the supervisor cooperates with the company's efforts to investigate the causes of disasters and accidents, and takes measures to prevent recurrence and similar disasters. (Textbook p.130)","kmExp":"ក្នុងជំហានទី ៤ ត្រូវសហការជាមួយកិច្ចខិតខំរបស់ក្រុមហ៊ុនក្នុងការស៊ើបរកមូលហេតុនៃគ្រោះមហន្តរាយ និងឧប្បត្តិហេតុ ហើយអនុវត្តវិធានការការពារការកើតឡើងវិញ និងគ្រោះមហន្តរាយស្រដៀងគ្នា។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S929","q":"<ruby>災害<rt>さいがい</rt></ruby>に<ruby>備<rt>そな</rt></ruby>えた<ruby>準備<rt>じゅんび</rt></ruby>として、テキストに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the following is listed in the textbook as preparation for disasters?","km":"តើការត្រៀមខាងក្រោមណាមួយដែលត្រូវបានរៀបរាប់ក្នុងសៀវភៅ ជាការត្រៀមសម្រាប់គ្រោះមហន្តរាយ?","options":[["<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>を<ruby>買<rt>か</rt></ruby>う<ruby>費用<rt>ひよう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding the cost of buying first-aid supplies","ការសម្រេចថ្លៃចំណាយសម្រាប់ទិញឧបករណ៍សង្គ្រោះបន្ទាន់"],["<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>の<ruby>駐車場所<rt>ちゅうしゃばしょ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding a parking place for ambulances","ការសម្រេចកន្លែងចតរថយន្តសង្គ្រោះបន្ទាន់"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>病院<rt>びょういん</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>調<rt>しら</rt></ruby>べること","Investigating all of the subordinates' hospitals","ការស៊ើបរកមន្ទីរពេទ្យទាំងអស់របស់កម្មករ"],["<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>の<ruby>置<rt>お</rt></ruby>き<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding where to keep the first-aid supplies","ការសម្រេចកន្លែងទុកឧបករណ៍សង្គ្រោះបន្ទាន់"]],"ans":3,"exp":"<ruby>災害<rt>さいがい</rt></ruby>に<ruby>備<rt>そな</rt></ruby>えた<ruby>準備<rt>じゅんび</rt></ruby>には、<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>の<ruby>置<rt>お</rt></ruby>き<ruby>場所<rt>ばしょ</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>があります。（テキスト p.130）","enExp":"Preparation for disasters includes deciding where to keep the first-aid supplies. (Textbook p.130)","kmExp":"ការត្រៀមសម្រាប់គ្រោះមហន្តរាយ រួមមានការសម្រេចកន្លែងទុកឧបករណ៍សង្គ្រោះបន្ទាន់។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S930","q":"<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>について、<ruby>日頃<rt>ひごろ</rt></ruby>からすべきことはどれか。","en":"What should be done about the first-aid supplies on a daily basis?","km":"ទាក់ទងនឹងឧបករណ៍សង្គ្រោះបន្ទាន់ តើគួរធ្វើអ្វីជាប្រចាំ?","options":[["<ruby>使<rt>つか</rt></ruby>った<ruby>後<rt>あと</rt></ruby>だけ<ruby>見<rt>み</rt></ruby>ること","Look at them only after they have been used","មើលតែបន្ទាប់ពីបានប្រើរួច"],["<ruby>点検<rt>てんけん</rt></ruby>すること","Inspect them","ត្រួតពិនិត្យពួកវា"],["<ruby>鍵<rt>かぎ</rt></ruby>をかけて<ruby>誰<rt>だれ</rt></ruby>にも<ruby>使<rt>つか</rt></ruby>わせないこと","Lock them so nobody can use them","ចាក់សោទុកកុំឲ្យអ្នកណាប្រើ"],["<ruby>別<rt>べつ</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>貸<rt>か</rt></ruby>すこと","Lend them to another company","ឲ្យក្រុមហ៊ុនផ្សេងខ្ចី"]],"ans":1,"exp":"<ruby>災害<rt>さいがい</rt></ruby>に<ruby>備<rt>そな</rt></ruby>えた<ruby>準備<rt>じゅんび</rt></ruby>には、<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>があります。（テキスト p.130）","enExp":"Preparation for disasters includes inspecting the first-aid supplies. (Textbook p.130)","kmExp":"ការត្រៀមសម្រាប់គ្រោះមហន្តរាយ រួមមានការត្រួតពិនិត្យឧបករណ៍សង្គ្រោះបន្ទាន់។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S931","q":"<ruby>職場<rt>しょくば</rt></ruby>で<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きたとき、だれが<ruby>救急<rt>きゅうきゅう</rt></ruby>・<ruby>救護措置<rt>きゅうごそち</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うか<ruby>決<rt>き</rt></ruby>まっておらず、すぐに<ruby>対応<rt>たいおう</rt></ruby>できなかった。<ruby>日頃<rt>ひごろ</rt></ruby>からしておくべきだったことはどれか。","en":"When an accident happened at the workplace, it had not been decided who would carry out first-aid and rescue measures, so the response was delayed. What should have been done on a daily basis?","km":"ពេលមានឧប្បត្តិហេតុនៅកន្លែងធ្វើការ មិនទាន់បានសម្រេចថាអ្នកណាជាអ្នកអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ និងសង្គ្រោះជីវិត ទើបឆ្លើយតបមិនទាន់ពេល។ តើគួរធ្វើអ្វីទុកជាប្រចាំ?","options":[["<ruby>救急用具<rt>きゅうきゅうようぐ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすことだけ","Only increasing the amount of first-aid supplies","គ្រាន់តែបង្កើនបរិមាណឧបករណ៍សង្គ្រោះបន្ទាន់"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>電話番号<rt>でんわばんごう</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>書<rt>か</rt></ruby>くこと","Writing the boss's phone number in big letters","សរសេរលេខទូរស័ព្ទរបស់ថ្នាក់លើជាអក្សរធំៗ"],["<ruby>職場<rt>しょくば</rt></ruby>ごとに<ruby>救急<rt>きゅうきゅう</rt></ruby>・<ruby>救護措置<rt>きゅうごそち</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う<ruby>者<rt>もの</rt></ruby>を<ruby>決<rt>き</rt></ruby>めて、<ruby>訓練<rt>くんれん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>すること","Deciding, for each workplace, who will carry out first-aid and rescue measures, and conducting training","សម្រេចសម្រាប់កន្លែងធ្វើការនីមួយៗថាអ្នកណាជាអ្នកអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ និងសង្គ្រោះជីវិត ហើយធ្វើការបណ្ដុះបណ្ដាល"],["<ruby>事故<rt>じこ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>詳<rt>くわ</rt></ruby>しく<ruby>書<rt>か</rt></ruby>くこと","Writing accident records in detail","សរសេរកំណត់ត្រាឧប្បត្តិហេតុឲ្យលម្អិត"]],"ans":2,"exp":"<ruby>災害<rt>さいがい</rt></ruby>に<ruby>備<rt>そな</rt></ruby>えた<ruby>準備<rt>じゅんび</rt></ruby>として、<ruby>職場<rt>しょくば</rt></ruby>ごとに<ruby>救急<rt>きゅうきゅう</rt></ruby>・<ruby>救護措置<rt>きゅうごそち</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う<ruby>者<rt>もの</rt></ruby>を<ruby>決<rt>き</rt></ruby>めて、<ruby>訓練<rt>くんれん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>します。（テキスト p.130）","enExp":"As preparation for disasters, for each workplace, the persons who will carry out first-aid and rescue measures are decided and training is conducted. (Textbook p.130)","kmExp":"ជាការត្រៀមសម្រាប់គ្រោះមហន្តរាយ ត្រូវសម្រេចសម្រាប់កន្លែងធ្វើការនីមួយៗថាអ្នកណាជាអ្នកអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ និងសង្គ្រោះជីវិត ហើយធ្វើការបណ្ដុះបណ្ដាល។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S932","q":"<ruby>酸素<rt>さんそ</rt></ruby>が<ruby>少<rt>すく</rt></ruby>なくなったり、ガスを<ruby>吸<rt>す</rt></ruby>って<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>気分<rt>きぶん</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなるおそれのある<ruby>職場<rt>しょくば</rt></ruby>では、どのような<ruby>準備<rt>じゅんび</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>か。","en":"In a workplace where oxygen may decrease or workers may feel ill from inhaling gas, what preparation is needed?","km":"នៅកន្លែងធ្វើការដែលអុកស៊ីសែនអាចថយចុះ ឬកម្មករអាចមានអារម្មណ៍មិនស្រួលដោយសារស្រូបឧស្ម័ន តើត្រូវការការត្រៀមអ្វី?","options":[["<ruby>保護具<rt>ほごぐ</rt></ruby>の<ruby>整備<rt>せいび</rt></ruby>と<ruby>点検<rt>てんけん</rt></ruby>","Preparing and inspecting protective equipment","ការរៀបចំ និងត្រួតពិនិត្យឧបករណ៍ការពារ"],["<ruby>窓<rt>まど</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>閉<rt>し</rt></ruby>めること","Closing all the windows","ការបិទបង្អួចទាំងអស់"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと","Increasing the number of workers","ការបង្កើនចំនួនកម្មករ"],["ガスの<ruby>名前<rt>なまえ</rt></ruby>を<ruby>覚<rt>おぼ</rt></ruby>えること","Memorising the names of the gases","ការចងចាំឈ្មោះឧស្ម័ន"]],"ans":0,"exp":"<ruby>酸素<rt>さんそ</rt></ruby>が<ruby>少<rt>すく</rt></ruby>なくなったり、ガスを<ruby>吸<rt>す</rt></ruby>い<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>気分<rt>きぶん</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなるおそれのある<ruby>職場<rt>しょくば</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>保護具<rt>ほごぐ</rt></ruby>の<ruby>整備<rt>せいび</rt></ruby>と<ruby>点検<rt>てんけん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.130）","enExp":"For workplaces where oxygen may decrease or workers may feel ill from inhaling gas, preparing and inspecting protective equipment is needed. (Textbook p.130)","kmExp":"សម្រាប់កន្លែងធ្វើការដែលអុកស៊ីសែនអាចថយចុះ ឬកម្មករអាចមានអារម្មណ៍មិនស្រួលដោយសារស្រូបឧស្ម័ន ត្រូវការការរៀបចំ និងត្រួតពិនិត្យឧបករណ៍ការពារ។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S933","q":"<ruby>被災者<rt>ひさいしゃ</rt></ruby>を<ruby>搬送<rt>はんそう</rt></ruby>する<ruby>医療機関<rt>いりょうきかん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the medical institution to which an injured person is transported is correct?","km":"តើឃ្លាណាមួយអំពីស្ថាប័នពេទ្យសម្រាប់បញ្ជូនអ្នករងគ្រោះទៅ ដែលត្រឹមត្រូវ?","options":[["<ruby>医療機関<rt>いりょうきかん</rt></ruby>は<ruby>事故<rt>じこ</rt></ruby>の<ruby>後<rt>あと</rt></ruby>で<ruby>探<rt>さが</rt></ruby>す","Look for a medical institution after the accident","ស្វែងរកស្ថាប័នពេទ្យបន្ទាប់ពីឧប្បត្តិហេតុ"],["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>決<rt>き</rt></ruby>めた<ruby>医療機関<rt>いりょうきかん</rt></ruby>を、<ruby>救急隊<rt>きゅうきゅうたい</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>より<ruby>優先<rt>ゆうせん</rt></ruby>する","Give priority to the medical institution the supervisor decided over the ambulance crew's instructions","ឲ្យអាទិភាពស្ថាប័នពេទ្យដែលអ្នកគ្រប់គ្រងក្រុមបានសម្រេច ជាជាងការណែនាំរបស់ក្រុមសង្គ្រោះបន្ទាន់"],["<ruby>医療機関<rt>いりょうきかん</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>必要<rt>ひつよう</rt></ruby>はない","There is no need to decide a medical institution","មិនចាំបាច់សម្រេចស្ថាប័នពេទ្យ"],["<ruby>搬送<rt>はんそう</rt></ruby>する<ruby>医療機関<rt>いりょうきかん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めておく（<ruby>救急隊<rt>きゅうきゅうたい</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>を<ruby>優先<rt>ゆうせん</rt></ruby>する）","Decide the medical institution for transport in advance (giving priority to the ambulance crew's instructions)","សម្រេចទុកជាមុននូវស្ថាប័នពេទ្យសម្រាប់បញ្ជូនទៅ (ដោយឲ្យអាទិភាពការណែនាំរបស់ក្រុមសង្គ្រោះបន្ទាន់)"]],"ans":3,"exp":"<ruby>被災者<rt>ひさいしゃ</rt></ruby>を<ruby>搬送<rt>はんそう</rt></ruby>する<ruby>医療機関<rt>いりょうきかん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めておきます（<ruby>救急隊<rt>きゅうきゅうたい</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>を<ruby>優先<rt>ゆうせん</rt></ruby>）。（テキスト p.130）","enExp":"The medical institution to which an injured person is transported is decided in advance (priority is given to the ambulance crew's instructions). (Textbook p.130)","kmExp":"ត្រូវសម្រេចទុកជាមុននូវស្ថាប័នពេទ្យសម្រាប់បញ្ជូនអ្នករងគ្រោះទៅ (ដោយឲ្យអាទិភាពការណែនាំរបស់ក្រុមសង្គ្រោះបន្ទាន់)។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S934","q":"<ruby>作業中<rt>さぎょうちゅう</rt></ruby>に<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>機械<rt>きかい</rt></ruby>で<ruby>指<rt>ゆび</rt></ruby>を<ruby>切<rt>き</rt></ruby>り、<ruby>出血<rt>しゅっけつ</rt></ruby>した。<ruby>職長<rt>しょくちょう</rt></ruby>がただちにとる<ruby>行動<rt>こうどう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"During work, a worker cuts a finger on a machine and is bleeding. Which action should the supervisor take immediately?","km":"ពេលកំពុងធ្វើការ កម្មករម្នាក់បានកាត់ម្រាមដៃនឹងម៉ាស៊ីន ហើយមានហូរឈាម។ តើសកម្មភាពណាដែលអ្នកគ្រប់គ្រងក្រុមគួរអនុវត្តភ្លាមៗ?","options":[["<ruby>機械<rt>きかい</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かしたまま、<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>る","Keep the machine running and watch the situation","ទុកម៉ាស៊ីនឲ្យដំណើរការដដែល ហើយតាមដានសភាព"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>非常停止<rt>ひじょうていし</rt></ruby>するなどの<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>し、<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>応急手当<rt>おうきゅうてあて</rt></ruby>など<ruby>救急措置<rt>きゅうきゅうそち</rt></ruby>をとる","Carry out emergency measures such as emergency-stopping the machine, and take first-aid measures such as emergency treatment of the injured person","អនុវត្តវិធានការបន្ទាន់ ដូចជាការបញ្ឈប់ម៉ាស៊ីនដោយប៊ូតុងបន្ទាន់ ហើយអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ ដូចជាការសង្គ្រោះបឋមដល់អ្នករងគ្រោះ"],["まず<ruby>事故<rt>じこ</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>調<rt>しら</rt></ruby>べる","First investigate all the causes of the accident","ស៊ើបរកមូលហេតុទាំងអស់នៃឧប្បត្តិហេតុជាមុន"],["けがをした<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に、<ruby>仕事<rt>しごと</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けるよう<ruby>言<rt>い</rt></ruby>う","Tell the injured worker to continue working","ប្រាប់កម្មករដែលរងរបួសឲ្យបន្តធ្វើការ"]],"ans":1,"exp":"①<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>では、ただちに<ruby>機械<rt>きかい</rt></ruby>を<ruby>非常停止<rt>ひじょうていし</rt></ruby>するなどの<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>して<ruby>二次災害<rt>にじさいがい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するとともに、<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>応急手当<rt>おうきゅうてあて</rt></ruby>など<ruby>救急措置<rt>きゅうきゅうそち</rt></ruby>をとります。（テキスト p.129）","enExp":"In step 1, emergency measures, emergency measures such as emergency-stopping machines immediately are carried out to prevent secondary disasters, and first-aid measures such as emergency treatment of the injured person are taken. (Textbook p.129)","kmExp":"ក្នុងជំហានទី ១ «វិធានការបន្ទាន់» ត្រូវអនុវត្តវិធានការបន្ទាន់ ដូចជាការបញ្ឈប់ម៉ាស៊ីនភ្លាមៗដោយប៊ូតុងបន្ទាន់ ដើម្បីការពារគ្រោះមហន្តរាយបន្ទាប់បន្សំ ហើយអនុវត្តវិធានការសង្គ្រោះបន្ទាន់ ដូចជាការសង្គ្រោះបឋមដល់អ្នករងគ្រោះ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"S935","q":"<ruby>事故<rt>じこ</rt></ruby>の<ruby>後<rt>あと</rt></ruby>、<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>事故<rt>じこ</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>究明<rt>きゅうめい</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めた。<ruby>職長<rt>しょくちょう</rt></ruby>がすべきことはどれか。","en":"After an accident, the company has begun investigating the causes of the accident. What should the supervisor do?","km":"បន្ទាប់ពីឧប្បត្តិហេតុ ក្រុមហ៊ុនបានចាប់ផ្ដើមស៊ើបរកមូលហេតុនៃឧប្បត្តិហេតុ។ តើអ្នកគ្រប់គ្រងក្រុមគួរធ្វើអ្វី?","options":[["<ruby>究明<rt>きゅうめい</rt></ruby>には<ruby>協力<rt>きょうりょく</rt></ruby>せず、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>だけをする","Not cooperate with the investigation and only do one's own work","មិនសហការជាមួយការស៊ើបអង្កេត ហើយធ្វើតែការងាររបស់ខ្លួន"],["<ruby>事故<rt>じこ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>を<ruby>隠<rt>かく</rt></ruby>す","Hide the accident records","លាក់កំណត់ត្រាឧប្បត្តិហេតុ"],["<ruby>究明<rt>きゅうめい</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みに<ruby>協力<rt>きょうりょく</rt></ruby>し、<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>災害<rt>さいがい</rt></ruby>の<ruby>予防<rt>よぼう</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>対策<rt>たいさく</rt></ruby>をとる","Cooperate with the investigation efforts and take measures to prevent recurrence and similar disasters","សហការជាមួយកិច្ចខិតខំស៊ើបអង្កេត ហើយអនុវត្តវិធានការការពារការកើតឡើងវិញ និងគ្រោះមហន្តរាយស្រដៀងគ្នា"],["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>事故<rt>じこ</rt></ruby>のことを<ruby>話<rt>はな</rt></ruby>さないよう<ruby>言<rt>い</rt></ruby>う","Tell the subordinates not to talk about the accident","ប្រាប់កម្មករកុំឲ្យនិយាយអំពីឧប្បត្តិហេតុ"]],"ans":2,"exp":"<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>究明<rt>きゅうめい</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みに<ruby>協力<rt>きょうりょく</rt></ruby>し、<ruby>再発防止<rt>さいはつぼうし</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じような<ruby>災害<rt>さいがい</rt></ruby>の<ruby>予防<rt>よぼう</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>対策<rt>たいさく</rt></ruby>をとります。（テキスト p.130）","enExp":"The supervisor cooperates with the company's efforts to investigate the causes of disasters and accidents, and takes measures to prevent recurrence and similar disasters. (Textbook p.130)","kmExp":"ត្រូវសហការជាមួយកិច្ចខិតខំរបស់ក្រុមហ៊ុនក្នុងការស៊ើបរកមូលហេតុនៃគ្រោះមហន្តរាយ និងឧប្បត្តិហេតុ ហើយអនុវត្តវិធានការការពារការកើតឡើងវិញ និងគ្រោះមហន្តរាយស្រដៀងគ្នា។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S936","q":"<ruby>作業場<rt>さぎょうば</rt></ruby>で<ruby>仕事<rt>しごと</rt></ruby>をする<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>は、<ruby>原則<rt>げんそく</rt></ruby>としてだれが<ruby>守<rt>まも</rt></ruby>るものか。","en":"As a general principle, who protects the health of workers who work at the work site?","km":"តាមគោលការណ៍ តើសុខភាពរបស់កម្មករដែលធ្វើការនៅកន្លែងធ្វើការ ត្រូវការពារដោយអ្នកណា?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>だけ","Only the supervisor","តែអ្នកគ្រប់គ្រងក្រុម"],["<ruby>会社<rt>かいしゃ</rt></ruby>だけ","Only the company","តែក្រុមហ៊ុន"],["<ruby>上司<rt>じょうし</rt></ruby>だけ","Only the boss","តែថ្នាក់លើ"],["<ruby>作業者自身<rt>さぎょうしゃじしん</rt></ruby>","The workers themselves","កម្មករខ្លួនឯង"]],"ans":3,"exp":"<ruby>作業場<rt>さぎょうば</rt></ruby>で<ruby>仕事<rt>しごと</rt></ruby>をする<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>は、<ruby>作業者自身<rt>さぎょうしゃじしん</rt></ruby>で<ruby>守<rt>まも</rt></ruby>ることが<ruby>原則<rt>げんそく</rt></ruby>です。（テキスト p.130）","enExp":"The health of workers who work at the work site is, as a general principle, protected by the workers themselves. (Textbook p.130)","kmExp":"សុខភាពរបស់កម្មករដែលធ្វើការនៅកន្លែងធ្វើការ តាមគោលការណ៍ ត្រូវការពារដោយកម្មករខ្លួនឯង។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S937","q":"<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保持<rt>ほじ</rt></ruby>を<ruby>増進<rt>ぞうしん</rt></ruby>するために、<ruby>大切<rt>たいせつ</rt></ruby>なことはどれか。","en":"What is important for the company to do in order to maintain and promote workers' health?","km":"ដើម្បីថែរក្សា និងលើកកម្ពស់សុខភាពរបស់កម្មករ តើអ្វីដែលសំខាន់សម្រាប់ក្រុមហ៊ុន?","options":[["<ruby>健康診断<rt>けんこうしんだん</rt></ruby>だけを<ruby>実施<rt>じっし</rt></ruby>すること","Carrying out only health checkups","ការអនុវត្តតែការពិនិត្យសុខភាព"],["<ruby>健康診断<rt>けんこうしんだん</rt></ruby>だけでなく、<ruby>健康障害要因<rt>けんこうしょうがいよういん</rt></ruby>などを<ruby>減<rt>へ</rt></ruby>らす、または<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くこと","Not only health checkups, but also reducing or removing health-hazard factors and the like","មិនត្រឹមតែការពិនិត្យសុខភាពប៉ុណ្ណោះទេ ប៉ុន្តែថែមទាំងកាត់បន្ថយ ឬដកចេញនូវកត្តាបង្កគ្រោះថ្នាក់ដល់សុខភាព និងកត្តាផ្សេងៗទៀត"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>健康<rt>けんこう</rt></ruby>のことを<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>任<rt>まか</rt></ruby>せること","Leaving everything about health to the workers","ការទុករឿងសុខភាពទាំងអស់ឲ្យកម្មករ"],["<ruby>健康<rt>けんこう</rt></ruby>についての<ruby>話<rt>はなし</rt></ruby>をしないこと","Not talking about health","ការមិននិយាយអំពីសុខភាព"]],"ans":1,"exp":"<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>実施<rt>じっし</rt></ruby>する<ruby>健康診断<rt>けんこうしんだん</rt></ruby>だけでなく、<ruby>健康障害要因<rt>けんこうしょうがいよういん</rt></ruby>、ストレス<ruby>要因<rt>よういん</rt></ruby>などを<ruby>減<rt>へ</rt></ruby>らす、または<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことを<ruby>通<rt>つう</rt></ruby>じて<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保持<rt>ほじ</rt></ruby>を<ruby>増進<rt>ぞうしん</rt></ruby>することは<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.130）","enExp":"It is important not only to carry out the company's health checkups, but also to maintain and promote workers' health by reducing or removing health-hazard factors, stress factors and the like. (Textbook p.130)","kmExp":"វាសំខាន់ណាស់ដែលមិនត្រឹមតែអនុវត្តការពិនិត្យសុខភាពរបស់ក្រុមហ៊ុនប៉ុណ្ណោះទេ ប៉ុន្តែថែមទាំងថែរក្សា និងលើកកម្ពស់សុខភាពរបស់កម្មករ តាមរយៈការកាត់បន្ថយ ឬដកចេញនូវកត្តាបង្កគ្រោះថ្នាក់ដល់សុខភាព កត្តាស្ត្រេស និងកត្តាផ្សេងៗទៀត។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S938","q":"<ruby>日常<rt>にちじょう</rt></ruby>の<ruby>健康管理<rt>けんこうかんり</rt></ruby>「<ruby>健康<rt>けんこう</rt></ruby>チェックリストの<ruby>使用徹底<rt>しようてってい</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about 'thorough use of the health checklist' in daily health management is correct?","km":"តើឃ្លាណាមួយអំពី «ការប្រើប្រាស់បញ្ជីពិនិត្យសុខភាពឲ្យបានហ្មត់ចត់» ក្នុងការគ្រប់គ្រងសុខភាពប្រចាំថ្ងៃ ដែលត្រឹមត្រូវ?","options":[["チェックリストは<ruby>上司<rt>じょうし</rt></ruby>だけが<ruby>記入<rt>きにゅう</rt></ruby>する","Only the boss fills in the checklist","តែថ្នាក់លើជាអ្នកបំពេញបញ្ជីពិនិត្យ"],["<ruby>体調<rt>たいちょう</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>は<ruby>週<rt>しゅう</rt></ruby>に<ruby>一回<rt>いっかい</rt></ruby>でよい","Checking physical condition once a week is enough","ការពិនិត្យសភាពកាយម្ដងក្នុងមួយសប្ដាហ៍គឺគ្រប់គ្រាន់"],["<ruby>始業時<rt>しぎょうじ</rt></ruby>のミーティングで<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>体調<rt>たいちょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>必<rt>かなら</rt></ruby>ず<ruby>健康<rt>けんこう</rt></ruby>チェックリストを<ruby>記入<rt>きにゅう</rt></ruby>するように<ruby>指導<rt>しどう</rt></ruby>する","At the start-of-work meeting, check each person's physical condition and instruct them to always fill in the health checklist","ក្នុងកិច្ចប្រជុំពេលចាប់ផ្ដើមការងារ ត្រូវពិនិត្យសភាពកាយរបស់មនុស្សម្នាក់ៗ ហើយណែនាំឲ្យពួកគេបំពេញបញ្ជីពិនិត្យសុខភាពជានិច្ច"],["チェックリストは<ruby>体調<rt>たいちょう</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>い<ruby>人<rt>ひと</rt></ruby>だけが<ruby>記入<rt>きにゅう</rt></ruby>する","Only people in poor condition fill in the checklist","តែអ្នកដែលមានសភាពកាយមិនល្អជាអ្នកបំពេញបញ្ជីពិនិត្យ"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>部下<rt>ぶか</rt></ruby>の<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>健康状態<rt>けんこうじょうたい</rt></ruby>に<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けます。<ruby>特<rt>とく</rt></ruby>に<ruby>始業時<rt>しぎょうじ</rt></ruby>のミーティングで<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>体調<rt>たいちょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>必<rt>かなら</rt></ruby>ず<ruby>健康<rt>けんこう</rt></ruby>チェックリストを<ruby>記入<rt>きにゅう</rt></ruby>するように<ruby>指導<rt>しどう</rt></ruby>します。（テキスト p.130）","enExp":"The supervisor pays attention to each subordinate's health condition. In particular, at the start-of-work meeting, the supervisor checks each person's physical condition and instructs them to always fill in the health checklist. (Textbook p.130)","kmExp":"អ្នកគ្រប់គ្រងក្រុមយកចិត្តទុកដាក់លើស្ថានភាពសុខភាពរបស់កម្មករម្នាក់ៗ។ ជាពិសេស ក្នុងកិច្ចប្រជុំពេលចាប់ផ្ដើមការងារ ត្រូវពិនិត្យសភាពកាយរបស់មនុស្សម្នាក់ៗ ហើយណែនាំឲ្យពួកគេបំពេញបញ្ជីពិនិត្យសុខភាពជានិច្ច។ (សៀវភៅ ទំព័រ ១៣០)"},{"id":"S939","q":"<ruby>健康<rt>けんこう</rt></ruby>チェックの<ruby>点検<rt>てんけん</rt></ruby>について、<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>始業前<rt>しぎょうまえ</rt></ruby>にすることはどれか。","en":"Regarding the inspection of the health checks, what does the supervisor do before work starts?","km":"ទាក់ទងនឹងការត្រួតពិនិត្យការពិនិត្យសុខភាព តើអ្នកគ្រប់គ្រងក្រុមធ្វើអ្វីមុនចាប់ផ្ដើមការងារ?","options":[["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>一人一人<rt>ひとりひとり</rt></ruby>が<ruby>記入<rt>きにゅう</rt></ruby>する<ruby>健康<rt>けんこう</rt></ruby>チェックリストを<ruby>必<rt>かなら</rt></ruby>ず<ruby>点検<rt>てんけん</rt></ruby>して、<ruby>体調<rt>たいちょう</rt></ruby>がよくない<ruby>人<rt>ひと</rt></ruby>がいないかを<ruby>確認<rt>かくにん</rt></ruby>する","Always inspect the health checklists filled in by each subordinate and check whether anyone is in poor condition","ត្រួតពិនិត្យជានិច្ចនូវបញ្ជីពិនិត្យសុខភាពដែលកម្មករម្នាក់ៗបានបំពេញ ហើយពិនិត្យមើលថាតើមានអ្នកណាមានសភាពកាយមិនល្អឬអត់"],["チェックリストを<ruby>集<rt>あつ</rt></ruby>めて、そのまま<ruby>置<rt>お</rt></ruby>いておく","Collect the checklists and leave them as they are","ប្រមូលបញ្ជីពិនិត្យទុក ហើយទុកវាដូចដើម"],["<ruby>体調<rt>たいちょう</rt></ruby>がよくない<ruby>人<rt>ひと</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>を<ruby>皆<rt>みな</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で<ruby>読<rt>よ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げる","Read out the names of people in poor condition in front of everyone","អានឈ្មោះអ្នកដែលមានសភាពកាយមិនល្អនៅមុខមនុស្សទាំងអស់"],["チェックリストの<ruby>点検<rt>てんけん</rt></ruby>は<ruby>終業時<rt>しゅうぎょうじ</rt></ruby>にまとめてする","Do the inspection of the checklists all together at the end of work","ត្រួតពិនិត្យបញ្ជីពិនិត្យទាំងអស់រួមគ្នាពេលចប់ការងារ"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>始業前<rt>しぎょうまえ</rt></ruby>に<ruby>部下<rt>ぶか</rt></ruby>の<ruby>一人一人<rt>ひとりひとり</rt></ruby>が<ruby>記入<rt>きにゅう</rt></ruby>する<ruby>健康<rt>けんこう</rt></ruby>チェックリストを<ruby>必<rt>かなら</rt></ruby>ず<ruby>点検<rt>てんけん</rt></ruby>して、<ruby>体調<rt>たいちょう</rt></ruby>がよくない<ruby>人<rt>ひと</rt></ruby>がいないかを<ruby>確認<rt>かくにん</rt></ruby>します。（テキスト p.131）","enExp":"Before work starts, the supervisor always inspects the health checklists filled in by each subordinate and checks whether anyone is in poor condition. (Textbook p.131)","kmExp":"មុនចាប់ផ្ដើមការងារ អ្នកគ្រប់គ្រងក្រុមត្រួតពិនិត្យជានិច្ចនូវបញ្ជីពិនិត្យសុខភាពដែលកម្មករម្នាក់ៗបានបំពេញ ហើយពិនិត្យមើលថាតើមានអ្នកណាមានសភាពកាយមិនល្អឬអត់។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S940","q":"<ruby>健康<rt>けんこう</rt></ruby>チェックリストに<ruby>自分<rt>じぶん</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>書<rt>か</rt></ruby>きづらい<ruby>人<rt>ひと</rt></ruby>もいる。そのため<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けることはどれか。","en":"Some people find it hard to write their own condition on the health checklist. What should the supervisor therefore pay attention to?","km":"មានមនុស្សខ្លះពិបាកសរសេរស្ថានភាពរបស់ខ្លួនក្នុងបញ្ជីពិនិត្យសុខភាព។ ដូច្នេះ តើអ្នកគ្រប់គ្រងក្រុមគួរយកចិត្តទុកដាក់លើអ្វី?","options":[["チェックリストを<ruby>書<rt>か</rt></ruby>かない<ruby>人<rt>ひと</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>ること","Scolding people who do not write on the checklist","ការស្ដីបន្ទោសមនុស្សដែលមិនសរសេរក្នុងបញ្ជីពិនិត្យ"],["チェックリストだけを<ruby>見<rt>み</rt></ruby>て<ruby>判断<rt>はんだん</rt></ruby>すること","Judging only by looking at the checklist","ការវិនិច្ឆ័យដោយគ្រាន់តែមើលបញ្ជីពិនិត្យ"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>にその<ruby>人<rt>ひと</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>聞<rt>き</rt></ruby>くこと","Asking other subordinates about that person's condition","ការសួរនាំកម្មករផ្សេងទៀតអំពីស្ថានភាពរបស់មនុស្សនោះ"],["<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>ること","Watching each person's condition closely","ការសង្កេតមើលសភាពរបស់មនុស្សម្នាក់ៗឲ្យបានច្បាស់"]],"ans":3,"exp":"<ruby>健康<rt>けんこう</rt></ruby>チェックリストに<ruby>自分<rt>じぶん</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>書<rt>か</rt></ruby>きづらい<ruby>人<rt>ひと</rt></ruby>もいるかもしれません。<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>てください。（テキスト p.131）","enExp":"Some people may find it hard to write their own condition on the health checklist. Watch each person's condition closely. (Textbook p.131)","kmExp":"អាចមានមនុស្សខ្លះពិបាកសរសេរស្ថានភាពរបស់ខ្លួនក្នុងបញ្ជីពិនិត្យសុខភាព។ សូមសង្កេតមើលសភាពរបស់មនុស្សម្នាក់ៗឲ្យបានច្បាស់។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S941","q":"<ruby>始業前<rt>しぎょうまえ</rt></ruby>は<ruby>元気<rt>げんき</rt></ruby>だった<ruby>部下<rt>ぶか</rt></ruby>が、<ruby>帰<rt>かえ</rt></ruby>るころに<ruby>顔色<rt>かおいろ</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなっていた。<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>対応<rt>たいおう</rt></ruby>として、テキストに<ruby>合<rt>あ</rt></ruby>うものはどれか。","en":"A subordinate who was fine before work started has a pale face by the time he is about to go home. Which response by the supervisor matches the textbook?","km":"កម្មករម្នាក់ដែលមុនចាប់ផ្ដើមការងារមានសុខភាពល្អ ប៉ុន្តែដល់ពេលជិតត្រឡប់ទៅផ្ទះ បែរជាមានទឹកមុខស្លេក។ តើការឆ្លើយតបរបស់អ្នកគ្រប់គ្រងក្រុមមួយណាដែលត្រូវតាមសៀវភៅ?","options":[["<ruby>始業前<rt>しぎょうまえ</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がなかったので、そのまま<ruby>帰<rt>かえ</rt></ruby>らせる","Send him home as he is, since there was no problem before work","ឲ្យគាត់ត្រឡប់ទៅផ្ទះដូចដើម ព្រោះមុនចាប់ផ្ដើមការងារមិនមានបញ្ហា"],["<ruby>終業時<rt>しゅうぎょうじ</rt></ruby>にも<ruby>皆<rt>みな</rt></ruby>が<ruby>帰<rt>かえ</rt></ruby>る<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>て、<ruby>体調<rt>たいちょう</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>に<ruby>気付<rt>きづ</rt></ruby>くようにする","Watch closely how everyone goes home at the end of work as well, so as to notice changes in physical condition","ពេលចប់ការងារក៏សង្កេតមើលសភាពរបស់មនុស្សទាំងអស់ពេលត្រឡប់ទៅផ្ទះឲ្យបានច្បាស់ផងដែរ ដើម្បីកត់សម្គាល់ការផ្លាស់ប្ដូរនៃសភាពកាយ"],["<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby>まで<ruby>何<rt>なに</rt></ruby>も<ruby>言<rt>い</rt></ruby>わない","Say nothing until the next morning","មិននិយាយអ្វីរហូតដល់ព្រឹកថ្ងៃបន្ទាប់"],["チェックリストを<ruby>書<rt>か</rt></ruby>き<ruby>直<rt>なお</rt></ruby>させる","Make him rewrite the checklist","ឲ្យគាត់សរសេរបញ្ជីពិនិត្យឡើងវិញ"]],"ans":1,"exp":"<ruby>始業前<rt>しぎょうまえ</rt></ruby>には<ruby>体調<rt>たいちょう</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がなくても、<ruby>仕事<rt>しごと</rt></ruby>をしている<ruby>間<rt>あいだ</rt></ruby>に<ruby>体調<rt>たいちょう</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなったり、<ruby>帰<rt>かえ</rt></ruby>るころに<ruby>体調<rt>たいちょう</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなったりすることもあります。<ruby>終業時<rt>しゅうぎょうじ</rt></ruby>にも、<ruby>皆<rt>みな</rt></ruby>が<ruby>帰<rt>かえ</rt></ruby>る<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>てください。（テキスト p.131）","enExp":"Even if there is no problem with physical condition before work, it may worsen during work or by the time of going home. At the end of work too, watch closely how everyone goes home. (Textbook p.131)","kmExp":"ទោះបីមុនចាប់ផ្ដើមការងារសភាពកាយមិនមានបញ្ហាក៏ដោយ ក៏វាអាចកាន់តែអាក្រក់ក្នុងពេលធ្វើការ ឬដល់ពេលត្រឡប់ទៅផ្ទះ។ ពេលចប់ការងារក៏ត្រូវសង្កេតមើលសភាពរបស់មនុស្សទាំងអស់ពេលត្រឡប់ទៅផ្ទះឲ្យបានច្បាស់ផងដែរ។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S942","q":"<ruby>始業時<rt>しぎょうじ</rt></ruby>のミーティングで、<ruby>部下<rt>ぶか</rt></ruby>の<ruby>顔色<rt>かおいろ</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>い。しかし、<ruby>健康<rt>けんこう</rt></ruby>チェックリストには「<ruby>異常<rt>いじょう</rt></ruby>なし」と<ruby>書<rt>か</rt></ruby>いてある。<ruby>職長<rt>しょくちょう</rt></ruby>はどうするか。","en":"At the start-of-work meeting, a subordinate has a pale face. However, the health checklist says 'no abnormality'. What should the supervisor do?","km":"ក្នុងកិច្ចប្រជុំពេលចាប់ផ្ដើមការងារ កម្មករម្នាក់មានទឹកមុខស្លេក។ ប៉ុន្តែក្នុងបញ្ជីពិនិត្យសុខភាពបានសរសេរថា «គ្មានភាពមិនប្រក្រតី»។ តើអ្នកគ្រប់គ្រងក្រុមគួរធ្វើដូចម្ដេច?","options":[["チェックリストに<ruby>書<rt>か</rt></ruby>いてあるので、<ruby>何<rt>なに</rt></ruby>もしない","Do nothing, since it is written on the checklist","មិនធ្វើអ្វី ព្រោះបានសរសេរក្នុងបញ្ជីពិនិត្យរួចហើយ"],["チェックリストを<ruby>信<rt>しん</rt></ruby>じて、<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>ない","Trust the checklist and not look at his condition","ជឿលើបញ្ជីពិនិត្យ ហើយមិនសង្កេតមើលសភាពរបស់គាត់"],["チェックリストだけでなく、<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>て<ruby>確認<rt>かくにん</rt></ruby>する","Not rely only on the checklist, but watch each person's condition closely and check","មិនពឹងតែលើបញ្ជីពិនិត្យប៉ុណ្ណោះទេ ប៉ុន្តែសង្កេតមើលសភាពរបស់មនុស្សម្នាក់ៗឲ្យបានច្បាស់ ហើយពិនិត្យបញ្ជាក់"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>に、その<ruby>人<rt>ひと</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>させる","Make another subordinate watch that person's condition","ឲ្យកម្មករផ្សេងទៀតសង្កេតមើលសភាពរបស់មនុស្សនោះ"]],"ans":2,"exp":"<ruby>健康<rt>けんこう</rt></ruby>チェックリストに<ruby>自分<rt>じぶん</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>書<rt>か</rt></ruby>きづらい<ruby>人<rt>ひと</rt></ruby>もいるかもしれません。チェックリストの<ruby>点検<rt>てんけん</rt></ruby>とともに、<ruby>一人一人<rt>ひとりひとり</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>てください。（テキスト p.131）","enExp":"Some people may find it hard to write their own condition on the health checklist. Together with inspecting the checklists, watch each person's condition closely. (Textbook p.131)","kmExp":"អាចមានមនុស្សខ្លះពិបាកសរសេរស្ថានភាពរបស់ខ្លួនក្នុងបញ្ជីពិនិត្យសុខភាព។ រួមជាមួយការត្រួតពិនិត្យបញ្ជីពិនិត្យ សូមសង្កេតមើលសភាពរបស់មនុស្សម្នាក់ៗឲ្យបានច្បាស់។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S943","q":"「メンタルヘルスケア」とは、どのような<ruby>措置<rt>そち</rt></ruby>か。","en":"What kind of measures is 'mental health care'?","km":"តើ «ការថែទាំសុខភាពផ្លូវចិត្ត» ជាវិធានការបែបណា?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保持増進<rt>ほじぞうしん</rt></ruby>のための<ruby>措置<rt>そち</rt></ruby>","Measures to maintain and promote workers' mental health","វិធានការដើម្បីថែរក្សា និងលើកកម្ពស់សុខភាពផ្លូវចិត្តរបស់កម្មករ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げるための<ruby>措置<rt>そち</rt></ruby>","Measures to raise workers' pay","វិធានការដើម្បីដំឡើងប្រាក់ខែរបស់កម្មករ"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすための<ruby>措置<rt>そち</rt></ruby>","Measures to increase machine inspections","វិធានការដើម្បីបង្កើនការត្រួតពិនិត្យម៉ាស៊ីន"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>利益<rt>りえき</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすための<ruby>措置<rt>そち</rt></ruby>","Measures to increase the company's profits","វិធានការដើម្បីបង្កើនប្រាក់ចំណេញរបស់ក្រុមហ៊ុន"]],"ans":0,"exp":"<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保持増進<rt>ほじぞうしん</rt></ruby>のための<ruby>措置<rt>そち</rt></ruby>を「メンタルヘルスケア」といいます。（テキスト p.131）","enExp":"Measures to maintain and promote workers' mental health are called 'mental health care'. (Textbook p.131)","kmExp":"វិធានការដើម្បីថែរក្សា និងលើកកម្ពស់សុខភាពផ្លូវចិត្តរបស់កម្មករ ត្រូវបានហៅថា «ការថែទាំសុខភាពផ្លូវចិត្ត»។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S944","q":"ストレス<ruby>要因<rt>よういん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about stress factors is correct?","km":"តើឃ្លាណាមួយអំពីកត្តាស្ត្រេស ដែលត្រឹមត្រូវ?","options":[["ストレス<ruby>要因<rt>よういん</rt></ruby>は<ruby>職場<rt>しょくば</rt></ruby>だけにある","Stress factors exist only in the workplace","កត្តាស្ត្រេសមានតែនៅកន្លែងធ្វើការ"],["ストレス<ruby>要因<rt>よういん</rt></ruby>の<ruby>感<rt>かん</rt></ruby>じ<ruby>方<rt>かた</rt></ruby>は、すべての<ruby>人<rt>ひと</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じである","All people feel stress factors in the same way","មនុស្សទាំងអស់មានអារម្មណ៍ចំពោះកត្តាស្ត្រេសដូចគ្នា"],["ストレス<ruby>要因<rt>よういん</rt></ruby>は<ruby>家庭<rt>かてい</rt></ruby>や<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>環境<rt>かんきょう</rt></ruby>にはない","Stress factors do not exist in the home or social environment","កត្តាស្ត្រេសមិនមានក្នុងបរិស្ថានគ្រួសារ ឬសង្គម"],["ストレス<ruby>要因<rt>よういん</rt></ruby>は、<ruby>職場<rt>しょくば</rt></ruby>、<ruby>家庭<rt>かてい</rt></ruby>、<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>環境<rt>かんきょう</rt></ruby>など<ruby>様々<rt>さまざま</rt></ruby>で、<ruby>人<rt>ひと</rt></ruby>によって<ruby>感<rt>かん</rt></ruby>じ<ruby>方<rt>かた</rt></ruby>も<ruby>異<rt>こと</rt></ruby>なる","Stress factors are various — workplace, family and social environments and so on — and people feel them differently","កត្តាស្ត្រេសមានច្រើនបែប ដូចជាបរិស្ថានកន្លែងធ្វើការ គ្រួសារ និងសង្គម ហើយមនុស្សម្នាក់ៗមានអារម្មណ៍ចំពោះវាខុសៗគ្នា"]],"ans":3,"exp":"ストレス<ruby>要因<rt>よういん</rt></ruby>は、<ruby>職場<rt>しょくば</rt></ruby>、<ruby>家庭<rt>かてい</rt></ruby>、<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>環境<rt>かんきょう</rt></ruby>など<ruby>様々<rt>さまざま</rt></ruby>で、<ruby>人<rt>ひと</rt></ruby>によって<ruby>感<rt>かん</rt></ruby>じ<ruby>方<rt>かた</rt></ruby>も<ruby>異<rt>こと</rt></ruby>なります。（テキスト p.131）","enExp":"Stress factors are various — the workplace, family and social environments and so on — and people feel them differently. (Textbook p.131)","kmExp":"កត្តាស្ត្រេសមានច្រើនបែប ដូចជាបរិស្ថានកន្លែងធ្វើការ គ្រួសារ និងសង្គម ហើយមនុស្សម្នាក់ៗមានអារម្មណ៍ចំពោះវាខុសៗគ្នា។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S945","q":"ストレス<ruby>要因<rt>よういん</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>について、テキストに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the following is mentioned in the textbook as an effect of stress factors?","km":"តើផលប៉ះពាល់នៃកត្តាស្ត្រេសខាងក្រោមណាមួយដែលត្រូវបានរៀបរាប់ក្នុងសៀវភៅ?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>皆<rt>みな</rt></ruby>、<ruby>健康<rt>けんこう</rt></ruby>になること","All workers becoming healthy","កម្មករទាំងអស់ក្លាយជាមានសុខភាពល្អ"],["<ruby>仕事<rt>しごと</rt></ruby>のミス、アルコールや<ruby>薬物<rt>やくぶつ</rt></ruby>への<ruby>依存<rt>いぞん</rt></ruby>などの<ruby>問題<rt>もんだい</rt></ruby>のある<ruby>行動<rt>こうどう</rt></ruby>を<ruby>起<rt>お</rt></ruby>こしたり、うつ<ruby>病<rt>びょう</rt></ruby>、<ruby>過敏性腸炎<rt>かびんせいちょうえん</rt></ruby>などの<ruby>病気<rt>びょうき</rt></ruby>になったりすること","Showing problematic behaviour such as work mistakes or dependence on alcohol or drugs, or becoming ill with depression, irritable bowel syndrome and so on","ការបង្ហាញអាកប្បកិរិយាមានបញ្ហា ដូចជាកំហុសក្នុងការងារ ឬការញៀនស្រា និងគ្រឿងញៀន ឬការកើតជំងឺធ្លាក់ទឹកចិត្ត ជំងឺពោះវៀនឆាប់ប្រតិកម្ម និងជំងឺផ្សេងៗទៀត"],["<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>健康診断<rt>けんこうしんだん</rt></ruby>をやめること","The company stopping health checkups","ក្រុមហ៊ុនឈប់ធ្វើការពិនិត្យសុខភាព"],["<ruby>部下<rt>ぶか</rt></ruby>が<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>しやすくなること","Subordinates finding it easier to consult the supervisor","កម្មករកាន់តែងាយពិគ្រោះជាមួយអ្នកគ្រប់គ្រងក្រុម"]],"ans":1,"exp":"ストレス<ruby>要因<rt>よういん</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>から<ruby>問題<rt>もんだい</rt></ruby>のある<ruby>行動<rt>こうどう</rt></ruby>（<ruby>仕事<rt>しごと</rt></ruby>のミス、アルコールや<ruby>薬物<rt>やくぶつ</rt></ruby>への<ruby>依存<rt>いぞん</rt></ruby>など）を<ruby>起<rt>お</rt></ruby>こしたり、ストレスを<ruby>原因<rt>げんいん</rt></ruby>とする<ruby>病気<rt>びょうき</rt></ruby>（うつ<ruby>病<rt>びょう</rt></ruby>、<ruby>過敏性腸炎<rt>かびんせいちょうえん</rt></ruby>など）になることがあります。（テキスト p.131）","enExp":"The effects of stress factors can cause problematic behaviour (work mistakes, dependence on alcohol or drugs, etc.) or stress-caused illness (depression, irritable bowel syndrome, etc.). (Textbook p.131)","kmExp":"ផលប៉ះពាល់នៃកត្តាស្ត្រេសអាចបណ្ដាលឲ្យមានអាកប្បកិរិយាមានបញ្ហា (កំហុសក្នុងការងារ ការញៀនស្រា និងគ្រឿងញៀន ជាដើម) ឬជំងឺដែលបណ្ដាលមកពីស្ត្រេស (ជំងឺធ្លាក់ទឹកចិត្ត ជំងឺពោះវៀនឆាប់ប្រតិកម្ម ជាដើម)។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S946","q":"「いつもと<ruby>違<rt>ちが</rt></ruby>う」<ruby>部下<rt>ぶか</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>の<ruby>例<rt>れい</rt></ruby>として、テキストのコラムに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the following is given in the textbook's column as an example of a subordinate being 'different from usual'?","km":"តើខាងក្រោមណាមួយដែលត្រូវបានរៀបរាប់ក្នុងជ្រុងពិសេសនៃសៀវភៅ ជាឧទាហរណ៍នៃសភាពរបស់កម្មករដែល «ខុសពីធម្មតា»?","options":[["<ruby>休<rt>やす</rt></ruby>みが<ruby>減<rt>へ</rt></ruby>り、<ruby>残業<rt>ざんぎょう</rt></ruby>が<ruby>減<rt>へ</rt></ruby>ること","Less time off and less overtime","ការឈប់សម្រាកថយចុះ និងការងារបន្ថែមម៉ោងថយចុះ"],["<ruby>服装<rt>ふくそう</rt></ruby>がいつもよりきれいになること","Clothing becoming neater than usual","សម្លៀកបំពាក់កាន់តែស្អាតជាងធម្មតា"],["<ruby>遅刻<rt>ちこく</rt></ruby>・<ruby>早退<rt>そうたい</rt></ruby>・<ruby>欠勤<rt>けっきん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>える、ミスや<ruby>事故<rt>じこ</rt></ruby>が<ruby>目立<rt>めだ</rt></ruby>つ","More lateness, early leaving and absence; mistakes and accidents becoming noticeable","ការមកយឺត ការចេញទៅមុនម៉ោង និងការអវត្តមានកើនឡើង កំហុស និងឧប្បត្តិហេតុកាន់តែច្រើនគួរឲ្យកត់សម្គាល់"],["<ruby>仕事<rt>しごと</rt></ruby>の<ruby>能率<rt>のうりつ</rt></ruby>がよくなること","Work efficiency improving","ប្រសិទ្ធភាពការងារកាន់តែប្រសើរ"]],"ans":2,"exp":"コラムの<ruby>例<rt>れい</rt></ruby>には、<ruby>遅刻<rt>ちこく</rt></ruby>・<ruby>早退<rt>そうたい</rt></ruby>・<ruby>欠勤<rt>けっきん</rt></ruby>（<ruby>休<rt>やす</rt></ruby>み）が<ruby>増<rt>ふ</rt></ruby>える、<ruby>無断欠勤<rt>むだんけっきん</rt></ruby>がある、<ruby>仕事<rt>しごと</rt></ruby>の<ruby>能率<rt>のうりつ</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなる、ミスや<ruby>事故<rt>じこ</rt></ruby>が<ruby>目立<rt>めだ</rt></ruby>つ、などがあります。（テキスト p.132）","enExp":"The column's examples include: more lateness, early leaving and absence (days off); unexcused absence; worse work efficiency; and mistakes and accidents becoming noticeable. (Textbook p.132)","kmExp":"ឧទាហរណ៍ក្នុងជ្រុងពិសេស រួមមាន ការមកយឺត ការចេញទៅមុនម៉ោង និងការអវត្តមាន (ថ្ងៃឈប់) កើនឡើង ការអវត្តមានដោយគ្មានការជូនដំណឹង ប្រសិទ្ធភាពការងារកាន់តែអាក្រក់ និងកំហុស និងឧប្បត្តិហតុកាន់តែច្រើនគួរឲ្យកត់សម្គាល់។ (សៀវភៅ ទំព័រ ១៣២)"},{"id":"S947","q":"メンタルヘルス<ruby>不良<rt>ふりょう</rt></ruby>で<ruby>休<rt>やす</rt></ruby>んでいた<ruby>部下<rt>ぶか</rt></ruby>が、<ruby>職場<rt>しょくば</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>ることになった。<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>支援<rt>しえん</rt></ruby>として、テキストに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"A subordinate who was on leave for poor mental health is returning to the workplace. Which support by the supervisor is mentioned in the textbook?","km":"កម្មករម្នាក់ដែលបានឈប់សម្រាកដោយសារសុខភាពផ្លូវចិត្តមិនល្អ នឹងត្រឡប់មកកន្លែងធ្វើការវិញ។ តើការគាំទ្ររបស់អ្នកគ្រប់គ្រងក្រុមមួយណាដែលត្រូវបានរៀបរាប់ក្នុងសៀវភៅ?","options":[["メンタルヘルス<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>が<ruby>職場<rt>しょくば</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>ることへの<ruby>支援<rt>しえん</rt></ruby>","Support for a subordinate with poor mental health returning to the workplace","ការគាំទ្រកម្មករដែលមានសុខភាពផ្លូវចិត្តមិនល្អឲ្យត្រឡប់មកកន្លែងធ្វើការ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>病気<rt>びょうき</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>診断<rt>しんだん</rt></ruby>すること","Diagnosing the subordinate's illness oneself","ការធ្វើរោគវិនិច្ឆ័យជំងឺរបស់កម្មករដោយខ្លួនឯង"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>職場<rt>しょくば</rt></ruby>の<ruby>皆<rt>みな</rt></ruby>に<ruby>詳<rt>くわ</rt></ruby>しく<ruby>話<rt>はな</rt></ruby>すこと","Telling everyone at the workplace about the subordinate's condition in detail","ការប្រាប់មនុស្សទាំងអស់នៅកន្លែងធ្វើការអំពីស្ថានភាពរបស់កម្មករយ៉ាងលម្អិត"],["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>残業<rt>ざんぎょう</rt></ruby>を<ruby>多<rt>おお</rt></ruby>くさせること","Making the subordinate do a lot of overtime","ការឲ្យកម្មករធ្វើការងារបន្ថែមម៉ោងច្រើន"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>支援<rt>しえん</rt></ruby>には、メンタルヘルス<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>が<ruby>職場<rt>しょくば</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>ることへの<ruby>支援<rt>しえん</rt></ruby>があります。（テキスト p.131）","enExp":"The support the supervisor provides includes support for a subordinate with poor mental health returning to the workplace. (Textbook p.131)","kmExp":"ការគាំទ្រដែលអ្នកគ្រប់គ្រងក្រុមផ្ដល់ រួមមានការគាំទ្រកម្មករដែលមានសុខភាពផ្លូវចិត្តមិនល្អឲ្យត្រឡប់មកកន្លែងធ្វើការ។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S948","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>支援<rt>しえん</rt></ruby>として、テキストに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the following is mentioned in the textbook as support the supervisor provides in mental health care?","km":"តើខាងក្រោមណាមួយដែលត្រូវបានរៀបរាប់ក្នុងសៀវភៅ ជាការគាំទ្រដែលអ្នកគ្រប់គ្រងក្រុមផ្ដល់ក្នុងការថែទាំសុខភាពផ្លូវចិត្ត?","options":[["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding subordinates' pay","ការសម្រេចប្រាក់ខែរបស់កម្មករ"],["<ruby>産業医<rt>さんぎょうい</rt></ruby>の<ruby>代<rt>か</rt></ruby>わりに<ruby>部下<rt>ぶか</rt></ruby>を<ruby>診断<rt>しんだん</rt></ruby>すること","Diagnosing subordinates in place of the occupational physician","ការធ្វើរោគវិនិច្ឆ័យកម្មករជំនួសពេទ្យអាជីព"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>家族<rt>かぞく</rt></ruby>に<ruby>病状<rt>びょうじょう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えること","Telling the subordinate's family about his medical condition","ការប្រាប់គ្រួសាររបស់កម្មករអំពីស្ថានភាពជំងឺរបស់គាត់"],["<ruby>職場環境<rt>しょくばかんきょう</rt></ruby>の<ruby>問題点<rt>もんだいてん</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>と<ruby>改善<rt>かいぜん</rt></ruby>","Grasping and improving problems in the workplace environment","ការយល់ដឹង និងកែលម្អចំណុចបញ្ហានៅក្នុងបរិស្ថានកន្លែងធ្វើការ"]],"ans":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う<ruby>支援<rt>しえん</rt></ruby>には、<ruby>職場環境<rt>しょくばかんきょう</rt></ruby>の<ruby>問題点<rt>もんだいてん</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>と<ruby>改善<rt>かいぜん</rt></ruby>、「いつもと<ruby>違<rt>ちが</rt></ruby>う」<ruby>部下<rt>ぶか</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>、<ruby>部下<rt>ぶか</rt></ruby>からの<ruby>相談<rt>そうだん</rt></ruby>への<ruby>対応<rt>たいおう</rt></ruby>、メンタルヘルス<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>が<ruby>職場<rt>しょくば</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>ることへの<ruby>支援<rt>しえん</rt></ruby>があります。（テキスト p.131）","enExp":"The support the supervisor provides includes: grasping and improving problems in the workplace environment; grasping and responding to subordinates who are 'different from usual'; responding to consultations from subordinates; and support for a subordinate with poor mental health returning to the workplace. (Textbook p.131)","kmExp":"ការគាំទ្រដែលអ្នកគ្រប់គ្រងក្រុមផ្ដល់ រួមមាន ការយល់ដឹង និងកែលម្អចំណុចបញ្ហានៅក្នុងបរិស្ថានកន្លែងធ្វើការ ការយល់ដឹង និងឆ្លើយតបចំពោះកម្មករដែល «ខុសពីធម្មតា» ការឆ្លើយតបចំពោះការពិគ្រោះពីកម្មករ និងការគាំទ្រកម្មករដែលមានសុខភាពផ្លូវចិត្តមិនល្អឲ្យត្រឡប់មកកន្លែងធ្វើការ។ (សៀវភៅ ទំព័រ ១៣១)"},{"id":"S949","q":"メンタルヘルスケアで<ruby>職長<rt>しょくちょう</rt></ruby>がとるアクション（<ruby>行動<rt>こうどう</rt></ruby>）として、テキストに<ruby>挙<rt>あ</rt></ruby>げられていないものはどれか。","en":"Which of the following is NOT listed in the textbook as an action the supervisor takes in mental health care?","km":"តើសកម្មភាពណាខាងក្រោមដែលមិនត្រូវបានរៀបរាប់ក្នុងសៀវភៅ ជាសកម្មភាពដែលអ្នកគ្រប់គ្រងក្រុមអនុវត្តក្នុងការថែទាំសុខភាពផ្លូវចិត្ត?","options":[["<ruby>部下<rt>ぶか</rt></ruby>への<ruby>声<rt>こえ</rt></ruby>かけ","Speaking to (checking in with) subordinates","ការសាកសួរកម្មករ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>と<ruby>身体<rt>しんたい</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>を、<ruby>関係<rt>かんけい</rt></ruby>のない<ruby>人<rt>ひと</rt></ruby>に<ruby>話<rt>はな</rt></ruby>す","Telling unrelated people about a subordinate's mental and physical condition","ការប្រាប់អ្នកដែលមិនពាក់ព័ន្ធអំពីស្ថានភាពផ្លូវចិត្ត និងរាងកាយរបស់កម្មករ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>をきく","Listening to subordinates","ការស្ដាប់កម្មករនិយាយ"],["<ruby>上司<rt>じょうし</rt></ruby>、<ruby>産業医<rt>さんぎょうい</rt></ruby>と<ruby>話<rt>はな</rt></ruby>す","Talking with the boss and the occupational physician","ការនិយាយជាមួយថ្នាក់លើ និងពេទ្យអាជីព"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>のアクションには、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>部下<rt>ぶか</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>し、「いつもと<ruby>違<rt>ちが</rt></ruby>う」<ruby>様子<rt>ようす</rt></ruby>の<ruby>気付<rt>きづ</rt></ruby>き、<ruby>部下<rt>ぶか</rt></ruby>への<ruby>声<rt>こえ</rt></ruby>かけ、<ruby>部下<rt>ぶか</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>をきく、<ruby>上司<rt>じょうし</rt></ruby>、<ruby>産業医<rt>さんぎょうい</rt></ruby>と<ruby>話<rt>はな</rt></ruby>す、があります。<ruby>部下<rt>ぶか</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>と<ruby>身体<rt>しんたい</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は<ruby>個人情報<rt>こじんじょうほう</rt></ruby>で、<ruby>限<rt>かぎ</rt></ruby>られた<ruby>人<rt>ひと</rt></ruby>とだけ<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>します。（テキスト p.131〜132）","enExp":"The supervisor's actions include: paying attention to subordinates daily and noticing when they are 'different from usual'; speaking to subordinates; listening to subordinates; and talking with the boss and the occupational physician. A subordinate's mental and physical condition is personal information, exchanged only with a limited number of people. (Textbook pp.131-132)","kmExp":"សកម្មភាពរបស់អ្នកគ្រប់គ្រងក្រុម រួមមាន ការយកចិត្តទុកដាក់លើកម្មករជាប្រចាំ និងកត់សម្គាល់សភាពដែល «ខុសពីធម្មតា» ការសាកសួរកម្មករ ការស្ដាប់កម្មករនិយាយ និងការនិយាយជាមួយថ្នាក់លើ និងពេទ្យអាជីព។ ស្ថានភាពផ្លូវចិត្ត និងរាងកាយរបស់កម្មករជាព័ត៌មានផ្ទាល់ខ្លួន ដែលផ្លាស់ប្ដូរតែជាមួយមនុស្សមានកម្រិតប៉ុណ្ណោះ។ (សៀវភៅ ទំព័រ ១៣១-១៣២)"},{"id":"S950","q":"メンタルヘルスケアの<ruby>対応<rt>たいおう</rt></ruby>の<ruby>注意点<rt>ちゅういてん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the points to note when responding in mental health care is correct?","km":"តើឃ្លាណាមួយអំពីចំណុចត្រូវប្រុងប្រយ័ត្នក្នុងការឆ្លើយតបនៃការថែទាំសុខភាពផ្លូវចិត្ត ដែលត្រឹមត្រូវ?","options":[["それぞれの<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>と<ruby>身体<rt>しんたい</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は<ruby>個人情報<rt>こじんじょうほう</rt></ruby>として<ruby>守<rt>まも</rt></ruby>られるべきもので、<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>上司<rt>じょうし</rt></ruby>、<ruby>産業医<rt>さんぎょうい</rt></ruby>などの<ruby>限<rt>かぎ</rt></ruby>られた<ruby>人<rt>ひと</rt></ruby>とだけ<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>する","Each worker's mental and physical condition should be protected as personal information, and the supervisor exchanges this information only with a limited number of people such as the boss and the occupational physician","ស្ថានភាពផ្លូវចិត្ត និងរាងកាយរបស់កម្មករម្នាក់ៗគួរត្រូវបានការពារជាព័ត៌មានផ្ទាល់ខ្លួន ហើយអ្នកគ្រប់គ្រងក្រុមផ្លាស់ប្ដូរព័ត៌មាននេះតែជាមួយមនុស្សមានកម្រិត ដូចជាថ្នាក់លើ និងពេទ្យអាជីពប៉ុណ្ណោះ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>と<ruby>身体<rt>しんたい</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は、<ruby>職場<rt>しょくば</rt></ruby>の<ruby>皆<rt>みな</rt></ruby>で<ruby>共有<rt>きょうゆう</rt></ruby>する","Share subordinates' mental and physical condition with everyone at the workplace","ចែករំលែកស្ថានភាពផ្លូវចិត្ត និងរាងកាយរបស់កម្មករជាមួយមនុស្សទាំងអស់នៅកន្លែងធ្វើការ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は、<ruby>家族<rt>かぞく</rt></ruby>に<ruby>必<rt>かなら</rt></ruby>ず<ruby>詳<rt>くわ</rt></ruby>しく<ruby>伝<rt>つた</rt></ruby>える","Always tell the subordinate's family about his condition in detail","ប្រាប់គ្រួសាររបស់កម្មករអំពីស្ថានភាពរបស់គាត់យ៉ាងលម្អិតជានិច្ច"],["<ruby>個人情報<rt>こじんじょうほう</rt></ruby>なので、<ruby>上司<rt>じょうし</rt></ruby>にも<ruby>産業医<rt>さんぎょうい</rt></ruby>にも<ruby>話<rt>はな</rt></ruby>さない","Because it is personal information, tell neither the boss nor the occupational physician","ដោយសារជាព័ត៌មានផ្ទាល់ខ្លួន មិនប្រាប់ទាំងថ្នាក់លើ និងទាំងពេទ្យអាជីព"]],"ans":0,"exp":"それぞれの<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>と<ruby>身体<rt>しんたい</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は、<ruby>個人情報<rt>こじんじょうほう</rt></ruby>として<ruby>守<rt>まも</rt></ruby>られるべきものです。<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>上司<rt>じょうし</rt></ruby>、<ruby>産業医<rt>さんぎょうい</rt></ruby>などの<ruby>限<rt>かぎ</rt></ruby>られた<ruby>人<rt>ひと</rt></ruby>とだけこの<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>するように<ruby>注意<rt>ちゅうい</rt></ruby>します。（テキスト p.132）","enExp":"Each worker's mental and physical condition should be protected as personal information. The supervisor is careful to exchange this information only with a limited number of people, such as the boss and the occupational physician. (Textbook p.132)","kmExp":"ស្ថានភាពផ្លូវចិត្ត និងរាងកាយរបស់កម្មករម្នាក់ៗ គួរត្រូវបានការពារជាព័ត៌មានផ្ទាល់ខ្លួន។ អ្នកគ្រប់គ្រងក្រុមប្រុងប្រយ័ត្នក្នុងការផ្លាស់ប្ដូរព័ត៌មាននេះតែជាមួយមនុស្សមានកម្រិត ដូចជាថ្នាក់លើ និងពេទ្យអាជីពប៉ុណ្ណោះ។ (សៀវភៅ ទំព័រ ១៣២)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set09_ch5b_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៩',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

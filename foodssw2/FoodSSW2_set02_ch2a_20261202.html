@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ២ — ជំពូកទី ២ អនាម័យចំណីអាហារ ផ្នែកទី ១ (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ២ ជំពូកទី ២ អនាម័យចំណីអាហារ ផ្នែកទី ១ ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S201","q":"「<ruby>食品衛生<rt>しょくひんえいせい</rt></ruby>」とは、どのようなことか。","en":"What does 'food hygiene' mean?","km":"«អនាម័យចំណីអាហារ» មានន័យដូចម្តេច?","options":[["<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>食<rt>た</rt></ruby>べて、<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>にならないこと、ケガをしないこと","That people do not get sick or injured from eating food","មនុស្សមិនឈឺ និងមិនរបួសដោយសារការបរិភោគចំណីអាហារ"],["<ruby>食品<rt>しょくひん</rt></ruby>をできるだけ<ruby>安<rt>やす</rt></ruby>く<ruby>作<rt>つく</rt></ruby>ること","Making food as cheaply as possible","ការផលិតចំណីអាហារឲ្យបានថោកបំផុត"],["<ruby>食品<rt>しょくひん</rt></ruby>をたくさん<ruby>売<rt>う</rt></ruby>ること","Selling a lot of food","ការលក់ចំណីអាហារឲ្យបានច្រើន"],["<ruby>工場<rt>こうじょう</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きくすること","Making the factory bigger","ការធ្វើឲ្យរោងចក្រធំជាងមុន"]],"ans":0,"exp":"「<ruby>食品衛生<rt>しょくひんえいせい</rt></ruby>」とは、<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>食<rt>た</rt></ruby>べて、<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>にならないこと、ケガをしないことです。（テキスト p.22）","enExp":"Food hygiene means that people do not become ill or get injured from eating food. (Textbook p.22)","kmExp":"អនាម័យចំណីអាហារ គឺមនុស្សមិនឈឺ និងមិនរបួសដោយសារការបរិភោគចំណីអាហារ (សៀវភៅ ទំព័រ ២២)។"},{"id":"S202","q":"<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>の「<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」とは、どのようなことか。","en":"What is 'hygiene management' in food manufacturing?","km":"«ការគ្រប់គ្រងអនាម័យ» ក្នុងការផលិតចំណីអាហារ ជាអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>すること","Managing workers' wages","ការគ្រប់គ្រងប្រាក់ខែរបស់បុគ្គលិក"],["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding product prices","ការកំណត់តម្លៃទំនិញ"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>だけをすること","Only inspecting machines","គ្រាន់តែត្រួតពិនិត្យម៉ាស៊ីន"],["<ruby>食<rt>た</rt></ruby>べた<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>になったりケガをしたりしないように<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る（<ruby>管理<rt>かんり</rt></ruby>する）こと","Making (managing) food so that people who eat it do not get sick or injured","ការផលិត (គ្រប់គ្រង) ចំណីអាហារ ដើម្បីកុំឲ្យអ្នកបរិភោគឈឺ ឬរបួស"]],"ans":3,"exp":"<ruby>食<rt>た</rt></ruby>べた<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>になったりケガをしたりしないように<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る（<ruby>管理<rt>かんり</rt></ruby>する）ことが、<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>の「<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」です。（テキスト p.22）","enExp":"Hygiene management in food manufacturing means making (managing) food so that the people who eat it do not become ill or injured. (Textbook p.22)","kmExp":"ការគ្រប់គ្រងអនាម័យក្នុងការផលិតចំណីអាហារ គឺការផលិត (គ្រប់គ្រង) ចំណីអាហារ ដើម្បីកុំឲ្យអ្នកបរិភោគឈឺ ឬរបួស (សៀវភៅ ទំព័រ ២២)។"},{"id":"S203","q":"「<ruby>危害要因<rt>きがいよういん</rt></ruby>（ハザード）」とは、何のことか。","en":"What is a 'hazard' (hazard factor)?","km":"«កត្តាគ្រោះថ្នាក់» ជាអ្វី?","options":[["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がる<ruby>原因<rt>げんいん</rt></ruby>","A cause of food prices rising","មូលហេតុធ្វើឲ្យតម្លៃចំណីអាហារឡើង"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>疲<rt>つか</rt></ruby>れる<ruby>原因<rt>げんいん</rt></ruby>","A cause of workers getting tired","មូលហេតុធ្វើឲ្យបុគ្គលិកនឿយហត់"],["<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>になったりケガをしたりする<ruby>原因<rt>げんいん</rt></ruby>","A cause of people becoming ill or injured","មូលហេតុធ្វើឲ្យមនុស្សឈឺ ឬរបួស"],["<ruby>機械<rt>きかい</rt></ruby>が<ruby>止<rt>と</rt></ruby>まる<ruby>原因<rt>げんいん</rt></ruby>","A cause of machines stopping","មូលហេតុធ្វើឲ្យម៉ាស៊ីនឈប់"]],"ans":2,"exp":"<ruby>人<rt>ひと</rt></ruby>が<ruby>病気<rt>びょうき</rt></ruby>になったりケガをしたりする<ruby>原因<rt>げんいん</rt></ruby>を「<ruby>危害要因<rt>きがいよういん</rt></ruby>（ハザード）」と<ruby>呼<rt>よ</rt></ruby>びます。（テキスト p.22）","enExp":"A cause of people becoming ill or injured is called a 'hazard factor' (hazard). (Textbook p.22)","kmExp":"មូលហេតុដែលធ្វើឲ្យមនុស្សឈឺ ឬរបួស ហៅថា «កត្តាគ្រោះថ្នាក់» (សៀវភៅ ទំព័រ ២២)។"},{"id":"S204","q":"「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」も「HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」も、どのような<ruby>活動<rt>かつどう</rt></ruby>か。","en":"What kind of activity are both general hygiene management and HACCP-based hygiene management?","km":"ទាំង «ការគ្រប់គ្រងអនាម័យទូទៅ» និង «ការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាសេប» ជាសកម្មភាពបែបណា?","options":[["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>味<rt>あじ</rt></ruby>をよくする<ruby>活動<rt>かつどう</rt></ruby>","Activities to improve the taste of food","សកម្មភាពធ្វើឲ្យរសជាតិចំណីអាហារឆ្ងាញ់"],["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる<ruby>活動<rt>かつどう</rt></ruby>","Activities to lower food prices","សកម្មភាពបញ្ចុះតម្លៃចំណីអាហារ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす<ruby>活動<rt>かつどう</rt></ruby>","Activities to increase the number of workers","សកម្មភាពបង្កើនចំនួនបុគ្គលិក"],["<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれないようにするための<ruby>活動<rt>かつどう</rt></ruby>","Activities to keep hazard factors out of food","សកម្មភាពដើម្បីកុំឲ្យកត្តាគ្រោះថ្នាក់ចូលក្នុងចំណីអាហារ"]],"ans":3,"exp":"「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」も「HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」も、<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれないようにするための<ruby>活動<rt>かつどう</rt></ruby>です。（テキスト p.22）","enExp":"Both general hygiene management and HACCP-based hygiene management are activities to keep hazard factors from being included in food. (Textbook p.22)","kmExp":"ទាំងពីរនេះជាសកម្មភាពដើម្បីកុំឲ្យកត្តាគ្រោះថ្នាក់ចូលក្នុងចំណីអាហារ (សៀវភៅ ទំព័រ ២២)។"},{"id":"S205","q":"<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>力<rt>ちから</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which ability does a supervisor need?","km":"សមត្ថភាពណាដែលអ្នកគ្រប់គ្រងក្រុមត្រូវការ?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>危害要因<rt>きがいよういん</rt></ruby>は<ruby>何<rt>なに</rt></ruby>か、それを<ruby>除去<rt>じょきょ</rt></ruby>するためにどんな<ruby>管理<rt>かんり</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かを、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える<ruby>力<rt>ちから</rt></ruby>","The ability to think for oneself what the hazards in one's own workplace's food are and what management is needed to remove them","សមត្ថភាពគិតដោយខ្លួនឯងថា កត្តាគ្រោះថ្នាក់ក្នុងចំណីអាហារនៅកន្លែងធ្វើការរបស់ខ្លួនជាអ្វី ហើយត្រូវគ្រប់គ្រងបែបណាដើម្បីលុបបំបាត់វា"],["すべての<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>一人<rt>ひとり</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>う<ruby>力<rt>ちから</rt></ruby>","The ability to do all the work alone","សមត្ថភាពធ្វើការងារទាំងអស់តែម្នាក់ឯង"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>修理<rt>しゅうり</rt></ruby>する<ruby>力<rt>ちから</rt></ruby>だけ","Only the ability to repair machines","គ្រាន់តែសមត្ថភាពជួសជុលម៉ាស៊ីន"],["<ruby>外国語<rt>がいこくご</rt></ruby>を<ruby>話<rt>はな</rt></ruby>す<ruby>力<rt>ちから</rt></ruby>だけ","Only the ability to speak foreign languages","គ្រាន់តែសមត្ថភាពនិយាយភាសាបរទេស"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>には、<ruby>危害要因<rt>きがいよういん</rt></ruby>とは<ruby>何<rt>なに</rt></ruby>かという<ruby>知識<rt>ちしき</rt></ruby>だけでなく、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>の<ruby>危害要因<rt>きがいよういん</rt></ruby>と<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>管理<rt>かんり</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える<ruby>力<rt>ちから</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.22）","enExp":"A supervisor needs not only knowledge of what hazards are, but the ability to think for themselves about the hazards in their own workplace and the management needed. (Textbook p.22)","kmExp":"អ្នកគ្រប់គ្រងក្រុមមិនត្រឹមតែត្រូវចំណេះដឹងថាកត្តាគ្រោះថ្នាក់ជាអ្វីទេ ត្រូវមានសមត្ថភាពគិតដោយខ្លួនឯងអំពីកត្តាគ្រោះថ្នាក់នៅកន្លែងធ្វើការរបស់ខ្លួន និងការគ្រប់គ្រងដែលត្រូវការ (សៀវភៅ ទំព័រ ២២)។"},{"id":"S206","q":"<ruby>職長<rt>しょくちょう</rt></ruby>やグループ<ruby>長<rt>ちょう</rt></ruby>として、リーダーシップを<ruby>発揮<rt>はっき</rt></ruby>しなければならないのは、どのようなことか。","en":"In what must a supervisor or group leader show leadership?","km":"ក្នុងនាមអ្នកគ្រប់គ្រងក្រុម ឬប្រធានក្រុម ត្រូវបង្ហាញភាពជាអ្នកដឹកនាំលើរឿងអ្វី?","options":[["<ruby>自分<rt>じぶん</rt></ruby>だけが<ruby>早<rt>はや</rt></ruby>く<ruby>帰<rt>かえ</rt></ruby>ること","Going home early oneself","ការត្រឡប់ទៅផ្ទះមុនគេតែម្នាក់ឯង"],["<ruby>部下<rt>ぶか</rt></ruby>にすべての<ruby>責任<rt>せきにん</rt></ruby>を<ruby>押<rt>お</rt></ruby>しつけること","Pushing all responsibility onto subordinates","ការរុញទំនួលខុសត្រូវទាំងអស់ទៅបុគ្គលិកក្រោមបង្គាប់"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>な「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」や「HACCPプラン」が<ruby>確実<rt>かくじつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>されるようにすること","Making sure the general hygiene management and HACCP plan needed at one's workplace are reliably carried out","ការធ្វើឲ្យការគ្រប់គ្រងអនាម័យទូទៅ និងផែនការហាសេបដែលត្រូវការនៅកន្លែងធ្វើការ ត្រូវបានអនុវត្តយ៉ាងប្រាកដ"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>書<rt>か</rt></ruby>かないこと","Not writing records","ការមិនសរសេរកំណត់ត្រា"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>な「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」や「HACCPプラン」が<ruby>確実<rt>かくじつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>されるよう、リーダーシップを<ruby>発揮<rt>はっき</rt></ruby>しなければなりません。（テキスト p.22）","enExp":"The supervisor must show leadership so that the general hygiene management and HACCP plan needed at their workplace are reliably implemented. (Textbook p.22)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវបង្ហាញភាពជាអ្នកដឹកនាំ ដើម្បីឲ្យការគ្រប់គ្រងអនាម័យទូទៅ និងផែនការហាសេបដែលត្រូវការនៅកន្លែងធ្វើការ ត្រូវបានអនុវត្តយ៉ាងប្រាកដ (សៀវភៅ ទំព័រ ២២)។"},{"id":"S207","q":"<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which knowledge/skill does a supervisor need?","km":"ចំណេះដឹង និងជំនាញណាដែលអ្នកគ្រប់គ្រងក្រុមត្រូវការ?","options":[["<ruby>手順<rt>てじゅん</rt></ruby>をそのまま<ruby>暗記<rt>あんき</rt></ruby>するだけの<ruby>力<rt>ちから</rt></ruby>","Only the ability to memorize procedures as they are","គ្រាន់តែសមត្ថភាពទន្ទេញលំដាប់ជំហាន"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>をそのままコピーする<ruby>力<rt>ちから</rt></ruby>","The ability to copy another company's procedure manual as-is","សមត្ថភាពចម្លងសៀវភៅលំដាប់ជំហានរបស់ក្រុមហ៊ុនផ្សេង"],["<ruby>自分<rt>じぶん</rt></ruby>で<ruby>手順書<rt>てじゅんしょ</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>する<ruby>力<rt>ちから</rt></ruby>と、<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>（<ruby>記録<rt>きろく</rt></ruby>）を<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>って<ruby>手順書<rt>てじゅんしょ</rt></ruby>をより<ruby>良<rt>よ</rt></ruby>いものにする（<ruby>改善<rt>かいぜん</rt></ruby>する）<ruby>力<rt>ちから</rt></ruby>","The ability to create procedure manuals oneself, and to review implementation status (records) and improve the manuals","សមត្ថភាពបង្កើតសៀវភៅលំដាប់ជំហានដោយខ្លួនឯង និងពិនិត្យឡើងវិញនូវស្ថានភាពអនុវត្ត (កំណត់ត្រា) ហើយកែលម្អសៀវភៅលំដាប់ជំហានឲ្យកាន់តែល្អ"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる<ruby>力<rt>ちから</rt></ruby>","The ability to throw records away","សមត្ថភាពបោះកំណត់ត្រាចោល"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>には、<ruby>定<rt>さだ</rt></ruby>められた<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>実行<rt>じっこう</rt></ruby>するだけでなく、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>手順書<rt>てじゅんしょ</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>し、<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>（<ruby>記録<rt>きろく</rt></ruby>）を<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>って<ruby>改善<rt>かいぜん</rt></ruby>する<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>も<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.22）","enExp":"A supervisor must not only carry out set procedures, but also create procedure manuals and review records to improve them. (Textbook p.22)","kmExp":"អ្នកគ្រប់គ្រងក្រុមមិនត្រឹមតែអនុវត្តលំដាប់ជំហានដែលបានកំណត់ទេ ត្រូវចេះបង្កើតសៀវភៅលំដាប់ជំហានដោយខ្លួនឯង និងពិនិត្យកំណត់ត្រាឡើងវិញដើម្បីកែលម្អ (សៀវភៅ ទំព័រ ២២)។"},{"id":"S208","q":"<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しい<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせはどれか。","en":"Which is the correct set of hazard types?","km":"ក្រុមប្រភេទកត្តាគ្រោះថ្នាក់ណាត្រឹមត្រូវ?","options":[["<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>電気的<rt>でんきてき</rt></ruby>・<ruby>生物的<rt>せいぶつてき</rt></ruby>","Physical, electrical, biological","រូបវន្ត អគ្គិសនី ជីវសាស្ត្រ"],["<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>音<rt>おと</rt></ruby>","Physical, chemical, sound","រូបវន្ត គីមី សំឡេង"],["<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>生物的<rt>せいぶつてき</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>","Chemical, biological, temperature","គីមី ជីវសាស្ត្រ សីតុណ្ហភាព"],["<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>生物的<rt>せいぶつてき</rt></ruby>","Physical, chemical, biological","រូបវន្ត គីមី ជីវសាស្ត្រ"]],"ans":3,"exp":"<ruby>危害要因<rt>きがいよういん</rt></ruby>には「<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>」「<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>」「<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>」があります。（テキスト p.23）","enExp":"Hazards are of three types: physical, chemical and biological. (Textbook p.23)","kmExp":"កត្តាគ្រោះថ្នាក់មាន ៣ ប្រភេទ គឺរូបវន្ត គីមី និងជីវសាស្ត្រ (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S209","q":"「<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>」になる<ruby>異物<rt>いぶつ</rt></ruby>は、どのようなものか。","en":"What kind of foreign matter becomes a 'physical hazard'?","km":"វត្ថុបរទេសបែបណាដែលក្លាយជា «កត្តាគ្រោះថ្នាក់រូបវន្ត»?","options":[["<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>（<ruby>硬<rt>かた</rt></ruby>い<ruby>異物<rt>いぶつ</rt></ruby>）","Hard foreign matter","វត្ថុបរទេសរឹង"],["<ruby>柔<rt>やわ</rt></ruby>らかい<ruby>異物<rt>いぶつ</rt></ruby>だけ","Only soft foreign matter","តែវត្ថុបរទេសទន់"],["<ruby>液体<rt>えきたい</rt></ruby>の<ruby>異物<rt>いぶつ</rt></ruby>だけ","Only liquid foreign matter","តែវត្ថុបរទេសរាវ"],["<ruby>目<rt>め</rt></ruby>に<ruby>見<rt>み</rt></ruby>えない<ruby>異物<rt>いぶつ</rt></ruby>だけ","Only invisible foreign matter","តែវត្ថុបរទេសមើលមិនឃើញ"]],"ans":0,"exp":"どんな<ruby>異物<rt>いぶつ</rt></ruby>も<ruby>混入<rt>こんにゅう</rt></ruby>させてはいけませんが、「<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>」になるのは<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>です。（テキスト p.23）","enExp":"No foreign matter may be mixed in, but what counts as a physical hazard is hard foreign matter. (Textbook p.23)","kmExp":"មិនត្រូវឲ្យវត្ថុបរទេសណាចូលឡើយ ប៉ុន្តែអ្វីដែលរាប់ជាកត្តាគ្រោះថ្នាក់រូបវន្ត គឺវត្ថុបរទេសរឹង (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S210","q":"「<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>」の<ruby>例<rt>れい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is an example of a 'chemical hazard'?","km":"ឧទាហរណ៍ណាជា «កត្តាគ្រោះថ្នាក់គីមី»?","options":[["<ruby>金属<rt>きんぞく</rt></ruby>の<ruby>破片<rt>はへん</rt></ruby>","A metal fragment","បំណែកលោហៈ"],["アレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>、ヒスタミン、ソラニン","Allergy-causing substances, histamine, solanine","សារធាតុបង្កអាឡែស៊ី ហ៊ីស្តាមីន សូឡានីន"],["サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>","Salmonella bacteria","បាក់តេរីសាល់ម៉ូណែលឡា"],["カビ","Mold","ផ្សិត"]],"ans":1,"exp":"「<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>」には、アレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>、ヒスタミン、ソラニンなどがあります。（テキスト p.23）","enExp":"Chemical hazards include allergy-causing substances, histamine and solanine. (Textbook p.23)","kmExp":"កត្តាគ្រោះថ្នាក់គីមី រួមមានសារធាតុបង្កអាឡែស៊ី ហ៊ីស្តាមីន និងសូឡានីន (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S211","q":"「<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>」に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which is included in 'biological hazards'?","km":"អ្វីដែលរួមក្នុង «កត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ»?","options":[["ガラスの<ruby>破片<rt>はへん</rt></ruby>","Glass fragments","បំណែកកញ្ចក់"],["<ruby>洗剤<rt>せんざい</rt></ruby>","Detergent","សាប៊ូលាង"],["<ruby>細菌<rt>さいきん</rt></ruby>（<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>）、ウイルス、カビ、<ruby>寄生虫<rt>きせいちゅう</rt></ruby>","Bacteria (food-poisoning bacteria), viruses, molds, parasites","បាក់តេរី (បាក់តេរីបង្កការពុលអាហារ) វីរុស ផ្សិត ប៉ារ៉ាស៊ីត"],["ヒスタミン","Histamine","ហ៊ីស្តាមីន"]],"ans":2,"exp":"「<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>」には<ruby>細菌<rt>さいきん</rt></ruby>（<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>）、ウイルス、カビ、<ruby>寄生虫<rt>きせいちゅう</rt></ruby>などがあります。（テキスト p.23）","enExp":"Biological hazards include bacteria (food-poisoning bacteria), viruses, molds and parasites. (Textbook p.23)","kmExp":"កត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ រួមមានបាក់តេរី (បាក់តេរីបង្កការពុលអាហារ) វីរុស ផ្សិត និងប៉ារ៉ាស៊ីត (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S212","q":"<ruby>厚生労働省<rt>こうせいろうどうしょう</rt></ruby>の<ruby>最近<rt>さいきん</rt></ruby>の<ruby>統計<rt>とうけい</rt></ruby>で、<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>事件数<rt>じけんすう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>い<ruby>病因物質<rt>びょういんぶっしつ</rt></ruby>はどれか。","en":"In recent Ministry of Health statistics, which causative agent has the most food-poisoning incidents per year?","km":"តាមស្ថិតិថ្មីៗរបស់ក្រសួងសុខាភិបាល សារធាតុបង្កជំងឺណាដែលមានចំនួនករណីពុលអាហារប្រចាំឆ្នាំច្រើនជាងគេ?","options":[["ノロウイルス","Norovirus","វីរុសណូរ៉ូ"],["サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>","Salmonella","បាក់តេរីសាល់ម៉ូណែលឡា"],["カンピロバクター","Campylobacter","បាក់តេរីកាំពីឡូបាក់ទែរ"],["アニサキス","Anisakis","ប៉ារ៉ាស៊ីតអានីសាគីស"]],"ans":3,"exp":"<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>事件数<rt>じけんすう</rt></ruby>ではアニサキスが<ruby>増<rt>ふ</rt></ruby>えて<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>く、2<ruby>位<rt>い</rt></ruby>はカンピロバクター、3<ruby>位<rt>い</rt></ruby>はサルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>です。（テキスト p.23）","enExp":"By annual incident count, Anisakis is the most common and increasing, followed by Campylobacter (2nd) and Salmonella (3rd). (Textbook p.23)","kmExp":"បើគិតតាមចំនួនករណីប្រចាំឆ្នាំ អានីសាគីសច្រើនជាងគេ ហើយកំពុងកើនឡើង ទី ២ គឺកាំពីឡូបាក់ទែរ ទី ៣ គឺសាល់ម៉ូណែលឡា (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S213","q":"<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>患者数<rt>かんじゃすう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>い<ruby>病因物質<rt>びょういんぶっしつ</rt></ruby>はどれか。","en":"Which causative agent has the most food-poisoning patients per year?","km":"សារធាតុបង្កជំងឺណាដែលមានចំនួនអ្នកជំងឺពុលអាហារប្រចាំឆ្នាំច្រើនជាងគេ?","options":[["ノロウイルス","Norovirus","វីរុសណូរ៉ូ"],["アニサキス","Anisakis","ប៉ារ៉ាស៊ីតអានីសាគីស"],["ブドウ<ruby>球菌<rt>きゅうきん</rt></ruby>","Staphylococcus","បាក់តេរីស្តាភីឡូកុក"],["ウェルシュ<ruby>菌<rt>きん</rt></ruby>","Clostridium perfringens (Welch bacillus)","បាក់តេរីវែលស្ហ"]],"ans":0,"exp":"<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>患者数<rt>かんじゃすう</rt></ruby>で<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>いのはノロウイルス、2<ruby>位<rt>い</rt></ruby>はカンピロバクター、3<ruby>位<rt>い</rt></ruby>はサルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>です。（テキスト p.23）","enExp":"By annual patient count, norovirus is the most common, followed by Campylobacter (2nd) and Salmonella (3rd). (Textbook p.23)","kmExp":"បើគិតតាមចំនួនអ្នកជំងឺប្រចាំឆ្នាំ វីរុសណូរ៉ូច្រើនជាងគេ ទី ២ គឺកាំពីឡូបាក់ទែរ ទី ៣ គឺសាល់ម៉ូណែលឡា (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S214","q":"2023<ruby>年<rt>ねん</rt></ruby>の<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about food poisoning in 2023 is correct?","km":"សេចក្តីថ្លែងណាត្រឹមត្រូវអំពីការពុលអាហារឆ្នាំ ២០២៣?","options":[["<ruby>患者数<rt>かんじゃすう</rt></ruby>500<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>はなかった","There were no incidents with 500 or more patients","គ្មានករណីណាដែលមានអ្នកជំងឺ ៥០០ នាក់ ឬលើសនេះទេ"],["<ruby>患者数<rt>かんじゃすう</rt></ruby>500<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>が2<ruby>件<rt>けん</rt></ruby>あり、その1つはブドウ<ruby>球菌<rt>きゅうきん</rt></ruby>とウェルシュ<ruby>菌<rt>きん</rt></ruby>に<ruby>汚染<rt>おせん</rt></ruby>された<ruby>弁当<rt>べんとう</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby>だった","There were 2 incidents with 500+ patients; one was caused by a bento contaminated with Staphylococcus and Clostridium perfringens","មាន ២ ករណីដែលមានអ្នកជំងឺ ៥០០ នាក់ ឬលើសនេះ ហើយមួយករណីបណ្តាលមកពីបាយប្រអប់ដែលប្រឡាក់ដោយបាក់តេរីស្តាភីឡូកុក និងវែលស្ហ"],["<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>はすべてアニサキスが<ruby>原因<rt>げんいん</rt></ruby>だった","All food poisoning was caused by Anisakis","ការពុលអាហារទាំងអស់បណ្តាលមកពីអានីសាគីស"],["<ruby>患者数<rt>かんじゃすう</rt></ruby>は<ruby>全部<rt>ぜんぶ</rt></ruby>で10<ruby>人<rt>にん</rt></ruby>だけだった","There were only 10 patients in total","អ្នកជំងឺសរុបមានតែ ១០ នាក់ប៉ុណ្ណោះ"]],"ans":1,"exp":"2023<ruby>年<rt>ねん</rt></ruby>は、<ruby>患者数<rt>かんじゃすう</rt></ruby>500<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>が2<ruby>件<rt>けん</rt></ruby>あり、そのうち1つは、ブドウ<ruby>球菌<rt>きゅうきん</rt></ruby>とウェルシュ<ruby>菌<rt>きん</rt></ruby>が<ruby>汚染<rt>おせん</rt></ruby>した<ruby>弁当<rt>べんとう</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby>でした。（テキスト p.23）","enExp":"In 2023 there were two food-poisoning incidents with 500 or more patients; one was caused by a bento contaminated with Staphylococcus and Clostridium perfringens. (Textbook p.23)","kmExp":"ឆ្នាំ ២០២៣ មានករណីពុលអាហារដែលមានអ្នកជំងឺ ៥០០ នាក់ ឬលើសនេះ ចំនួន ២ ករណី ហើយមួយករណីបណ្តាលមកពីបាយប្រអប់ដែលប្រឡាក់ដោយបាក់តេរីស្តាភីឡូកុក និងវែលស្ហ (សៀវភៅ ទំព័រ ២៣)។"},{"id":"S215","q":"<ruby>卵<rt>たまご</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>製造<rt>せいぞう</rt></ruby>で、<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>危害要因<rt>きがいよういん</rt></ruby>はどれか。","en":"In manufacturing food products that use eggs as a raw material, which hazard needs special attention?","km":"ក្នុងការផលិតចំណីអាហារដែលប្រើស៊ុតជាវត្ថុធាតុដើម ត្រូវប្រុងប្រយ័ត្នជាពិសេសចំពោះកត្តាគ្រោះថ្នាក់ណា?","options":[["ヒスタミン","Histamine","ហ៊ីស្តាមីន"],["ソラニン","Solanine","សូឡានីន"],["<ruby>卵<rt>たまご</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>しているかもしれないサルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>","Salmonella that may be contaminating the eggs","បាក់តេរីសាល់ម៉ូណែលឡាដែលអាចកំពុងប្រឡាក់លើស៊ុត"],["アニサキス","Anisakis","ប៉ារ៉ាស៊ីតអានីសាគីស"]],"ans":2,"exp":"<ruby>卵<rt>たまご</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>製造<rt>せいぞう</rt></ruby>では、<ruby>卵<rt>たまご</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>しているかもしれないサルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>に<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>があります。（テキスト p.24）","enExp":"For food products using eggs, special attention is needed to Salmonella that may contaminate the eggs. (Textbook p.24)","kmExp":"សម្រាប់ចំណីអាហារដែលប្រើស៊ុត ត្រូវប្រុងប្រយ័ត្នជាពិសេសចំពោះបាក់តេរីសាល់ម៉ូណែលឡាដែលអាចប្រឡាក់លើស៊ុត (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S216","q":"<ruby>鶏肉<rt>とりにく</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>製造<rt>せいぞう</rt></ruby>で、<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>菌<rt>きん</rt></ruby>はどれか。","en":"In manufacturing food products that use chicken as a raw material, which bacteria need attention?","km":"ក្នុងការផលិតចំណីអាហារដែលប្រើសាច់មាន់ជាវត្ថុធាតុដើម ត្រូវប្រុងប្រយ័ត្នចំពោះបាក់តេរីណា?","options":[["サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>だけ","Salmonella only","តែសាល់ម៉ូណែលឡាប៉ុណ្ណោះ"],["カンピロバクター<ruby>属菌<rt>ぞくきん</rt></ruby>だけ","Campylobacter only","តែកាំពីឡូបាក់ទែរប៉ុណ្ណោះ"],["ブドウ<ruby>球菌<rt>きゅうきん</rt></ruby>だけ","Staphylococcus only","តែស្តាភីឡូកុកប៉ុណ្ណោះ"],["サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>にも、カンピロバクター<ruby>属菌<rt>ぞくきん</rt></ruby>にも<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>","Both Salmonella and Campylobacter need attention","ត្រូវប្រុងប្រយ័ត្នទាំងសាល់ម៉ូណែលឡា និងកាំពីឡូបាក់ទែរ"]],"ans":3,"exp":"<ruby>鶏肉<rt>とりにく</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>では、サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>にも、カンピロバクター<ruby>属菌<rt>ぞくきん</rt></ruby>にも<ruby>注意<rt>ちゅうい</rt></ruby>しなければなりません。（テキスト p.24）","enExp":"For food products using chicken, attention must be paid to both Salmonella and Campylobacter. (Textbook p.24)","kmExp":"សម្រាប់ចំណីអាហារដែលប្រើសាច់មាន់ ត្រូវប្រុងប្រយ័ត្នទាំងសាល់ម៉ូណែលឡា និងកាំពីឡូបាក់ទែរ (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S217","q":"<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>と、<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which correctly describes the difference between biological hazards and chemical/physical hazards?","km":"ភាពខុសគ្នារវាងកត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ និងគីមី/រូបវន្ត ណាត្រឹមត្រូវ?","options":[["<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>は<ruby>殺菌<rt>さっきん</rt></ruby>によって<ruby>食品<rt>しょくひん</rt></ruby>から<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことができるが、<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>にはそのような<ruby>方策<rt>ほうさく</rt></ruby>がない","Biological hazards can be removed from food by sterilization, but there is no such measure for chemical and physical hazards","កត្តាគ្រោះថ្នាក់ជីវសាស្ត្រអាចលុបចេញពីចំណីអាហារដោយការសម្លាប់មេរោគបាន ប៉ុន្តែកត្តាគីមី និងរូបវន្តគ្មានវិធីបែបនោះទេ"],["<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>だけが<ruby>殺菌<rt>さっきん</rt></ruby>で<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>ける","Only chemical hazards can be removed by sterilization","មានតែកត្តាគីមីទេដែលលុបបានដោយការសម្លាប់មេរោគ"],["すべての<ruby>危害要因<rt>きがいよういん</rt></ruby>は<ruby>水洗<rt>みずあら</rt></ruby>いで<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>ける","All hazards can be removed by washing with water","កត្តាគ្រោះថ្នាក់ទាំងអស់លុបបានដោយការលាងទឹក"],["<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>は<ruby>加熱<rt>かねつ</rt></ruby>で<ruby>消<rt>き</rt></ruby>える","Physical hazards disappear with heating","កត្តារូបវន្តរលាយបាត់ដោយការកំដៅ"]],"ans":0,"exp":"<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>は、<ruby>殺菌<rt>さっきん</rt></ruby>によって<ruby>食品<rt>しょくひん</rt></ruby>から<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことができるのに<ruby>対<rt>たい</rt></ruby>し、<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>、<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>には、<ruby>食品<rt>しょくひん</rt></ruby>からその<ruby>危害<rt>きがい</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>く<ruby>方策<rt>ほうさく</rt></ruby>がありません。（テキスト p.24）","enExp":"Biological hazards can be removed from food by sterilization, whereas for chemical and physical hazards there is no way to remove the hazard from the food. (Textbook p.24)","kmExp":"កត្តាគ្រោះថ្នាក់ជីវសាស្ត្រអាចលុបចេញពីចំណីអាហារដោយការសម្លាប់មេរោគបាន ប៉ុន្តែកត្តាគីមី និងរូបវន្តគ្មានវិធីលុបគ្រោះថ្នាក់ចេញពីចំណីអាហារទេ (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S218","q":"<ruby>意図<rt>いと</rt></ruby>していなかったアレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれている<ruby>可能性<rt>かのうせい</rt></ruby>のある<ruby>食品<rt>しょくひん</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかった。どうすべきか。","en":"Food is found that may contain an unintended allergy-causing substance. What should be done?","km":"រកឃើញចំណីអាហារដែលអាចមានសារធាតុបង្កអាឡែស៊ីដែលមិនបានតម្រូវឲ្យមាន។ ត្រូវធ្វើដូចម្តេច?","options":[["そのまま<ruby>出荷<rt>しゅっか</rt></ruby>する","Ship it as it is","បញ្ចេញលក់ដូចដើម"],["そのまま<ruby>廃棄<rt>はいき</rt></ruby>するしかない","It can only be discarded as it is","គ្មានជម្រើសក្រៅពីបោះចោល"],["<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>ってから<ruby>使<rt>つか</rt></ruby>う","Wash it with water and use it","លាងទឹកហើយប្រើប្រាស់"],["ラベルを<ruby>変<rt>か</rt></ruby>えて<ruby>売<rt>う</rt></ruby>る","Change the label and sell it","ប្តូរស្លាកហើយលក់"]],"ans":1,"exp":"<ruby>意図<rt>いと</rt></ruby>していなかったアレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれている<ruby>可能性<rt>かのうせい</rt></ruby>のある<ruby>食品<rt>しょくひん</rt></ruby>は、そのまま<ruby>廃棄<rt>はいき</rt></ruby>するしかありません。（テキスト p.24）","enExp":"Food that may contain an unintended allergy-causing substance can only be discarded as it is. (Textbook p.24)","kmExp":"ចំណីអាហារដែលអាចមានសារធាតុបង្កអាឡែស៊ីដែលមិនបានតម្រូវឲ្យមាន គ្មានជម្រើសក្រៅពីបោះចោល (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S219","q":"<ruby>金属製<rt>きんぞくせい</rt></ruby>の<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれている<ruby>可能性<rt>かのうせい</rt></ruby>のある<ruby>食品<rt>しょくひん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"What is the correct handling of food that may contain metallic hard foreign matter?","km":"ការដោះស្រាយត្រឹមត្រូវចំពោះចំណីអាហារដែលអាចមានវត្ថុបរទេសរឹងធ្វើពីលោហៈ គឺដូចម្តេច?","options":[["1つずつ<ruby>見<rt>み</rt></ruby>つけて<ruby>金属<rt>きんぞく</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>してから<ruby>使<rt>つか</rt></ruby>う","Find each piece, remove the metal, then use the food","រកម្តងមួយៗ ដកលោហៈចេញ ហើយប្រើប្រាស់"],["<ruby>加熱<rt>かねつ</rt></ruby>すれば<ruby>使<rt>つか</rt></ruby>える","It can be used if heated","បើកំដៅ អាចប្រើបាន"],["その<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>廃棄<rt>はいき</rt></ruby>しなければならない","The food must be discarded","ត្រូវបោះចំណីអាហារនោះចោល"],["<ruby>冷凍<rt>れいとう</rt></ruby>すれば<ruby>安全<rt>あんぜん</rt></ruby>になる","It becomes safe if frozen","បើកក នឹងមានសុវត្ថិភាព"]],"ans":2,"exp":"<ruby>金属製<rt>きんぞくせい</rt></ruby>の<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれている<ruby>可能性<rt>かのうせい</rt></ruby>のある<ruby>食品<rt>しょくひん</rt></ruby>を1つずつ<ruby>見<rt>み</rt></ruby>つけて<ruby>金属<rt>きんぞく</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>すことはできないので、その<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>廃棄<rt>はいき</rt></ruby>しなければなりません。（テキスト p.24）","enExp":"Metallic foreign matter cannot be found and removed piece by piece, so the food must be discarded. (Textbook p.24)","kmExp":"មិនអាចរក និងដកលោហៈចេញម្តងមួយៗបានទេ ដូច្នេះត្រូវបោះចំណីអាហារនោះចោល (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S220","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>の<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えるために、よく<ruby>知<rt>し</rt></ruby>らなければならないことはどれか。","en":"What must a supervisor know well in order to think about the hazards at their own workplace?","km":"ដើម្បីគិតអំពីកត្តាគ្រោះថ្នាក់នៅកន្លែងធ្វើការរបស់ខ្លួន អ្នកគ្រប់គ្រងក្រុមត្រូវដឹងច្បាស់ពីអ្វី?","options":[["<ruby>他<rt>ほか</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>売上<rt>うりあげ</rt></ruby>","Other companies' sales","ចំណូលលក់របស់ក្រុមហ៊ុនផ្សេង"],["<ruby>原料<rt>げんりょう</rt></ruby>、<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>、<ruby>最終製品<rt>さいしゅうせいひん</rt></ruby>の<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的特徴<rt>かがくてきとくちょう</rt></ruby>","The raw materials, the manufacturing process, and the physical and chemical characteristics of the final product","វត្ថុធាតុដើម ដំណើរការផលិត និងលក្ខណៈរូបវន្ត និងគីមីនៃផលិតផលចុងក្រោយ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>趣味<rt>しゅみ</rt></ruby>","Workers' hobbies","ចំណង់ចំណូលចិត្តរបស់បុគ្គលិក"],["その<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>広告<rt>こうこく</rt></ruby>の<ruby>作<rt>つく</rt></ruby>り方","How to make advertisements for the food","វិធីធ្វើការផ្សាយពាណិជ្ជកម្មសម្រាប់ចំណីអាហារនោះ"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>の<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>原料<rt>げんりょう</rt></ruby>、<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>、<ruby>最終製品<rt>さいしゅうせいひん</rt></ruby>の<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的特徴<rt>かがくてきとくちょう</rt></ruby>をよく<ruby>知<rt>し</rt></ruby>る<ruby>必要<rt>ひつよう</rt></ruby>があります。どんな<ruby>人<rt>ひと</rt></ruby>が<ruby>食<rt>た</rt></ruby>べるか、<ruby>水分含量<rt>すいぶんがんりょう</rt></ruby>やpH、<ruby>輸送<rt>ゆそう</rt></ruby>・<ruby>保管<rt>ほかん</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>なども<ruby>含<rt>ふく</rt></ruby>みます。（テキスト p.24）","enExp":"The supervisor must know the raw materials, manufacturing process and the physical/chemical characteristics of the final product — including who eats it, water content, pH, and transport/storage temperature. (Textbook p.24)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវដឹងច្បាស់ពីវត្ថុធាតុដើម ដំណើរការផលិត និងលក្ខណៈរូបវន្ត និងគីមីនៃផលិតផលចុងក្រោយ រួមទាំងអ្នកបរិភោគ កម្រិតទឹក កម្រិតអាស៊ីត និងសីតុណ្ហភាពដឹកជញ្ជូន និងរក្សាទុក (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S221","q":"「<ruby>乾<rt>かん</rt></ruby>めん」と「<ruby>茹<rt>ゆ</rt></ruby>でめん」は<ruby>同<rt>おな</rt></ruby>じ<ruby>原料<rt>げんりょう</rt></ruby>だが、<ruby>注意<rt>ちゅうい</rt></ruby>すべき<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うことがある。その<ruby>理由<rt>りゆう</rt></ruby>はどれか。","en":"Dried noodles and boiled noodles use the same raw materials, yet the hazards to watch can differ. Why?","km":"មីស្ងួត និងមីស្រស់ឆ្អិនប្រើវត្ថុធាតុដើមដូចគ្នា ប៉ុន្តែកត្តាគ្រោះថ្នាក់ដែលត្រូវប្រុងប្រយ័ត្នអាចខុសគ្នា។ មូលហេតុអ្វី?","options":[["<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なると、<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>すべき<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なることがあるから（<ruby>茹<rt>ゆ</rt></ruby>でめんは<ruby>茹<rt>ゆ</rt></ruby>でた<ruby>後<rt>あと</rt></ruby>に<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>に<ruby>汚染<rt>おせん</rt></ruby>されるおそれがある）","Because when the manufacturing process differs, the hazards needing special attention can differ (boiled noodles may be contaminated with food-poisoning bacteria after boiling)","ព្រោះនៅពេលដំណើរការផលិតខុសគ្នា កត្តាគ្រោះថ្នាក់ដែលត្រូវប្រុងប្រយ័ត្នជាពិសេសក៏អាចខុសគ្នា (មីស្រស់ឆ្អិនអាចប្រឡាក់ដោយបាក់តេរីបង្កការពុលអាហារក្រោយពីស្រស់រួច)"],["<ruby>値段<rt>ねだん</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うから","Because the price differs","ព្រោះតម្លៃខុសគ្នា"],["<ruby>名前<rt>なまえ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うから","Because the name differs","ព្រោះឈ្មោះខុសគ្នា"],["<ruby>作<rt>つく</rt></ruby>る<ruby>人<rt>ひと</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うから","Because different people make them","ព្រោះអ្នកផលិតខុសគ្នា"]],"ans":0,"exp":"<ruby>同<rt>おな</rt></ruby>じ<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>する<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>でも、<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なることで、<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>すべき<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なることがあります。（テキスト p.24）","enExp":"Even with the same raw materials, a different manufacturing process can change which hazards need special attention. (Textbook p.24)","kmExp":"ទោះប្រើវត្ថុធាតុដើមដូចគ្នាក៏ដោយ បើដំណើរការផលិតខុសគ្នា កត្តាគ្រោះថ្នាក់ដែលត្រូវប្រុងប្រយ័ត្នជាពិសេសក៏អាចខុសគ្នាដែរ (សៀវភៅ ទំព័រ ២៤)។"},{"id":"S222","q":"「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」の<ruby>基本<rt>きほん</rt></ruby>はどれか。","en":"What is the basis of general hygiene management?","km":"មូលដ្ឋានគ្រឹះនៃ «ការគ្រប់គ្រងអនាម័យទូទៅ» ជាអ្វី?","options":[["PDCAサイクル","The PDCA cycle","វដ្ត ភីឌីស៊ីអេ"],["5S","5S","ប្រាំ អេស"],["3つの<ruby>原則<rt>げんそく</rt></ruby>","Three principles","គោលការណ៍ ៣"],["チェックシート","Check sheets","សន្លឹកត្រួតពិនិត្យ"]],"ans":1,"exp":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>は「5S」です。（テキスト p.25）","enExp":"The basis of general hygiene management is 5S. (Textbook p.25)","kmExp":"មូលដ្ឋានគ្រឹះនៃការគ្រប់គ្រងអនាម័យទូទៅ គឺ «ប្រាំ អេស» (សៀវភៅ ទំព័រ ២៥)។"},{"id":"S223","q":"「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」は、どの3つで<ruby>考<rt>かんが</rt></ruby>えるか。","en":"General hygiene management is considered in which three areas?","km":"«ការគ្រប់គ្រងអនាម័យទូទៅ» ត្រូវគិតជា ៣ ផ្នែកណាខ្លះ?","options":[["「<ruby>価格<rt>かかく</rt></ruby>」「<ruby>販売<rt>はんばい</rt></ruby>」「<ruby>広告<rt>こうこく</rt></ruby>」","Price, sales, advertising","តម្លៃ ការលក់ ការផ្សាយពាណិជ្ជកម្ម"],["「<ruby>人<rt>ひと</rt></ruby>」「<ruby>金<rt>かね</rt></ruby>」「<ruby>時間<rt>じかん</rt></ruby>」","People, money, time","មនុស្ស លុយ ពេលវេលា"],["「<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>原材料<rt>げんざいりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」","Hygiene management of facilities/equipment/utensils, hygiene management of workers, hygiene management of raw materials and food","ការគ្រប់គ្រងអនាម័យនៃអគារ គ្រឿងបរិក្ខារ និងឧបករណ៍ ការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិក ការគ្រប់គ្រងអនាម័យនៃវត្ថុធាតុដើម និងចំណីអាហារ"],["「<ruby>朝<rt>あさ</rt></ruby>」「<ruby>昼<rt>ひる</rt></ruby>」「<ruby>夜<rt>よる</rt></ruby>」","Morning, noon, night","ព្រឹក ថ្ងៃត្រង់ យប់"]],"ans":2,"exp":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>は「<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>原材料<rt>げんざいりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」の3つで<ruby>考<rt>かんが</rt></ruby>えます。（テキスト p.25）","enExp":"General hygiene management is considered in three areas: facilities/equipment/utensils, workers, and raw materials/food. (Textbook p.25)","kmExp":"ការគ្រប់គ្រងអនាម័យទូទៅត្រូវគិតជា ៣ ផ្នែក គឺអគារ គ្រឿងបរិក្ខារ និងឧបករណ៍ បុគ្គលិក និងវត្ថុធាតុដើម និងចំណីអាហារ (សៀវភៅ ទំព័រ ២៥)។"},{"id":"S224","q":"「<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which is included in hygiene management of facilities, equipment and utensils?","km":"អ្វីដែលរួមក្នុង «ការគ្រប់គ្រងអនាម័យនៃអគារ គ្រឿងបរិក្ខារ និងឧបករណ៍»?","options":[["<ruby>健康<rt>けんこう</rt></ruby>チェック","Health checks","ការត្រួតពិនិត្យសុខភាព"],["<ruby>手洗<rt>てあら</rt></ruby>い","Hand-washing","ការលាងដៃ"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけい</rt></ruby>れ","Receiving raw materials","ការទទួលវត្ថុធាតុដើម"],["<ruby>区分衛生管理<rt>くぶんえいせいかんり</rt></ruby>、<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>洗浄<rt>せんじょう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>、<ruby>薬剤<rt>やくざい</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>","Zoning hygiene management, cleaning/washing/disinfection, and management of chemicals","ការគ្រប់គ្រងអនាម័យតាមតំបន់ ការសម្អាត ការលាង និងសម្លាប់មេរោគ និងការគ្រប់គ្រងសារធាតុគីមី"]],"ans":3,"exp":"「<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」として、「<ruby>区分衛生管理<rt>くぶんえいせいかんり</rt></ruby>」、「<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>洗浄<rt>せんじょう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>」、「<ruby>薬剤<rt>やくざい</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>」などがあります。（テキスト p.25）","enExp":"This area includes zoning hygiene management, cleaning/washing/disinfection, and management of chemicals. (Textbook p.25)","kmExp":"ផ្នែកនេះរួមមាន ការគ្រប់គ្រងអនាម័យតាមតំបន់ ការសម្អាត ការលាង និងសម្លាប់មេរោគ និងការគ្រប់គ្រងសារធាតុគីមី (សៀវភៅ ទំព័រ ២៥)។"},{"id":"S225","q":"「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which is included in hygiene management of workers?","km":"អ្វីដែលរួមក្នុង «ការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិក»?","options":[["「<ruby>健康<rt>けんこう</rt></ruby>チェック」、「<ruby>作業服<rt>さぎょうふく</rt></ruby>」、「<ruby>手洗<rt>てあら</rt></ruby>い」、「<ruby>手袋<rt>てぶくろ</rt></ruby>、エプロンの<ruby>着用<rt>ちゃくよう</rt></ruby>と<ruby>交換<rt>こうかん</rt></ruby>」","Health checks, work clothes, hand-washing, and wearing/exchanging gloves and aprons","ការត្រួតពិនិត្យសុខភាព សម្លៀកបំពាក់ការងារ ការលាងដៃ និងការពាក់ និងផ្លាស់ប្តូរស្រោមដៃ និងអាវក្រៅ"],["「<ruby>薬剤<rt>やくざい</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>」だけ","Management of chemicals only","តែការគ្រប់គ្រងសារធាតុគីមីប៉ុណ្ណោះ"],["「<ruby>充填<rt>じゅうてん</rt></ruby>、<ruby>包装<rt>ほうそう</rt></ruby>、<ruby>検査<rt>けんさ</rt></ruby>」だけ","Filling, packaging and inspection only","តែការបំពេញ ការវេចខ្ចប់ និងការត្រួតពិនិត្យប៉ុណ្ណោះ"],["「<ruby>保管<rt>ほかん</rt></ruby>、<ruby>出荷<rt>しゅっか</rt></ruby>、<ruby>配送<rt>はいそう</rt></ruby>」だけ","Storage, shipping and delivery only","តែការរក្សាទុក ការបញ្ចេញ និងការដឹកជញ្ជូនប៉ុណ្ណោះ"]],"ans":0,"exp":"「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」として、「<ruby>健康<rt>けんこう</rt></ruby>チェック」、「<ruby>作業服<rt>さぎょうふく</rt></ruby>」、「<ruby>手洗<rt>てあら</rt></ruby>い」、「<ruby>手袋<rt>てぶくろ</rt></ruby>、エプロンの<ruby>着用<rt>ちゃくよう</rt></ruby>と<ruby>交換<rt>こうかん</rt></ruby>」、「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>守<rt>まも</rt></ruby>らなければならないこと」などがあります。（テキスト p.25）","enExp":"Worker hygiene management includes health checks, work clothes, hand-washing, wearing and exchanging gloves and aprons, and rules workers must follow. (Textbook p.25)","kmExp":"ការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិក រួមមានការត្រួតពិនិត្យសុខភាព សម្លៀកបំពាក់ការងារ ការលាងដៃ ការពាក់ និងផ្លាស់ប្តូរស្រោមដៃ និងអាវក្រៅ និងច្បាប់ដែលបុគ្គលិកត្រូវគោរព (សៀវភៅ ទំព័រ ២៥)។"},{"id":"S226","q":"「<ruby>原材料<rt>げんざいりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which is included in hygiene management of raw materials and food?","km":"អ្វីដែលរួមក្នុង «ការគ្រប់គ្រងអនាម័យនៃវត្ថុធាតុដើម និងចំណីអាហារ»?","options":[["<ruby>手洗<rt>てあら</rt></ruby>いだけ","Hand-washing only","តែការលាងដៃប៉ុណ្ណោះ"],["「<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけい</rt></ruby>れ・<ruby>保管<rt>ほかん</rt></ruby>」、「<ruby>開封<rt>かいふう</rt></ruby>、<ruby>下処理<rt>したしょり</rt></ruby>」、「<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」、「<ruby>充填<rt>じゅうてん</rt></ruby>、<ruby>包装<rt>ほうそう</rt></ruby>、<ruby>検査<rt>けんさ</rt></ruby>」、「<ruby>保管<rt>ほかん</rt></ruby>、<ruby>出荷<rt>しゅっか</rt></ruby>、<ruby>配送<rt>はいそう</rt></ruby>」","Receiving/storage of raw materials, opening and preparation, process hygiene management, filling/packaging/inspection, and storage/shipping/delivery","ការទទួល និងរក្សាទុកវត្ថុធាតុដើម ការបើក និងការរៀបចំមុន ការគ្រប់គ្រងអនាម័យក្នុងដំណើរការផលិត ការបំពេញ ការវេចខ្ចប់ ការត្រួតពិនិត្យ និងការរក្សាទុក ការបញ្ចេញ ការដឹកជញ្ជូន"],["<ruby>健康<rt>けんこう</rt></ruby>チェックだけ","Health checks only","តែការត្រួតពិនិត្យសុខភាពប៉ុណ្ណោះ"],["<ruby>薬剤<rt>やくざい</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>だけ","Management of chemicals only","តែការគ្រប់គ្រងសារធាតុគីមីប៉ុណ្ណោះ"]],"ans":1,"exp":"「<ruby>原材料<rt>げんざいりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」として、「<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけい</rt></ruby>れ・<ruby>保管<rt>ほかん</rt></ruby>」、「<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>開封<rt>かいふう</rt></ruby>、<ruby>下処理<rt>したしょり</rt></ruby>」、「<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」、「<ruby>充填<rt>じゅうてん</rt></ruby>、<ruby>包装<rt>ほうそう</rt></ruby>、<ruby>検査<rt>けんさ</rt></ruby>」、「<ruby>保管<rt>ほかん</rt></ruby>、<ruby>出荷<rt>しゅっか</rt></ruby>、<ruby>配送<rt>はいそう</rt></ruby>」などがあります。（テキスト p.25）","enExp":"This area covers receiving and storage of raw materials, opening and preparation, hygiene management of the manufacturing process, filling/packaging/inspection, and storage/shipping/delivery. (Textbook p.25)","kmExp":"ផ្នែកនេះរួមមាន ការទទួល និងរក្សាទុកវត្ថុធាតុដើម ការបើក និងការរៀបចំមុន ការគ្រប់គ្រងអនាម័យក្នុងដំណើរការផលិត ការបំពេញ ការវេចខ្ចប់ ការត្រួតពិនិត្យ និងការរក្សាទុក ការបញ្ចេញ និងការដឹកជញ្ជូន (សៀវភៅ ទំព័រ ២៥)។"},{"id":"S227","q":"「5S」の5つに<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which is NOT one of the five items of 5S?","km":"អ្វីដែលមិនមែនជាសមាសធាតុមួយនៃ «ប្រាំ អេស»?","options":[["<ruby>整理<rt>せいり</rt></ruby>","Sort (Seiri)","ការរៀបចំចាត់ថ្នាក់"],["<ruby>清掃<rt>せいそう</rt></ruby>","Clean (Seiso)","ការសម្អាត"],["<ruby>消毒<rt>しょうどく</rt></ruby>","Disinfection (Shodoku)","ការសម្លាប់មេរោគ"],["<ruby>習慣付<rt>しゅうかんづ</rt></ruby>け（しつけ）","Habit-forming / discipline (Shitsuke)","ការបង្កើតទម្លាប់ (វិន័យ)"]],"ans":2,"exp":"「5S」は「<ruby>整理<rt>せいり</rt></ruby>」「<ruby>整頓<rt>せいとん</rt></ruby>」「<ruby>清掃<rt>せいそう</rt></ruby>」「<ruby>清潔<rt>せいけつ</rt></ruby>」「<ruby>習慣付<rt>しゅうかんづ</rt></ruby>け（しつけ）」の5つです。<ruby>消毒<rt>しょうどく</rt></ruby>は<ruby>含<rt>ふく</rt></ruby>まれません。（テキスト p.26）","enExp":"5S consists of Sort, Set in order, Clean, Cleanliness (standardize) and Discipline/habit. Disinfection is not one of them. (Textbook p.26)","kmExp":"ប្រាំ អេស មាន ការរៀបចំចាត់ថ្នាក់ ការរៀបចំឲ្យមានរបៀប ការសម្អាត ភាពស្អាត និងការបង្កើតទម្លាប់។ ការសម្លាប់មេរោគមិនមែនជាសមាសធាតុមួយទេ (សៀវភៅ ទំព័រ ២៦)។"},{"id":"S228","q":"<ruby>職場<rt>しょくば</rt></ruby>で「5S」が<ruby>実行<rt>じっこう</rt></ruby>できるようになるために、<ruby>大切<rt>たいせつ</rt></ruby>なことはどれか。","en":"What is important so that 5S can be practiced at the workplace?","km":"ដើម្បីអាចអនុវត្ត «ប្រាំ អេស» នៅកន្លែងធ្វើការបាន អ្វីដែលសំខាន់?","options":[["<ruby>職場<rt>しょくば</rt></ruby>だけで、<ruby>気<rt>き</rt></ruby>が向いたときだけ<ruby>行<rt>おこな</rt></ruby>うこと","Doing it only at work, only when one feels like it","ធ្វើតែនៅកន្លែងធ្វើការ តែពេលមានអារម្មណ៍ចង់ធ្វើ"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>にやらせること","Making other people do it","ឲ្យអ្នកផ្សេងធ្វើ"],["<ruby>記録<rt>きろく</rt></ruby>だけを<ruby>書<rt>か</rt></ruby>くこと","Only writing records","គ្រាន់តែសរសេរកំណត់ត្រា"],["<ruby>職場<rt>しょくば</rt></ruby>だけでなく<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>でもいつも<ruby>意識<rt>いしき</rt></ruby>して<ruby>実行<rt>じっこう</rt></ruby>し<ruby>続<rt>つづ</rt></ruby>けること","Being conscious of it and continuing to practice it in everyday life, not only at work","យកចិត្តទុកដាក់ និងបន្តអនុវត្តវាក្នុងជីវិតប្រចាំថ្ងៃ មិនត្រឹមតែនៅកន្លែងធ្វើការទេ"]],"ans":3,"exp":"<ruby>職場<rt>しょくば</rt></ruby>だけでなく、<ruby>職場以外<rt>しょくばいがい</rt></ruby>の<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>でいつも「5S」を<ruby>意識<rt>いしき</rt></ruby>し、<ruby>実行<rt>じっこう</rt></ruby>しなければなりません。それを<ruby>続<rt>つづ</rt></ruby>けることで、<ruby>職場<rt>しょくば</rt></ruby>でも<ruby>実行<rt>じっこう</rt></ruby>できるようになります。（テキスト p.26）","enExp":"5S must be kept in mind and practiced in daily life outside work as well; continuing this makes it possible at the workplace too. (Textbook p.26)","kmExp":"មិនត្រឹមតែនៅកន្លែងធ្វើការទេ ក្នុងជីវិតប្រចាំថ្ងៃក៏ត្រូវយកចិត្តទុកដាក់ និងអនុវត្ត «ប្រាំ អេស» ជានិច្ច។ ការបន្តធ្វើបែបនេះនឹងធ្វើឲ្យអាចអនុវត្តបាននៅកន្លែងធ្វើការដែរ (សៀវភៅ ទំព័រ ២៦)។"},{"id":"S229","q":"「5S」を<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>で<ruby>実行<rt>じっこう</rt></ruby>する<ruby>例<rt>れい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct example of practicing 5S in daily life?","km":"ឧទាហរណ៍ណាត្រឹមត្រូវនៃការអនុវត្ត «ប្រាំ អេស» ក្នុងជីវិតប្រចាំថ្ងៃ?","options":[["<ruby>外出<rt>がいしゅつ</rt></ruby>から<ruby>戻<rt>もど</rt></ruby>ったら<ruby>手洗<rt>てあら</rt></ruby>いをして、うがいをする","Wash hands and gargle after returning home","ពេលត្រឡប់ពីខាងក្រៅ លាងដៃ និងខ្ពុរមាត់"],["<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>入<rt>い</rt></ruby>れた<ruby>袋<rt>ふくろ</rt></ruby>を<ruby>地面<rt>じめん</rt></ruby>に<ruby>置<rt>お</rt></ruby>く","Put a bag containing food on the ground","ដាក់ថង់ដាក់ចំណីអាហារលើដី"],["<ruby>作業服<rt>さぎょうふく</rt></ruby>で<ruby>手<rt>て</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>く","Wipe hands with work clothes","ជូតដៃដោយសម្លៀកបំពាក់ការងារ"],["<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>に<ruby>物<rt>もの</rt></ruby>を<ruby>入<rt>い</rt></ruby>れすぎる","Put too many things in the refrigerator","ដាក់របស់ច្រើនពេកក្នុងទូទឹកកក"]],"ans":0,"exp":"<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>でやることの<ruby>例<rt>れい</rt></ruby>として、<ruby>外出<rt>がいしゅつ</rt></ruby>から<ruby>戻<rt>もど</rt></ruby>ったら<ruby>手洗<rt>てあら</rt></ruby>いをしてうがいをする、トイレの<ruby>後<rt>あと</rt></ruby>に<ruby>手<rt>て</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>う、<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>消費期限<rt>しょうひきげん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>するなどがあります。<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>袋<rt>ふくろ</rt></ruby>を<ruby>地面<rt>じめん</rt></ruby>に<ruby>置<rt>お</rt></ruby>く、<ruby>作業服<rt>さぎょうふく</rt></ruby>で<ruby>手<rt>て</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>く、<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>に<ruby>物<rt>もの</rt></ruby>を<ruby>入<rt>い</rt></ruby>れすぎるのは、やってはいけないことです。（テキスト p.26）","enExp":"Daily-life examples include washing hands and gargling after going out, washing hands after the toilet, and checking use-by dates. Putting food bags on the ground, wiping hands on work clothes, and overfilling the refrigerator are things not to do. (Textbook p.26)","kmExp":"ឧទាហរណ៍ក្នុងជីវិតប្រចាំថ្ងៃ រួមមាន ត្រឡប់ពីខាងក្រៅលាងដៃ និងខ្ពុរមាត់ ក្រោយចេញពីបង្គន់លាងដៃ និងត្រួតពិនិត្យថ្ងៃផុតកំណត់របស់ចំណីអាហារ។ ការដាក់ថង់ចំណីអាហារលើដី ការជូតដៃដោយសម្លៀកបំពាក់ការងារ និងការដាក់របស់ច្រើនពេកក្នុងទូទឹកកក ជារឿងមិនត្រូវធ្វើ (សៀវភៅ ទំព័រ ២៦)។"},{"id":"S230","q":"<ruby>職長<rt>しょくちょう</rt></ruby>として「5S」で<ruby>発揮<rt>はっき</rt></ruby>すべきリーダーシップはどれか。","en":"What leadership should a supervisor show regarding 5S?","km":"ក្នុងនាមអ្នកគ្រប់គ្រងក្រុម ត្រូវបង្ហាញភាពជាអ្នកដឹកនាំលើ «ប្រាំ អេស» ដូចម្តេច?","options":[["メンバーにだけやらせる","Make only the members do it","ឲ្យតែសមាជិកធ្វើ"],["まず<ruby>自分<rt>じぶん</rt></ruby>が<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>で「5S」を<ruby>実行<rt>じっこう</rt></ruby>するとともに、メンバー<ruby>全員<rt>ぜんいん</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じように<ruby>意識<rt>いしき</rt></ruby>して<ruby>実行<rt>じっこう</rt></ruby>するよう<ruby>助言<rt>じょげん</rt></ruby>する","Practice 5S in one's own daily life first, and advise all members to be conscious of it and practice it in the same way","ខ្លួនឯងអនុវត្ត «ប្រាំ អេស» ក្នុងជីវិតប្រចាំថ្ងៃជាមុនសិន ហើយណែនាំសមាជិកទាំងអស់ឲ្យយកចិត្តទុកដាក់ និងអនុវត្តដូចគ្នា"],["5Sのポスターを<ruby>貼<rt>は</rt></ruby>るだけ","Only put up 5S posters","គ្រាន់តែបិទផ្ទាំងផ្សាយ ប្រាំ អេស"],["できていない<ruby>人<rt>ひと</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>るだけ","Only scold people who fail","គ្រាន់តែស្តីបន្ទោសអ្នកធ្វើមិនបាន"]],"ans":1,"exp":"「<ruby>職長<rt>しょくちょう</rt></ruby>」としては、まず<ruby>自分<rt>じぶん</rt></ruby>が<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>で「5S」を<ruby>実行<rt>じっこう</rt></ruby>するとともに、<ruby>職場<rt>しょくば</rt></ruby>のメンバー<ruby>全員<rt>ぜんいん</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じように<ruby>日常生活<rt>にちじょうせいかつ</rt></ruby>で「5S」を<ruby>意識<rt>いしき</rt></ruby>して<ruby>実行<rt>じっこう</rt></ruby>するよう<ruby>助言<rt>じょげん</rt></ruby>するリーダーシップを<ruby>発揮<rt>はっき</rt></ruby>してください。（テキスト p.26）","enExp":"The supervisor should practice 5S in their own daily life first and advise all members to do the same. (Textbook p.26)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវអនុវត្ត «ប្រាំ អេស» ក្នុងជីវិតប្រចាំថ្ងៃរបស់ខ្លួនជាមុនសិន ហើយណែនាំសមាជិកទាំងអស់ឲ្យយកចិត្តទុកដាក់ និងអនុវត្តដូចគ្នា (សៀវភៅ ទំព័រ ២៦)។"},{"id":"S231","q":"<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」の<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>4つに<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which is NOT one of the four knowledge/skills a supervisor needs for general hygiene management?","km":"អ្វីដែលមិនមែនជាចំណេះដឹង និងជំនាញ ១ ក្នុងចំណោម ៤ ដែលអ្នកគ្រប់គ្រងក្រុមត្រូវការសម្រាប់ការគ្រប់គ្រងអនាម័យទូទៅ?","options":[["どのような<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>わなければならないかを<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える","Thinking for oneself what general hygiene management must be done","គិតដោយខ្លួនឯងថាត្រូវធ្វើការគ្រប់គ្រងអនាម័យទូទៅបែបណា"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>確実<rt>かくじつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>する・させる、<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>改善<rt>かいぜん</rt></ruby>する","Carrying out procedures reliably and having them carried out; improving procedures","អនុវត្តលំដាប់ជំហានយ៉ាងប្រាកដ និងធ្វើឲ្យគេអនុវត្ត ព្រមទាំងកែលម្អលំដាប់ជំហាន"],["「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」でリーダーシップを<ruby>発揮<rt>はっき</rt></ruby>する","Showing leadership in worker hygiene management","បង្ហាញភាពជាអ្នកដឹកនាំក្នុងការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិក"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>める","Deciding product prices oneself","កំណត់តម្លៃផលិតផលដោយខ្លួនឯង"]],"ans":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な4つの<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>は、①どのような<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うか<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える、②<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>確実<rt>かくじつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>する・させる・<ruby>改善<rt>かいぜん</rt></ruby>する、③「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」でリーダーシップを<ruby>発揮<rt>はっき</rt></ruby>する、④<ruby>緊急時<rt>きんきゅうじ</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>する、です。<ruby>価格<rt>かかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>めることは<ruby>含<rt>ふく</rt></ruby>まれません。（テキスト p.27）","enExp":"The four are: (1) think what general hygiene management is needed, (2) implement procedures reliably, have them implemented, and improve them, (3) show leadership in worker hygiene management, (4) respond in emergencies. Deciding prices is not included. (Textbook p.27)","kmExp":"ជំនាញទាំង ៤ គឺ ទី១ គិតថាត្រូវធ្វើការគ្រប់គ្រងអនាម័យទូទៅបែបណា ទី២ អនុវត្តលំដាប់ជំហានយ៉ាងប្រាកដ ធ្វើឲ្យគេអនុវត្ត និងកែលម្អ ទី៣ បង្ហាញភាពជាអ្នកដឹកនាំក្នុងការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិក ទី៤ ដោះស្រាយពេលមានភាពអាសន្ន។ ការកំណត់តម្លៃមិនរួមបញ្ចូលទេ (សៀវភៅ ទំព័រ ២៧)។"},{"id":"S232","q":"「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」の<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the concrete methods and procedures of general hygiene management is correct?","km":"សេចក្តីថ្លែងណាត្រឹមត្រូវអំពីវិធី និងលំដាប់ជំហានជាក់លាក់នៃការគ្រប់គ្រងអនាម័យទូទៅ?","options":[["どの<ruby>食品<rt>しょくひん</rt></ruby>でも、まったく<ruby>同<rt>おな</rt></ruby>じ<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>でよい","Exactly the same methods work for every food","ចំណីអាហារគ្រប់ប្រភេទប្រើវិធី និងលំដាប់ជំហានដូចគ្នាបេះបិទបាន"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>工場<rt>こうじょう</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じにしなければならない","It must be identical to other factories","ត្រូវធ្វើឲ្យដូចរោងចក្រផ្សេងជានិច្ច"],["<ruby>手順<rt>てじゅん</rt></ruby>は<ruby>決<rt>き</rt></ruby>めなくてよい","Procedures do not need to be decided","មិនចាំបាច់កំណត់លំដាប់ជំហានទេ"],["<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>によって、<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なってくる<ruby>場合<rt>ばあい</rt></ruby>がある","Depending on the type of food product manufactured, the concrete methods and procedures may differ","អាស្រ័យលើប្រភេទចំណីអាហារដែលផលិត វិធី និងលំដាប់ជំហានជាក់លាក់អាចខុសគ្នា"]],"ans":3,"exp":"「5S」、「<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」「<ruby>原材料<rt>げんざいりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」はどの<ruby>食品<rt>しょくひん</rt></ruby>・<ruby>作業場<rt>さぎょうじょう</rt></ruby>でも<ruby>共通<rt>きょうつう</rt></ruby>ですが、<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>によって、<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なってくる<ruby>場合<rt>ばあい</rt></ruby>があります。（テキスト p.27）","enExp":"The areas of general hygiene management are common to all foods and workplaces, but the concrete methods and procedures may differ depending on the type of product. (Textbook p.27)","kmExp":"ផ្នែកនៃការគ្រប់គ្រងអនាម័យទូទៅមានលក្ខណៈរួមសម្រាប់ចំណីអាហារ និងកន្លែងធ្វើការទាំងអស់ ប៉ុន្តែវិធី និងលំដាប់ជំហានជាក់លាក់អាចខុសគ្នាអាស្រ័យលើប្រភេទផលិតផល (សៀវភៅ ទំព័រ ២៧)។"},{"id":"S233","q":"「<ruby>乾<rt>かん</rt></ruby>めん」の<ruby>製造場<rt>せいぞうじょう</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>で、<ruby>注意<rt>ちゅうい</rt></ruby>すべきことはどれか。","en":"What must be watched in cleaning a dried-noodle factory?","km":"ក្នុងការសម្អាតរោងចក្រផលិតមីស្ងួត ត្រូវប្រុងប្រយ័ត្នរឿងអ្វី?","options":[["<ruby>小麦粉<rt>こむぎこ</rt></ruby>が<ruby>床<rt>ゆか</rt></ruby>や<ruby>配管<rt>はいかん</rt></ruby>、<ruby>製造機械<rt>せいぞうきかい</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>らないように<ruby>清掃<rt>せいそう</rt></ruby>し、<ruby>空中<rt>くうちゅう</rt></ruby>に<ruby>舞<rt>ま</rt></ruby>う<ruby>小麦粉<rt>こむぎこ</rt></ruby>が<ruby>付着<rt>ふちゃく</rt></ruby>する<ruby>換気扇<rt>かんきせん</rt></ruby>や<ruby>空調設備<rt>くうちょうせつび</rt></ruby>も<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>清掃<rt>せいそう</rt></ruby>する","Clean so flour does not remain on floors, pipes and machines, and clean ventilation fans and air-conditioning equipment — where airborne flour sticks — at an appropriate frequency","សម្អាតកុំឲ្យម្សៅស្រូវសាលីនៅសល់លើកម្រាល បំពង់ និងម៉ាស៊ីនផលិត ហើយសម្អាតកង្ហារខ្យល់ និងគ្រឿងម៉ាស៊ីនត្រជាក់ ដែលម្សៅហោះក្នុងអាកាសតោងជាប់ តាមភាពញឹកញាប់សមរម្យ"],["<ruby>水<rt>みず</rt></ruby>をたくさんかけて<ruby>流<rt>なが</rt></ruby>すだけ","Just pour lots of water and flush","គ្រាន់តែចាក់ទឹកច្រើនហើយបង្ហូរចោល"],["<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>月<rt>つき</rt></ruby>に1<ruby>回<rt>かい</rt></ruby>でよい","Cleaning once a month is enough","សម្អាតមួយខែម្តងគ្រប់គ្រាន់ហើយ"],["<ruby>換気扇<rt>かんきせん</rt></ruby>は<ruby>清掃<rt>せいそう</rt></ruby>しなくてよい","Ventilation fans do not need cleaning","កង្ហារខ្យល់មិនចាំបាច់សម្អាតទេ"]],"ans":0,"exp":"「<ruby>乾<rt>かん</rt></ruby>めん」の<ruby>製造場<rt>せいぞうじょう</rt></ruby>では、<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>小麦粉<rt>こむぎこ</rt></ruby>が<ruby>床<rt>ゆか</rt></ruby>や<ruby>配管<rt>はいかん</rt></ruby>、<ruby>製造機械<rt>せいぞうきかい</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>らないように<ruby>清掃<rt>せいそう</rt></ruby>しなければなりません。<ruby>小麦粉<rt>こむぎこ</rt></ruby>は<ruby>空中<rt>くうちゅう</rt></ruby>に<ruby>舞<rt>ま</rt></ruby>うため、<ruby>換気扇<rt>かんきせん</rt></ruby>や<ruby>空調設備<rt>くうちょうせつび</rt></ruby>も<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>清掃<rt>せいそう</rt></ruby>します。（テキスト p.27）","enExp":"In a dried-noodle factory, flour must not remain on floors, pipes or machines; since flour becomes airborne, ventilation fans and air-conditioning equipment must also be cleaned at an appropriate frequency. (Textbook p.27)","kmExp":"នៅរោងចក្រមីស្ងួត ត្រូវសម្អាតកុំឲ្យម្សៅស្រូវសាលីនៅសល់លើកម្រាល បំពង់ និងម៉ាស៊ីនផលិត។ ដោយម្សៅហោះក្នុងអាកាស កង្ហារខ្យល់ និងគ្រឿងម៉ាស៊ីនត្រជាក់ក៏ត្រូវសម្អាតតាមភាពញឹកញាប់សមរម្យដែរ (សៀវភៅ ទំព័រ ២៧)។"},{"id":"S234","q":"「<ruby>乾<rt>かん</rt></ruby>めん」の<ruby>製造場<rt>せいぞうじょう</rt></ruby>の<ruby>製造機械<rt>せいぞうきかい</rt></ruby>の<ruby>清掃方法<rt>せいそうほうほう</rt></ruby>として、<ruby>多<rt>おお</rt></ruby>いものはどれか。","en":"Which cleaning method is common for machines in a dried-noodle factory?","km":"វិធីសម្អាតម៉ាស៊ីនផលិតនៅរោងចក្រមីស្ងួត ដែលគេប្រើច្រើន ជាវិធីណា?","options":[["<ruby>製造<rt>せいぞう</rt></ruby>が<ruby>終<rt>お</rt></ruby>わるたびに<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>す","Flush with water after every production run","រាល់ពេលផលិតចប់ លាងបង្ហូរដោយទឹក"],["<ruby>掃除機<rt>そうじき</rt></ruby>で<ruby>吸<rt>す</rt></ruby>い<ruby>取<rt>と</rt></ruby>ったり<ruby>刷毛<rt>はけ</rt></ruby>で<ruby>掃<rt>は</rt></ruby>き<ruby>出<rt>だ</rt></ruby>したりし、アルコールを<ruby>噴霧<rt>ふんむ</rt></ruby>したのち<ruby>専用<rt>せんよう</rt></ruby>の<ruby>布巾<rt>ふきん</rt></ruby>（<ruby>不織布<rt>ふしょくふ</rt></ruby>）で<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る","Vacuum it up or brush it out, spray alcohol, then wipe with a dedicated non-woven cloth","បូមដោយម៉ាស៊ីនបូមធូលី ឬបោសចេញដោយជក់ បាញ់អាល់កុល រួចជូតដោយក្រណាត់ពិសេស (ក្រណាត់មិនត្បាញ)"],["<ruby>何<rt>なに</rt></ruby>もしない","Do nothing","មិនធ្វើអ្វីទាំងអស់"],["<ruby>油<rt>あぶら</rt></ruby>を<ruby>塗<rt>ぬ</rt></ruby>る","Apply oil","លាបប្រេង"]],"ans":1,"exp":"<ruby>製造機械<rt>せいぞうきかい</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>では、<ruby>細<rt>こま</rt></ruby>かい<ruby>隙間<rt>すきま</rt></ruby>に<ruby>入<rt>はい</rt></ruby>り<ruby>込<rt>こ</rt></ruby>んだ<ruby>小麦粉<rt>こむぎこ</rt></ruby>を<ruby>掃除機<rt>そうじき</rt></ruby>で<ruby>吸<rt>す</rt></ruby>い<ruby>取<rt>と</rt></ruby>ったり<ruby>刷毛<rt>はけ</rt></ruby>で<ruby>掃<rt>は</rt></ruby>き<ruby>出<rt>だ</rt></ruby>したりします。<ruby>製造<rt>せいぞう</rt></ruby>が<ruby>終了<rt>しゅうりょう</rt></ruby>するたびに<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>うのではなく、アルコールを<ruby>噴霧<rt>ふんむ</rt></ruby>したのち<ruby>専用<rt>せんよう</rt></ruby>の<ruby>布巾<rt>ふきん</rt></ruby>（<ruby>不織布<rt>ふしょくふ</rt></ruby>）で<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>清掃<rt>せいそう</rt></ruby>することが<ruby>多<rt>おお</rt></ruby>いようです。（テキスト p.27-28）","enExp":"Flour in fine gaps is vacuumed or brushed out; rather than washing with water after each run, machines are often cleaned by spraying alcohol and wiping with a dedicated non-woven cloth. (Textbook pp.27-28)","kmExp":"ម្សៅដែលចូលក្នុងចន្លោះតូចៗ ត្រូវបូមចេញដោយម៉ាស៊ីនបូមធូលី ឬបោសចេញដោយជក់។ ជាជាងលាងទឹករាល់ពេលផលិតចប់ គេតែងសម្អាតដោយបាញ់អាល់កុល រួចជូតដោយក្រណាត់ពិសេស (ក្រណាត់មិនត្បាញ) (សៀវភៅ ទំព័រ ២៧-២៨)។"},{"id":"S235","q":"「<ruby>食肉加工品<rt>しょくにくかこうひん</rt></ruby>」の<ruby>製造場<rt>せいぞうじょう</rt></ruby>のスライサーやコンベアの<ruby>洗浄<rt>せんじょう</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct washing procedure for slicers and conveyors in a meat-processing plant?","km":"លំដាប់ជំហានលាងម៉ាស៊ីនកាត់ និងខ្សែបញ្ជូននៅរោងចក្រផលិតផលសាច់កែច្នៃ ណាត្រឹមត្រូវ?","options":[["<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>肉片<rt>にくへん</rt></ruby>などを<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>いてから<ruby>温水<rt>おんすい</rt></ruby>をかけ、<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けてこすり<ruby>洗<rt>あら</rt></ruby>いして<ruby>温水<rt>おんすい</rt></ruby>ですすぎ、<ruby>最後<rt>さいご</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>切<rt>き</rt></ruby>って<ruby>乾燥<rt>かんそう</rt></ruby>させる","Remove attached meat scraps, pour warm water, scrub with neutral detergent, rinse with warm water, then drain and dry","ដកបំណែកសាច់ដែលតោងជាប់ចេញ រួចចាក់ទឹកក្តៅឧណ្ហៗ ដុសដោយសាប៊ូអព្យាក្រឹត លាងជម្រះដោយទឹកក្តៅឧណ្ហៗ ចុងក្រោយបង្ហូរទឹកចេញ និងធ្វើឲ្យស្ងួត"],["いきなり<ruby>乾燥<rt>かんそう</rt></ruby>させる","Dry it immediately without washing","ធ្វើឲ្យស្ងួតភ្លាមដោយមិនលាង"],["<ruby>冷水<rt>れいすい</rt></ruby>をかけるだけ","Just pour cold water","គ្រាន់តែចាក់ទឹកត្រជាក់"],["<ruby>洗剤<rt>せんざい</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けたままにする","Leave the detergent on","ទុកសាប៊ូជាប់នៅលើ"]],"ans":0,"exp":"「<ruby>食肉加工品<rt>しょくにくかこうひん</rt></ruby>」の<ruby>製造場<rt>せいぞうじょう</rt></ruby>のスライサーやコンベアは、<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>肉片<rt>にくへん</rt></ruby>など（<ruby>脂肪組織<rt>しぼうそしき</rt></ruby>、<ruby>血<rt>ち</rt></ruby>）を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>いてから<ruby>温水<rt>おんすい</rt></ruby>をかけ、<ruby>次<rt>つぎ</rt></ruby>に<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けてこすり<ruby>洗<rt>あら</rt></ruby>いして<ruby>温水<rt>おんすい</rt></ruby>ですすぎ、<ruby>最後<rt>さいご</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>切<rt>き</rt></ruby>って<ruby>乾燥<rt>かんそう</rt></ruby>させます。（テキスト p.28）","enExp":"Remove meat scraps (fat tissue, blood), apply warm water, scrub with neutral detergent, rinse with warm water, then drain and dry. (Textbook p.28)","kmExp":"ដកបំណែកសាច់ (ជាលិកាខ្លាញ់ ឈាម) ដែលតោងជាប់ចេញ រួចចាក់ទឹកក្តៅឧណ្ហៗ ដុសដោយសាប៊ូអព្យាក្រឹត លាងជម្រះដោយទឹកក្តៅឧណ្ហៗ ចុងក្រោយបង្ហូរទឹកចេញ និងធ្វើឲ្យស្ងួត (សៀវភៅ ទំព័រ ២៨)។"},{"id":"S236","q":"<ruby>食肉加工品<rt>しょくにくかこうひん</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>で<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うことがあるのは、なぜか。","en":"Why is a mildly alkaline detergent sometimes used when washing meat-processing equipment?","km":"ហេតុអ្វីពេលខ្លះគេប្រើសាប៊ូអាល់កាឡាំងខ្សោយក្នុងការលាងឧបករណ៍ផលិតផលសាច់កែច្នៃ?","options":[["<ruby>色<rt>いろ</rt></ruby>をよくするため","To improve the color","ដើម្បីធ្វើឲ្យពណ៌ស្អាត"],["たんぱく<ruby>質<rt>しつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>きやすくするため","To make protein easier to remove","ដើម្បីធ្វើឲ្យប្រូតេអ៊ីនងាយដកចេញ"],["<ruby>水<rt>みず</rt></ruby>を<ruby>節約<rt>せつやく</rt></ruby>するため","To save water","ដើម្បីសន្សំទឹក"],["<ruby>匂<rt>にお</rt></ruby>いをつけるため","To add a scent","ដើម្បីបន្ថែមក្លិន"]],"ans":1,"exp":"<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>だけでなく<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けたスポンジでこすり<ruby>洗<rt>あら</rt></ruby>いすることもあります。<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うのは、たんぱく<ruby>質<rt>しつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>きやすくするためです。（テキスト p.28）","enExp":"A mildly alkaline detergent is sometimes used because it makes protein easier to remove. (Textbook p.28)","kmExp":"ពេលខ្លះគេប្រើសាប៊ូអាល់កាឡាំងខ្សោយ ព្រោះវាធ្វើឲ្យប្រូតេអ៊ីនងាយដកចេញ (សៀវភៅ ទំព័រ ២៨)។"},{"id":"S237","q":"<ruby>惣菜工場<rt>そうざいこうじょう</rt></ruby>のグリストラップの<ruby>清掃<rt>せいそう</rt></ruby>は、どのようにするか。","en":"How is a grease trap in a prepared-foods factory cleaned?","km":"ការសម្អាតធុងចាប់ខ្លាញ់នៅរោងចក្រម្ហូបសម្រេច ធ្វើដូចម្តេច?","options":[["<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>す","Flush it away with water","លាងបង្ហូរដោយទឹក"],["そのままにしておく","Leave it as it is","ទុកចោលដូចដើម"],["トラップした<ruby>油分<rt>ゆぶん</rt></ruby>をすくいとったり<ruby>拭<rt>ふ</rt></ruby>い<ruby>取<rt>と</rt></ruby>って<ruby>清掃<rt>せいそう</rt></ruby>する","Scoop out or wipe off the trapped oil and clean it","កើបយក ឬជូតយកខ្លាញ់ដែលជាប់ក្នុងធុង រួចសម្អាត"],["<ruby>洗剤<rt>せんざい</rt></ruby>を<ruby>入<rt>い</rt></ruby>れて<ruby>流<rt>なが</rt></ruby>す","Add detergent and flush","ដាក់សាប៊ូហើយបង្ហូរចោល"]],"ans":2,"exp":"カット<ruby>野菜<rt>やさい</rt></ruby>ラインの<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>水<rt>みず</rt></ruby>で<ruby>野菜<rt>やさい</rt></ruby>の<ruby>破片<rt>はへん</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>しますが、<ruby>揚<rt>あ</rt></ruby>げ<ruby>物<rt>もの</rt></ruby>ライン<ruby>横<rt>よこ</rt></ruby>のグリストラップは、<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>すのではなく、トラップした<ruby>油分<rt>ゆぶん</rt></ruby>をすくいとったり<ruby>拭<rt>ふ</rt></ruby>い<ruby>取<rt>と</rt></ruby>って<ruby>清掃<rt>せいそう</rt></ruby>します。（テキスト p.28）","enExp":"Unlike the cut-vegetable line, which is flushed with water, a grease trap is cleaned by scooping out or wiping off the trapped oil — not by flushing with water. (Textbook p.28)","kmExp":"ខុសពីខ្សែបន្លែកាត់ ដែលលាងបង្ហូរដោយទឹក ធុងចាប់ខ្លាញ់ត្រូវសម្អាតដោយកើបយក ឬជូតយកខ្លាញ់ដែលជាប់ក្នុងធុង មិនមែនលាងបង្ហូរដោយទឹកទេ (សៀវភៅ ទំព័រ ២៨)។"},{"id":"S238","q":"「SOP」と「SSOP」の<ruby>違<rt>ちが</rt></ruby>いとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which correctly describes the difference between SOP and SSOP?","km":"ភាពខុសគ្នារវាង អេសអូភី និង អេសអេសអូភី ណាត្រឹមត្រូវ?","options":[["SSOPは<ruby>価格<rt>かかく</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>のこと","SSOP is a manual about prices","អេសអេសអូភី ជាសៀវភៅលំដាប់ជំហានអំពីតម្លៃ"],["SOPは<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>だけをいう","SOP refers only to hygiene manuals","អេសអូភី សំដៅតែសៀវភៅលំដាប់ជំហានអនាម័យប៉ុណ្ណោះ"],["<ruby>両方<rt>りょうほう</rt></ruby>とも<ruby>同<rt>おな</rt></ruby>じ<ruby>意味<rt>いみ</rt></ruby>","Both mean the same thing","ទាំងពីរមានន័យដូចគ្នា"],["<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>をSOP（<ruby>標準作業手順<rt>ひょうじゅんさぎょうてじゅん</rt></ruby>）といい、そのうち<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>をSSOP（<ruby>衛生標準作業手順<rt>えいせいひょうじゅんさぎょうてじゅん</rt></ruby>）と<ruby>呼<rt>よ</rt></ruby>ぶことがある","Work procedure manuals are called SOP (Standard Operating Procedures), and among them the hygiene-management manuals are called SSOP (Sanitation Standard Operating Procedures)","សៀវភៅលំដាប់ជំហានការងារហៅថា អេសអូភី (លំដាប់ជំហានការងារស្តង់ដារ) ហើយក្នុងចំណោមនោះ សៀវភៅលំដាប់ជំហានគ្រប់គ្រងអនាម័យហៅថា អេសអេសអូភី (លំដាប់ជំហានការងារស្តង់ដារអនាម័យ)"]],"ans":3,"exp":"<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>製造工場<rt>せいぞうこうじょう</rt></ruby>での<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>を「<ruby>標準作業手順<rt>ひょうじゅんさぎょうてじゅん</rt></ruby>」「SOP」と<ruby>呼<rt>よ</rt></ruby>び、このうち<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>手順書<rt>てじゅんしょ</rt></ruby>のことを「<ruby>衛生標準作業手順<rt>えいせいひょうじゅんさぎょうてじゅん</rt></ruby>」「SSOP」と<ruby>呼<rt>よ</rt></ruby>ぶことがあります。（テキスト p.28）","enExp":"Work procedure manuals in food factories are called SOPs; hygiene-management procedure manuals among them are called SSOPs. (Textbook p.28)","kmExp":"សៀវភៅលំដាប់ជំហានការងារនៅរោងចក្រផលិតចំណីអាហារហៅថា អេសអូភី ហើយសៀវភៅលំដាប់ជំហានគ្រប់គ្រងអនាម័យក្នុងចំណោមនោះហៅថា អេសអេសអូភី (សៀវភៅ ទំព័រ ២៨)។"},{"id":"S239","q":"スライサー<ruby>洗浄<rt>せんじょう</rt></ruby>のSSOP<ruby>事例<rt>じれい</rt></ruby>で、<ruby>使用薬剤<rt>しようやくざい</rt></ruby>の<ruby>希釈<rt>きしゃく</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"In the SSOP example for washing a slicer, which dilution of the chemicals is correct?","km":"ក្នុងឧទាហរណ៍ អេសអេសអូភី សម្រាប់លាងម៉ាស៊ីនកាត់ សមាមាត្រលាយសារធាតុគីមីណាត្រឹមត្រូវ?","options":[["<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>は20<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>、<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>は10<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>","Neutral detergent 20x dilution, mildly alkaline detergent 10x dilution","សាប៊ូអព្យាក្រឹតលាយ ២០ ដង សាប៊ូអាល់កាឡាំងខ្សោយលាយ ១០ ដង"],["<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>は2<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>、<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>は100<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>","Neutral detergent 2x, mildly alkaline detergent 100x","សាប៊ូអព្យាក្រឹតលាយ ២ ដង សាប៊ូអាល់កាឡាំងខ្សោយលាយ ១០០ ដង"],["<ruby>両方<rt>りょうほう</rt></ruby>とも<ruby>原液<rt>げんえき</rt></ruby>のまま","Both are used undiluted","ទាំងពីរប្រើជាទឹកដើមមិនលាយ"],["<ruby>希釈<rt>きしゃく</rt></ruby>は<ruby>決<rt>き</rt></ruby>まっていない","No dilution is specified","មិនបានកំណត់សមាមាត្រលាយទេ"]],"ans":0,"exp":"SSOPの<ruby>事例<rt>じれい</rt></ruby>（<ruby>食肉処理業<rt>しょくにくしょりぎょう</rt></ruby>）では、<ruby>使用薬剤<rt>しようやくざい</rt></ruby>は<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>（XX-999）：20<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>、<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性洗剤<rt>せいせんざい</rt></ruby>（YY-333）：10<ruby>倍希釈<rt>ばいきしゃく</rt></ruby>です。（テキスト p.29）","enExp":"In the SSOP example (meat processing), the chemicals are neutral detergent at 20x dilution and mildly alkaline detergent at 10x dilution. (Textbook p.29)","kmExp":"ក្នុងឧទាហរណ៍ អេសអេសអូភី (ការកែច្នៃសាច់) សារធាតុគីមីដែលប្រើគឺសាប៊ូអព្យាក្រឹតលាយ ២០ ដង និងសាប៊ូអាល់កាឡាំងខ្សោយលាយ ១០ ដង (សៀវភៅ ទំព័រ ២៩)។"},{"id":"S240","q":"スライサー<ruby>洗浄<rt>せんじょう</rt></ruby>のSSOP<ruby>事例<rt>じれい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the slicer-washing SSOP example is correct?","km":"សេចក្តីថ្លែងណាត្រឹមត្រូវអំពីឧទាហរណ៍ អេសអេសអូភី សម្រាប់លាងម៉ាស៊ីនកាត់?","options":[["<ruby>頻度<rt>ひんど</rt></ruby>は<ruby>週<rt>しゅう</rt></ruby>に1<ruby>回<rt>かい</rt></ruby>","The frequency is once a week","ភាពញឹកញាប់គឺមួយសប្តាហ៍ម្តង"],["<ruby>洗浄<rt>せんじょう</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>する<ruby>温水<rt>おんすい</rt></ruby>は45～60℃、<ruby>頻度<rt>ひんど</rt></ruby>は<ruby>毎日<rt>まいにち</rt></ruby>のスライス<ruby>作業終了後<rt>さぎょうしゅうりょうご</rt></ruby>","The warm water used is 45–60°C, and the frequency is every day after slicing work ends","ទឹកក្តៅឧណ្ហៗដែលប្រើមាន ៤៥ ដល់ ៦០ អង្សាសេ ហើយភាពញឹកញាប់គឺរាល់ថ្ងៃ ក្រោយការងារកាត់ចប់"],["<ruby>安全手袋<rt>あんぜんてぶくろ</rt></ruby>は<ruby>着用<rt>ちゃくよう</rt></ruby>しなくてよい","Safety gloves do not need to be worn","មិនចាំបាច់ពាក់ស្រោមដៃសុវត្ថិភាពទេ"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>は<ruby>決<rt>き</rt></ruby>まっていない","No management standard is set","មិនបានកំណត់លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងទេ"]],"ans":1,"exp":"SSOPの<ruby>事例<rt>じれい</rt></ruby>では、<ruby>洗浄<rt>せんじょう</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>する<ruby>温水<rt>おんすい</rt></ruby>は45～60℃、<ruby>頻度<rt>ひんど</rt></ruby>は<ruby>毎日<rt>まいにち</rt></ruby>のスライス<ruby>作業終了後<rt>さぎょうしゅうりょうご</rt></ruby>、<ruby>管理基準<rt>かんりきじゅん</rt></ruby>は「<ruby>洗浄後<rt>せんじょうご</rt></ruby>、<ruby>肉片<rt>にくへん</rt></ruby>や<ruby>汚<rt>よご</rt></ruby>れが<ruby>残<rt>のこ</rt></ruby>っていないこと」で、スライサーの<ruby>洗浄<rt>せんじょう</rt></ruby>では<ruby>安全手袋<rt>あんぜんてぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>します。（テキスト p.29）","enExp":"In the example, the warm water is 45–60°C, washing is done daily after slicing work, the standard is that no meat scraps or dirt remain after washing, and safety gloves are worn. (Textbook p.29)","kmExp":"ក្នុងឧទាហរណ៍ ទឹកក្តៅឧណ្ហៗមាន ៤៥ ដល់ ៦០ អង្សាសេ ការលាងធ្វើរាល់ថ្ងៃក្រោយការងារកាត់ចប់ លក្ខណៈវិនិច្ឆ័យគឺក្រោយលាងមិនឲ្យមានបំណែកសាច់ ឬភាពកខ្វក់នៅសល់ ហើយត្រូវពាក់ស្រោមដៃសុវត្ថិភាពពេលលាងម៉ាស៊ីនកាត់ (សៀវភៅ ទំព័រ ២៩)។"},{"id":"S241","q":"スライサー<ruby>洗浄<rt>せんじょう</rt></ruby>のSSOP<ruby>事例<rt>じれい</rt></ruby>で、<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>措置<rt>そち</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"In the slicer-washing SSOP example, what is the correct measure when something is abnormal?","km":"ក្នុងឧទាហរណ៍ អេសអេសអូភី សម្រាប់លាងម៉ាស៊ីនកាត់ វិធានការពេលមានភាពមិនប្រក្រតីដែលត្រឹមត្រូវ ជាអ្វី?","options":[["そのまま<ruby>次<rt>つぎ</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>める","Start the next work as it is","ចាប់ផ្តើមការងារបន្ទាប់ដូចដើម"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>書<rt>か</rt></ruby>かずに<ruby>隠<rt>かく</rt></ruby>す","Hide it without recording","លាក់ទុកដោយមិនសរសេរកំណត់ត្រា"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>満<rt>み</rt></ruby>たしていない<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>再洗浄<rt>さいせんじょう</rt></ruby>する","If the management standard is not met, wash again","បើមិនបានតាមលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ត្រូវលាងម្តងទៀត"],["<ruby>機械<rt>きかい</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる","Throw the machine away","បោះម៉ាស៊ីនចោល"]],"ans":2,"exp":"SSOPの<ruby>事例<rt>じれい</rt></ruby>では、<ruby>異常時<rt>いじょうじ</rt></ruby>の<ruby>措置<rt>そち</rt></ruby>は「<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>満<rt>み</rt></ruby>たしていない<ruby>場合<rt>ばあい</rt></ruby>、<ruby>再洗浄<rt>さいせんじょう</rt></ruby>」です。<ruby>点検<rt>てんけん</rt></ruby>は<ruby>工場長<rt>こうじょうちょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.29）","enExp":"In the example, the abnormal-case measure is to rewash if the management standard is not met; inspection is done by the factory manager. (Textbook p.29)","kmExp":"ក្នុងឧទាហរណ៍ វិធានការពេលមិនប្រក្រតីគឺ បើមិនបានតាមលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ត្រូវលាងម្តងទៀត។ ការត្រួតពិនិត្យធ្វើដោយប្រធានរោងចក្រ (សៀវភៅ ទំព័រ ២៩)។"},{"id":"S242","q":"<ruby>他<rt>ほか</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>のSSOPを<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>に<ruby>導入<rt>どうにゅう</rt></ruby>するとき、まず<ruby>何<rt>なに</rt></ruby>をすべきか。","en":"When introducing another workplace's SSOP into your own workplace, what should be done first?","km":"ពេលយក អេសអេសអូភី របស់កន្លែងធ្វើការផ្សេងមកប្រើនៅកន្លែងធ្វើការរបស់ខ្លួន ត្រូវធ្វើអ្វីជាមុន?","options":[["そのまま<ruby>導入<rt>どうにゅう</rt></ruby>する","Introduce it as it is","យកមកប្រើដូចដើម"],["<ruby>名前<rt>なまえ</rt></ruby>だけ<ruby>変<rt>か</rt></ruby>えて<ruby>導入<rt>どうにゅう</rt></ruby>する","Introduce it after changing only the name","ប្តូរតែឈ្មោះហើយយកមកប្រើ"],["<ruby>上司<rt>じょうし</rt></ruby>に<ruby>見<rt>み</rt></ruby>せずに<ruby>導入<rt>どうにゅう</rt></ruby>する","Introduce it without showing the boss","យកមកប្រើដោយមិនបង្ហាញចៅហ្វាយ"],["その<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>でも<ruby>有効<rt>ゆうこう</rt></ruby>であることを<ruby>検証<rt>けんしょう</rt></ruby>してから<ruby>導入<rt>どうにゅう</rt></ruby>する","Verify that the procedure is effective at one's own workplace, then introduce it","ផ្ទៀងផ្ទាត់ថាលំដាប់ជំហាននោះមានប្រសិទ្ធភាពនៅកន្លែងធ្វើការរបស់ខ្លួនសិន រួចទើបយកមកប្រើ"]],"ans":3,"exp":"SSOPの<ruby>事例<rt>じれい</rt></ruby>をそのまま<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>に<ruby>導入<rt>どうにゅう</rt></ruby>するのではなく、その<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>でも<ruby>有効<rt>ゆうこう</rt></ruby>であることを<ruby>検証<rt>けんしょう</rt></ruby>してから、<ruby>導入<rt>どうにゅう</rt></ruby>すべきです。（テキスト p.29-30）","enExp":"Do not introduce an example SSOP as it is; verify that the procedure is effective at your own workplace before introducing it. (Textbook pp.29-30)","kmExp":"មិនត្រូវយកឧទាហរណ៍ អេសអេសអូភី មកប្រើដូចដើមទេ ត្រូវផ្ទៀងផ្ទាត់ថាលំដាប់ជំហាននោះមានប្រសិទ្ធភាពនៅកន្លែងធ្វើការរបស់ខ្លួនសិន រួចទើបយកមកប្រើ (សៀវភៅ ទំព័រ ២៩-៣០)។"},{"id":"S243","q":"SSOPを<ruby>検証<rt>けんしょう</rt></ruby>する<ruby>視点<rt>してん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct viewpoint for verifying an SSOP?","km":"ទស្សនៈណាត្រឹមត្រូវសម្រាប់ការផ្ទៀងផ្ទាត់ អេសអេសអូភី?","options":[["<ruby>誰<rt>だれ</rt></ruby>がやっても<ruby>同<rt>おな</rt></ruby>じ<ruby>結果<rt>けっか</rt></ruby>が<ruby>得<rt>え</rt></ruby>られるように<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>示<rt>しめ</rt></ruby>されているか（<ruby>熱水<rt>ねっすい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>や<ruby>量<rt>りょう</rt></ruby>が<ruby>指定<rt>してい</rt></ruby>してあるか）","Whether the procedure is written so anyone gets the same result (e.g., hot-water temperature and amount are specified)","ថាតើលំដាប់ជំហានត្រូវបានសរសេរឲ្យអ្នកណាធ្វើក៏បានលទ្ធផលដូចគ្នាដែរឬទេ (ឧទាហរណ៍ បានបញ្ជាក់សីតុណ្ហភាព និងបរិមាណទឹកក្តៅ)"],["できるだけ<ruby>短<rt>みじか</rt></ruby>い<ruby>文書<rt>ぶんしょ</rt></ruby>かどうか","Whether the document is as short as possible","ថាតើឯកសារខ្លីបំផុតឬទេ"],["<ruby>絵<rt>え</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いかどうか","Whether it has many pictures","ថាតើមានរូបភាពច្រើនឬទេ"],["<ruby>古<rt>ふる</rt></ruby>い<ruby>手順<rt>てじゅん</rt></ruby>かどうか","Whether the procedure is old","ថាតើលំដាប់ជំហានចាស់ឬទេ"]],"ans":0,"exp":"<ruby>検証<rt>けんしょう</rt></ruby>は、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>の<ruby>施設<rt>しせつ</rt></ruby>・<ruby>設備<rt>せつび</rt></ruby>にあてはめられるか、<ruby>意図<rt>いと</rt></ruby>された<ruby>通<rt>とお</rt></ruby>りの<ruby>結果<rt>けっか</rt></ruby>が<ruby>得<rt>え</rt></ruby>られるか、<ruby>誰<rt>だれ</rt></ruby>がやっても<ruby>同<rt>おな</rt></ruby>じ<ruby>結果<rt>けっか</rt></ruby>が<ruby>得<rt>え</rt></ruby>られるように<ruby>手順<rt>てじゅん</rt></ruby>が<ruby>示<rt>しめ</rt></ruby>されているか、<ruby>忙<rt>いそが</rt></ruby>しいときでも<ruby>無理<rt>むり</rt></ruby>なく<ruby>実行<rt>じっこう</rt></ruby>できるか、<ruby>結果<rt>けっか</rt></ruby>を<ruby>正<rt>ただ</rt></ruby>しく<ruby>記録<rt>きろく</rt></ruby>できるかなどの<ruby>視点<rt>してん</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.30）","enExp":"Verification viewpoints include: fit to one's own facilities/equipment, whether the intended result is obtained, whether anyone gets the same result (temperatures and amounts specified), whether it is feasible when busy, and whether results can be recorded correctly. (Textbook p.30)","kmExp":"ទស្សនៈផ្ទៀងផ្ទាត់ រួមមាន ថាតើអាចអនុវត្តតាមអគារ និងគ្រឿងបរិក្ខាររបស់ខ្លួនបានឬទេ ថាតើទទួលបានលទ្ធផលដូចបំណងឬទេ ថាតើអ្នកណាធ្វើក៏បានលទ្ធផលដូចគ្នាឬទេ ថាតើពេលរវល់ក៏ធ្វើបានដោយមិនបង្ខំឬទេ និងថាតើអាចកត់ត្រាលទ្ធផលបានត្រឹមត្រូវឬទេ (សៀវភៅ ទំព័រ ៣០)។"},{"id":"S244","q":"<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>洗浄<rt>せんじょう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>で、<ruby>注意<rt>ちゅうい</rt></ruby>しなければならないことはどれか。","en":"What must be watched in cleaning/washing/disinfection procedures?","km":"ក្នុងលំដាប់ជំហានសម្អាត លាង និងសម្លាប់មេរោគ ត្រូវប្រុងប្រយ័ត្នរឿងអ្វី?","options":[["<ruby>汚染物<rt>おせんぶつ</rt></ruby>が<ruby>周囲<rt>しゅうい</rt></ruby>に<ruby>拡散<rt>かくさん</rt></ruby>してもよい","Contaminants may spread to the surroundings","សារធាតុប្រឡាក់រាលដាលទៅជុំវិញក៏បាន"],["<ruby>対象<rt>たいしょう</rt></ruby>を<ruby>清潔<rt>せいけつ</rt></ruby>にするだけでなく、<ruby>清掃<rt>せいそう</rt></ruby>や<ruby>洗浄<rt>せんじょう</rt></ruby>、<ruby>消毒<rt>しょうどく</rt></ruby>したことで<ruby>周囲<rt>しゅうい</rt></ruby>の<ruby>施設<rt>しせつ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>させない<ruby>手順<rt>てじゅん</rt></ruby>でなければならない","The procedure must not only clean the target, but also avoid contaminating surrounding facilities, equipment and utensils through the cleaning itself","លំដាប់ជំហានមិនត្រឹមតែធ្វើឲ្យគោលដៅស្អាតទេ ត្រូវកុំឲ្យការសម្អាត លាង ឬសម្លាប់មេរោគនោះ ធ្វើឲ្យអគារ គ្រឿងបរិក្ខារ និងឧបករណ៍ជុំវិញប្រឡាក់ទៅវិញ"],["できるだけ<ruby>強<rt>つよ</rt></ruby>い<ruby>薬剤<rt>やくざい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>う","Use the strongest chemicals possible","ប្រើសារធាតុគីមីខ្លាំងបំផុតតាមដែលអាច"],["<ruby>手順<rt>てじゅん</rt></ruby>は<ruby>口頭<rt>こうとう</rt></ruby>だけでよい","Verbal procedures are enough","លំដាប់ជំហាននិយាយផ្ទាល់មាត់គ្រប់គ្រាន់ហើយ"]],"ans":1,"exp":"<ruby>施設<rt>しせつ</rt></ruby>や<ruby>設備<rt>せつび</rt></ruby>、<ruby>器具<rt>きぐ</rt></ruby>を<ruby>清掃<rt>せいそう</rt></ruby>または<ruby>洗浄<rt>せんじょう</rt></ruby>、<ruby>消毒<rt>しょうどく</rt></ruby>することによって、<ruby>汚染物<rt>おせんぶつ</rt></ruby>がその<ruby>周囲<rt>しゅうい</rt></ruby>に<ruby>拡散<rt>かくさん</rt></ruby>してしまうことは<ruby>避<rt>さ</rt></ruby>けなければなりません。<ruby>手順<rt>てじゅん</rt></ruby>は、<ruby>対象<rt>たいしょう</rt></ruby>の<ruby>清潔<rt>せいけつ</rt></ruby>さだけでなく、<ruby>周囲<rt>しゅうい</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>させないものでなければなりません。（テキスト p.30）","enExp":"Cleaning must not spread contaminants to the surroundings; the procedure must keep the target clean without contaminating surrounding facilities, equipment and utensils. (Textbook p.30)","kmExp":"ការសម្អាតមិនត្រូវធ្វើឲ្យសារធាតុប្រឡាក់រាលដាលទៅជុំវិញឡើយ។ លំដាប់ជំហានត្រូវធ្វើឲ្យគោលដៅស្អាត ដោយមិនធ្វើឲ្យជុំវិញប្រឡាក់ទៅវិញ (សៀវភៅ ទំព័រ ៣០)។"},{"id":"S245","q":"<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>（<ruby>記録<rt>きろく</rt></ruby>）を<ruby>観察<rt>かんさつ</rt></ruby>して、<ruby>手順通<rt>てじゅんどお</rt></ruby>りに<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>われていないことがわかった。<ruby>職長<rt>しょくちょう</rt></ruby>はどうすべきか。","en":"Records show work is not being done according to the procedure. What should the supervisor do?","km":"កំណត់ត្រាបង្ហាញថាការងារមិនបានធ្វើតាមលំដាប់ជំហាន។ អ្នកគ្រប់គ្រងក្រុមត្រូវធ្វើដូចម្តេច?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>るだけ","Only scold the worker","គ្រាន់តែស្តីបន្ទោសបុគ្គលិក"],["そのままにしておく","Leave it as it is","ទុកចោលដូចដើម"],["<ruby>手順<rt>てじゅん</rt></ruby>そのもの、または<ruby>手順書<rt>てじゅんしょ</rt></ruby>を<ruby>改善<rt>かいぜん</rt></ruby>して、<ruby>誰<rt>だれ</rt></ruby>もが<ruby>間違<rt>まちが</rt></ruby>いなく<ruby>実行<rt>じっこう</rt></ruby>できる<ruby>手順<rt>てじゅん</rt></ruby>・<ruby>手順書<rt>てじゅんしょ</rt></ruby>にする","Improve the procedure itself or the manual so that anyone can carry it out without mistakes","កែលម្អលំដាប់ជំហានខ្លួនឯង ឬសៀវភៅលំដាប់ជំហាន ដើម្បីឲ្យអ្នកណាក៏អាចអនុវត្តបានដោយមិនខុស"],["<ruby>記録<rt>きろく</rt></ruby>をやめる","Stop keeping records","ឈប់កត់ត្រា"]],"ans":2,"exp":"<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>（<ruby>記録<rt>きろく</rt></ruby>）を<ruby>観察<rt>かんさつ</rt></ruby>して、<ruby>手順通<rt>てじゅんどお</rt></ruby>りに<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>われていない<ruby>場合<rt>ばあい</rt></ruby>や、<ruby>行<rt>おこな</rt></ruby>われたかどうかがわからないときは、<ruby>手順<rt>てじゅん</rt></ruby>そのもの、または<ruby>手順書<rt>てじゅんしょ</rt></ruby>を<ruby>改善<rt>かいぜん</rt></ruby>して、<ruby>誰<rt>だれ</rt></ruby>もが<ruby>間違<rt>まちが</rt></ruby>いなく<ruby>実行<rt>じっこう</rt></ruby>できる<ruby>手順<rt>てじゅん</rt></ruby>または<ruby>手順書<rt>てじゅんしょ</rt></ruby>にしなければなりません。（テキスト p.30）","enExp":"If records show the procedure is not followed, or it is unclear whether it was followed, improve the procedure or manual so anyone can carry it out without mistakes. (Textbook p.30)","kmExp":"បើកំណត់ត្រាបង្ហាញថាការងារមិនបានធ្វើតាមលំដាប់ជំហាន ឬមិនច្បាស់ថាបានធ្វើឬអត់ ត្រូវកែលម្អលំដាប់ជំហាន ឬសៀវភៅលំដាប់ជំហាន ដើម្បីឲ្យអ្នកណាក៏អនុវត្តបានដោយមិនខុស (សៀវភៅ ទំព័រ ៣០)។"},{"id":"S246","q":"「<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」が<ruby>特<rt>とく</rt></ruby>に<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>作業<rt>さぎょう</rt></ruby>はどれか。","en":"For which work is worker hygiene management especially important?","km":"ការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិកមានសារៈសំខាន់ជាពិសេសសម្រាប់ការងារណា?","options":[["<ruby>販売<rt>はんばい</rt></ruby>された<ruby>後<rt>あと</rt></ruby>お<ruby>客様<rt>きゃくさま</rt></ruby>がそのまま<ruby>食<rt>た</rt></ruby>べる<ruby>食品<rt>しょくひん</rt></ruby>（<ruby>弁当<rt>べんとう</rt></ruby>や<ruby>惣菜<rt>そうざい</rt></ruby>）の<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けを<ruby>行<rt>おこな</rt></ruby>う<ruby>作業<rt>さぎょう</rt></ruby>","Plating work for foods that customers eat as they are after purchase (bento, prepared dishes)","ការងាររៀបដាក់ចំណីអាហារដែលអតិថិជនបរិភោគភ្លាមក្រោយទិញ (បាយប្រអប់ ម្ហូបសម្រេច)"],["<ruby>事務<rt>じむ</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>","Office work","ការងារការិយាល័យ"],["<ruby>配送<rt>はいそう</rt></ruby>の<ruby>運転<rt>うんてん</rt></ruby>だけ","Delivery driving only","តែការបើកបរដឹកជញ្ជូនប៉ុណ្ណោះ"],["そのまま<ruby>捨<rt>す</rt></ruby>てる<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>","Work with food that is thrown away as-is","ការងារជាមួយចំណីអាហារដែលត្រូវបោះចោល"]],"ans":0,"exp":"<ruby>販売<rt>はんばい</rt></ruby>された<ruby>後<rt>あと</rt></ruby>お<ruby>客様<rt>きゃくさま</rt></ruby>がそのまま<ruby>食<rt>た</rt></ruby>べる<ruby>食品<rt>しょくひん</rt></ruby>、<ruby>例<rt>たと</rt></ruby>えば<ruby>弁当<rt>べんとう</rt></ruby>や<ruby>惣菜<rt>そうざい</rt></ruby>の<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けを<ruby>行<rt>おこな</rt></ruby>う<ruby>作業<rt>さぎょう</rt></ruby>では、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>は<ruby>特<rt>とく</rt></ruby>に<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.31）","enExp":"Worker hygiene management is especially important for plating foods that customers eat as they are, such as bento and prepared dishes. (Textbook p.31)","kmExp":"ការគ្រប់គ្រងអនាម័យរបស់បុគ្គលិកមានសារៈសំខាន់ជាពិសេសសម្រាប់ការរៀបដាក់ចំណីអាហារដែលអតិថិជនបរិភោគភ្លាម ដូចជាបាយប្រអប់ និងម្ហូបសម្រេច (សៀវភៅ ទំព័រ ៣១)។"},{"id":"S247","q":"<ruby>設備<rt>せつび</rt></ruby>・<ruby>機械<rt>きかい</rt></ruby>のメンテナンスの<ruby>作業員<rt>さぎょういん</rt></ruby>と、<ruby>弁当<rt>べんとう</rt></ruby>の<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けの<ruby>作業員<rt>さぎょういん</rt></ruby>が、<ruby>工場内<rt>こうじょうない</rt></ruby>の<ruby>同<rt>おな</rt></ruby>じ<ruby>食堂<rt>しょくどう</rt></ruby>で<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>昼食<rt>ちゅうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べることの<ruby>問題<rt>もんだい</rt></ruby>はどれか。","en":"What is the problem when maintenance workers and bento-plating workers eat lunch together in the same factory cafeteria?","km":"បញ្ហានៃការដែលបុគ្គលិកថែទាំគ្រឿងបរិក្ខារ និងម៉ាស៊ីន និងបុគ្គលិករៀបដាក់បាយប្រអប់ បរិភោគអាហារថ្ងៃត្រង់ជាមួយគ្នាក្នុងអាហារដ្ឋានតែមួយក្នុងរោងចក្រ ជាអ្វី?","options":[["<ruby>食堂<rt>しょくどう</rt></ruby>が<ruby>混<rt>こ</rt></ruby>むことだけ","Only that the cafeteria gets crowded","តែអាហារដ្ឋានកកកុញប៉ុណ្ណោះ"],["<ruby>問題<rt>もんだい</rt></ruby>はない","There is no problem","គ្មានបញ្ហាទេ"],["<ruby>昼食<rt>ちゅうしょく</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がること","Lunch prices rise","តម្លៃអាហារថ្ងៃត្រង់ឡើង"],["<ruby>人<rt>ひと</rt></ruby>から<ruby>人<rt>ひと</rt></ruby>へ<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>やアレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>が<ruby>受<rt>う</rt></ruby>け<ruby>渡<rt>わた</rt></ruby>されるかもしれないこと","Food-poisoning bacteria or allergy substances may be passed from person to person","បាក់តេរីបង្កការពុលអាហារ ឬសារធាតុបង្កអាឡែស៊ីអាចចម្លងពីមនុស្សម្នាក់ទៅមនុស្សម្នាក់"]],"ans":3,"exp":"<ruby>設備<rt>せつび</rt></ruby>・<ruby>機械<rt>きかい</rt></ruby>のメンテナンスを<ruby>行<rt>おこな</rt></ruby>っている<ruby>作業員<rt>さぎょういん</rt></ruby>や、<ruby>廃水処理場<rt>はいすいしょりじょう</rt></ruby>の<ruby>運転<rt>うんてん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>っている<ruby>作業員<rt>さぎょういん</rt></ruby>と、<ruby>弁当<rt>べんとう</rt></ruby>や<ruby>惣菜<rt>そうざい</rt></ruby>の<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けを<ruby>行<rt>おこな</rt></ruby>う<ruby>作業員<rt>さぎょういん</rt></ruby>が、<ruby>同<rt>おな</rt></ruby>じ<ruby>食堂<rt>しょくどう</rt></ruby>で<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>昼食<rt>ちゅうしょく</rt></ruby>を<ruby>食<rt>た</rt></ruby>べることで、<ruby>人<rt>ひと</rt></ruby>から<ruby>人<rt>ひと</rt></ruby>へ<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>やアレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>が<ruby>受<rt>う</rt></ruby>け<ruby>渡<rt>わた</rt></ruby>されるかもしれません。<ruby>食堂<rt>しょくどう</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けることができない<ruby>場合<rt>ばあい</rt></ruby>でも、<ruby>利用<rt>りよう</rt></ruby>する<ruby>時間<rt>じかん</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けた<ruby>方<rt>ほう</rt></ruby>が<ruby>良<rt>よ</rt></ruby>いかもしれません。（テキスト p.31）","enExp":"Eating together may pass food-poisoning bacteria or allergy substances from person to person; if the cafeteria cannot be separated, staggering the times of use may be better. (Textbook p.31)","kmExp":"ការបរិភោគជាមួយគ្នាអាចចម្លងបាក់តេរីបង្កការពុលអាហារ ឬសារធាតុបង្កអាឡែស៊ីពីមនុស្សម្នាក់ទៅមនុស្សម្នាក់។ បើមិនអាចបំបែកអាហារដ្ឋានបាន ការបំបែកពេលវេលាប្រើប្រាស់អាចល្អជាង (សៀវភៅ ទំព័រ ៣១)។"},{"id":"S248","q":"<ruby>魚介類<rt>ぎょかいるい</rt></ruby>の<ruby>加工場<rt>かこうじょう</rt></ruby>で、<ruby>床<rt>ゆか</rt></ruby>に<ruby>落<rt>お</rt></ruby>ちた<ruby>魚<rt>さかな</rt></ruby>の<ruby>内臓<rt>ないぞう</rt></ruby>が<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>長靴<rt>ながぐつ</rt></ruby>の<ruby>底<rt>そこ</rt></ruby>にはさまった。その<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>他<rt>ほか</rt></ruby>の<ruby>区画<rt>くかく</rt></ruby>に<ruby>移動<rt>いどう</rt></ruby>すると、どうなるおそれがあるか。","en":"In a seafood processing plant, fish guts on the floor get stuck to the sole of a worker's boot. What may happen if that worker moves to another zone?","km":"នៅរោងចក្រកែច្នៃគ្រឿងសមុទ្រ ពោះវៀនត្រីដែលធ្លាក់លើកម្រាលជាប់នឹងបាតស្បែកជើងកវែងរបស់បុគ្គលិក។ បើបុគ្គលិកនោះផ្លាស់ទៅតំបន់ផ្សេង អាចកើតអ្វី?","options":[["<ruby>長靴<rt>ながぐつ</rt></ruby>がきれいになる","The boots become clean","ស្បែកជើងកវែងកាន់តែស្អាត"],["<ruby>魚<rt>さかな</rt></ruby>の<ruby>内臓<rt>ないぞう</rt></ruby>が<ruby>他<rt>ほか</rt></ruby>の<ruby>区画<rt>くかく</rt></ruby>に<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>まれ、<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>（<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>、アニサキス）や<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>（ヒスタミン、<ruby>食物<rt>しょくもつ</rt></ruby>アレルギー）になるかもしれない","The fish guts may be carried into the other zone and become a biological hazard (food-poisoning bacteria, Anisakis) or a chemical hazard (histamine, food allergy)","ពោះវៀនត្រីអាចត្រូវបាននាំចូលទៅតំបន់ផ្សេង ហើយក្លាយជាកត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ (បាក់តេរីបង្កការពុលអាហារ អានីសាគីស) ឬកត្តាគ្រោះថ្នាក់គីមី (ហ៊ីស្តាមីន អាឡែស៊ីអាហារ)"],["<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>早<rt>はや</rt></ruby>くなる","Work becomes faster","ការងារលឿនជាងមុន"],["おそれはない","There is no risk","គ្មានហានិភ័យទេ"]],"ans":1,"exp":"<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>長靴<rt>ながぐつ</rt></ruby>の<ruby>裏<rt>うら</rt></ruby>にはさまった<ruby>魚<rt>さかな</rt></ruby>の<ruby>内臓<rt>ないぞう</rt></ruby>が、<ruby>他<rt>ほか</rt></ruby>の<ruby>区画<rt>くかく</rt></ruby>に<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>まれてしまうかもしれません。<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>まれた<ruby>魚<rt>さかな</rt></ruby>の<ruby>内臓<rt>ないぞう</rt></ruby>は、<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>（<ruby>例<rt>れい</rt></ruby>：<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>、アニサキス）または<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>（<ruby>例<rt>れい</rt></ruby>：ヒスタミン、<ruby>食物<rt>しょくもつ</rt></ruby>アレルギー）になるかもしれません。（テキスト p.31）","enExp":"Fish guts stuck to boot soles may be carried into other zones, where they can become biological hazards (food-poisoning bacteria, Anisakis) or chemical hazards (histamine, food allergy). (Textbook p.31)","kmExp":"ពោះវៀនត្រីដែលជាប់នឹងបាតស្បែកជើងកវែងអាចត្រូវបាននាំចូលទៅតំបន់ផ្សេង ហើយក្លាយជាកត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ (ឧទាហរណ៍ បាក់តេរីបង្កការពុលអាហារ អានីសាគីស) ឬកត្តាគ្រោះថ្នាក់គីមី (ឧទាហរណ៍ ហ៊ីស្តាមីន អាឡែស៊ីអាហារ) (សៀវភៅ ទំព័រ ៣១)។"},{"id":"S249","q":"<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けラインの<ruby>作業員<rt>さぎょういん</rt></ruby>が、<ruby>朝<rt>あさ</rt></ruby>からお<ruby>腹<rt>なか</rt></ruby>が<ruby>痛<rt>いた</rt></ruby>くて<ruby>下痢<rt>げり</rt></ruby>をしていたのに、<ruby>健康<rt>けんこう</rt></ruby>チェックの<ruby>記録<rt>きろく</rt></ruby>に「<ruby>体調<rt>たいちょう</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>なし」と<ruby>書<rt>か</rt></ruby>いて<ruby>入場<rt>にゅうじょう</rt></ruby>していた。このケースで<ruby>問題<rt>もんだい</rt></ruby>なのはどれか。","en":"A plating-line worker had stomach pain and diarrhea since morning, but wrote 'no health abnormality' on the health-check record and entered. What is the problem in this case?","km":"បុគ្គលិកខ្សែរៀបដាក់ម្នាក់ឈឺពោះ និងរាកតាំងពីព្រឹក ប៉ុន្តែសរសេរក្នុងកំណត់ត្រាត្រួតពិនិត្យសុខភាពថា «សុខភាពគ្មានភាពមិនប្រក្រតី» ហើយចូលធ្វើការ។ បញ្ហាក្នុងករណីនេះជាអ្វី?","options":[["<ruby>作業員<rt>さぎょういん</rt></ruby>がバスで<ruby>来<rt>き</rt></ruby>たこと","That the worker came by bus","ការដែលបុគ្គលិកមកដោយរថយន្តក្រុង"],["<ruby>体調<rt>たいちょう</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>いことを<ruby>隠<rt>かく</rt></ruby>して、<ruby>健康<rt>けんこう</rt></ruby>チェックの<ruby>記録<rt>きろく</rt></ruby>に<ruby>正直<rt>しょうじき</rt></ruby>に<ruby>記入<rt>きにゅう</rt></ruby>しなかったこと","That the worker hid being unwell and did not honestly fill in the health-check record","ការដែលបុគ្គលិកលាក់ថាខ្លួនមិនស្រួលខ្លួន ហើយមិនបានបំពេញកំណត់ត្រាត្រួតពិនិត្យសុខភាពដោយស្មោះត្រង់"],["<ruby>我慢<rt>がまん</rt></ruby>して<ruby>仕事<rt>しごと</rt></ruby>をしたいと<ruby>思<rt>おも</rt></ruby>ったこと","That the worker wanted to endure and work","ការដែលបុគ្គលិកចង់ទ្រាំ ហើយធ្វើការ"],["<ruby>手洗<rt>てあら</rt></ruby>いをしたこと","That the worker washed their hands","ការដែលបុគ្គលិកបានលាងដៃ"]],"ans":1,"exp":"このケースで<ruby>問題<rt>もんだい</rt></ruby>なのは、お<ruby>腹<rt>なか</rt></ruby>が<ruby>痛<rt>いた</rt></ruby>くて、<ruby>下痢<rt>げり</rt></ruby>をしている<ruby>作業員<rt>さぎょういん</rt></ruby>が、そのことを<ruby>隠<rt>かく</rt></ruby>していたことです。<ruby>健康<rt>けんこう</rt></ruby>チェックの<ruby>記録<rt>きろく</rt></ruby>に<ruby>正直<rt>しょうじき</rt></ruby>に<ruby>記入<rt>きにゅう</rt></ruby>しなかったことです。<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>体調<rt>たいちょう</rt></ruby>が<ruby>良<rt>よ</rt></ruby>くないときは、<ruby>隠<rt>かく</rt></ruby>さず<ruby>正直<rt>しょうじき</rt></ruby>にそのことを<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>するよう、<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>教育<rt>きょういく</rt></ruby>し、<ruby>理解<rt>りかい</rt></ruby>させておく<ruby>必要<rt>ひつよう</rt></ruby>があります。（テキスト p.32-33）","enExp":"The problem is that the worker hid the illness and did not honestly record it. The supervisor must teach workers in advance to report honestly to their boss when unwell, without hiding it. (Textbook pp.32-33)","kmExp":"បញ្ហាគឺបុគ្គលិកបានលាក់ជំងឺ ហើយមិនបានកត់ត្រាដោយស្មោះត្រង់។ អ្នកគ្រប់គ្រងក្រុមត្រូវបង្រៀនបុគ្គលិកជាមុនថា ពេលមិនស្រួលខ្លួន ត្រូវរាយការណ៍ដោយស្មោះត្រង់ទៅចៅហ្វាយ ដោយមិនលាក់ទុក (សៀវភៅ ទំព័រ ៣២-៣៣)។"},{"id":"S250","q":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>の<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>が<ruby>管理状態<rt>かんりじょうたい</rt></ruby>から<ruby>逸脱<rt>いつだつ</rt></ruby>していることを<ruby>知<rt>し</rt></ruby>ったとき、<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>なことはどれか。","en":"When a supervisor learns that general hygiene management implementation has deviated from the controlled state, what must they be able to do?","km":"ពេលអ្នកគ្រប់គ្រងក្រុមដឹងថាការអនុវត្តការគ្រប់គ្រងអនាម័យទូទៅបានងាកចេញពីស្ថានភាពគ្រប់គ្រង តើគាត់ត្រូវអាចធ្វើអ្វី?","options":[["<ruby>責任者<rt>せきにんしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>するだけ","Only report to the person in charge","គ្រាន់តែរាយការណ៍ទៅអ្នកទទួលខុសត្រូវ"],["<ruby>何<rt>なに</rt></ruby>もしない","Do nothing","មិនធ្វើអ្វីទាំងអស់"],["<ruby>製造<rt>せいぞう</rt></ruby>ラインをどうすべきか、それまでに<ruby>製造<rt>せいぞう</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>をどうすべきか（どこからどこまでの<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>処置<rt>しょち</rt></ruby>すべきか）を<ruby>判断<rt>はんだん</rt></ruby>できること","Judge what to do with the production line and with the food already made (which range of food must be dealt with), not just report it","វិនិច្ឆ័យថាត្រូវធ្វើដូចម្តេចចំពោះខ្សែផលិតកម្ម និងចំពោះចំណីអាហារដែលបានផលិតរួច (ត្រូវដោះស្រាយចំណីអាហារចាប់ពីណាដល់ណា) មិនត្រឹមតែរាយការណ៍ទេ"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>直<rt>なお</rt></ruby>すこと","Rewrite the records","សរសេរកំណត់ត្រាឡើងវិញ"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>の<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>が<ruby>管理状態<rt>かんりじょうたい</rt></ruby>から<ruby>逸脱<rt>いつだつ</rt></ruby>していることを<ruby>知<rt>し</rt></ruby>ったとき、すぐに<ruby>責任者<rt>せきにんしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>するだけではなく、<ruby>製造<rt>せいぞう</rt></ruby>ラインをどうすべきか、それまでに<ruby>製造<rt>せいぞう</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>をどうすべきかを<ruby>判断<rt>はんだん</rt></ruby>できる<ruby>必要<rt>ひつよう</rt></ruby>があります。そのためには、<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>記録<rt>きろく</rt></ruby>され、すぐに<ruby>監視<rt>かんし</rt></ruby>できるチェックシートが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.33）","enExp":"The supervisor must not only report immediately to the person in charge, but also judge what to do with the line and the food already produced. This requires records and check sheets that allow immediate monitoring. (Textbook p.33)","kmExp":"អ្នកគ្រប់គ្រងក្រុមមិនត្រឹមតែរាយការណ៍ភ្លាមទៅអ្នកទទួលខុសត្រូវទេ ត្រូវអាចវិនិច្ឆ័យថាត្រូវធ្វើដូចម្តេចចំពោះខ្សែផលិតកម្ម និងចំណីអាហារដែលបានផលិតរួច។ ដើម្បីធ្វើដូច្នេះបាន ត្រូវមានកំណត់ត្រា និងសន្លឹកត្រួតពិនិត្យដែលអាចតាមដានបានភ្លាម (សៀវភៅ ទំព័រ ៣៣)។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set02_ch2a_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ២',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

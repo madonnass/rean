@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ម៉ុកទី ២ — ប្រឡងសាកល្បងពេញ (៥០ សំណួរ ៧០ នាទី)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="inactive" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="inactive" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+        <span id="qtimer">⏱ 70:00</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ម៉ុកទី ២ ប្រឡងសាកល្បងពេញ ៥០ សំណួរ ៧០ នាទី ពិន្ទុពេញ ២០០ ជាប់ ១៣០ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"M201","q":"「率先垂範」という言葉が表すものはどれか。","en":"What does the expression 'leading by example' (sossen-suihan) mean?","km":"តើពាក្យ «សុសសេន-ស៊ុយហាន់» (ដឹកនាំដោយធ្វើជាគំរូ) មានន័យដូចម្តេច?","options":[["部下に命令して、自分は見ているだけにすること","Ordering subordinates and only watching yourself","បញ្ជាបុគ្គលិកក្រោមបង្គាប់ ហើយខ្លួនឯងគ្រាន់តែមើល"],["自分が先頭に立って積極的に仕事に取り組み、周りの人にその姿勢を見せてモデルになること","Standing at the front, tackling the work actively yourself, and showing that attitude to the people around you so you become their model","ឈរនៅមុខគេ ខិតខំធ្វើការដោយខ្លួនឯងយ៉ាងសកម្ម ហើយបង្ហាញឥរិយាបថនោះដល់អ្នកជុំវិញ ដើម្បីក្លាយជាគំរូរបស់ពួកគេ"],["仕事の成果を、まず自分だけのものにすること","Claiming the results of the work for yourself first","យកលទ្ធផលការងារធ្វើជារបស់ខ្លួនឯងមុនគេ"],["周りの人が始めるまで、自分も仕事を始めないこと","Not starting work yourself until the people around you start","មិនចាប់ផ្តើមធ្វើការខ្លួនឯង រហូតដល់អ្នកជុំវិញចាប់ផ្តើម"]],"ans":1,"pts":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>職場<rt>しょくば</rt></ruby>のモデルです。<ruby>自分<rt>じぶん</rt></ruby>の<ruby>行動<rt>こうどう</rt></ruby>が<ruby>見本<rt>みほん</rt></ruby>になります。「<ruby>率先垂範<rt>そっせんすいはん</rt></ruby>」は、<ruby>自分<rt>じぶん</rt></ruby>が<ruby>先頭<rt>せんとう</rt></ruby>に<ruby>立<rt>た</rt></ruby>って<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>み、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にその<ruby>姿勢<rt>しせい</rt></ruby>を<ruby>見<rt>み</rt></ruby>せて、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>のモデルになることを<ruby>表<rt>あらわ</rt></ruby>します。（テキスト p.9）","enExp":"The supervisor is the model of the workplace, and their own behaviour is the example. 'Leading by example' means standing at the front, actively tackling the work yourself, and showing that attitude to those around you so that you become their model. (Textbook p.9)","kmExp":"ប្រធានក្រុមជាគំរូនៃកន្លែងធ្វើការ ហើយអាកប្បកិរិយារបស់ខ្លួនគឺជាឧទាហរណ៍។ «ដឹកនាំដោយធ្វើជាគំរូ» មានន័យថា ឈរនៅមុខគេ ខិតខំធ្វើការដោយខ្លួនឯងយ៉ាងសកម្ម ហើយបង្ហាញឥរិយាបថនោះដល់អ្នកជុំវិញ ដើម្បីក្លាយជាគំរូរបស់ពួកគេ។ (សៀវភៅ ទំព័រ ៩)"},{"id":"M202","q":"経験のない仕事について上司に相談するとき、正しい相談の仕方はどれか。","en":"When consulting your supervisor about work you have no experience with, which is the correct way to consult?","km":"នៅពេលប្រឹក្សាជាមួយប្រធាន អំពីការងារដែលខ្លួនគ្មានបទពិសោធន៍ តើវិធីប្រឹក្សាណាដែលត្រឹមត្រូវ?","options":[["分からないので、どうしたらよいかを上司に聞く","Ask the supervisor what to do, because you do not know","សួរប្រធានថាត្រូវធ្វើដូចម្តេច ព្រោះខ្លួនមិនដឹង"],["自分の考えは言わず、上司の指示だけを待つ","Say nothing of your own thinking and just wait for the supervisor's instructions","មិននិយាយគំនិតខ្លួនឯង ហើយគ្រាន់តែរង់ចាំការណែនាំរបស់ប្រធាន"],["自分はどのように判断するかを考え、その判断で進めてよいかという内容を相談する","Think about how you yourself would judge the matter, and consult on whether it is all right to proceed with that judgment","គិតថាខ្លួនឯងនឹងសម្រេចចិត្តដូចម្តេច ហើយប្រឹក្សាថាតើអាចបន្តតាមការសម្រេចចិត្តនោះបានឬអត់"],["相談せずに、自分の判断だけで進める","Proceed on your own judgment without consulting anyone","បន្តធ្វើតាមការសម្រេចចិត្តខ្លួនឯង ដោយមិនប្រឹក្សា"]],"ans":2,"pts":3,"exp":"<ruby>相談<rt>そうだん</rt></ruby>するときは、<ruby>自分<rt>じぶん</rt></ruby>がどのように<ruby>判断<rt>はんだん</rt></ruby>するかを<ruby>考<rt>かんが</rt></ruby>えて、その<ruby>判断<rt>はんだん</rt></ruby>で<ruby>進<rt>すす</rt></ruby>めてよいかという<ruby>内容<rt>ないよう</rt></ruby>を<ruby>相談<rt>そうだん</rt></ruby>します。<ruby>分<rt>わ</rt></ruby>からないからどうしたらよいかを<ruby>聞<rt>き</rt></ruby>くことは、<ruby>相談<rt>そうだん</rt></ruby>ではありません。（テキスト p.10）","enExp":"When you consult, think about how you yourself would judge the matter, and consult on whether you may proceed with that judgment. Simply asking what to do because you do not know is not consultation. (Textbook p.10)","kmExp":"នៅពេលប្រឹក្សា ត្រូវគិតថាខ្លួនឯងនឹងសម្រេចចិត្តដូចម្តេច ហើយប្រឹក្សាថាតើអាចបន្តតាមការសម្រេចចិត្តនោះបានឬអត់។ ការគ្រាន់តែសួរថាត្រូវធ្វើដូចម្តេច ព្រោះមិនដឹង មិនមែនជាការប្រឹក្សាទេ។ (សៀវភៅ ទំព័រ ១០)"},{"id":"M203","q":"作業者は作業の手順を知っていて、やり方もできるのに、つい手順を省略してしまう。職長が行うべき教育はどれか。","en":"A worker knows the procedure and is able to do it, but keeps skipping steps. Which kind of education should the supervisor give?","km":"កម្មករដឹងពីជំហានការងារ ហើយក៏ចេះធ្វើដែរ ប៉ុន្តែតែងតែរំលងជំហាន។ តើប្រធានក្រុមគួរផ្តល់ការអប់រំបែបណា?","options":[["態度教育（仕事の重要性を教えて、作業への意欲や心の準備をさせる）","Attitude education (teaching the importance of the work, to build motivation and mental readiness)","ការអប់រំឥរិយាបថ (បង្រៀនពីសារៈសំខាន់នៃការងារ ដើម្បីបង្កើនការលើកទឹកចិត្ត និងការត្រៀមខ្លួន)"],["知識教育（機械の構造や原材料の特徴を教える）","Knowledge education (teaching the structure of machines and the characteristics of raw materials)","ការអប់រំចំណេះដឹង (បង្រៀនពីរចនាសម្ព័ន្ធម៉ាស៊ីន និងលក្ខណៈរបស់វត្ថុធាតុដើម)"],["技能教育（作業の方法や機械の操作方法を教える）","Skills education (teaching work methods and how to operate machines)","ការអប់រំជំនាញ (បង្រៀនពីវិធីធ្វើការ និងរបៀបប្រើម៉ាស៊ីន)"],["教育は必要ないので、そのままにしておく","No education is needed, so leave it as it is","មិនបាច់អប់រំទេ ទុកឱ្យនៅដូច្នោះ"]],"ans":0,"pts":3,"exp":"<ruby>知<rt>し</rt></ruby>らなかった<ruby>場合<rt>ばあい</rt></ruby>は<ruby>知識教育<rt>ちしききょういく</rt></ruby>、できなかった<ruby>場合<rt>ばあい</rt></ruby>は<ruby>技能教育<rt>ぎのうきょういく</rt></ruby>、<ruby>知<rt>し</rt></ruby>っていてできるのにやらなかった<ruby>場合<rt>ばあい</rt></ruby>は<ruby>態度教育<rt>たいどきょういく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>仕事<rt>しごと</rt></ruby>の<ruby>重要性<rt>じゅうようせい</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えて、<ruby>意欲<rt>いよく</rt></ruby>や<ruby>心<rt>こころ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>をさせます。（テキスト p.13）","enExp":"If the worker did not know, give knowledge education; if they could not do it, skills education; if they knew and could do it but did not, attitude education is needed — teach the importance of the work to build motivation and readiness. (Textbook p.13)","kmExp":"បើកម្មករមិនដឹង ត្រូវផ្តល់ការអប់រំចំណេះដឹង; បើធ្វើមិនបាន ត្រូវផ្តល់ការអប់រំជំនាញ; បើដឹង ហើយចេះធ្វើ ប៉ុន្តែមិនធ្វើ ត្រូវការការអប់រំឥរិយាបថ — បង្រៀនពីសារៈសំខាន់នៃការងារ ដើម្បីបង្កើនការលើកទឹកចិត្ត និងការត្រៀមខ្លួន។ (សៀវភៅ ទំព័រ ១៣)"},{"id":"M204","q":"作業者が危険な行動をしているのを見つけたとき、職長の注意の仕方として正しいものはどれか。","en":"When you find a worker behaving dangerously, which is the correct way for the supervisor to caution them?","km":"នៅពេលឃើញកម្មករកំពុងធ្វើអាកប្បកិរិយាគ្រោះថ្នាក់ តើវិធីរំលឹករបស់ប្រធានក្រុមណាដែលត្រឹមត្រូវ?","options":[["その場では何も言わず、後で思い出したら注意する","Say nothing on the spot, and caution them later if you remember","មិននិយាយអ្វីនៅទីនោះទេ ហើយចាំរំលឹកនៅពេលក្រោយបើនឹកឃើញ"],["他の人の前では絶対に注意せず、必ず別の場所で注意する","Never caution them in front of others; always caution them in a separate place","មិនដែលរំលឹកនៅមុខអ្នកដទៃឡើយ ត្រូវរំលឹកនៅកន្លែងផ្សេងជានិច្ច"],["危険でなければ、注意しなくてよい","If it is not dangerous, there is no need to caution them","បើមិនគ្រោះថ្នាក់ទេ មិនបាច់រំលឹកក៏បាន"],["すぐその場で注意する（周りの人の前でも注意する）","Caution them immediately on the spot (even in front of the people around)","រំលឹកភ្លាមនៅទីនោះ (ទោះនៅមុខអ្នកជុំវិញក៏ដោយ)"]],"ans":3,"pts":3,"exp":"<ruby>危険<rt>きけん</rt></ruby>な<ruby>行動<rt>こうどう</rt></ruby>は、すぐその<ruby>場<rt>ば</rt></ruby>で<ruby>注意<rt>ちゅうい</rt></ruby>します。<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>でも<ruby>注意<rt>ちゅうい</rt></ruby>します。<ruby>正<rt>ただ</rt></ruby>しくない<ruby>行動<rt>こうどう</rt></ruby>をはっきりと<ruby>注意<rt>ちゅうい</rt></ruby>することが<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.15）","enExp":"Dangerous behaviour must be cautioned immediately on the spot — even in front of the people around. It is important to clearly point out incorrect behaviour. (Textbook p.15)","kmExp":"អាកប្បកិរិយាគ្រោះថ្នាក់ ត្រូវរំលឹកភ្លាមនៅទីនោះ — ទោះនៅមុខអ្នកជុំវិញក៏ដោយ។ ការចង្អុលបង្ហាញអាកប្បកិរិយាមិនត្រឹមត្រូវឱ្យបានច្បាស់ គឺជារឿងសំខាន់។ (សៀវភៅ ទំព័រ ១៥)"},{"id":"M205","q":"作業者をほめることの効果として、テキストに示されているものはどれか。","en":"Which effect of praising workers is stated in the textbook?","km":"តើផលប្រយោជន៍នៃការសរសើរកម្មករ ដែលសៀវភៅបានចែង គឺមួយណា?","options":[["ほめられた人は、仕事を休んでもよくなると思うようになる","The praised person comes to think they may skip work","អ្នកដែលត្រូវគេសរសើរ នឹងគិតថាខ្លួនអាចឈប់សម្រាកពីការងារបាន"],["その人の仕事へのモチベーションが強くなり、周りの人にも良い影響がある","It strengthens that person's motivation for work and has a good influence on the people around them too","វាពង្រឹងការលើកទឹកចិត្តរបស់អ្នកនោះចំពោះការងារ ហើយមានឥទ្ធិពលល្អដល់អ្នកជុំវិញផងដែរ"],["ほめることは、職場のルールをゆるくすることにつながる","Praising leads to loosening the workplace rules","ការសរសើរនាំឱ្យច្បាប់កន្លែងធ្វើការធូររលុង"],["効果は本人だけで、周りの人には影響しない","The effect is only on the person themselves and does not influence others","ផលប្រយោជន៍មានតែចំពោះខ្លួនគេផ្ទាល់ មិនមានឥទ្ធិពលដល់អ្នកដទៃ"]],"ans":1,"pts":3,"exp":"ほめることは、その<ruby>人<rt>ひと</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>へのモチベーションを<ruby>強<rt>つよ</rt></ruby>くさせ、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にも<ruby>同<rt>おな</rt></ruby>じような<ruby>仕事<rt>しごと</rt></ruby>をやりたい<ruby>気持<rt>きも</rt></ruby>ちにさせるという<ruby>良<rt>よ</rt></ruby>い<ruby>影響<rt>えいきょう</rt></ruby>があります。（テキスト pp.15-16）","enExp":"Praising strengthens that person's motivation for work, and also has the good effect of making the people around them want to do the same kind of work. (Textbook pp.15-16)","kmExp":"ការសរសើរពង្រឹងការលើកទឹកចិត្តរបស់អ្នកនោះចំពោះការងារ ហើយក៏មានឥទ្ធិពលល្អ ធ្វើឱ្យអ្នកជុំវិញចង់ធ្វើការងារដូចគ្នាដែរ។ (សៀវភៅ ទំព័រ ១៥-១៦)"},{"id":"M206","q":"次のうち、「化学的危害要因」に分類されるものはどれか。","en":"Which of the following is classified as a chemical hazard?","km":"តើមួយណាខាងក្រោម ដែលត្រូវបានចាត់ថ្នាក់ជាកត្តាគ្រោះថ្នាក់ខាងគីមី?","options":[["サルモネラ属菌","Salmonella bacteria","បាក់តេរីសាល់ម៉ូណែលឡា"],["金属片などの硬質異物","Hard foreign objects such as metal fragments","វត្ថុបរទេសរឹង ដូចជាបំណែកដែក"],["アレルギー物質","Allergenic substances","សារធាតុបង្កអាលែកហ្ស៊ី"],["カビ","Mould","ផ្សិត"]],"ans":2,"pts":3,"exp":"<ruby>危害要因<rt>きがいよういん</rt></ruby>には<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的<rt>かがくてき</rt></ruby>・<ruby>生物的<rt>せいぶつてき</rt></ruby>があります。アレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>、ヒスタミン、ソラニンなどは<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>です。<ruby>細菌<rt>さいきん</rt></ruby>やカビは<ruby>生物的<rt>せいぶつてき</rt></ruby>、<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>は<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>です。（テキスト p.23）","enExp":"Hazards are physical, chemical and biological. Allergenic substances, histamine and solanine are chemical hazards. Bacteria and mould are biological hazards, and hard foreign objects are physical hazards. (Textbook p.23)","kmExp":"កត្តាគ្រោះថ្នាក់មាន ខាងរូបវន្ត ខាងគីមី និងខាងជីវសាស្ត្រ។ សារធាតុបង្កអាលែកហ្ស៊ី ហ៊ីស្តាមីន និងសូឡានីន ជាកត្តាគ្រោះថ្នាក់ខាងគីមី។ បាក់តេរី និងផ្សិត ជាកត្តាខាងជីវសាស្ត្រ ហើយវត្ថុបរទេសរឹង ជាកត្តាខាងរូបវន្ត។ (សៀវភៅ ទំព័រ ២៣)"},{"id":"M207","q":"危害要因とその管理について、正しいものはどれか。","en":"Which statement about hazards and their control is correct?","km":"តើសេចក្តីថ្លែងណាអំពីកត្តាគ្រោះថ្នាក់ និងការគ្រប់គ្រងវា ដែលត្រឹមត្រូវ?","options":[["化学的危害要因や物理的危害要因は、殺菌によって食品から取り除く方策がない","For chemical and physical hazards, there is no method of removing them from food by sterilisation","សម្រាប់កត្តាគ្រោះថ្នាក់ខាងគីមី និងខាងរូបវន្ត គ្មានវិធីយកវាចេញពីអាហារដោយការសម្លាប់មេរោគទេ"],["生物的危害要因は、殺菌しても食品から取り除くことができない","Biological hazards cannot be removed from food even by sterilisation","កត្តាគ្រោះថ្នាក់ខាងជីវសាស្ត្រ មិនអាចយកចេញពីអាហារបានទេ ទោះសម្លាប់មេរោគក៏ដោយ"],["すべての危害要因は、加熱殺菌すれば取り除くことができる","All hazards can be removed by heat sterilisation","កត្តាគ្រោះថ្នាក់ទាំងអស់ អាចយកចេញបានដោយការសម្លាប់មេរោគដោយកំដៅ"],["物理的危害要因は、洗浄すれば必ずすべて取り除くことができる","Physical hazards can always all be removed by washing","កត្តាគ្រោះថ្នាក់ខាងរូបវន្ត អាចយកចេញបានទាំងអស់ជានិច្ចដោយការលាងសម្អាត"]],"ans":0,"pts":3,"exp":"<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>は<ruby>殺菌<rt>さっきん</rt></ruby>によって<ruby>食品<rt>しょくひん</rt></ruby>から<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことができますが、<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>、<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>には、そのような<ruby>方策<rt>ほうさく</rt></ruby>がありません。そのため、<ruby>混入<rt>こんにゅう</rt></ruby>させない<ruby>管理<rt>かんり</rt></ruby>が<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.24）","enExp":"Biological hazards can be removed from food by sterilisation, but there is no such method for chemical and physical hazards. That is why management that prevents them from getting in is important. (Textbook p.24)","kmExp":"កត្តាគ្រោះថ្នាក់ខាងជីវសាស្ត្រ អាចយកចេញពីអាហារបានដោយការសម្លាប់មេរោគ ប៉ុន្តែគ្មានវិធីបែបនេះសម្រាប់កត្តាខាងគីមី និងខាងរូបវន្តទេ។ ដូច្នេះ ការគ្រប់គ្រងមិនឱ្យវាចូលលាយ គឺជារឿងសំខាន់។ (សៀវភៅ ទំព័រ ២៤)"},{"id":"M208","q":"鶏肉を原料とする飲食料品の製造で、特に注意しなければならない食中毒菌の組み合わせはどれか。","en":"In manufacturing food products that use chicken as a raw material, which combination of food-poisoning bacteria needs special attention?","km":"នៅក្នុងការផលិតអាហារដែលប្រើសាច់មាន់ជាវត្ថុធាតុដើម តើបាក់តេរីបង្កជំងឺពុលអាហារគូណា ដែលត្រូវយកចិត្តទុកដាក់ជាពិសេស?","options":[["サルモネラ属菌だけに注意すればよい","It is enough to watch out for Salmonella only","គ្រាន់តែប្រុងប្រយ័ត្នតែបាក់តេរីសាល់ម៉ូណែលឡាគឺគ្រប់គ្រាន់ហើយ"],["カンピロバクター属菌だけに注意すればよい","It is enough to watch out for Campylobacter only","គ្រាន់តែប្រុងប្រយ័ត្នតែបាក់តេរីកាំពីឡូបាក់ទែរគឺគ្រប់គ្រាន់ហើយ"],["食中毒菌への注意は、原料の種類によって変わらない","The bacteria to watch out for do not change with the type of raw material","បាក់តេរីដែលត្រូវប្រុងប្រយ័ត្ន មិនផ្លាស់ប្តូរតាមប្រភេទវត្ថុធាតុដើមទេ"],["サルモネラ属菌とカンピロバクター属菌の両方に注意しなければならない","Attention must be paid to both Salmonella and Campylobacter","ត្រូវប្រុងប្រយ័ត្នទាំងបាក់តេរីសាល់ម៉ូណែលឡា និងបាក់តេរីកាំពីឡូបាក់ទែរ"]],"ans":3,"pts":3,"exp":"<ruby>卵<rt>たまご</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>製造<rt>せいぞう</rt></ruby>では<ruby>卵<rt>たまご</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>しているかもしれないサルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>に<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>し、<ruby>鶏肉<rt>とりにく</rt></ruby>を<ruby>原料<rt>げんりょう</rt></ruby>とする<ruby>製造<rt>せいぞう</rt></ruby>では、サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>にも、カンピロバクター<ruby>属菌<rt>ぞくきん</rt></ruby>にも<ruby>注意<rt>ちゅうい</rt></ruby>しなければなりません。（テキスト p.24）","enExp":"In products using eggs, special attention goes to Salmonella that may contaminate the eggs; in products using chicken, attention must be paid to both Salmonella and Campylobacter. (Textbook p.24)","kmExp":"នៅក្នុងផលិតផលប្រើស៊ុត ត្រូវយកចិត្តទុកដាក់ជាពិសេសចំពោះបាក់តេរីសាល់ម៉ូណែលឡាដែលអាចប្រឡាក់ស៊ុត; នៅក្នុងផលិតផលប្រើសាច់មាន់ ត្រូវប្រុងប្រយ័ត្នទាំងសាល់ម៉ូណែលឡា និងកាំពីឡូបាក់ទែរ។ (សៀវភៅ ទំព័រ ២៤)"},{"id":"M209","q":"HACCPの手順6（原則1）「危害要因の分析」で行うこととして、正しいものはどれか。","en":"Which correctly describes what is done in HACCP Step 6 (Principle 1), hazard analysis?","km":"តើមួយណាដែលពិពណ៌នាត្រឹមត្រូវ អំពីអ្វីដែលត្រូវធ្វើក្នុងជំហានទី ៦ (គោលការណ៍ទី ១) នៃ HACCP គឺការវិភាគកត្តាគ្រោះថ្នាក់?","options":[["すべての工程について、重要管理点を決める","Decide the critical control points for every process step","កំណត់ចំណុចត្រួតពិនិត្យសំខាន់ សម្រាប់គ្រប់ដំណាក់កាល"],["危害要因を「影響の重大性」と「発生の可能性」の両方から評価し、対処すべき危害要因を決める","Evaluate hazards from both the severity of their impact and the likelihood of occurrence, and decide which hazards must be dealt with","វាយតម្លៃកត្តាគ្រោះថ្នាក់ទាំងពីទិដ្ឋភាពនៃភាពធ្ងន់ធ្ងរនៃផលប៉ះពាល់ និងលទ្ធភាពនៃការកើតឡើង ហើយសម្រេចថាត្រូវដោះស្រាយកត្តាណាខ្លះ"],["管理基準（CL）を決めて、モニタリングの方法を設定する","Set the critical limits (CL) and establish the monitoring method","កំណត់ដែនកំណត់សំខាន់ (CL) និងរៀបចំវិធីតាមដាន"],["記録の様式を決めて、保管期間を設定する","Decide the record forms and set the retention period","កំណត់ទម្រង់កំណត់ត្រា និងកំណត់រយៈពេលរក្សាទុក"]],"ans":1,"pts":3,"exp":"<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>では、<ruby>食品<rt>しょくひん</rt></ruby>にどのような<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれる<ruby>可能性<rt>かのうせい</rt></ruby>があるのかをチームで<ruby>分析<rt>ぶんせき</rt></ruby>し、「<ruby>影響<rt>えいきょう</rt></ruby>の<ruby>重大性<rt>じゅうだいせい</rt></ruby>」と「<ruby>発生<rt>はっせい</rt></ruby>の<ruby>可能性<rt>かのうせい</rt></ruby>」の<ruby>両方<rt>りょうほう</rt></ruby>から<ruby>評価<rt>ひょうか</rt></ruby>して、どの<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>対処<rt>たいしょ</rt></ruby>しなければならないのかを<ruby>決定<rt>けってい</rt></ruby>します。（テキスト pp.45-46）","enExp":"In hazard analysis, the team analyses what hazards may be present in the food, evaluates them from both the severity of impact and the likelihood of occurrence, and decides which hazards must be dealt with. (Textbook pp.45-46)","kmExp":"នៅក្នុងការវិភាគកត្តាគ្រោះថ្នាក់ ក្រុមការងារវិភាគថាតើអាហារអាចមានកត្តាគ្រោះថ្នាក់អ្វីខ្លះ វាយតម្លៃទាំងពីភាពធ្ងន់ធ្ងរនៃផលប៉ះពាល់ និងលទ្ធភាពនៃការកើតឡើង ហើយសម្រេចថាត្រូវដោះស្រាយកត្តាណាខ្លះ។ (សៀវភៅ ទំព័រ ៤៥-៤៦)"},{"id":"M210","q":"一般衛生管理の具体的な方法・手順について、正しいものはどれか。","en":"Which statement about the concrete methods and procedures of general hygiene management is correct?","km":"តើសេចក្តីថ្លែងណាអំពីវិធី និងជំហានជាក់ស្តែងនៃការគ្រប់គ្រងអនាម័យទូទៅ ដែលត្រឹមត្រូវ?","options":[["どの食品を作るときも、どこの作業場でも、まったく同じ方法・手順で行う","They are carried out with exactly the same methods and procedures whatever food is made and at every workplace","អនុវត្តដោយវិធី និងជំហានដូចគ្នាទាំងស្រុង ទោះផលិតអាហារអ្វី ឬនៅកន្លែងណាក៏ដោយ"],["一般衛生管理は会社が決めることなので、職長が考える必要はない","General hygiene management is decided by the company, so the supervisor does not need to think about it","ការគ្រប់គ្រងអនាម័យទូទៅជារឿងក្រុមហ៊ុនសម្រេច ដូច្នេះប្រធានក្រុមមិនបាច់គិតទេ"],["製造する飲食料品の種類によって異なる場合があるので、自分の職場に合わせて考える必要がある","They may differ depending on the type of food product being made, so the supervisor must think about what fits their own workplace","វាអាចខុសគ្នាអាស្រ័យលើប្រភេទអាហារដែលផលិត ដូច្នេះត្រូវគិតឱ្យសមនឹងកន្លែងធ្វើការរបស់ខ្លួន"],["具体的な方法は、作業者がそれぞれ自由に決めてよい","Each worker may freely decide the concrete methods for themselves","កម្មករម្នាក់ៗអាចសម្រេចវិធីជាក់ស្តែងដោយសេរីរៀងខ្លួន"]],"ans":2,"pts":3,"exp":"5Sや<ruby>施設<rt>しせつ</rt></ruby>・<ruby>設備<rt>せつび</rt></ruby>・<ruby>器具<rt>きぐ</rt></ruby>などの<ruby>衛生管理<rt>えいせいかんり</rt></ruby>は<ruby>共通<rt>きょうつう</rt></ruby>して<ruby>行<rt>おこな</rt></ruby>われますが、<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>は、<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>によって<ruby>異<rt>こと</rt></ruby>なる<ruby>場合<rt>ばあい</rt></ruby>があります。<ruby>職長<rt>しょくちょう</rt></ruby>には、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>ではどのような<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>わなければならないかを<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える<ruby>能力<rt>のうりょく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.27）","enExp":"Management of 5S, facilities, equipment and utensils is common to all workplaces, but the concrete methods and procedures may differ with the type of food product. The supervisor needs the ability to think for themselves what general hygiene management their own workplace requires. (Textbook p.27)","kmExp":"ការគ្រប់គ្រង 5S បរិក្ខារ ឧបករណ៍ និងសម្ភារៈ គឺធ្វើរួមគ្នាគ្រប់កន្លែង ប៉ុន្តែវិធី និងជំហានជាក់ស្តែងអាចខុសគ្នាអាស្រ័យលើប្រភេទអាហារដែលផលិត។ ប្រធានក្រុមត្រូវមានសមត្ថភាពគិតដោយខ្លួនឯង ថាកន្លែងធ្វើការរបស់ខ្លួនត្រូវការការគ្រប់គ្រងអនាម័យទូទៅបែបណា។ (សៀវភៅ ទំព័រ ២៧)"},{"id":"M211","q":"「先取の（予防的な）労働安全管理」について、正しいものはどれか。","en":"Which statement about 'proactive (preventive) labour safety management' is correct?","km":"តើសេចក្តីថ្លែងណាអំពី «ការគ្រប់គ្រងសុវត្ថិភាពការងារបែបបង្ការទុកជាមុន» ដែលត្រឹមត្រូវ?","options":[["部下がケガをせず健康に仕事を続けられるように、予防的な管理をすること","Managing preventively so that subordinates can keep working without injury and in good health","គ្រប់គ្រងបែបបង្ការ ដើម្បីឱ្យបុគ្គលិកក្រោមបង្គាប់អាចបន្តធ្វើការដោយគ្មានរបួស និងមានសុខភាពល្អ"],["災害が起きてから、原因を調べて対策を立てること","Investigating the cause and setting countermeasures after a disaster has happened","ស៊ើបអង្កេតមូលហេតុ និងរៀបចំវិធានការ បន្ទាប់ពីគ្រោះថ្នាក់បានកើតឡើង"],["安全の管理は専門の担当者だけが行い、職長は関わらないこと","Safety management is done only by specialists, and the supervisor is not involved","ការគ្រប់គ្រងសុវត្ថិភាពធ្វើដោយអ្នកជំនាញតែប៉ុណ្ណោះ ប្រធានក្រុមមិនពាក់ព័ន្ធទេ"],["生産を優先し、安全の確認は後で行うこと","Prioritising production and checking safety afterwards","ផ្តល់អាទិភាពដល់ផលិតកម្ម ហើយពិនិត្យសុវត្ថិភាពនៅពេលក្រោយ"]],"ans":0,"pts":3,"exp":"<ruby>先取<rt>せんしゅ</rt></ruby>の<ruby>労働安全管理<rt>ろうどうあんぜんかんり</rt></ruby>は<ruby>労働安全活動<rt>ろうどうあんぜんかつどう</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>です。<ruby>製造現場<rt>せいぞうげんば</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>く<ruby>部下<rt>ぶか</rt></ruby>が、ケガをせず<ruby>健康<rt>けんこう</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けられるように、<ruby>予防的<rt>よぼうてき</rt></ruby>な<ruby>管理<rt>かんり</rt></ruby>をします。（テキスト p.112）","enExp":"Proactive labour safety management is the basis of labour safety activities: managing preventively so that subordinates working on the production floor can keep working without injury and in good health. (Textbook p.112)","kmExp":"ការគ្រប់គ្រងសុវត្ថិភាពការងារបែបបង្ការទុកជាមុន គឺជាមូលដ្ឋាននៃសកម្មភាពសុវត្ថិភាពការងារ៖ គ្រប់គ្រងបែបបង្ការ ដើម្បីឱ្យបុគ្គលិកនៅកន្លែងផលិតអាចបន្តធ្វើការដោយគ្មានរបួស និងមានសុខភាពល្អ។ (សៀវភៅ ទំព័រ ១១២)"},{"id":"M212","q":"ヒューマンエラーの原因が「疲労」の場合、防止のために必要なこととして、テキストに示されているものはどれか。","en":"When the cause of a human error is 'fatigue', what does the textbook state is necessary to prevent it?","km":"នៅពេលមូលហេតុនៃកំហុសមនុស្សគឺ «ភាពនឿយហត់» តើសៀវភៅបានចែងថាត្រូវការអ្វីដើម្បីបង្ការ?","options":[["休憩を取らずに、続けて作業すること","Continuing to work without taking breaks","បន្តធ្វើការដោយមិនសម្រាក"],["疲れた作業者には、もっと難しい作業を任せること","Giving a tired worker even more difficult work","ឱ្យកម្មករដែលនឿយហត់ធ្វើការងារកាន់តែពិបាក"],["疲労は個人の問題なので、職場では何もしないこと","Fatigue is a personal problem, so the workplace does nothing","ភាពនឿយហត់ជាបញ្ហាផ្ទាល់ខ្លួន ដូច្នេះកន្លែងធ្វើការមិនធ្វើអ្វីទេ"],["適切な休憩や休息を取ること","Taking appropriate breaks and rest","សម្រាក និងឈប់សម្រាកឱ្យបានសមស្រប"]],"ans":3,"pts":3,"exp":"<ruby>長時間<rt>ちょうじかん</rt></ruby>の<ruby>労働<rt>ろうどう</rt></ruby>や<ruby>不規則<rt>ふきそく</rt></ruby>な<ruby>勤務<rt>きんむ</rt></ruby>により、<ruby>疲<rt>つか</rt></ruby>れがたまって<ruby>起<rt>お</rt></ruby>こるエラーがあります。<ruby>防止<rt>ぼうし</rt></ruby>には、<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>休憩<rt>きゅうけい</rt></ruby>や<ruby>休息<rt>きゅうそく</rt></ruby>を<ruby>取<rt>と</rt></ruby>ることが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.120）","enExp":"Errors occur when fatigue builds up from long working hours or irregular shifts. To prevent them, it is necessary to take appropriate breaks and rest. (Textbook p.120)","kmExp":"កំហុសកើតឡើងនៅពេលភាពនឿយហត់កើនឡើង ដោយសារធ្វើការយូរម៉ោង ឬវេនមិនទៀងទាត់។ ដើម្បីបង្ការ ចាំបាច់ត្រូវសម្រាក និងឈប់សម្រាកឱ្យបានសមស្រប។ (សៀវភៅ ទំព័រ ១២០)"},{"id":"M213","q":"「フェールセーフ」とは、どのような機能か。","en":"What kind of function is 'fail-safe'?","km":"តើ «ហ្វេល-សេហ្វ» ជាមុខងារបែបណា?","options":[["作業者がミスをしても、災害にならない機能","A function by which a disaster does not occur even if a worker makes a mistake","មុខងារដែលទោះកម្មករធ្វើខុស ក៏មិនកើតគ្រោះថ្នាក់ដែរ"],["機械が故障しても、安全が保たれる機能","A function by which safety is maintained even if the machine breaks down","មុខងារដែលទោះម៉ាស៊ីនខូច ក៏សុវត្ថិភាពនៅតែត្រូវបានរក្សាដែរ"],["機械の故障を、自動的に修理する機能","A function that automatically repairs a machine breakdown","មុខងារជួសជុលការខូចម៉ាស៊ីនដោយស្វ័យប្រវត្តិ"],["故障した機械を、すぐに交換できるようにする仕組み","A system for replacing a broken machine immediately","ប្រព័ន្ធសម្រាប់ដូរម៉ាស៊ីនដែលខូចភ្លាមៗ"]],"ans":1,"pts":3,"exp":"<ruby>作業者<rt>さぎょうしゃ</rt></ruby>がミスをしても<ruby>災害<rt>さいがい</rt></ruby>にならない<ruby>機能<rt>きのう</rt></ruby>が「フールプルーフ」、<ruby>機械<rt>きかい</rt></ruby>が<ruby>故障<rt>こしょう</rt></ruby>しても<ruby>安全<rt>あんぜん</rt></ruby>が<ruby>保<rt>たも</rt></ruby>たれる<ruby>機能<rt>きのう</rt></ruby>が「フェールセーフ」です。（テキスト p.122）","enExp":"A function by which a disaster does not occur even if a worker makes a mistake is 'foolproof'; a function by which safety is maintained even if the machine breaks down is 'fail-safe'. (Textbook p.122)","kmExp":"មុខងារដែលទោះកម្មករធ្វើខុស ក៏មិនកើតគ្រោះថ្នាក់ គឺ «ហ្វូលប្រូហ្វ»; មុខងារដែលទោះម៉ាស៊ីនខូច ក៏សុវត្ថិភាពនៅតែត្រូវបានរក្សា គឺ «ហ្វេល-សេហ្វ»។ (សៀវភៅ ទំព័រ ១២២)"},{"id":"M214","q":"異常な状態を見つけるために、大切なことはどれか。","en":"What is important in order to detect an abnormal condition?","km":"តើអ្វីដែលសំខាន់ ដើម្បីរកឃើញស្ថានភាពមិនប្រក្រតី?","options":[["判断基準は決めず、職長の経験だけで判断すること","Not setting criteria, and judging by the supervisor's experience alone","មិនកំណត់លក្ខណៈវិនិច្ឆ័យ ហើយសម្រេចតាមបទពិសោធន៍របស់ប្រធានក្រុមតែប៉ុណ្ណោះ"],["異常かどうかは、作業者の感覚に任せること","Leaving the judgment of abnormality to the workers' feelings","ទុកឱ្យកម្មករសម្រេចតាមអារម្មណ៍ ថាមិនប្រក្រតីឬអត់"],["正常な状態の判断基準を、客観的に決めて示してあること","That criteria for judging the normal condition are decided objectively and shown","លក្ខណៈវិនិច្ឆ័យសម្រាប់ស្ថានភាពប្រក្រតី ត្រូវបានកំណត់ដោយវត្ថុវិស័យ និងបង្ហាញទុក"],["基準は上司だけが知っていて、現場には示さないこと","That only the supervisor's boss knows the criteria and they are not shown on the floor","មានតែថ្នាក់លើប៉ុណ្ណោះដែលដឹងលក្ខណៈវិនិច្ឆ័យ ហើយមិនបង្ហាញនៅកន្លែងធ្វើការ"]],"ans":2,"pts":3,"exp":"「<ruby>異常<rt>いじょう</rt></ruby>」は<ruby>正常<rt>せいじょう</rt></ruby>でないことです。<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけるためには、<ruby>正常<rt>せいじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>の<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>客観的<rt>きゃっかんてき</rt></ruby>に<ruby>決<rt>き</rt></ruby>めて<ruby>示<rt>しめ</rt></ruby>してあることが<ruby>大切<rt>たいせつ</rt></ruby>です。その<ruby>基準<rt>きじゅん</rt></ruby>からはずれたときが、<ruby>異常<rt>いじょう</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>といえます。（テキスト p.128）","enExp":"'Abnormal' means not normal. To detect an abnormal condition, it is important that criteria for judging the normal condition are decided objectively and shown. A condition that deviates from those criteria is abnormal. (Textbook p.128)","kmExp":"«មិនប្រក្រតី» មានន័យថាមិនធម្មតា។ ដើម្បីរកឃើញស្ថានភាពមិនប្រក្រតី សំខាន់គឺលក្ខណៈវិនិច្ឆ័យសម្រាប់ស្ថានភាពប្រក្រតី ត្រូវបានកំណត់ដោយវត្ថុវិស័យ និងបង្ហាញទុក។ ស្ថានភាពដែលងាកចេញពីលក្ខណៈវិនិច្ឆ័យនោះ គឺជាស្ថានភាពមិនប្រក្រតី។ (សៀវភៅ ទំព័រ ១២៨)"},{"id":"M215","q":"設備に異常が見つかったとき、職長の応急措置として、テキストに例示されているものはどれか。","en":"When an abnormality is found in equipment, which emergency measure by the supervisor is given as an example in the textbook?","km":"នៅពេលរកឃើញភាពមិនប្រក្រតីនៅឧបករណ៍ តើវិធានការបណ្តោះអាសន្នរបស់ប្រធានក្រុមមួយណា ដែលសៀវភៅបានលើកជាឧទាហរណ៍?","options":[["設備の使用を禁止し、禁止の表示をする","Prohibiting use of the equipment and posting a prohibition sign","ហាមប្រើឧបករណ៍ ហើយដាក់ស្លាកសញ្ញាហាម"],["異常があっても、生産を続けるためにそのまま使う","Continuing to use it as it is, in order to keep production going","បន្តប្រើដូចដើម ដើម្បីឱ្យផលិតកម្មបន្ត ទោះមានភាពមិនប្រក្រតីក៏ដោយ"],["応急措置は取らず、次の定期点検まで待つ","Taking no emergency measure and waiting until the next periodic inspection","មិនចាត់វិធានការបណ្តោះអាសន្ន ហើយរង់ចាំដល់ការត្រួតពិនិត្យតាមកាលកំណត់លើកក្រោយ"],["異常を見つけた作業者に、修理のすべてを任せる","Leaving all the repair work to the worker who found the abnormality","ទុកការជួសជុលទាំងអស់ឱ្យកម្មករដែលបានរកឃើញភាពមិនប្រក្រតី"]],"ans":0,"pts":3,"exp":"<ruby>異常時<rt>いじょうじ</rt></ruby>には、すぐ<ruby>対応<rt>たいおう</rt></ruby>できることがあれば<ruby>応急的<rt>おうきゅうてき</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>を<ruby>取<rt>と</rt></ruby>ります。<ruby>例<rt>たと</rt></ruby>えば、<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用禁止<rt>しようきんし</rt></ruby>（<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）や、<ruby>修理交換<rt>しゅうりこうかん</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>などです。（テキスト p.129）","enExp":"At a time of abnormality, if there is something that can be done immediately, take emergency measures — for example, prohibiting use of the equipment (including posting a prohibition sign) or instructing repair or replacement. (Textbook p.129)","kmExp":"នៅពេលមានភាពមិនប្រក្រតី បើមានអ្វីអាចធ្វើបានភ្លាម ត្រូវចាត់វិធានការបណ្តោះអាសន្ន — ឧទាហរណ៍ ការហាមប្រើឧបករណ៍ (រួមទាំងការដាក់ស្លាកហាម) ឬការណែនាំឱ្យជួសជុល ឬដូរ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"M216","q":"パレート図について、正しいものはどれか。","en":"Which statement about the Pareto chart is correct?","km":"តើសេចក្តីថ្លែងណាអំពីតារាងប៉ារ៉េតូ ដែលត្រឹមត្រូវ?","options":[["二つのデータの関係（相関）を見るための図である","It is a chart for seeing the relationship (correlation) between two sets of data","វាជាតារាងសម្រាប់មើលទំនាក់ទំនង (សហសម្ព័ន្ធ) រវាងទិន្នន័យពីរ"],["データの分布の形を見るための図である","It is a chart for seeing the shape of a data distribution","វាជាតារាងសម្រាប់មើលរូបរាងនៃការបែងចែកទិន្នន័យ"],["項目別に大きさの順に並べた棒グラフと、累計構成比を結んだ折れ線グラフを組み合わせたもので、改善の優先順位を検討するために役立つ","It combines a bar chart of items arranged in descending order of size with a line graph of cumulative percentage composition, and is useful for examining the priority order of improvements","វាផ្សំក្រាហ្វិកដង ដែលរៀបតាមទំហំពីធំទៅតូចតាមប្រភេទ ជាមួយក្រាហ្វិកបន្ទាត់នៃភាគរយបង្គរ ហើយមានប្រយោជន៍សម្រាប់ពិនិត្យលំដាប់អាទិភាពនៃការកែលម្អ"],["原因と結果の関係を、魚の骨の形に整理した図である","It is a diagram that organises cause-and-effect relationships in the shape of a fish bone","វាជាដ្យាក្រាមដែលរៀបចំទំនាក់ទំនងមូលហេតុ និងផល តាមរូបរាងឆ្អឹងត្រី"]],"ans":2,"pts":4,"exp":"パレート<ruby>図<rt>ず</rt></ruby>は、<ruby>棒<rt>ぼう</rt></ruby>グラフと<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせたものです。<ruby>棒<rt>ぼう</rt></ruby>グラフは<ruby>項目別<rt>こうもくべつ</rt></ruby>に<ruby>大<rt>おお</rt></ruby>きさの<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べ、<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフは<ruby>累計構成比<rt>るいけいこうせいひ</rt></ruby>を<ruby>結<rt>むす</rt></ruby>びます。<ruby>不良項目<rt>ふりょうこうもく</rt></ruby>と<ruby>不良件数<rt>ふりょうけんすう</rt></ruby>をパレート<ruby>図<rt>ず</rt></ruby>に<ruby>表<rt>あらわ</rt></ruby>すと、<ruby>改善<rt>かいぜん</rt></ruby>の<ruby>優先順位<rt>ゆうせんじゅんい</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>するために<ruby>役立<rt>やくだ</rt></ruby>ちます。（テキスト p.77）","enExp":"A Pareto chart combines a bar chart (items arranged in descending order of size) with a line graph joining the cumulative percentage composition. Showing defect items and defect counts on a Pareto chart is useful for examining the priority order of improvements. (Textbook p.77)","kmExp":"តារាងប៉ារ៉េតូផ្សំក្រាហ្វិកដង (រៀបតាមទំហំពីធំទៅតូចតាមប្រភេទ) ជាមួយក្រាហ្វិកបន្ទាត់ដែលតភ្ជាប់ភាគរយបង្គរ។ ការបង្ហាញប្រភេទទំនិញខូច និងចំនួនទំនិញខូចនៅលើតារាងប៉ារ៉េតូ មានប្រយោជន៍សម្រាប់ពិនិត្យលំដាប់អាទិភាពនៃការកែលម្អ។ (សៀវភៅ ទំព័រ ៧៧)"},{"id":"M217","q":"チェックシートについて、正しいものはどれか。","en":"Which statement about check sheets is correct?","km":"តើសេចក្តីថ្លែងណាអំពីសន្លឹកត្រួតពិនិត្យ ដែលត្រឹមត្រូវ?","options":[["手順を実施するための確認書と記録を兼ねる様式で、使用すると判断基準を統一でき、記録を簡略化できる","It is a form that serves both as a confirmation sheet for carrying out procedures and as a record; using it unifies judgment criteria and simplifies recording","វាជាទម្រង់ដែលប្រើទាំងជាសន្លឹកបញ្ជាក់សម្រាប់អនុវត្តជំហាន និងជាកំណត់ត្រា; ការប្រើវាធ្វើឱ្យលក្ខណៈវិនិច្ឆ័យមានលក្ខណៈឯកភាព និងធ្វើឱ្យការកត់ត្រាសាមញ្ញ"],["チェックシートは、記録のためだけに使うもので、確認には使わない","A check sheet is used only for recording, not for confirmation","សន្លឹកត្រួតពិនិត្យប្រើសម្រាប់តែកត់ត្រាប៉ុណ្ណោះ មិនប្រើសម្រាប់បញ្ជាក់ទេ"],["チェックシートを使うと、判断基準が人によって違ってくる","Using a check sheet makes judgment criteria differ from person to person","ការប្រើសន្លឹកត្រួតពិនិត្យធ្វើឱ្យលក្ខណៈវិនិច្ឆ័យខុសគ្នាតាមមនុស្ស"],["チェックシートは、管理者だけが記入するものである","A check sheet is filled in only by managers","សន្លឹកត្រួតពិនិត្យបំពេញដោយតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ"]],"ans":0,"pts":4,"exp":"チェックシートは、<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>するための<ruby>確認書<rt>かくにんしょ</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>を<ruby>兼<rt>か</rt></ruby>ねる<ruby>様式<rt>ようしき</rt></ruby>として<ruby>使用<rt>しよう</rt></ruby>されます。チェックシートを<ruby>使用<rt>しよう</rt></ruby>すると<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>統一<rt>とういつ</rt></ruby>することができて、<ruby>記録<rt>きろく</rt></ruby>を<ruby>簡略化<rt>かんりゃくか</rt></ruby>できます。（テキスト p.81）","enExp":"A check sheet is used as a form that serves both as a confirmation sheet for carrying out procedures and as a record. Using it unifies judgment criteria and simplifies recording. (Textbook p.81)","kmExp":"សន្លឹកត្រួតពិនិត្យត្រូវបានប្រើជាទម្រង់ដែលប្រើទាំងជាសន្លឹកបញ្ជាក់សម្រាប់អនុវត្តជំហាន និងជាកំណត់ត្រា។ ការប្រើវាធ្វើឱ្យលក្ខណៈវិនិច្ឆ័យមានលក្ខណៈឯកភាព និងធ្វើឱ្យការកត់ត្រាសាមញ្ញ។ (សៀវភៅ ទំព័រ ៨១)"},{"id":"M218","q":"CCP（重要管理点）で実施する検査について、正しいものはどれか。","en":"Which statement about the inspection carried out at a CCP (critical control point) is correct?","km":"តើសេចក្តីថ្លែងណាអំពីការត្រួតពិនិត្យដែលធ្វើនៅ CCP (ចំណុចត្រួតពិនិត្យសំខាន់) ដែលត្រឹមត្រូវ?","options":[["一部の製品だけを抜き取って検査すればよい","It is enough to inspect only a sample of the products","គ្រាន់តែត្រួតពិនិត្យសំណាកផលិតផលមួយផ្នែកគឺគ្រប់គ្រាន់ហើយ"],["一般に、代理特性を使用して全数検査を行う","In general, 100% inspection is carried out using surrogate characteristics","ជាទូទៅ ការត្រួតពិនិត្យទាំងអស់ (១០០%) ត្រូវបានធ្វើដោយប្រើលក្ខណៈជំនួស"],["検査は行わず、記録だけを作成する","No inspection is carried out; only records are made","មិនធ្វើការត្រួតពិនិត្យទេ គ្រាន់តែធ្វើកំណត់ត្រា"],["CCPでは、官能検査だけを行う","At a CCP, only sensory inspection is carried out","នៅ CCP ធ្វើតែការត្រួតពិនិត្យដោយអារម្មណ៍ប៉ុណ្ណោះ"]],"ans":1,"pts":4,"exp":"<ruby>工程<rt>こうてい</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>検査<rt>けんさ</rt></ruby>で<ruby>最<rt>もっと</rt></ruby>も<ruby>重要<rt>じゅうよう</rt></ruby>なのは、CCP（<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>）の<ruby>監視<rt>かんし</rt></ruby>のために<ruby>実施<rt>じっし</rt></ruby>する<ruby>検査<rt>けんさ</rt></ruby>です。<ruby>一般<rt>いっぱん</rt></ruby>に、CCPでは<ruby>代理特性<rt>だいりとくせい</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>して<ruby>全数検査<rt>ぜんすうけんさ</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト pp.62-63）","enExp":"The most important process-related inspection is the one carried out for monitoring a CCP. In general, at a CCP, 100% inspection is carried out using surrogate characteristics. (Textbook pp.62-63)","kmExp":"ការត្រួតពិនិត្យទាក់ទងនឹងដំណាក់កាលដែលសំខាន់ជាងគេ គឺការត្រួតពិនិត្យសម្រាប់តាមដាន CCP។ ជាទូទៅ នៅ CCP ការត្រួតពិនិត្យទាំងអស់ (១០០%) ត្រូវបានធ្វើដោយប្រើលក្ខណៈជំនួស។ (សៀវភៅ ទំព័រ ៦២-៦៣)"},{"id":"M219","q":"PDCAサイクルを回して改善を行うとき、職長の進め方として正しいものはどれか。","en":"When carrying out improvements by turning the PDCA cycle, which is the correct way for the supervisor to proceed?","km":"នៅពេលអនុវត្តការកែលម្អដោយបង្វិលវដ្ត PDCA តើវិធីបន្តរបស់ប្រធានក្រុមណាដែលត្រឹមត្រូវ?","options":[["自分のやり方を職場に押し付けて、早く改善する","Impose your own way on the workplace and improve quickly","បង្ខំវិធីរបស់ខ្លួនលើកន្លែងធ្វើការ ហើយកែលម្អឱ្យលឿន"],["標準作業は、自分の判断で自由に変更してよい","Standard work may be changed freely on your own judgment","ការងារស្តង់ដារអាចផ្លាស់ប្តូរដោយសេរីតាមការសម្រេចចិត្តខ្លួនឯង"],["メンバーの意見は聞かず、上司にも相談せずに進める","Proceed without listening to members' opinions and without consulting your boss","បន្តដោយមិនស្តាប់យោបល់សមាជិក និងមិនប្រឹក្សាថ្នាក់លើ"],["職場のメンバーの意見を聞き、上司の了解を取って、関係者と一緒に改善を行う","Listen to the opinions of workplace members, obtain the boss's approval, and carry out the improvement together with the people concerned","ស្តាប់យោបល់សមាជិកនៅកន្លែងធ្វើការ ទទួលបានការយល់ព្រមពីថ្នាក់លើ ហើយអនុវត្តការកែលម្អរួមគ្នាជាមួយអ្នកពាក់ព័ន្ធ"]],"ans":3,"pts":4,"exp":"<ruby>計画<rt>けいかく</rt></ruby>を<ruby>立案<rt>りつあん</rt></ruby>し<ruby>実施<rt>じっし</rt></ruby>するときは、<ruby>職場<rt>しょくば</rt></ruby>のメンバーの<ruby>意見<rt>いけん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>き、<ruby>上司<rt>じょうし</rt></ruby>の<ruby>了解<rt>りょうかい</rt></ruby>を<ruby>取<rt>と</rt></ruby>って<ruby>関係者<rt>かんけいしゃ</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。<ruby>決<rt>けっ</rt></ruby>して<ruby>自分<rt>じぶん</rt></ruby>のやり方を<ruby>押<rt>お</rt></ruby>し<ruby>付<rt>つ</rt></ruby>けたり、<ruby>標準作業<rt>ひょうじゅんさぎょう</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>で<ruby>変更<rt>へんこう</rt></ruby>してはいけません。（テキスト p.56）","enExp":"When drawing up and carrying out a plan, listen to the opinions of workplace members, obtain your boss's approval, and carry out the improvement together with the people concerned. Never impose your own way, and never change standard work on your own judgment. (Textbook p.56)","kmExp":"នៅពេលរៀបចំផែនការ និងអនុវត្ត ត្រូវស្តាប់យោបល់សមាជិកនៅកន្លែងធ្វើការ ទទួលបានការយល់ព្រមពីថ្នាក់លើ ហើយអនុវត្តការកែលម្អរួមគ្នាជាមួយអ្នកពាក់ព័ន្ធ។ មិនត្រូវបង្ខំវិធីរបស់ខ្លួនឡើយ ហើយមិនត្រូវផ្លាស់ប្តូរការងារស្តង់ដារតាមការសម្រេចចិត្តខ្លួនឯងឡើយ។ (សៀវភៅ ទំព័រ ៥៦)"},{"id":"M220","q":"決められた時刻や手順で検査を行うことができなかったとき、職長や担当者がしなければならないことはどれか。","en":"When an inspection could not be carried out at the set time or by the set procedure, what must the supervisor or the person in charge do?","km":"នៅពេលមិនអាចធ្វើការត្រួតពិនិត្យតាមម៉ោង ឬជំហានដែលបានកំណត់បាន តើប្រធានក្រុម ឬអ្នកទទួលខុសត្រូវត្រូវធ្វើអ្វី?","options":[["記録に、検査を行ったように書いておく","Write in the record as if the inspection had been carried out","សរសេរក្នុងកំណត់ត្រាថាបានធ្វើការត្រួតពិនិត្យហើយ"],["次の検査まで、何も言わずに待つ","Wait until the next inspection without saying anything","រង់ចាំដល់ការត្រួតពិនិត្យលើកក្រោយ ដោយមិននិយាយអ្វី"],["必ず上司に報告する","Always report it to the boss","ត្រូវរាយការណ៍ទៅថ្នាក់លើជានិច្ច"],["検査の対象だった製品を、すぐに廃棄する","Immediately discard the products that were to be inspected","បោះចោលផលិតផលដែលត្រូវត្រួតពិនិត្យភ្លាម"]],"ans":2,"pts":4,"exp":"<ruby>何<rt>なに</rt></ruby>かの<ruby>理由<rt>りゆう</rt></ruby>により<ruby>決<rt>き</rt></ruby>められた<ruby>時刻<rt>じこく</rt></ruby>、<ruby>手順<rt>てじゅん</rt></ruby>で<ruby>検査<rt>けんさ</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことができなかったときには、<ruby>必<rt>かなら</rt></ruby>ず<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。（テキスト p.62）","enExp":"If, for some reason, an inspection could not be carried out at the set time or by the set procedure, it must always be reported to the boss. (Textbook p.62)","kmExp":"បើដោយមូលហេតុណាមួយ មិនអាចធ្វើការត្រួតពិនិត្យតាមម៉ោង ឬជំហានដែលបានកំណត់បាន ត្រូវរាយការណ៍ទៅថ្នាក់លើជានិច្ច។ (សៀវភៅ ទំព័រ ៦២)"},{"id":"M221","q":"食品に関する検査で行う「官能検査」で確認するものはどれか。","en":"What is checked in the 'sensory inspection' carried out in food-related inspection?","km":"តើអ្វីដែលត្រូវបានពិនិត្យក្នុង «ការត្រួតពិនិត្យដោយអារម្មណ៍» ដែលធ្វើក្នុងការត្រួតពិនិត្យទាក់ទងនឹងអាហារ?","options":[["細菌の数","The number of bacteria","ចំនួនបាក់តេរី"],["匂い、色調、食感、総合的な食味","Smell, colour tone, texture and overall taste","ក្លិន ពណ៌ វាយនភាព (អារម្មណ៍ពេលទំពា) និងរសជាតិរួម"],["製品の重量と寸法","The weight and dimensions of the product","ទម្ងន់ និងទំហំរបស់ផលិតផល"],["設備の温度と圧力","The temperature and pressure of the equipment","សីតុណ្ហភាព និងសម្ពាធរបស់ឧបករណ៍"]],"ans":1,"pts":4,"exp":"<ruby>検査項目<rt>けんさこうもく</rt></ruby>は、<ruby>細菌検査<rt>さいきんけんさ</rt></ruby>だけではなく、<ruby>官能検査<rt>かんのうけんさ</rt></ruby>（<ruby>匂<rt>にお</rt></ruby>い、<ruby>色調<rt>しきちょう</rt></ruby>、<ruby>食感<rt>しょっかん</rt></ruby>、<ruby>総合的<rt>そうごうてき</rt></ruby>な<ruby>食味<rt>しょくみ</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>）を<ruby>行<rt>おこな</rt></ruby>い、<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>品質範囲<rt>ひんしつはんい</rt></ruby>にあるかを<ruby>確認<rt>かくにん</rt></ruby>します。（テキスト p.62）","enExp":"Inspection items include not only bacterial testing but also sensory inspection (smell, colour tone, texture and overall taste), to confirm that the product is within the target quality range. (Textbook p.62)","kmExp":"ប្រភេទត្រួតពិនិត្យមិនត្រឹមតែមានការធ្វើតេស្តបាក់តេរីប៉ុណ្ណោះទេ ថែមទាំងមានការត្រួតពិនិត្យដោយអារម្មណ៍ (ក្លិន ពណ៌ វាយនភាព និងរសជាតិរួម) ដើម្បីបញ្ជាក់ថាផលិតផលស្ថិតក្នុងចន្លោះគុណភាពគោលដៅ។ (សៀវភៅ ទំព័រ ៦២)"},{"id":"M222","q":"「トレースフォワード」の意味はどれか。","en":"What does 'trace forward' mean?","km":"តើ «ត្រេស-ហ្វូវើដ» (តាមដានទៅមុខ) មានន័យដូចម្តេច?","options":[["自社で製造した製品が、どこへ出荷されたかを、記録をたどって確認すること","Following the records to confirm where products manufactured by your company were shipped","តាមដានកំណត់ត្រា ដើម្បីបញ្ជាក់ថាផលិតផលដែលក្រុមហ៊ុនផលិត ត្រូវបានដឹកចេញទៅណាខ្លះ"],["お客様が購入した製品から、使用された原料のロットを特定すること","Identifying, from a product a customer bought, the lot of raw material that was used","កំណត់ឡូត៍វត្ថុធាតុដើមដែលបានប្រើ ចេញពីផលិតផលដែលអតិថិជនបានទិញ"],["原料の仕入先の工場を、見学して確認すること","Visiting and checking the factory of a raw-material supplier","ទៅទស្សនា និងពិនិត្យរោងចក្ររបស់អ្នកផ្គត់ផ្គង់វត្ថុធាតុដើម"],["製品の価格が、どのように決められたかをたどること","Tracing how the price of a product was decided","តាមដានថាតម្លៃផលិតផលត្រូវបានកំណត់ដូចម្តេច"]],"ans":0,"pts":4,"exp":"トレーサビリティには「トレースバック」と「トレースフォワード」の2つの<ruby>種類<rt>しゅるい</rt></ruby>があります。トレースフォワードは、<ruby>製品<rt>せいひん</rt></ruby>がどこへ<ruby>出荷<rt>しゅっか</rt></ruby>されたかをたどることです。トレースバックは、<ruby>製品<rt>せいひん</rt></ruby>から<ruby>使用<rt>しよう</rt></ruby>された<ruby>原料<rt>げんりょう</rt></ruby>のロットを<ruby>特定<rt>とくてい</rt></ruby>することです。（テキスト p.67）","enExp":"Traceability has two kinds: trace back and trace forward. Trace forward means following where a product was shipped; trace back means identifying, from a product, the lot of raw material that was used. (Textbook p.67)","kmExp":"លទ្ធភាពតាមដានបាន មានពីរប្រភេទ៖ តាមដានថយក្រោយ និងតាមដានទៅមុខ។ តាមដានទៅមុខ គឺការតាមដានថាផលិតផលត្រូវបានដឹកចេញទៅណា; តាមដានថយក្រោយ គឺការកំណត់ឡូត៍វត្ថុធាតុដើមដែលបានប្រើ ចេញពីផលិតផល។ (សៀវភៅ ទំព័រ ៦៧)"},{"id":"M223","q":"「ボトルネック工程（律速工程）」とは、どのような工程か。","en":"What kind of process step is a 'bottleneck process' (rate-determining process)?","km":"តើ «ដំណាក់កាលកង្វះ (ដំណាក់កាលកំណត់ល្បឿន)» ជាដំណាក់កាលបែបណា?","options":[["ラインの中で、最も能力の高い工程","The process step with the highest capacity in the line","ដំណាក់កាលដែលមានសមត្ថភាពខ្ពស់ជាងគេក្នុងខ្សែ"],["ラインの最後にある、検査の工程","The inspection process at the end of the line","ដំណាក់កាលត្រួតពិនិត្យនៅចុងខ្សែ"],["作業者の数が、最も多い工程","The process step with the largest number of workers","ដំណាក់កាលដែលមានកម្មករច្រើនជាងគេ"],["ライン全体の能力を制限する、最も能力の低い工程","The process step with the lowest capacity, which limits the capacity of the whole line","ដំណាក់កាលដែលមានសមត្ថភាពទាបជាងគេ ដែលកំណត់សមត្ថភាពនៃខ្សែទាំងមូល"]],"ans":3,"pts":4,"exp":"<ruby>工程<rt>こうてい</rt></ruby>Bの<ruby>能力<rt>のうりょく</rt></ruby>が<ruby>一番低<rt>いちばんひく</rt></ruby>いため、ラインの<ruby>生産能力<rt>せいさんのうりょく</rt></ruby>は<ruby>工程<rt>こうてい</rt></ruby>Bの<ruby>能力<rt>のうりょく</rt></ruby>までになります。このような、ライン<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>制限<rt>せいげん</rt></ruby>している<ruby>工程<rt>こうてい</rt></ruby>を「ボトルネック<ruby>工程<rt>こうてい</rt></ruby>（<ruby>律速工程<rt>りっそくこうてい</rt></ruby>）」といいます。（テキスト p.108）","enExp":"Because process B has the lowest capacity, the line's production capacity is limited to B's capacity. Such a process step, which limits the capacity of the whole line, is called a bottleneck process (rate-determining process). (Textbook p.108)","kmExp":"ដោយសារដំណាក់កាល B មានសមត្ថភាពទាបជាងគេ សមត្ថភាពផលិតរបស់ខ្សែត្រូវបានកំណត់ត្រឹមសមត្ថភាពរបស់ B។ ដំណាក់កាលបែបនេះ ដែលកំណត់សមត្ថភាពនៃខ្សែទាំងមូល ត្រូវបានហៅថា ដំណាក់កាលកង្វះ (ដំណាក់កាលកំណត់ល្បឿន)។ (សៀវភៅ ទំព័រ ១០៨)"},{"id":"M224","q":"稼働終了後に職長が行うこととして、正しいものはどれか。","en":"Which is a correct thing for the supervisor to do after operation ends?","km":"តើមួយណាដែលត្រឹមត្រូវ ជាអ្វីដែលប្រធានក្រុមធ្វើបន្ទាប់ពីការដំណើរការចប់?","options":[["その日の結果は記録せず、翌日の作業を始める","Start the next day's work without recording that day's results","ចាប់ផ្តើមការងារថ្ងៃបន្ទាប់ ដោយមិនកត់ត្រាលទ្ធផលថ្ងៃនោះ"],["稼働状況は、問題があったときだけ記録する","Record the operating situation only when there was a problem","កត់ត្រាស្ថានភាពដំណើរការតែនៅពេលមានបញ្ហាប៉ុណ្ណោះ"],["製造日報などに当日の稼働状況や原材料の受払・在庫を記録し、上司に報告する","Record the day's operating situation, raw-material receipts/issues and inventory in the production daily report and report to the boss","កត់ត្រាស្ថានភាពដំណើរការថ្ងៃនោះ ការទទួល-ចេញវត្ថុធាតុដើម និងស្តុក ក្នុងរបាយការណ៍ផលិតកម្មប្រចាំថ្ងៃ ហើយរាយការណ៍ទៅថ្នាក់លើ"],["記録は作業者に任せて、職長は報告を受けない","Leave the recording to the workers, and the supervisor receives no report","ទុកការកត់ត្រាឱ្យកម្មករ ហើយប្រធានក្រុមមិនទទួលរបាយការណ៍ទេ"]],"ans":2,"pts":4,"exp":"<ruby>稼働終了後<rt>かどうしゅうりょうご</rt></ruby>は、<ruby>製造日報<rt>せいぞうにっぽう</rt></ruby>などに<ruby>当日<rt>とうじつ</rt></ruby>の<ruby>稼働状況<rt>かどうじょうきょう</rt></ruby>や<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受払<rt>うけはらい</rt></ruby>や<ruby>在庫<rt>ざいこ</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>し、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。（テキスト pp.92-93）","enExp":"After operation ends, record the day's operating situation, raw-material receipts and issues, and inventory in the production daily report, and report to the boss. (Textbook pp.92-93)","kmExp":"បន្ទាប់ពីការដំណើរការចប់ ត្រូវកត់ត្រាស្ថានភាពដំណើរការថ្ងៃនោះ ការទទួល-ចេញវត្ថុធាតុដើម និងស្តុក ក្នុងរបាយការណ៍ផលិតកម្មប្រចាំថ្ងៃ ហើយរាយការណ៍ទៅថ្នាក់លើ។ (សៀវភៅ ទំព័រ ៩២-៩៣)"},{"id":"M225","q":"ライン作業の進捗管理について、正しいものはどれか。","en":"Which statement about progress management of line work is correct?","km":"តើសេចក្តីថ្លែងណាអំពីការគ្រប់គ្រងវឌ្ឍនភាពនៃការងារខ្សែ ដែលត្រឹមត្រូវ?","options":[["自分の工程の進捗だけがよければ、ライン全体の進捗もよくなる","If only your own process progresses well, the whole line's progress improves too","បើដំណាក់កាលរបស់ខ្លួនរីកចម្រើនល្អតែម្យ៉ាង វឌ្ឍនភាពខ្សែទាំងមូលក៏ល្អដែរ"],["前後の工程とのバランスが重要で、職長は自工程だけでなくライン全体の進捗を把握する必要がある","Balance with the preceding and following processes is important, and the supervisor must grasp the progress of the whole line, not only their own process","តុល្យភាពជាមួយដំណាក់កាលមុន និងក្រោយគឺសំខាន់ ហើយប្រធានក្រុមត្រូវយល់ពីវឌ្ឍនភាពនៃខ្សែទាំងមូល មិនត្រឹមតែដំណាក់កាលរបស់ខ្លួនទេ"],["他の工程の進捗は、その工程の職長だけが知っていればよい","The progress of other processes needs to be known only by those processes' supervisors","វឌ្ឍនភាពនៃដំណាក់កាលផ្សេងទៀត គ្រាន់តែប្រធានក្រុមនៃដំណាក់កាលនោះដឹងគឺគ្រប់គ្រាន់ហើយ"],["ライン全体の進捗は、月末にだけ確認すればよい","The progress of the whole line only needs to be checked at the end of the month","វឌ្ឍនភាពខ្សែទាំងមូល គ្រាន់តែពិនិត្យនៅចុងខែគឺគ្រប់គ្រាន់ហើយ"]],"ans":1,"pts":4,"exp":"ライン<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>では、<ruby>前後<rt>ぜんご</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>とのバランスが<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>重要<rt>じゅうよう</rt></ruby>です。<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>自工程<rt>じこうてい</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>したうえで、ライン<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>がどうなっているかを<ruby>把握<rt>はあく</rt></ruby>することも<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.93）","enExp":"In progress management of line work, balance with the preceding and following processes is very important. The supervisor must manage their own process and also grasp how the whole line is progressing. (Textbook p.93)","kmExp":"នៅក្នុងការគ្រប់គ្រងវឌ្ឍនភាពនៃការងារខ្សែ តុល្យភាពជាមួយដំណាក់កាលមុន និងក្រោយគឺសំខាន់ខ្លាំងណាស់។ ប្រធានក្រុមត្រូវគ្រប់គ្រងដំណាក់កាលរបស់ខ្លួន ហើយក៏ត្រូវយល់ពីវឌ្ឍនភាពនៃខ្សែទាំងមូលផងដែរ។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"M226","q":"製造現場の職長が目指すべき稼働率はどれか。","en":"What operating rate should a supervisor on the production floor aim for?","km":"តើប្រធានក្រុមនៅកន្លែងផលិតគួរកំណត់គោលដៅអត្រាដំណើរការប៉ុន្មាន?","options":[["100%（計画した稼働時間は、ロスなく稼働させることが職長の責任である）","100% (it is the supervisor's responsibility to run the planned operating time without loss)","១០០% (ការដំណើរការម៉ោងដែលបានគ្រោងទុកដោយគ្មានការខាតបង់ គឺជាទំនួលខុសត្រូវរបស់ប្រធានក្រុម)"],["80%程度でよい","About 80% is good enough","ប្រហែល ៨០% គឺគ្រប់គ្រាន់ហើយ"],["50%程度でよい","About 50% is good enough","ប្រហែល ៥០% គឺគ្រប់គ្រាន់ហើយ"],["稼働率は、職長には関係がない","The operating rate has nothing to do with the supervisor","អត្រាដំណើរការមិនពាក់ព័ន្ធនឹងប្រធានក្រុមទេ"]],"ans":0,"pts":4,"exp":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>目指<rt>めざ</rt></ruby>すべき<ruby>稼働率<rt>かどうりつ</rt></ruby>は、100%です。<ruby>計画<rt>けいかく</rt></ruby>した<ruby>稼働時間<rt>かどうじかん</rt></ruby>はロスなく<ruby>稼働<rt>かどう</rt></ruby>させることが<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>責任<rt>せきにん</rt></ruby>です。（テキスト p.101）","enExp":"The operating rate a production-floor supervisor should aim for is 100%. It is the supervisor's responsibility to run the planned operating time without loss. (Textbook p.101)","kmExp":"អត្រាដំណើរការដែលប្រធានក្រុមនៅកន្លែងផលិតគួរកំណត់គោលដៅ គឺ ១០០%។ ការដំណើរការម៉ោងដែលបានគ្រោងទុកដោយគ្មានការខាតបង់ គឺជាទំនួលខុសត្រូវរបស់ប្រធានក្រុម។ (សៀវភៅ ទំព័រ ១០១)"},{"id":"M227","q":"工程の生産性と、稼働率・パフォーマンス（実施効率）の関係として、正しいものはどれか。","en":"Which correctly states the relationship between a process's productivity, its operating rate and its performance (implementation efficiency)?","km":"តើមួយណាដែលថ្លែងត្រឹមត្រូវ អំពីទំនាក់ទំនងរវាងផលិតភាពនៃដំណាក់កាល អត្រាដំណើរការ និងសមិទ្ធផល (ប្រសិទ្ធភាពអនុវត្ត)?","options":[["稼働率とパフォーマンスの合計が、工程の生産性になる","The sum of the operating rate and performance becomes the process's productivity","ផលបូកនៃអត្រាដំណើរការ និងសមិទ្ធផល ក្លាយជាផលិតភាពនៃដំណាក់កាល"],["生産性は、稼働率だけで決まり、パフォーマンスは関係しない","Productivity is decided by the operating rate alone, and performance is unrelated","ផលិតភាពត្រូវបានសម្រេចដោយអត្រាដំណើរការតែម្យ៉ាង សមិទ្ធផលមិនពាក់ព័ន្ធទេ"],["パフォーマンスは、計画した稼働時間に対する比率である","Performance is a ratio to the planned operating time","សមិទ្ធផលគឺជាសមាមាត្រធៀបនឹងម៉ោងដំណើរការដែលបានគ្រោងទុក"],["稼働率とパフォーマンスのかけ算が、工程の生産性になる","The product of the operating rate and performance becomes the process's productivity","ផលគុណនៃអត្រាដំណើរការ និងសមិទ្ធផល ក្លាយជាផលិតភាពនៃដំណាក់កាល"]],"ans":3,"pts":4,"exp":"<ruby>稼働率<rt>かどうりつ</rt></ruby>とパフォーマンスのかけ<ruby>算<rt>ざん</rt></ruby>が<ruby>工程<rt>こうてい</rt></ruby>の<ruby>生産性<rt>せいさんせい</rt></ruby>になります。<ruby>稼働率<rt>かどうりつ</rt></ruby>と<ruby>同様<rt>どうよう</rt></ruby>に、<ruby>稼働時間中<rt>かどうじかんちゅう</rt></ruby>の<ruby>作業効率<rt>さぎょうこうりつ</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させることが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト pp.101-102）","enExp":"The operating rate multiplied by performance gives the productivity of the process. As with the operating rate, it is necessary to improve work efficiency during operating time. (Textbook pp.101-102)","kmExp":"អត្រាដំណើរការគុណនឹងសមិទ្ធផល ផ្តល់ផលិតភាពនៃដំណាក់កាល។ ដូចអត្រាដំណើរការដែរ ចាំបាច់ត្រូវបង្កើនប្រសិទ្ធភាពការងារក្នុងអំឡុងម៉ោងដំណើរការ។ (សៀវភៅ ទំព័រ ១០១-១០២)"},{"id":"M228","q":"始業時の設備点検について、正しいものはどれか。","en":"Which statement about equipment inspection at the start of work is correct?","km":"តើសេចក្តីថ្លែងណាអំពីការត្រួតពិនិត្យឧបករណ៍នៅពេលចាប់ផ្តើមការងារ ដែលត្រឹមត្រូវ?","options":[["点検はせず、すぐに通常のスピードで稼働を開始する","Start operation immediately at normal speed without inspecting","ចាប់ផ្តើមដំណើរការភ្លាមដោយល្បឿនធម្មតា ដោយមិនត្រួតពិនិត្យ"],["設備の点検は、終業時だけ行えばよい","Equipment inspection only needs to be done at the end of work","ការត្រួតពិនិត្យឧបករណ៍ គ្រាន់តែធ្វើនៅពេលចប់ការងារគឺគ្រប់គ្រាន់ហើយ"],["汚れがないことを確認し、遅いスピードで運転を行って、異音や振動、動作不良等の異常がないことを確認する","Confirm there is no dirt, run the equipment at slow speed, and confirm there are no abnormalities such as unusual noise, vibration or faulty movement","បញ្ជាក់ថាគ្មានភាពកខ្វក់ ដំណើរការឧបករណ៍ដោយល្បឿនយឺត ហើយបញ្ជាក់ថាគ្មានភាពមិនប្រក្រតី ដូចជាសំឡេងខុសធម្មតា ការញ័រ ឬចលនាខុសប្រក្រតី"],["異常があっても、稼働を開始してから確認する","Even if there is an abnormality, start operation first and check afterwards","ទោះមានភាពមិនប្រក្រតីក៏ដោយ ចាប់ផ្តើមដំណើរការសិន ហើយពិនិត្យនៅពេលក្រោយ"]],"ans":2,"pts":4,"exp":"<ruby>始業時<rt>しぎょうじ</rt></ruby>には、<ruby>設備<rt>せつび</rt></ruby>と<ruby>周辺<rt>しゅうへん</rt></ruby>が<ruby>汚<rt>よご</rt></ruby>れていないか<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>汚<rt>よご</rt></ruby>れがないことを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>遅<rt>おそ</rt></ruby>いスピードで<ruby>運転<rt>うんてん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って<ruby>異音<rt>いおん</rt></ruby>や<ruby>振動<rt>しんどう</rt></ruby>、<ruby>動作不良等<rt>どうさふりょうとう</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>がないことを<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>問題<rt>もんだい</rt></ruby>がなければ<ruby>稼働開始<rt>かどうかいし</rt></ruby>します。（テキスト p.104）","enExp":"At the start of work, check that the equipment and its surroundings are not dirty. After confirming there is no dirt, run the equipment at slow speed and confirm there are no abnormalities such as unusual noise, vibration or faulty movement. If there is no problem, start operation. (Textbook p.104)","kmExp":"នៅពេលចាប់ផ្តើមការងារ ត្រូវពិនិត្យថាឧបករណ៍ និងជុំវិញវាមិនកខ្វក់។ បន្ទាប់ពីបញ្ជាក់ថាគ្មានភាពកខ្វក់ ត្រូវដំណើរការឧបករណ៍ដោយល្បឿនយឺត ហើយបញ្ជាក់ថាគ្មានភាពមិនប្រក្រតី ដូចជាសំឡេងខុសធម្មតា ការញ័រ ឬចលនាខុសប្រក្រតី។ បើគ្មានបញ្ហា ទើបចាប់ផ្តើមដំណើរការ។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"M229","q":"充填機や成型機の精度測定で確認することはどれか。","en":"What is confirmed in the precision measurement of filling machines and forming machines?","km":"តើអ្វីដែលត្រូវបានបញ្ជាក់ក្នុងការវាស់ភាពជាក់លាក់នៃម៉ាស៊ីនបំពេញ និងម៉ាស៊ីនធ្វើទ្រង់ទ្រាយ?","options":[["作業者の作業スピードが、速くなっているか","Whether the workers' work speed has become faster","ថាតើល្បឿនធ្វើការរបស់កម្មករបានលឿនជាងមុនឬអត់"],["平均値とばらつきが、管理範囲内にあるか","Whether the average value and the variation are within the control range","ថាតើតម្លៃមធ្យម និងការប្រែប្រួល ស្ថិតក្នុងចន្លោះគ្រប់គ្រងឬអត់"],["製品の出荷先が、計画通りになっているか","Whether the products' shipping destinations are as planned","ថាតើគោលដៅដឹកចេញផលិតផលត្រូវតាមផែនការឬអត់"],["原材料の在庫が、十分にあるか","Whether there is enough raw-material inventory","ថាតើស្តុកវត្ថុធាតុដើមមានគ្រប់គ្រាន់ឬអត់"]],"ans":1,"pts":4,"exp":"<ruby>充填機<rt>じゅうてんき</rt></ruby>や<ruby>成型機<rt>せいけいき</rt></ruby>のときは、<ruby>始業時<rt>しぎょうじ</rt></ruby>に<ruby>加<rt>くわ</rt></ruby>えて<ruby>稼働中<rt>かどうちゅう</rt></ruby>にも<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>精度測定<rt>せいどそくてい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>精度測定<rt>せいどそくてい</rt></ruby>では、<ruby>平均値<rt>へいきんち</rt></ruby>とばらつきが<ruby>管理範囲内<rt>かんりはんいない</rt></ruby>にあるかを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>範囲外<rt>はんいがい</rt></ruby>にある<ruby>場合<rt>ばあい</rt></ruby>には<ruby>調整<rt>ちょうせい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.104）","enExp":"For filling and forming machines, precision measurement is carried out at an appropriate frequency during operation as well as at the start of work. In weight precision measurement, confirm whether the average value and variation are within the control range, and adjust if they are outside it. (Textbook p.104)","kmExp":"សម្រាប់ម៉ាស៊ីនបំពេញ និងម៉ាស៊ីនធ្វើទ្រង់ទ្រាយ ការវាស់ភាពជាក់លាក់ត្រូវបានធ្វើតាមភាពញឹកញាប់សមស្របក្នុងអំឡុងដំណើរការផង និងនៅពេលចាប់ផ្តើមការងារផង។ ក្នុងការវាស់ភាពជាក់លាក់នៃទម្ងន់ ត្រូវបញ្ជាក់ថាតើតម្លៃមធ្យម និងការប្រែប្រួល ស្ថិតក្នុងចន្លោះគ្រប់គ្រងឬអត់ ហើយបើនៅក្រៅចន្លោះ ត្រូវកែតម្រូវ។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"M230","q":"製造工程内に付着した残渣や不良品による食品ロスについて、正しいものはどれか。","en":"Which statement about food loss from residue stuck inside the manufacturing process and from defective products is correct?","km":"តើសេចក្តីថ្លែងណាអំពីការបាត់បង់អាហារ ដោយសារសំណល់ជាប់ក្នុងដំណាក់កាលផលិត និងផលិតផលខូច ដែលត្រឹមត្រូវ?","options":[["エネルギーや人の手間をかけた後のロスなので、生産性の悪化に大きく影響する","Because it is a loss that occurs after energy and human effort have been spent, it greatly affects the worsening of productivity","ដោយសារវាជាការបាត់បង់ដែលកើតឡើងបន្ទាប់ពីបានចំណាយថាមពល និងកម្លាំងមនុស្សរួច វាមានឥទ្ធិពលធំដល់ការធ្លាក់ចុះនៃផលិតភាព"],["原料を処理するときに発生するロスと同じで、影響は小さい","It is the same as the loss that occurs when processing raw materials, and its effect is small","វាដូចគ្នានឹងការបាត់បង់ពេលកែច្នៃវត្ថុធាតុដើមដែរ ហើយឥទ្ធិពលរបស់វាតូច"],["不良品によるロスは、食品ロスには含まれない","Loss from defective products is not included in food loss","ការបាត់បង់ដោយសារផលិតផលខូច មិនត្រូវបានរាប់ក្នុងការបាត់បង់អាហារទេ"],["残渣によるロスは、歩留りを上げても減らすことができない","Loss from residue cannot be reduced even by raising the yield","ការបាត់បង់ដោយសារសំណល់ មិនអាចកាត់បន្ថយបានទេ ទោះបង្កើនអត្រាលាយបានក៏ដោយ"]],"ans":0,"pts":4,"exp":"<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>ロスは、<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>処理<rt>しょり</rt></ruby>するときに<ruby>発生<rt>はっせい</rt></ruby>するロスと、<ruby>製造工程内<rt>せいぞうこうていない</rt></ruby>に<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>残渣<rt>ざんさ</rt></ruby>や<ruby>不良品<rt>ふりょうひん</rt></ruby>によるロスの2つに<ruby>分<rt>わ</rt></ruby>けられます。<ruby>後者<rt>こうしゃ</rt></ruby>は、エネルギーや<ruby>人<rt>ひと</rt></ruby>の<ruby>手間<rt>てま</rt></ruby>をかけた<ruby>後<rt>あと</rt></ruby>のロスなので、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>悪化<rt>あっか</rt></ruby>に<ruby>大<rt>おお</rt></ruby>きく<ruby>影響<rt>えいきょう</rt></ruby>します。（テキスト p.106）","enExp":"Food loss in a food factory divides into two: loss when processing raw materials, and loss from residue stuck in the process and defective products. The latter is a loss after energy and human effort have been spent, so it greatly affects the worsening of productivity. (Textbook p.106)","kmExp":"ការបាត់បង់អាហារនៅរោងចក្រអាហារ ចែកជាពីរ៖ ការបាត់បង់ពេលកែច្នៃវត្ថុធាតុដើម និងការបាត់បង់ដោយសារសំណល់ជាប់ក្នុងដំណាក់កាល និងផលិតផលខូច។ ប្រភេទទីពីរ ជាការបាត់បង់បន្ទាប់ពីបានចំណាយថាមពល និងកម្លាំងមនុស្សរួច ដូច្នេះវាមានឥទ្ធិពលធំដល់ការធ្លាក់ចុះនៃផលិតភាព។ (សៀវភៅ ទំព័រ ១០៦)"},{"id":"M231","q":"「フードサプライチェーン」とは、どのようなものか。","en":"What is the 'food supply chain'?","km":"តើ «ខ្សែសង្វាក់ផ្គត់ផ្គង់អាហារ» ជាអ្វី?","options":[["食品工場の中で、製品が流れるコンベアの流れ","The flow of the conveyor along which products move inside a food factory","លំហូរនៃខ្សែបញ្ជូនដែលផលិតផលធ្វើដំណើរនៅក្នុងរោងចក្រអាហារ"],["会社の中で、指示が伝わる命令の流れ","The flow of command along which instructions are passed inside a company","លំហូរបញ្ជាដែលការណែនាំត្រូវបានបញ្ជូននៅក្នុងក្រុមហ៊ុន"],["原材料の価格が、決められていく流れ","The flow by which raw-material prices are decided","លំហូរដែលតម្លៃវត្ថុធាតុដើមត្រូវបានកំណត់"],["原材料生産者から製造業者、販売業者を通じて消費者へ食品が供給される流れ","The flow by which food is supplied from raw-material producers through manufacturers and sellers to consumers","លំហូរដែលអាហារត្រូវបានផ្គត់ផ្គង់ពីអ្នកផលិតវត្ថុធាតុដើម តាមរយៈអ្នកផលិត និងអ្នកលក់ ទៅដល់អ្នកប្រើប្រាស់"]],"ans":3,"pts":4,"exp":"<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>販売<rt>はんばい</rt></ruby>されます。このような<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>供給<rt>きょうきゅう</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れを「フードサプライチェーン」といいます。（テキスト p.134）","enExp":"Manufactured food is sold to consumers through sellers. This flow of food supply — from raw-material producers, through manufacturers and sellers, to consumers — is called the food supply chain. (Textbook p.134)","kmExp":"អាហារដែលផលិតរួច ត្រូវបានលក់ទៅអ្នកប្រើប្រាស់តាមរយៈអ្នកលក់។ លំហូរនៃការផ្គត់ផ្គង់អាហារបែបនេះ — ពីអ្នកផលិតវត្ថុធាតុដើម តាមរយៈអ្នកផលិត និងអ្នកលក់ ទៅដល់អ្នកប្រើប្រាស់ — ត្រូវបានហៅថា ខ្សែសង្វាក់ផ្គត់ផ្គង់អាហារ។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"M232","q":"ESG投資の「ESG」のうち、「G」が表すものはどれか。","en":"In ESG investing, what does the 'G' of 'ESG' stand for?","km":"នៅក្នុងការវិនិយោគ ESG តើអក្សរ «G» តំណាងឱ្យអ្វី?","options":[["環境（Environment）","Environment","បរិស្ថាន (Environment)"],["社会（Social）","Social","សង្គម (Social)"],["ガバナンス（Governance）","Governance","អភិបាលកិច្ច (Governance)"],["成長（Growth）","Growth","កំណើន (Growth)"]],"ans":2,"pts":4,"exp":"ESGは「<ruby>環境<rt>かんきょう</rt></ruby>（Environment）」「<ruby>社会<rt>しゃかい</rt></ruby>（Social）」「ガバナンス（Governance）」の<ruby>英語<rt>えいご</rt></ruby>の<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>を<ruby>取<rt>と</rt></ruby>ったもので、その3つの<ruby>要素<rt>ようそ</rt></ruby>を<ruby>考慮<rt>こうりょ</rt></ruby>した<ruby>投資方法<rt>とうしほうほう</rt></ruby>を「ESG<ruby>投資<rt>とうし</rt></ruby>」といいます。（テキスト p.137）","enExp":"ESG takes the first letters of Environment, Social and Governance; an investment method that considers these three elements is called ESG investing. The 'G' stands for Governance. (Textbook p.137)","kmExp":"ESG យកអក្សរដំបូងនៃ Environment (បរិស្ថាន) Social (សង្គម) និង Governance (អភិបាលកិច្ច); វិធីវិនិយោគដែលពិចារណាធាតុទាំងបីនេះ ត្រូវបានហៅថា ការវិនិយោគ ESG។ អក្សរ «G» តំណាងឱ្យ អភិបាលកិច្ច។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"M233","q":"「人権デューデリジェンス（DD）」とは、どのようなプロセスか。","en":"What kind of process is 'human rights due diligence (DD)'?","km":"តើ «ការត្រួតពិនិត្យដោយយកចិត្តទុកដាក់លើសិទ្ធិមនុស្ស (DD)» ជាដំណើរការបែបណា?","options":[["企業の利益を計算して、投資家に報告するプロセス","A process of calculating a company's profits and reporting them to investors","ដំណើរការគណនាប្រាក់ចំណេញរបស់ក្រុមហ៊ុន ហើយរាយការណ៍ទៅអ្នកវិនិយោគ"],["企業が事業活動とサプライチェーンを通じて直面する人権リスクを特定・評価し、防止または軽減するための措置を講じ、その効果をモニタリングするプロセス","A process in which a company identifies and evaluates the human-rights risks it faces through its business activities and supply chain, takes measures to prevent or reduce them, and monitors their effect","ដំណើរការដែលក្រុមហ៊ុនកំណត់ និងវាយតម្លៃហានិភ័យសិទ្ធិមនុស្ស ដែលខ្លួនប្រឈមតាមរយៈសកម្មភាពអាជីវកម្ម និងខ្សែសង្វាក់ផ្គត់ផ្គង់ ចាត់វិធានការដើម្បីបង្ការ ឬកាត់បន្ថយ ហើយតាមដានប្រសិទ្ធភាពរបស់វា"],["作業者の賃金を決めるための、人事評価のプロセス","A personnel evaluation process for deciding workers' wages","ដំណើរការវាយតម្លៃបុគ្គលិកសម្រាប់កំណត់ប្រាក់ឈ្នួលកម្មករ"],["製品の品質を検査して、合格を判定するプロセス","A process of inspecting product quality and judging pass or fail","ដំណើរការត្រួតពិនិត្យគុណភាពផលិតផល ហើយវិនិច្ឆ័យជាប់ ឬធ្លាក់"]],"ans":1,"pts":4,"exp":"<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（DD）は、<ruby>企業<rt>きぎょう</rt></ruby>が、<ruby>事業活動<rt>じぎょうかつどう</rt></ruby>とサプライチェーンを<ruby>通<rt>つう</rt></ruby>じて<ruby>直面<rt>ちょくめん</rt></ruby>する<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>特定<rt>とくてい</rt></ruby>して<ruby>評価<rt>ひょうか</rt></ruby>するとともに、<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>防止<rt>ぼうし</rt></ruby>または<ruby>軽減<rt>けいげん</rt></ruby>するための<ruby>措置<rt>そち</rt></ruby>を<ruby>講<rt>こう</rt></ruby>じ、その<ruby>効果<rt>こうか</rt></ruby>をモニタリングするプロセスのことです。（テキスト p.137）","enExp":"Human rights due diligence is the process in which a company identifies and evaluates the human-rights risks it faces through its business activities and supply chain, takes measures to prevent or reduce those risks, and monitors their effect. (Textbook p.137)","kmExp":"ការត្រួតពិនិត្យដោយយកចិត្តទុកដាក់លើសិទ្ធិមនុស្ស គឺជាដំណើរការដែលក្រុមហ៊ុនកំណត់ និងវាយតម្លៃហានិភ័យសិទ្ធិមនុស្ស ដែលខ្លួនប្រឈមតាមរយៈសកម្មភាពអាជីវកម្ម និងខ្សែសង្វាក់ផ្គត់ផ្គង់ ចាត់វិធានការដើម្បីបង្ការ ឬកាត់បន្ថយហានិភ័យនោះ ហើយតាមដានប្រសិទ្ធភាពរបស់វា។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"M234","q":"女性活躍推進法にもとづく事業主の義務として、正しいものはどれか。","en":"Which is a correct obligation of employers under the Women's Participation Promotion Act?","km":"តើមួយណាដែលត្រឹមត្រូវ ជាកាតព្វកិច្ចរបស់និយោជកតាមច្បាប់ស្តីពីការលើកកម្ពស់ការចូលរួមរបស់ស្ត្រី?","options":[["労働者数101人以上の事業主は、1つ以上の数値目標を定めた女性活躍推進の行動計画を策定・公表しなければならない","Employers with 101 or more workers must draw up and publish an action plan for promoting women's participation that sets one or more numerical targets","និយោជកដែលមានកម្មករ ១០១ នាក់ឡើងទៅ ត្រូវរៀបចំ និងប្រកាសផែនការសកម្មភាពលើកកម្ពស់ការចូលរួមរបស់ស្ត្រី ដែលកំណត់គោលដៅជាលេខមួយ ឬច្រើន"],["すべての事業主に、女性の管理職の割合を50%以上にすることが義務付けられている","All employers are obliged to make women at least 50% of managers","និយោជកទាំងអស់ត្រូវបានតម្រូវឱ្យស្ត្រីមានយ៉ាងហោចណាស់ ៥០% នៃអ្នកគ្រប់គ្រង"],["行動計画は、策定するだけで、公表する必要はない","The action plan only needs to be drawn up; it does not need to be published","ផែនការសកម្មភាពគ្រាន់តែរៀបចំគឺគ្រប់គ្រាន់ហើយ មិនបាច់ប្រកាសទេ"],["行動計画の策定は、労働者数1,000人以上の事業主だけの義務である","Drawing up the action plan is an obligation only for employers with 1,000 or more workers","ការរៀបចំផែនការសកម្មភាព ជាកាតព្វកិច្ចតែសម្រាប់និយោជកដែលមានកម្មករ ១.០០០ នាក់ឡើងទៅប៉ុណ្ណោះ"]],"ans":0,"pts":4,"exp":"「<ruby>女性<rt>じょせい</rt></ruby>の<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>における<ruby>活躍<rt>かつやく</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」により、<ruby>労働者数<rt>ろうどうしゃすう</rt></ruby>101<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>事業主<rt>じぎょうぬし</rt></ruby>にも、1つ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>数値目標<rt>すうちもくひょう</rt></ruby>を<ruby>定<rt>さだ</rt></ruby>めた<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>・<ruby>公表<rt>こうひょう</rt></ruby>が<ruby>義務化<rt>ぎむか</rt></ruby>されています。（テキスト p.137）","enExp":"Under the Act on Promotion of Women's Participation and Advancement in the Workplace, employers with 101 or more workers are also obliged to draw up and publish an action plan for promoting women's participation that sets one or more numerical targets. (Textbook p.137)","kmExp":"តាមច្បាប់ស្តីពីការលើកកម្ពស់ការចូលរួម និងវឌ្ឍនភាពរបស់ស្ត្រីនៅកន្លែងធ្វើការ និយោជកដែលមានកម្មករ ១០១ នាក់ឡើងទៅ ក៏ត្រូវបានតម្រូវឱ្យរៀបចំ និងប្រកាសផែនការសកម្មភាពលើកកម្ពស់ការចូលរួមរបស់ស្ត្រី ដែលកំណត់គោលដៅជាលេខមួយ ឬច្រើនដែរ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"M235","q":"ISO 22000について、正しいものはどれか。","en":"Which statement about ISO 22000 is correct?","km":"តើសេចក្តីថ្លែងណាអំពី ISO 22000 ដែលត្រឹមត្រូវ?","options":[["環境への負荷を最小限にすることを目的とした、環境マネジメントシステムである","It is an environmental management system aimed at minimising the burden on the environment","វាជាប្រព័ន្ធគ្រប់គ្រងបរិស្ថាន ដែលមានគោលបំណងកាត់បន្ថយបន្ទុកលើបរិស្ថានឱ្យនៅតិចបំផុត"],["商品・サービスの品質向上を目的とした、品質マネジメントシステムである","It is a quality management system aimed at improving the quality of products and services","វាជាប្រព័ន្ធគ្រប់គ្រងគុណភាព ដែលមានគោលបំណងបង្កើនគុណភាពផលិតផល និងសេវាកម្ម"],["労働安全衛生のための、マネジメントシステムである","It is a management system for occupational safety and health","វាជាប្រព័ន្ធគ្រប់គ្រងសម្រាប់សុវត្ថិភាព និងសុខាភិបាលការងារ"],["安全な食品を製造するための仕組み作りの食品安全マネジメントシステムで、HACCPを基礎としてISO 9001も取り入れている","It is a food safety management system for building a framework to manufacture safe food, based on HACCP and also incorporating ISO 9001","វាជាប្រព័ន្ធគ្រប់គ្រងសុវត្ថិភាពអាហារ សម្រាប់កសាងក្របខណ្ឌផលិតអាហារសុវត្ថិភាព ដោយផ្អែកលើ HACCP និងបញ្ចូល ISO 9001 ផងដែរ"]],"ans":3,"pts":4,"exp":"ISO 22000は、<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するための<ruby>仕組<rt>しく</rt></ruby>み<ruby>作<rt>づく</rt></ruby>りのマネジメントシステムです。HACCPを<ruby>基礎<rt>きそ</rt></ruby>としてISO 9001も<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れています。（テキスト p.140）","enExp":"ISO 22000 is a food safety management system for building a framework to manufacture safe food. It is based on HACCP and also incorporates ISO 9001. (Textbook p.140)","kmExp":"ISO 22000 ជាប្រព័ន្ធគ្រប់គ្រងសុវត្ថិភាពអាហារ សម្រាប់កសាងក្របខណ្ឌផលិតអាហារសុវត្ថិភាព។ វាផ្អែកលើ HACCP និងបញ្ចូល ISO 9001 ផងដែរ។ (សៀវភៅ ទំព័រ ១៤០)"},{"id":"M236","q":"作業者が包丁で指を切って、出血した。職長の最初の対応として、最も適切なものはどれか。","en":"A worker cut their finger with a knife and is bleeding. Which is the most appropriate first response by the supervisor?","km":"កម្មករបានកាត់ម្រាមដៃខ្លួនឯងនឹងកាំបិត ហើយកំពុងហូរឈាម។ តើការឆ្លើយតបដំបូងរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["出血が止まるまで、作業を続けさせる","Have the worker keep working until the bleeding stops","ឱ្យកម្មករបន្តធ្វើការ រហូតដល់ឈាមឈប់ហូរ"],["すぐに作業を止めさせ、応急手当などの救急措置を取り、上司に報告する","Stop the work immediately, take first-aid and other emergency measures, and report to the boss","បញ្ឈប់ការងារភ្លាម ចាត់វិធានការសង្គ្រោះបឋម ដូចជាការព្យាបាលបណ្តោះអាសន្ន ហើយរាយការណ៍ទៅថ្នាក់លើ"],["絆創膏を貼って、すぐに食品に触れる作業に戻す","Put on a plaster and return the worker at once to work handling food","បិទបង់រុំ ហើយឱ្យត្រឡប់ទៅធ្វើការដែលប៉ះអាហារភ្លាម"],["本人が大丈夫と言っているので、そのまま様子を見る","The worker says they are fine, so just watch and wait","កម្មករថាមិនអីទេ ដូច្នេះគ្រាន់តែមើលសិន"]],"ans":1,"pts":5,"exp":"<ruby>災害<rt>さいがい</rt></ruby>や<ruby>事故<rt>じこ</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>人<rt>ひと</rt></ruby>の<ruby>命<rt>いのち</rt></ruby>を<ruby>第一<rt>だいいち</rt></ruby>に<ruby>考<rt>かんが</rt></ruby>えます。ただちに<ruby>緊急措置<rt>きんきゅうそち</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>して<ruby>二次災害<rt>にじさいがい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するとともに、<ruby>被災者<rt>ひさいしゃ</rt></ruby>の<ruby>応急手当<rt>おうきゅうてあて</rt></ruby>など<ruby>救急措置<rt>きゅうきゅうそち</rt></ruby>を<ruby>取<rt>と</rt></ruby>り、<ruby>現場<rt>げんば</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>と<ruby>行<rt>おこな</rt></ruby>った<ruby>措置<rt>そち</rt></ruby>を<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。（テキスト p.129）","enExp":"When a disaster or accident occurs, human life comes first. Immediately take emergency measures to prevent a secondary disaster, give the injured person first aid and other emergency treatment, and report the situation and the measures taken to the boss. (Textbook p.129)","kmExp":"នៅពេលគ្រោះថ្នាក់ ឬឧបទ្ទវហេតុកើតឡើង ជីវិតមនុស្សគឺជាអាទិភាពទីមួយ។ ត្រូវចាត់វិធានការបន្ទាន់ភ្លាម ដើម្បីបង្ការគ្រោះថ្នាក់បន្ទាប់បន្សំ ផ្តល់ការព្យាបាលបណ្តោះអាសន្ន និងវិធានការសង្គ្រោះផ្សេងទៀតដល់អ្នករងគ្រោះ ហើយរាយការណ៍ពីស្ថានភាព និងវិធានការដែលបានចាត់ទៅថ្នាក់លើ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"M237","q":"作業者から「原料保管庫の温度が、基準温度（0.0～3.0℃）を超えて5℃になっている」と報告を受けた。職長の対応として、最も適切なものはどれか。","en":"A worker reports: 'The temperature of the raw-material store has risen to 5°C, above the standard temperature (0.0–3.0°C).' Which is the most appropriate response by the supervisor?","km":"កម្មករបានរាយការណ៍ថា «សីតុណ្ហភាពឃ្លាំងវត្ថុធាតុដើមបានឡើងដល់ ៥°C លើសពីសីតុណ្ហភាពស្តង់ដារ (០.០～៣.០°C)»។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["温度計の記録だけを直して、原料はそのまま使う","Just correct the thermometer record and use the raw materials as they are","គ្រាន់តែកែកំណត់ត្រាសីតុណ្ហភាព ហើយប្រើវត្ថុធាតុដើមដូចដើម"],["5℃程度なら問題ないので、そのまま原料を使い続ける","Around 5°C is no problem, so keep using the raw materials as they are","ប្រហែល ៥°C មិនមានបញ្ហាទេ ដូច្នេះបន្តប្រើវត្ថុធាតុដើមដូចដើម"],["保管されている原料の状態を確認し、上司に報告して、その指示に従う","Check the condition of the stored raw materials, report to the boss, and follow their instructions","ពិនិត្យស្ថានភាពវត្ថុធាតុដើមដែលរក្សាទុក រាយការណ៍ទៅថ្នាក់លើ ហើយធ្វើតាមការណែនាំរបស់គាត់"],["原料をすべて、その場で廃棄する","Discard all the raw materials on the spot","បោះចោលវត្ថុធាតុដើមទាំងអស់នៅទីនោះភ្លាម"]],"ans":2,"pts":5,"exp":"<ruby>原料保管庫<rt>げんりょうほかんこ</rt></ruby>の<ruby>温度記録表<rt>おんどきろくひょう</rt></ruby>には、<ruby>基準温度<rt>きじゅんおんど</rt></ruby>0.0～3.0℃と、<ruby>基準温度<rt>きじゅんおんど</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>していた<ruby>場合<rt>ばあい</rt></ruby>はただちに<ruby>班長<rt>はんちょう</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>することが<ruby>示<rt>しめ</rt></ruby>されています。<ruby>基準<rt>きじゅん</rt></ruby>からはずれた<ruby>異常<rt>いじょう</rt></ruby>は、<ruby>自分<rt>じぶん</rt></ruby>だけで<ruby>判断<rt>はんだん</rt></ruby>せず、<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>して<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>し、その<ruby>指示<rt>しじ</rt></ruby>に<ruby>従<rt>したが</rt></ruby>います。（テキスト p.34）","enExp":"The raw-material store temperature record sheet shows the standard temperature of 0.0–3.0°C and states that any deviation must be reported to the team leader immediately. Do not judge a deviation by yourself: check the condition, report to the boss, and follow their instructions. (Textbook p.34)","kmExp":"សន្លឹកកត់ត្រាសីតុណ្ហភាពឃ្លាំងវត្ថុធាតុដើមបង្ហាញសីតុណ្ហភាពស្តង់ដារ ០.០～៣.០°C ហើយចែងថា ការងាកចេញណាមួយត្រូវរាយការណ៍ទៅប្រធានក្រុមភ្លាម។ មិនត្រូវសម្រេចការងាកចេញដោយខ្លួនឯងទេ៖ ត្រូវពិនិត្យស្ថានភាព រាយការណ៍ទៅថ្នាក់លើ ហើយធ្វើតាមការណែនាំរបស់គាត់។ (សៀវភៅ ទំព័រ ៣៤)"},{"id":"M238","q":"機械の安全カバーが外れたままになっているのを見つけた。職長の対応として、最も適切なものはどれか。","en":"You find that a machine's safety cover has been left off. Which is the most appropriate response by the supervisor?","km":"អ្នកបានឃើញគម្របសុវត្ថិភាពរបស់ម៉ាស៊ីនត្រូវបានទុកចោលដោយគ្មានដាក់។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["ただちに機械の使用を止め、カバーが取り付けられるまで使用を禁止して、上司に報告する","Stop use of the machine at once, prohibit its use until the cover is refitted, and report to the boss","បញ្ឈប់ការប្រើម៉ាស៊ីនភ្លាម ហាមប្រើរហូតដល់គម្របត្រូវបានដាក់វិញ ហើយរាយការណ៍ទៅថ្នាក់លើ"],["生産が遅れるので、カバーがないまま運転を続ける","Production would be delayed, so keep running the machine without the cover","ផលិតកម្មនឹងយឺត ដូច្នេះបន្តដំណើរការម៉ាស៊ីនដោយគ្មានគម្រប"],["次の定期点検のときに、カバーを取り付ける","Refit the cover at the next periodic inspection","ដាក់គម្របវិញនៅពេលត្រួតពិនិត្យតាមកាលកំណត់លើកក្រោយ"],["作業者に注意するだけで、機械は止めない","Only caution the workers and do not stop the machine","គ្រាន់តែរំលឹកកម្មករ ហើយមិនបញ្ឈប់ម៉ាស៊ីនទេ"]],"ans":0,"pts":5,"exp":"<ruby>異常<rt>いじょう</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかったときは、すぐ<ruby>対応<rt>たいおう</rt></ruby>できる<ruby>応急的<rt>おうきゅうてき</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>を<ruby>取<rt>と</rt></ruby>ります。<ruby>設備<rt>せつび</rt></ruby>の<ruby>使用禁止<rt>しようきんし</rt></ruby>（<ruby>禁止<rt>きんし</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>む）は、その<ruby>例<rt>れい</rt></ruby>です。<ruby>安全<rt>あんぜん</rt></ruby>が<ruby>保<rt>たも</rt></ruby>たれない<ruby>設備<rt>せつび</rt></ruby>は、<ruby>使<rt>つか</rt></ruby>い<ruby>続<rt>つづ</rt></ruby>けてはいけません。（テキスト p.129）","enExp":"When an abnormality is found, take whatever emergency measures can be done immediately. Prohibiting use of the equipment (including posting a prohibition sign) is one such measure. Equipment whose safety cannot be maintained must not be kept in use. (Textbook p.129)","kmExp":"នៅពេលរកឃើញភាពមិនប្រក្រតី ត្រូវចាត់វិធានការបណ្តោះអាសន្នណាដែលអាចធ្វើបានភ្លាម។ ការហាមប្រើឧបករណ៍ (រួមទាំងការដាក់ស្លាកហាម) គឺជាវិធានការមួយក្នុងចំណោមនោះ។ ឧបករណ៍ដែលមិនអាចរក្សាសុវត្ថិភាពបាន មិនត្រូវបន្តប្រើទេ។ (សៀវភៅ ទំព័រ ១២៩)"},{"id":"M239","q":"作業者からヒヤリ・ハットの報告を受けた。職長の対応として、最も適切なものはどれか。","en":"A worker reports a near-miss (hiyari-hatto) experience. Which is the most appropriate response by the supervisor?","km":"កម្មករបានរាយការណ៍ពីបទពិសោធន៍ជិតកើតគ្រោះថ្នាក់ (ហ៊ីយ៉ារី-ហាត់តូ)។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["けががなかったので、報告は受け取らず、そのままにする","Nobody was injured, so do not accept the report and leave it as it is","គ្មាននរណារងរបួសទេ ដូច្នេះមិនទទួលរបាយការណ៍ ហើយទុកដូចដើម"],["報告した作業者を、注意が足りないと叱る","Scold the worker who reported it for being careless","ស្តីបន្ទោសកម្មករដែលបានរាយការណ៍ ថាខ្វះការប្រុងប្រយ័ត្ន"],["記録はせず、口頭で聞くだけにする","Just listen verbally without making any record","គ្រាន់តែស្តាប់ដោយផ្ទាល់មាត់ ដោយមិនកត់ត្រា"],["決まった書式で記録・提出してもらい、その情報を危険予知訓練やリスクアセスメントに活かす","Have it recorded and submitted on the prescribed form, and use that information in hazard-prediction training and risk assessment","ឱ្យកត់ត្រា និងដាក់ជូនតាមទម្រង់ដែលបានកំណត់ ហើយប្រើព័ត៌មាននោះក្នុងការហ្វឹកហាត់ទស្សន៍ទាយគ្រោះថ្នាក់ និងការវាយតម្លៃហានិភ័យ"]],"ans":3,"pts":5,"exp":"ヒヤリ・ハットは、<ruby>職場<rt>しょくば</rt></ruby>にある<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>危険<rt>きけん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>するために<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>情報<rt>じょうほう</rt></ruby>です。<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>終業時<rt>しゅうぎょうじ</rt></ruby>に、<ruby>決<rt>き</rt></ruby>まった<ruby>書式<rt>しょしき</rt></ruby>の<ruby>用紙<rt>ようし</rt></ruby>で<ruby>提出<rt>ていしゅつ</rt></ruby>してもらい、その<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って<ruby>危険予知訓練<rt>きけんよちくんれん</rt></ruby>やリスクアセスメントを<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.118）","enExp":"Near-miss information is important for understanding the concrete hazards in the workplace. Have workers submit it on the prescribed form at the end of each working day, and use the information in hazard-prediction training and risk assessment. (Textbook p.118)","kmExp":"ព័ត៌មានជិតកើតគ្រោះថ្នាក់មានសារៈសំខាន់សម្រាប់ការយល់ពីគ្រោះថ្នាក់ជាក់ស្តែងនៅកន្លែងធ្វើការ។ ត្រូវឱ្យកម្មករដាក់ជូនតាមទម្រង់ដែលបានកំណត់នៅចុងម៉ោងធ្វើការរាល់ថ្ងៃ ហើយប្រើព័ត៌មាននោះក្នុងការហ្វឹកហាត់ទស្សន៍ទាយគ្រោះថ្នាក់ និងការវាយតម្លៃហានិភ័យ។ (សៀវភៅ ទំព័រ ១១៨)"},{"id":"M240","q":"新しい設備を導入することになった。安全の面で、職長がまず行うべきことはどれか。","en":"New equipment is to be introduced. In terms of safety, what should the supervisor do first?","km":"ឧបករណ៍ថ្មីនឹងត្រូវបានដំឡើង។ ទាក់ទងនឹងសុវត្ថិភាព តើប្រធានក្រុមគួរធ្វើអ្វីមុនគេ?","options":[["設備の使い方だけを教えて、すぐに作業を始める","Just teach how to use the equipment and start work right away","គ្រាន់តែបង្រៀនរបៀបប្រើឧបករណ៍ ហើយចាប់ផ្តើមធ្វើការភ្លាម"],["リスクアセスメントを行い、新しい設備のリスクの程度を評価する","Carry out a risk assessment and evaluate the degree of risk of the new equipment","ធ្វើការវាយតម្លៃហានិភ័យ ហើយវាយតម្លៃកម្រិតហានិភ័យរបស់ឧបករណ៍ថ្មី"],["リスクアセスメントは、事故が起きてから行う","Risk assessment is carried out after an accident happens","ការវាយតម្លៃហានិភ័យត្រូវបានធ្វើបន្ទាប់ពីឧបទ្ទវហេតុកើតឡើង"],["設備が新しいので、リスクの評価は必要ない","The equipment is new, so no risk evaluation is necessary","ឧបករណ៍ថ្មី ដូច្នេះមិនបាច់វាយតម្លៃហានិភ័យទេ"]],"ans":1,"pts":5,"exp":"リスクアセスメントは、<ruby>設備<rt>せつび</rt></ruby>、<ruby>原材料<rt>げんざいりょう</rt></ruby>、<ruby>作業方法<rt>さぎょうほうほう</rt></ruby>、<ruby>作業手順<rt>さぎょうてじゅん</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しくするときや<ruby>変更<rt>へんこう</rt></ruby>するときに<ruby>行<rt>おこな</rt></ruby>います。<ruby>安全<rt>あんぜん</rt></ruby>かどうかを<ruby>判断<rt>はんだん</rt></ruby>するために、リスクの<ruby>程度<rt>ていど</rt></ruby>を<ruby>評価<rt>ひょうか</rt></ruby>します。（テキスト p.123）","enExp":"A risk assessment is carried out when equipment, raw materials, work methods or work procedures are newly introduced or changed. It evaluates the degree of risk in order to judge whether things are safe. (Textbook p.123)","kmExp":"ការវាយតម្លៃហានិភ័យត្រូវបានធ្វើ នៅពេលឧបករណ៍ វត្ថុធាតុដើម វិធីធ្វើការ ឬជំហានការងារ ត្រូវបានដំឡើងថ្មី ឬផ្លាស់ប្តូរ។ វាវាយតម្លៃកម្រិតហានិភ័យ ដើម្បីវិនិច្ឆ័យថាមានសុវត្ថិភាពឬអត់។ (សៀវភៅ ទំព័រ ១២៣)"},{"id":"M241","q":"保管庫で、消費期限の切れた原料が見つかった。職長の対応として、最も適切なものはどれか。","en":"Raw material past its use-by date is found in the store. Which is the most appropriate response by the supervisor?","km":"វត្ថុធាតុដើមដែលផុតកំណត់ប្រើប្រាស់ត្រូវបានរកឃើញក្នុងឃ្លាំង។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["その原料を使わず、他の原料と分けて表示し、上司に報告する","Do not use that raw material; separate it from the others, mark it, and report to the boss","មិនប្រើវត្ថុធាតុដើមនោះ; ទុកវាដាច់ដោយឡែកពីគេ ដាក់ស្លាក ហើយរាយការណ៍ទៅថ្នាក់លើ"],["期限が少し過ぎただけなので、そのまま使う","The date has only just passed, so use it as it is","ទើបតែផុតកំណត់បន្តិចប៉ុណ្ណោះ ដូច្នេះប្រើដូចដើម"],["他の原料と混ぜて、早く使い切る","Mix it with other raw materials and use it up quickly","លាយវាជាមួយវត្ថុធាតុដើមផ្សេង ហើយប្រើឱ្យអស់ឆាប់ៗ"],["見つけた作業者に、黙って捨てさせる","Have the worker who found it throw it away quietly","ឱ្យកម្មករដែលបានរកឃើញ បោះវាចោលដោយស្ងាត់ៗ"]],"ans":0,"pts":5,"exp":"<ruby>原料<rt>げんりょう</rt></ruby>・<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>衛生管理<rt>えいせいかんり</rt></ruby>は<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>の<ruby>柱<rt>はしら</rt></ruby>の1つです。<ruby>基準<rt>きじゅん</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わない<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>使<rt>つか</rt></ruby>わず、<ruby>分<rt>わ</rt></ruby>けて<ruby>表示<rt>ひょうじ</rt></ruby>し、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>して<ruby>指示<rt>しじ</rt></ruby>を<ruby>受<rt>う</rt></ruby>けます。（テキスト p.27）","enExp":"Hygiene management of raw materials and food is one of the pillars of general hygiene management. Raw material that does not meet the standard must not be used: separate it, mark it, report to the boss and receive instructions. (Textbook p.27)","kmExp":"ការគ្រប់គ្រងអនាម័យវត្ថុធាតុដើម និងអាហារ គឺជាសសរមួយនៃការគ្រប់គ្រងអនាម័យទូទៅ។ វត្ថុធាតុដើមដែលមិនត្រូវតាមស្តង់ដារ មិនត្រូវប្រើទេ៖ ត្រូវទុកដាច់ដោយឡែក ដាក់ស្លាក រាយការណ៍ទៅថ្នាក់លើ ហើយទទួលការណែនាំ។ (សៀវភៅ ទំព័រ ២៧)"},{"id":"M242","q":"原料の受入検査で、変色していて異臭のある原料が届いた。職長の対応として、最も適切なものはどれか。","en":"At receiving inspection, a raw material arrives that is discoloured and has an off-odour. Which is the most appropriate response by the supervisor?","km":"ក្នុងការត្រួតពិនិត្យពេលទទួល វត្ថុធាតុដើមមួយបានមកដល់ដោយមានពណ៌ប្រែ និងក្លិនខុសធម្មតា។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["検査の結果を「適」として、そのまま受け入れる","Record the inspection result as 'pass' and accept it as it is","កត់ត្រាលទ្ធផលត្រួតពិនិត្យថា «ជាប់» ហើយទទួលយកដូចដើម"],["変色した部分だけを取り除いて、受け入れる","Remove only the discoloured part and accept it","យកតែផ្នែកដែលប្រែពណ៌ចេញ ហើយទទួលយក"],["記録には書かずに、受け入れて使う","Accept and use it without writing it in the record","ទទួលយក និងប្រើ ដោយមិនសរសេរក្នុងកំណត់ត្រា"],["その原料を受け入れず、他の原料と分けて保管し、上司に報告する","Do not accept that raw material; store it separately from the others and report to the boss","មិនទទួលយកវត្ថុធាតុដើមនោះ; រក្សាទុកវាដាច់ដោយឡែកពីគេ ហើយរាយការណ៍ទៅថ្នាក់លើ"]],"ans":3,"pts":5,"exp":"<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>検査<rt>けんさ</rt></ruby>には、<ruby>原料受入検査<rt>げんりょううけいれけんさ</rt></ruby>、<ruby>工程内<rt>こうていない</rt></ruby>の<ruby>仕掛品検査<rt>しかけひんけんさ</rt></ruby>、<ruby>製品検査<rt>せいひんけんさ</rt></ruby>などがあります。<ruby>異常<rt>いじょう</rt></ruby>のある<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>受<rt>う</rt></ruby>け<ruby>入<rt>い</rt></ruby>れず、<ruby>分<rt>わ</rt></ruby>けて<ruby>保管<rt>ほかん</rt></ruby>し、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。（テキスト p.62）","enExp":"Food-related inspections include raw-material receiving inspection, in-process work-in-progress inspection and product inspection. Raw material with an abnormality must not be accepted: store it separately and report to the boss. (Textbook p.62)","kmExp":"ការត្រួតពិនិត្យទាក់ទងនឹងអាហាររួមមាន ការត្រួតពិនិត្យពេលទទួលវត្ថុធាតុដើម ការត្រួតពិនិត្យផលិតផលកំពុងផលិតក្នុងដំណាក់កាល និងការត្រួតពិនិត្យផលិតផលសម្រេច។ វត្ថុធាតុដើមដែលមានភាពមិនប្រក្រតី មិនត្រូវទទួលយកទេ៖ ត្រូវរក្សាទុកដាច់ដោយឡែក ហើយរាយការណ៍ទៅថ្នាក់លើ។ (សៀវភៅ ទំព័រ ៦២)"},{"id":"M243","q":"原料900kgを処理して、製品が675kgできた。この工程の歩留りはどれか。","en":"900 kg of raw material was processed and 675 kg of product was obtained. What is the yield of this process?","km":"វត្ថុធាតុដើម ៩០០ គីឡូក្រាមត្រូវបានកែច្នៃ ហើយបានផលិតផល ៦៧៥ គីឡូក្រាម។ តើអត្រាលាយបាននៃដំណាក់កាលនេះប៉ុន្មាន?","options":[["70％","70%","៧០%"],["75％","75%","៧៥%"],["80％","80%","៨០%"],["85％","85%","៨៥%"]],"ans":1,"pts":5,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>り＝<ruby>出来高重量<rt>できだかじゅうりょう</rt></ruby>÷<ruby>投入原料<rt>とうにゅうげんりょう</rt></ruby>の<ruby>合計重量<rt>ごうけいじゅうりょう</rt></ruby>。675÷900＝0.75、つまり75％です。（テキスト p.93）","enExp":"Yield = product weight ÷ total weight of input raw material. 675 ÷ 900 = 0.75, that is, 75%. (Textbook p.93)","kmExp":"អត្រាលាយបាន ＝ ទម្ងន់ផលិតផល ÷ ទម្ងន់សរុបនៃវត្ថុធាតុដើមដែលបានដាក់ចូល។ ៦៧៥ ÷ ៩០០ ＝ ០.៧៥ ពោលគឺ ៧៥%។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"M244","q":"稼働すると計画した時間が600分で、設備トラブルによる停止が90分あり、実際に稼働した時間は510分だった。この設備の稼働率はどれか。","en":"The planned operating time was 600 minutes; equipment trouble stopped the line for 90 minutes, so the actual operating time was 510 minutes. What is this equipment's operating rate?","km":"ម៉ោងដែលបានគ្រោងដំណើរការគឺ ៦០០ នាទី; បញ្ហាឧបករណ៍បានបញ្ឈប់ខ្សែអស់ ៩០ នាទី ដូច្នេះម៉ោងដំណើរការជាក់ស្តែងគឺ ៥១០ នាទី។ តើអត្រាដំណើរការរបស់ឧបករណ៍នេះប៉ុន្មាន?","options":[["75％","75%","៧៥%"],["80％","80%","៨០%"],["85％","85%","៨៥%"],["90％","90%","៩០%"]],"ans":2,"pts":5,"exp":"<ruby>稼働率<rt>かどうりつ</rt></ruby>＝<ruby>実際<rt>じっさい</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>÷<ruby>稼働<rt>かどう</rt></ruby>すると<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>。510÷600＝0.85、つまり85％です。（テキスト p.100）","enExp":"Operating rate = actual operating time ÷ planned operating time. 510 ÷ 600 = 0.85, that is, 85%. (Textbook p.100)","kmExp":"អត្រាដំណើរការ ＝ ម៉ោងដំណើរការជាក់ស្តែង ÷ ម៉ោងដែលបានគ្រោងដំណើរការ។ ៥១០ ÷ ៦០០ ＝ ០.៨៥ ពោលគឺ ៨៥%។ (សៀវភៅ ទំព័រ ១០០)"},{"id":"M245","q":"作業者6人が8時間働いた。この作業の工数はどれか。","en":"Six workers worked for 8 hours. What is the man-hour total (MH) of this work?","km":"កម្មករ ៦ នាក់បានធ្វើការ ៨ ម៉ោង។ តើចំនួនម៉ោង-មនុស្ស (MH) នៃការងារនេះប៉ុន្មាន?","options":[["14人時（MH）","14 man-hours (MH)","១៤ ម៉ោង-មនុស្ស (MH)"],["40人時（MH）","40 man-hours (MH)","៤០ ម៉ោង-មនុស្ស (MH)"],["48人時（MH）","48 man-hours (MH)","៤៨ ម៉ោង-មនុស្ស (MH)"],["56人時（MH）","56 man-hours (MH)","៥៦ ម៉ោង-មនុស្ស (MH)"]],"ans":2,"pts":5,"exp":"<ruby>工数<rt>こうすう</rt></ruby>＝<ruby>人数<rt>にんずう</rt></ruby>×<ruby>時間<rt>じかん</rt></ruby>。6<ruby>人<rt>にん</rt></ruby>×8<ruby>時間<rt>じかん</rt></ruby>＝48<ruby>人時<rt>にんじ</rt></ruby>（MH）です。（テキスト p.90）","enExp":"Man-hours = number of people × time. 6 people × 8 hours = 48 man-hours (MH). (Textbook p.90)","kmExp":"ម៉ោង-មនុស្ស ＝ ចំនួនមនុស្ស × ម៉ោង។ ៦ នាក់ × ៨ ម៉ោង ＝ ៤៨ ម៉ោង-មនុស្ស (MH)។ (សៀវភៅ ទំព័រ ៩០)"},{"id":"M246","q":"工数48人時（MH）で、製品を2,880個製造した。人時生産性はどれか。","en":"With 48 man-hours (MH), 2,880 products were manufactured. What is the per-man-hour productivity?","km":"ដោយម៉ោង-មនុស្ស ៤៨ (MH) ផលិតផល ២.៨៨០ ត្រូវបានផលិត។ តើផលិតភាពក្នុងមួយម៉ោង-មនុស្សប៉ុន្មាន?","options":[["60個／MH","60 units/MH","៦០ ក្នុងមួយ MH"],["50個／MH","50 units/MH","៥០ ក្នុងមួយ MH"],["55個／MH","55 units/MH","៥៥ ក្នុងមួយ MH"],["65個／MH","65 units/MH","៦៥ ក្នុងមួយ MH"]],"ans":0,"pts":5,"exp":"<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>＝<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>工数<rt>こうすう</rt></ruby>。2,880÷48＝60<ruby>個<rt>こ</rt></ruby>／MHです。（テキスト p.90）","enExp":"Per-man-hour productivity = output ÷ man-hours. 2,880 ÷ 48 = 60 units/MH. (Textbook p.90)","kmExp":"ផលិតភាពក្នុងមួយម៉ោង-មនុស្ស ＝ បរិមាណផលិត ÷ ម៉ោង-មនុស្ស។ ២.៨៨០ ÷ ៤៨ ＝ ៦០ ក្នុងមួយ MH។ (សៀវភៅ ទំព័រ ៩០)"},{"id":"M247","q":"あるラインの標準時間は「製品400kgを20分」で設定されている。このラインが8時間（480分）稼働したときの標準出来高はどれか。","en":"A line's standard time is set as '400 kg of product in 20 minutes'. When this line operates for 8 hours (480 minutes), what is the standard output?","km":"ម៉ោងស្តង់ដារនៃខ្សែមួយត្រូវបានកំណត់ថា «ផលិតផល ៤០០ គីឡូក្រាមក្នុង ២០ នាទី»។ នៅពេលខ្សែនេះដំណើរការ ៨ ម៉ោង (៤៨០ នាទី) តើបរិមាណផលិតស្តង់ដារប៉ុន្មាន?","options":[["9,600kg","9,600 kg","៩.៦០០ គីឡូក្រាម"],["8,000kg","8,000 kg","៨.០០០ គីឡូក្រាម"],["10,000kg","10,000 kg","១០.០០០ គីឡូក្រាម"],["12,000kg","12,000 kg","១២.០០០ គីឡូក្រាម"]],"ans":0,"pts":5,"exp":"480<ruby>分<rt>ふん</rt></ruby>÷20<ruby>分<rt>ふん</rt></ruby>＝24<ruby>回分<rt>かいぶん</rt></ruby>。400kg×24＝9,600kgです。（テキスト p.90）","enExp":"480 minutes ÷ 20 minutes = 24 cycles. 400 kg × 24 = 9,600 kg. (Textbook p.90)","kmExp":"៤៨០ នាទី ÷ ២០ នាទី ＝ ២៤ ដង។ ៤០០ គីឡូក្រាម × ២៤ ＝ ៩.៦០០ គីឡូក្រាម។ (សៀវភៅ ទំព័រ ៩០)"},{"id":"M248","q":"製品400kgを製造するのに、原料を500kg使用した。原料の原単位はどれか。","en":"500 kg of raw material was used to manufacture 400 kg of product. What is the raw-material unit consumption (input per unit of output)?","km":"វត្ថុធាតុដើម ៥០០ គីឡូក្រាមត្រូវបានប្រើដើម្បីផលិតផលិតផល ៤០០ គីឡូក្រាម។ តើអត្រាប្រើប្រាស់វត្ថុធាតុដើម (បរិមាណដាក់ចូលក្នុងមួយឯកតាផលិត) ប៉ុន្មាន?","options":[["0.8kg／kg","0.8 kg/kg","០.៨ គីឡូក្រាម/គីឡូក្រាម"],["1.0kg／kg","1.0 kg/kg","១.០ គីឡូក្រាម/គីឡូក្រាម"],["1.5kg／kg","1.5 kg/kg","១.៥ គីឡូក្រាម/គីឡូក្រាម"],["1.25kg／kg","1.25 kg/kg","១.២៥ គីឡូក្រាម/គីឡូក្រាម"]],"ans":3,"pts":5,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>＝<ruby>投入量<rt>とうにゅうりょう</rt></ruby>÷<ruby>産出量<rt>さんしゅつりょう</rt></ruby>。500÷400＝1.25kg／kgです。（テキスト p.88）","enExp":"Unit consumption = input ÷ output. 500 ÷ 400 = 1.25 kg/kg. (Textbook p.88)","kmExp":"អត្រាប្រើប្រាស់ ＝ បរិមាណដាក់ចូល ÷ បរិមាណផលិត។ ៥០០ ÷ ៤០០ ＝ ១.២៥ គីឡូក្រាម/គីឡូក្រាម។ (សៀវភៅ ទំព័រ ៨៨)"},{"id":"M249","q":"作業者が、モニタリングの記録を「後でまとめて書く」と言った。職長の指導として、最も適切なものはどれか。","en":"A worker says they will 'write up the monitoring records all together later'. Which is the most appropriate guidance by the supervisor?","km":"កម្មករម្នាក់និយាយថានឹង «សរសេរកំណត់ត្រាតាមដានទាំងអស់រួមគ្នានៅពេលក្រោយ»។ តើការណែនាំរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["まとめて書いてもよいと許可する","Give permission to write them up together later","អនុញ្ញាតឱ្យសរសេររួមគ្នានៅពេលក្រោយ"],["記録は職長が後で書くので、作業者は書かなくてよいと言う","Tell the worker they do not need to write records because the supervisor will write them later","ប្រាប់កម្មករថាមិនបាច់សរសេរកំណត់ត្រាទេ ព្រោះប្រធានក្រុមនឹងសរសេរនៅពេលក្រោយ"],["記録の書き方を、作業者の自由に任せる","Leave how to write the records up to the worker's own choice","ទុករបៀបសរសេរកំណត់ត្រាឱ្យកម្មករសម្រេចដោយសេរី"],["観測した結果を、その場で正確に記録するよう指導する","Instruct the worker to record the observed results accurately on the spot","ណែនាំឱ្យកម្មករកត់ត្រាលទ្ធផលដែលបានសង្កេតឱ្យបានត្រឹមត្រូវនៅនឹងកន្លែង"]],"ans":3,"pts":5,"exp":"チェックシートでは、それが<ruby>決<rt>き</rt></ruby>められた<ruby>時間帯<rt>じかんたい</rt></ruby>に<ruby>観測<rt>かんそく</rt></ruby>された<ruby>結果<rt>けっか</rt></ruby>なのかが<ruby>正確<rt>せいかく</rt></ruby>に<ruby>記録<rt>きろく</rt></ruby>されることが<ruby>重要<rt>じゅうよう</rt></ruby>です。<ruby>後<rt>あと</rt></ruby>でまとめて<ruby>書<rt>か</rt></ruby>くと、<ruby>正確<rt>せいかく</rt></ruby>な<ruby>記録<rt>きろく</rt></ruby>になりません。（テキスト p.34）","enExp":"On a check sheet, it is important that the recorded result is accurately the one observed in the set time slot. Writing records up together later does not produce accurate records. (Textbook p.34)","kmExp":"នៅលើសន្លឹកត្រួតពិនិត្យ សំខាន់គឺលទ្ធផលដែលបានកត់ត្រា ត្រូវជាលទ្ធផលដែលបានសង្កេតក្នុងចន្លោះម៉ោងកំណត់ ឱ្យបានត្រឹមត្រូវ។ ការសរសេរកំណត់ត្រារួមគ្នានៅពេលក្រោយ មិនបង្កើតកំណត់ត្រាត្រឹមត្រូវទេ។ (សៀវភៅ ទំព័រ ៣៤)"},{"id":"M250","q":"最近、担当ラインの歩留りが少しずつ下がっている。職長の対応として、最も適切なものはどれか。","en":"Recently, the yield of your line has been gradually falling. Which is the most appropriate response by the supervisor?","km":"ថ្មីៗនេះ អត្រាលាយបាននៃខ្សែដែលអ្នកទទួលខុសត្រូវបានធ្លាក់ចុះបន្តិចម្តងៗ។ តើការឆ្លើយតបរបស់ប្រធានក្រុមមួយណា ដែលសមស្របជាងគេ?","options":[["歩留りを上げるため、作業者に無理な処理をさせる","Make the workers process the material forcefully in order to raise the yield","ឱ្យកម្មករកែច្នៃដោយបង្ខំ ដើម្បីបង្កើនអត្រាលាយបាន"],["歩留りの記録データを確認し、原料・工程・作業方法などの原因を調べる","Check the yield record data and investigate causes such as the raw material, the process and the work method","ពិនិត្យទិន្នន័យកំណត់ត្រាអត្រាលាយបាន ហើយស៊ើបអង្កេតមូលហេតុ ដូចជាវត្ថុធាតុដើម ដំណាក់កាល និងវិធីធ្វើការ"],["下がり方が小さいので、しばらく何もしない","The fall is small, so do nothing for a while","ការធ្លាក់ចុះតិចតួច ដូច្នេះមិនធ្វើអ្វីមួយរយៈសិន"],["歩留りの記録を、目標の範囲内に書き直す","Rewrite the yield records so they fall within the target range","សរសេរកំណត់ត្រាអត្រាលាយបានឡើងវិញ ឱ្យស្ថិតក្នុងចន្លោះគោលដៅ"]],"ans":1,"pts":5,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>りは<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>範囲<rt>はんい</rt></ruby>に<ruby>管理<rt>かんり</rt></ruby>することが<ruby>大切<rt>たいせつ</rt></ruby>です。<ruby>低下<rt>ていか</rt></ruby>の<ruby>傾向<rt>けいこう</rt></ruby>が<ruby>見<rt>み</rt></ruby>られたら、<ruby>記録<rt>きろく</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>して<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べます。<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>上<rt>あ</rt></ruby>げるために<ruby>無理<rt>むり</rt></ruby>な<ruby>処理<rt>しょり</rt></ruby>をすると、<ruby>不良<rt>ふりょう</rt></ruby>や<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になります。（テキスト pp.93-94）","enExp":"Yield must be managed within an appropriate range. If a falling trend is seen, check the records and investigate the cause. Forcing the processing to raise the yield causes defects and foreign-matter contamination. (Textbook pp.93-94)","kmExp":"អត្រាលាយបានត្រូវគ្រប់គ្រងឱ្យស្ថិតក្នុងចន្លោះសមស្រប។ បើឃើញទំនោរធ្លាក់ចុះ ត្រូវពិនិត្យកំណត់ត្រា ហើយស៊ើបអង្កេតមូលហេតុ។ ការកែច្នៃដោយបង្ខំដើម្បីបង្កើនអត្រាលាយបាន នឹងបង្កឱ្យមានទំនិញខូច និងវត្ថុបរទេសចូលលាយ។ (សៀវភៅ ទំព័រ ៩៣-៩៤)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = false;
+        let showKh = false;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score += (q.pts || 0);
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        // ⏱ Mock exam countdown: 70 minutes; auto-finish at 0; reset restarts it.
+        let timeLeft = 70 * 60;
+        let timerId = null;
+        function fmtTime(sec) {
+            const m = Math.floor(sec / 60);
+            const r = sec % 60;
+            return m + ':' + String(r).padStart(2, '0');
+        }
+        function updateTimerDisplay() {
+            const el = document.getElementById('qtimer');
+            if (el) el.textContent = '⏱ ' + fmtTime(Math.max(0, timeLeft));
+        }
+        function stopTimer() {
+            if (timerId !== null) { clearInterval(timerId); timerId = null; }
+        }
+        function startTimer() {
+            stopTimer();
+            timeLeft = 70 * 60;
+            updateTimerDisplay();
+            timerId = setInterval(function () {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { stopTimer(); showResult(); }
+            }, 1000);
+        }
+
+        function showResult() {
+            stopSpeech();
+            stopTimer();
+            const total = currentQuestions.length;
+            const points = score;
+            const pass = points >= 130;
+            const pct = Math.round((points / 200) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            startTimer();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+        startTimer();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_mock02_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ម៉ុកទី ២',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

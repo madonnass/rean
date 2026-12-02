@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ១០ — ជំពូកទី ៦ ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ១០ ជំពូកទី ៦ ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S1001","q":"<ruby>飲食料品製造業<rt>いんしょくりょうひんせいぞうぎょう</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>は、<ruby>何<rt>なに</rt></ruby>を<ruby>原材料<rt>げんざいりょう</rt></ruby>として<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するか。","en":"What do food and beverage manufacturing companies use as raw materials to make food?","km":"តើក្រុមហ៊ុនផលិតចំណីអាហារ និងភេសជ្ជៈ ប្រើអ្វីជាវត្ថុធាតុដើមដើម្បីផលិតចំណីអាហារ?","options":[["<ruby>農業者<rt>のうぎょうしゃ</rt></ruby>や<ruby>漁業者<rt>ぎょぎょうしゃ</rt></ruby>が<ruby>生産<rt>せいさん</rt></ruby>した<ruby>農産物<rt>のうさんぶつ</rt></ruby>、<ruby>畜産物<rt>ちくさんぶつ</rt></ruby>や<ruby>水産物<rt>すいさんぶつ</rt></ruby>など","Agricultural, livestock and fishery products produced by farmers and fishery operators","ផលិតផលកសិកម្ម ផលិតផលបសុសត្វ និងផលិតផលនេសាទ ដែលផលិតដោយកសិករ និងអ្នកនេសាទ"],["<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>が<ruby>作<rt>つく</rt></ruby>った<ruby>完成<rt>かんせい</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>","Finished food products made by sellers","ចំណីអាហារសម្រេចដែលធ្វើដោយអ្នកលក់"],["<ruby>輸入<rt>ゆにゅう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>だけ","Only imported food","តែចំណីអាហារនាំចូលប៉ុណ្ណោះ"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>作<rt>つく</rt></ruby>る<ruby>化学物質<rt>かがくぶっしつ</rt></ruby>だけ","Only chemical substances made inside the factory","តែសារធាតុគីមីដែលធ្វើក្នុងរោងចក្រប៉ុណ្ណោះ"]],"ans":0,"exp":"<ruby>飲食料品製造業<rt>いんしょくりょうひんせいぞうぎょう</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>は、<ruby>農業者<rt>のうぎょうしゃ</rt></ruby>や<ruby>漁業者<rt>ぎょぎょうしゃ</rt></ruby>が<ruby>生産<rt>せいさん</rt></ruby>した<ruby>農産物<rt>のうさんぶつ</rt></ruby>、<ruby>畜産物<rt>ちくさんぶつ</rt></ruby>や<ruby>水産物<rt>すいさんぶつ</rt></ruby>などを<ruby>原材料<rt>げんざいりょう</rt></ruby>として<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>します。（テキスト p.134）","enExp":"Food and beverage manufacturing companies make food using agricultural, livestock and fishery products produced by farmers and fishery operators as raw materials. (Textbook p.134)","kmExp":"ក្រុមហ៊ុនផលិតចំណីអាហារ និងភេសជ្ជៈ ផលិតចំណីអាហារ ដោយប្រើផលិតផលកសិកម្ម ផលិតផលបសុសត្វ និងផលិតផលនេសាទ ដែលផលិតដោយកសិករ និងអ្នកនេសាទ ជាវត្ថុធាតុដើម។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1002","q":"<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>消費者<rt>しょうひしゃ</rt></ruby>にどのように<ruby>届<rt>とど</rt></ruby>くか。","en":"How does manufactured food reach consumers?","km":"តើចំណីអាហារដែលផលិតរួច ទៅដល់អ្នកប្រើប្រាស់ដោយរបៀបណា?","options":[["<ruby>製造業者<rt>せいぞうぎょうしゃ</rt></ruby>が<ruby>直接<rt>ちょくせつ</rt></ruby>すべての<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>配<rt>くば</rt></ruby>る","The manufacturer delivers it directly to every consumer","អ្នកផលិតចែកចាយដោយផ្ទាល់ទៅអ្នកប្រើប្រាស់គ្រប់គ្នា"],["<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>販売<rt>はんばい</rt></ruby>される","It is sold to consumers through sellers","វាត្រូវបានលក់ទៅអ្នកប្រើប្រាស់ តាមរយៈអ្នកលក់"],["<ruby>消費者<rt>しょうひしゃ</rt></ruby>が<ruby>工場<rt>こうじょう</rt></ruby>まで<ruby>買<rt>か</rt></ruby>いに<ruby>来<rt>く</rt></ruby>る","Consumers come to the factory to buy it","អ្នកប្រើប្រាស់មកទិញនៅរោងចក្រផ្ទាល់"],["<ruby>農業者<rt>のうぎょうしゃ</rt></ruby>が<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>売<rt>う</rt></ruby>る","Farmers sell it to consumers","កសិករលក់ទៅអ្នកប្រើប្រាស់"]],"ans":1,"exp":"<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>を<ruby>通<rt>つう</rt></ruby>じて<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>販売<rt>はんばい</rt></ruby>されて、<ruby>人々<rt>ひとびと</rt></ruby>の<ruby>食生活<rt>しょくせいかつ</rt></ruby>を<ruby>豊<rt>ゆた</rt></ruby>かにしています。（テキスト p.134）","enExp":"Manufactured food is sold to consumers through sellers, enriching people's dietary lives. (Textbook p.134)","kmExp":"ចំណីអាហារដែលផលិតរួច ត្រូវបានលក់ទៅអ្នកប្រើប្រាស់តាមរយៈអ្នកលក់ ធ្វើឲ្យជីវិតផ្នែកម្ហូបអាហាររបស់ប្រជាជនកាន់តែសម្បូរបែប។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1003","q":"「フードサプライチェーン」とは<ruby>何<rt>なに</rt></ruby>か。","en":"What is the 'food supply chain'?","km":"តើ «ខ្សែសង្វាក់ផ្គត់ផ្គង់ចំណីអាហារ» គឺជាអ្វី?","options":[["<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>冷蔵<rt>れいぞう</rt></ruby>する<ruby>機械<rt>きかい</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れ","The flow of machines that refrigerate food","លំហូរនៃម៉ាស៊ីនដែលធ្វើឲ្យចំណីអាហារត្រជាក់"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>順番<rt>じゅんばん</rt></ruby>","The order of work inside the factory","លំដាប់ការងារនៅក្នុងរោងចក្រ"],["<ruby>原材料生産者<rt>げんざいりょうせいさんしゃ</rt></ruby>、<ruby>製造業者<rt>せいぞうぎょうしゃ</rt></ruby>、<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>、<ruby>消費者<rt>しょうひしゃ</rt></ruby>という<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>供給<rt>きょうきゅう</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れ","The flow of food supply: raw material producers, manufacturers, sellers and consumers","លំហូរនៃការផ្គត់ផ្គង់ចំណីអាហារ គឺអ្នកផលិតវត្ថុធាតុដើម អ្នកផលិត អ្នកលក់ និងអ្នកប្រើប្រាស់"],["<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>検査<rt>けんさ</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>","A method for inspecting food","វិធីត្រួតពិនិត្យចំណីអាហារ"]],"ans":2,"exp":"このような<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>供給<rt>きょうきゅう</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れを「フードサプライチェーン」といいます。（テキスト p.134）","enExp":"This flow of food supply is called the 'food supply chain'. (Textbook p.134)","kmExp":"លំហូរនៃការផ្គត់ផ្គង់ចំណីអាហារបែបនេះ ហៅថា «ខ្សែសង្វាក់ផ្គត់ផ្គង់ចំណីអាហារ»។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1004","q":"「ステークホルダー」とはどのような<ruby>人<rt>ひと</rt></ruby>を<ruby>指<rt>さ</rt></ruby>すか。","en":"Who does the term 'stakeholder' refer to?","km":"តើពាក្យ «ភាគីពាក់ព័ន្ធ» សំដៅលើអ្នកណា?","options":[["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>株主<rt>かぶぬし</rt></ruby>だけ","Only the company's shareholders","តែម្ចាស់ភាគហ៊ុនរបស់ក្រុមហ៊ុនប៉ុណ្ណោះ"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>だけ","Only the workers in the factory","តែកម្មករក្នុងរោងចក្រប៉ុណ្ណោះ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>社長<rt>しゃちょう</rt></ruby>と<ruby>役員<rt>やくいん</rt></ruby>","The company president and executives","ប្រធានក្រុមហ៊ុន និងនាយកប្រតិបត្តិ"],["<ruby>農業者<rt>のうぎょうしゃ</rt></ruby>や<ruby>漁業者<rt>ぎょぎょうしゃ</rt></ruby>、<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>、<ruby>消費者<rt>しょうひしゃ</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めとする<ruby>利害関係者<rt>りがいかんけいしゃ</rt></ruby>","Interested parties (stakeholders), including farmers, fishery operators, sellers and consumers","ភាគីដែលមានផលប្រយោជន៍ពាក់ព័ន្ធ រួមមានកសិករ អ្នកនេសាទ អ្នកលក់ និងអ្នកប្រើប្រាស់"]],"ans":3,"exp":"<ruby>飲食料品製造業<rt>いんしょくりょうひんせいぞうぎょう</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>は、フードサプライチェーンを<ruby>通<rt>つう</rt></ruby>して、<ruby>農業者<rt>のうぎょうしゃ</rt></ruby>や<ruby>漁業者<rt>ぎょぎょうしゃ</rt></ruby>、<ruby>販売業者<rt>はんばいぎょうしゃ</rt></ruby>、<ruby>消費者<rt>しょうひしゃ</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>め、<ruby>利害関係者<rt>りがいかんけいしゃ</rt></ruby>（「ステークホルダー」といいます。）と<ruby>関<rt>かか</rt></ruby>わって<ruby>生産活動<rt>せいさんかつどう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けていく<ruby>必要<rt>ひつよう</rt></ruby>があります。（テキスト p.134）","enExp":"Through the food supply chain, companies must stay involved with interested parties ('stakeholders'), including farmers, fishery operators, sellers and consumers, as they continue production. (Textbook p.134)","kmExp":"តាមរយៈខ្សែសង្វាក់ផ្គត់ផ្គង់ចំណីអាហារ ក្រុមហ៊ុនត្រូវបន្តពាក់ព័ន្ធជាមួយភាគីដែលមានផលប្រយោជន៍ ហៅថា «ភាគីពាក់ព័ន្ធ» រួមមានកសិករ អ្នកនេសាទ អ្នកលក់ និងអ្នកប្រើប្រាស់ ក្នុងការបន្តសកម្មភាពផលិតកម្ម។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1005","q":"ステークホルダーの<ruby>要望<rt>ようぼう</rt></ruby>や<ruby>要求<rt>ようきゅう</rt></ruby>が<ruby>変化<rt>へんか</rt></ruby>してきた。<ruby>職長<rt>しょくちょう</rt></ruby>としてまず<ruby>何<rt>なに</rt></ruby>をすべきか。","en":"The demands and requests of stakeholders have been changing. What should a supervisor do first?","km":"តម្រូវការ និងសំណើរបស់ភាគីពាក់ព័ន្ធបានប្រែប្រួល។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើគួរធ្វើអ្វីមុនគេ?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>だけで<ruby>作業方法<rt>さぎょうほうほう</rt></ruby>を<ruby>変<rt>か</rt></ruby>える","Change the work method on one's own judgement alone","ផ្លាស់ប្ដូរវិធីធ្វើការដោយការសម្រេចចិត្តខ្លួនឯងតែម្នាក់"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、チーム<ruby>員<rt>いん</rt></ruby>と<ruby>共有<rt>きょうゆう</rt></ruby>して<ruby>対応<rt>たいおう</rt></ruby>する","Check the company policy, share it with the team members and respond","ពិនិត្យគោលនយោបាយរបស់ក្រុមហ៊ុន ចែករំលែកជាមួយសមាជិកក្រុម ហើយឆ្លើយតប"],["<ruby>要望<rt>ようぼう</rt></ruby>が<ruby>来<rt>こ</rt></ruby>なくなるまで<ruby>待<rt>ま</rt></ruby>つ","Wait until the demands stop coming","រង់ចាំរហូតដល់គ្មានតម្រូវការមកទៀត"],["<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>文句<rt>もんく</rt></ruby>を<ruby>言<rt>い</rt></ruby>う","Complain directly to consumers","ត្អូញត្អែរដោយផ្ទាល់ទៅអ្នកប្រើប្រាស់"]],"ans":1,"exp":"ステークホルダーの<ruby>要望<rt>ようぼう</rt></ruby>や<ruby>要求<rt>ようきゅう</rt></ruby>は<ruby>変化<rt>へんか</rt></ruby>し、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>周囲<rt>しゅうい</rt></ruby>の<ruby>社会<rt>しゃかい</rt></ruby>も<ruby>変化<rt>へんか</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けています。<ruby>会社<rt>かいしゃ</rt></ruby>はそれに<ruby>対応<rt>たいおう</rt></ruby>するため<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>立<rt>た</rt></ruby>てており、<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>してチーム<ruby>員<rt>いん</rt></ruby>とともに<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>むことが<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.134）","enExp":"Stakeholders' demands keep changing, and so does the society around the company. The company sets policy to respond, and the supervisor must understand the policy and work on it together with the team members. (Textbook p.134)","kmExp":"តម្រូវការរបស់ភាគីពាក់ព័ន្ធបន្តប្រែប្រួល ហើយសង្គមជុំវិញក្រុមហ៊ុនក៏បន្តប្រែប្រួលដែរ។ ក្រុមហ៊ុនកំណត់គោលនយោបាយដើម្បីឆ្លើយតប ហើយអ្នកគ្រប់គ្រងក្រុមត្រូវយល់គោលនយោបាយ និងធ្វើការជាមួយសមាជិកក្រុម។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1006","q":"この<ruby>章<rt>しょう</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>していることは<ruby>何<rt>なに</rt></ruby>か。","en":"What does this chapter explain?","km":"តើជំពូកនេះពន្យល់អំពីអ្វី?","options":[["<ruby>社会<rt>しゃかい</rt></ruby>が<ruby>変化<rt>へんか</rt></ruby>する<ruby>中<rt>なか</rt></ruby>で、<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>して、その<ruby>達成<rt>たっせい</rt></ruby>に<ruby>向<rt>む</rt></ruby>けて<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む<ruby>必要<rt>ひつよう</rt></ruby>があること","That, amid social change, supervisors need to understand the company policy and work toward achieving it","ថា ក្នុងពេលសង្គមកំពុងប្រែប្រួល អ្នកគ្រប់គ្រងក្រុមត្រូវយល់គោលនយោបាយរបស់ក្រុមហ៊ុន ហើយខិតខំធ្វើការដើម្បីសម្រេចគោលនយោបាយនោះ"],["<ruby>新<rt>あたら</rt></ruby>しい<ruby>機械<rt>きかい</rt></ruby>の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>","How to use new machines","វិធីប្រើម៉ាស៊ីនថ្មី"],["<ruby>食品衛生<rt>しょくひんえいせい</rt></ruby>の<ruby>細<rt>こま</rt></ruby>かい<ruby>手順<rt>てじゅん</rt></ruby>","Detailed food hygiene procedures","នីតិវិធីលម្អិតនៃអនាម័យចំណីអាហារ"],["<ruby>賃金<rt>ちんぎん</rt></ruby>の<ruby>計算方法<rt>けいさんほうほう</rt></ruby>","How to calculate wages","វិធីគណនាប្រាក់ខែ"]],"ans":0,"exp":"この<ruby>章<rt>しょう</rt></ruby>では、<ruby>社会<rt>しゃかい</rt></ruby>が<ruby>変化<rt>へんか</rt></ruby>する<ruby>中<rt>なか</rt></ruby>で、<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>目標<rt>もくひょう</rt></ruby>や<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>して、その<ruby>達成<rt>たっせい</rt></ruby>に<ruby>向<rt>む</rt></ruby>けて<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む<ruby>必要<rt>ひつよう</rt></ruby>があることを<ruby>説明<rt>せつめい</rt></ruby>します。（テキスト p.134）","enExp":"This chapter explains that, amid social change, supervisors need to understand the company's goals and policy and work toward achieving them. (Textbook p.134)","kmExp":"ជំពូកនេះពន្យល់ថា ក្នុងពេលសង្គមកំពុងប្រែប្រួល អ្នកគ្រប់គ្រងក្រុមត្រូវយល់គោលដៅ និងគោលនយោបាយរបស់ក្រុមហ៊ុន ហើយខិតខំធ្វើការដើម្បីសម្រេចវា។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1007","q":"<ruby>飲食料品製造業<rt>いんしょくりょうひんせいぞうぎょう</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>立<rt>た</rt></ruby>てているのはなぜか。","en":"Why do food and beverage manufacturing companies set a company policy?","km":"ហេតុអ្វីបានជាក្រុមហ៊ុនផលិតចំណីអាហារ និងភេសជ្ជៈ កំណត់គោលនយោបាយរបស់ក្រុមហ៊ុន?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすため","To reduce the number of workers","ដើម្បីកាត់បន្ថយចំនួនកម្មករ"],["<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>名前<rt>なまえ</rt></ruby>が<ruby>決<rt>き</rt></ruby>められたため","Because the name was decided by law","ព្រោះឈ្មោះត្រូវបានកំណត់ដោយច្បាប់"],["ステークホルダーの<ruby>要望<rt>ようぼう</rt></ruby>や<ruby>要求<rt>ようきゅう</rt></ruby>と<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>するため","To respond to stakeholders' wishes and demands and to social change","ដើម្បីឆ្លើយតបនឹងបំណង និងតម្រូវការរបស់ភាគីពាក់ព័ន្ធ និងការប្រែប្រួលរបស់សង្គម"],["<ruby>販売価格<rt>はんばいかかく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げるためだけ","Only to raise selling prices","តែដើម្បីដំឡើងថ្លៃលក់ប៉ុណ្ណោះ"]],"ans":2,"exp":"<ruby>飲食料品製造業<rt>いんしょくりょうひんせいぞうぎょう</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>は、ステークホルダーの<ruby>要望<rt>ようぼう</rt></ruby>や<ruby>要求<rt>ようきゅう</rt></ruby>と<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>するため、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>立<rt>た</rt></ruby>てています。（テキスト p.134）","enExp":"Companies set a company policy in order to respond to stakeholders' wishes and demands and to social change. (Textbook p.134)","kmExp":"ក្រុមហ៊ុនកំណត់គោលនយោបាយរបស់ក្រុមហ៊ុន ដើម្បីឆ្លើយតបនឹងបំណង និងតម្រូវការរបស់ភាគីពាក់ព័ន្ធ និងការប្រែប្រួលរបស់សង្គម។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1008","q":"<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about company policy is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីគោលនយោបាយរបស់ក្រុមហ៊ុន?","options":[["すべての<ruby>会社<rt>かいしゃ</rt></ruby>で<ruby>同<rt>おな</rt></ruby>じである","It is the same at every company","ដូចគ្នានៅគ្រប់ក្រុមហ៊ុន"],["<ruby>会社<rt>かいしゃ</rt></ruby>によって<ruby>様々<rt>さまざま</rt></ruby>である","It varies from company to company","ខុសៗគ្នាទៅតាមក្រុមហ៊ុននីមួយៗ"],["<ruby>一度<rt>いちど</rt></ruby><ruby>決<rt>き</rt></ruby>めたら<ruby>絶対<rt>ぜったい</rt></ruby>に<ruby>変<rt>か</rt></ruby>わらない","Once decided, it never changes","ពេលកំណត់ហើយ មិនផ្លាស់ប្ដូរដាច់ខាត"],["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>一人<rt>ひとり</rt></ruby>で<ruby>決<rt>き</rt></ruby>める","The supervisor decides it alone","អ្នកគ្រប់គ្រងក្រុមសម្រេចតែម្នាក់ឯង"]],"ans":1,"exp":"<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>は、<ruby>会社<rt>かいしゃ</rt></ruby>によって<ruby>様々<rt>さまざま</rt></ruby>です。（テキスト p.134）","enExp":"Company policy varies from company to company. (Textbook p.134)","kmExp":"គោលនយោបាយរបស់ក្រុមហ៊ុន ខុសៗគ្នាទៅតាមក្រុមហ៊ុននីមួយៗ។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1009","q":"<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>に<ruby>伴<rt>ともな</rt></ruby>い、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>はどうなることがあるか。","en":"What can happen to company policy as society changes?","km":"តើគោលនយោបាយរបស់ក្រុមហ៊ុនអាចក្លាយជាយ៉ាងណា នៅពេលសង្គមប្រែប្រួល?","options":[["かならずなくなる","It always disappears","វាបាត់ទៅជានិច្ច"],["<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>禁止<rt>きんし</rt></ruby>される","It becomes prohibited by law","វាត្រូវបានហាមឃាត់ដោយច្បាប់"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>決<rt>き</rt></ruby>め<ruby>直<rt>なお</rt></ruby>す","The workers decide it again","កម្មករសម្រេចឡើងវិញ"],["<ruby>変更<rt>へんこう</rt></ruby>されることもある","It may be changed","វាអាចត្រូវបានផ្លាស់ប្ដូរ"]],"ans":3,"exp":"<ruby>社会<rt>しゃかい</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>に<ruby>伴<rt>ともな</rt></ruby>い、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>が<ruby>変更<rt>へんこう</rt></ruby>されることもあります。（テキスト p.134）","enExp":"As society changes, company policy may also be changed. (Textbook p.134)","kmExp":"នៅពេលសង្គមប្រែប្រួល គោលនយោបាយរបស់ក្រុមហ៊ុនក៏អាចត្រូវបានផ្លាស់ប្ដូរដែរ។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1010","q":"<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>が<ruby>変更<rt>へんこう</rt></ruby>されたことを<ruby>知<rt>し</rt></ruby>った。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>行動<rt>こうどう</rt></ruby>はどれか。","en":"You learn that the company policy has been changed. What is the correct action for a supervisor?","km":"អ្នកបានដឹងថា គោលនយោបាយរបស់ក្រុមហ៊ុនត្រូវបានផ្លាស់ប្ដូរ។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើសកម្មភាពណាត្រឹមត្រូវ?","options":[["<ruby>新<rt>あたら</rt></ruby>しい<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>正<rt>ただ</rt></ruby>しく<ruby>理解<rt>りかい</rt></ruby>し、チーム<ruby>員<rt>いん</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えて、ともに<ruby>達成<rt>たっせい</rt></ruby>に<ruby>向<rt>む</rt></ruby>けて<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む","Understand the new policy correctly, tell the team members, and work with them toward achieving it","យល់គោលនយោបាយថ្មីឲ្យបានត្រឹមត្រូវ ប្រាប់សមាជិកក្រុម ហើយធ្វើការជាមួយគ្នាដើម្បីសម្រេចវា"],["<ruby>古<rt>ふる</rt></ruby>い<ruby>方針<rt>ほうしん</rt></ruby>のまま<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>ける","Keep working under the old policy","បន្តធ្វើការតាមគោលនយោបាយចាស់ដដែល"],["チーム<ruby>員<rt>いん</rt></ruby>には<ruby>知<rt>し</rt></ruby>らせない","Do not tell the team members","មិនប្រាប់សមាជិកក្រុម"],["<ruby>自分<rt>じぶん</rt></ruby><ruby>一人<rt>ひとり</rt></ruby>で<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>決<rt>き</rt></ruby>め<ruby>直<rt>なお</rt></ruby>す","Decide the policy again by oneself","សម្រេចគោលនយោបាយឡើងវិញតែម្នាក់ឯង"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>し、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>（チーム<ruby>員<rt>いん</rt></ruby>）とともに、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>達成<rt>たっせい</rt></ruby>するように<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>むことが<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.134）","enExp":"It is important for the supervisor to understand the company policy and work together with the workers (team members) to achieve it. (Textbook p.134)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវយល់គោលនយោបាយរបស់ក្រុមហ៊ុន ហើយធ្វើការជាមួយកម្មករ (សមាជិកក្រុម) ដើម្បីសម្រេចគោលនយោបាយនោះ ជាការសំខាន់។ (សៀវភៅ ទំព័រ ១៣៤)"},{"id":"S1011","q":"「フードディフェンス」とはどのような<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>か。","en":"What kind of concept is 'food defense'?","km":"តើ «ការការពារចំណីអាហារ» ជាគំនិតបែបណា?","options":[["<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>安<rt>やす</rt></ruby>く<ruby>作<rt>つく</rt></ruby>る<ruby>方法<rt>ほうほう</rt></ruby>","A method for making food cheaply","វិធីធ្វើចំណីអាហារឲ្យថោក"],["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>味<rt>あじ</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る<ruby>方法<rt>ほうほう</rt></ruby>","A method for protecting the taste of food","វិធីរក្សារសជាតិចំណីអាហារ"],["<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>する<ruby>食品防御<rt>しょくひんぼうぎょ</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>","The concept of food defense: preventing the intentional mixing of foreign matter into food","គំនិតនៃការការពារចំណីអាហារ គឺការពារការលាយបញ្ចូលវត្ថុបរទេសចូលក្នុងចំណីអាហារដោយចេតនា"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>","An idea for increasing the number of workers","គំនិតបង្កើនចំនួនកម្មករ"]],"ans":2,"exp":"ＦＳＭＡでは<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>する<ruby>食品防御<rt>しょくひんぼうぎょ</rt></ruby>（フードディフェンス）の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>導入<rt>どうにゅう</rt></ruby>されました。（テキスト p.135）","enExp":"The FSMA introduced the concept of food defense (food protection): preventing the intentional mixing of foreign matter into food. (Textbook p.135)","kmExp":"ច្បាប់សុវត្ថិភាពចំណីអាហារ បានដាក់ឲ្យប្រើគំនិតនៃការការពារចំណីអាហារ គឺការពារការលាយបញ្ចូលវត្ថុបរទេសចូលក្នុងចំណីអាហារដោយចេតនា។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1012","q":"<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>分野<rt>ぶんや</rt></ruby>で「バイオテロ」の<ruby>防止<rt>ぼうし</rt></ruby>が<ruby>注目<rt>ちゅうもく</rt></ruby>される<ruby>契機<rt>けいき</rt></ruby>となった<ruby>出来事<rt>できごと</rt></ruby>は<ruby>何<rt>なに</rt></ruby>か。","en":"What event led to attention on preventing 'bioterrorism' in the food field?","km":"តើព្រឹត្តិការណ៍ណា ដែលធ្វើឲ្យគេយកចិត្តទុកដាក់លើការពារ «អំពើភេរវកម្មជីវសាស្ត្រ» ក្នុងវិស័យចំណីអាហារ?","options":[["<ruby>食品安全強化法<rt>しょくひんあんぜんきょうかほう</rt></ruby>の<ruby>制定<rt>せいてい</rt></ruby>","The enactment of the Food Safety Modernization Act","ការចេញច្បាប់ពង្រឹងសុវត្ថិភាពចំណីអាហារ"],["2001<ruby>年<rt>ねん</rt></ruby>の<ruby>世界同時多発<rt>せかいどうじたはつ</rt></ruby>テロ","The simultaneous terrorist attacks around the world in 2001","អំពើភេរវកម្មព្រមៗគ្នានៅទូទាំងពិភពលោកក្នុងឆ្នាំ ២០០១"],["<ruby>日本<rt>にほん</rt></ruby>での<ruby>冷凍餃子事件<rt>れいとうぎょうざじけん</rt></ruby>","The frozen gyoza incident in Japan","ករណីគាវត្រជាក់នៅជប៉ុន"],["<ruby>国連<rt>こくれん</rt></ruby>サミットの<ruby>開催<rt>かいさい</rt></ruby>","The holding of the UN Summit","ការបើកកិច្ចប្រជុំកំពូលអង្គការសហប្រជាជាតិ"]],"ans":1,"exp":"2001<ruby>年<rt>ねん</rt></ruby>の<ruby>世界同時多発<rt>せかいどうじたはつ</rt></ruby>テロを<ruby>契機<rt>けいき</rt></ruby>に、<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>分野<rt>ぶんや</rt></ruby>ではアメリカがバイオテロ<ruby>防止<rt>ぼうし</rt></ruby>の<ruby>法律<rt>ほうりつ</rt></ruby>を<ruby>制定<rt>せいてい</rt></ruby>しました。（テキスト p.135）","enExp":"Prompted by the simultaneous terrorist attacks of 2001, the United States enacted laws to prevent bioterrorism in the food field. (Textbook p.135)","kmExp":"ដោយសារអំពើភេរវកម្មព្រមៗគ្នាក្នុងឆ្នាំ ២០០១ សហរដ្ឋអាមេរិកបានចេញច្បាប់ការពារអំពើភេរវកម្មជីវសាស្ត្រ ក្នុងវិស័យចំណីអាហារ។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1013","q":"アメリカが2003<ruby>年<rt>ねん</rt></ruby>に<ruby>制定<rt>せいてい</rt></ruby>した<ruby>法律<rt>ほうりつ</rt></ruby>はどれか。","en":"Which law did the United States enact in 2003?","km":"តើសហរដ្ឋអាមេរិកបានចេញច្បាប់ណាក្នុងឆ្នាំ ២០០៣?","options":[["バイオテロ<ruby>法<rt>ほう</rt></ruby>","The Bioterrorism Act","ច្បាប់ស្ដីពីអំពើភេរវកម្មជីវសាស្ត្រ"],["<ruby>食品安全強化法<rt>しょくひんあんぜんきょうかほう</rt></ruby>","The Food Safety Modernization Act","ច្បាប់ពង្រឹងសុវត្ថិភាពចំណីអាហារ"],["<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby>","The Food Sanitation Act","ច្បាប់អនាម័យចំណីអាហារ"],["<ruby>女性活躍推進法<rt>じょせいかつやくすいしんほう</rt></ruby>","The Women's Participation Promotion Act","ច្បាប់ជំរុញការចូលរួមរបស់ស្ត្រី"]],"ans":0,"exp":"2001<ruby>年<rt>ねん</rt></ruby>の<ruby>世界同時多発<rt>せかいどうじたはつ</rt></ruby>テロを<ruby>契機<rt>けいき</rt></ruby>に、<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>分野<rt>ぶんや</rt></ruby>ではアメリカが、2003<ruby>年<rt>ねん</rt></ruby>に「バイオテロ<ruby>法<rt>ほう</rt></ruby>」を<ruby>制定<rt>せいてい</rt></ruby>しました。（テキスト p.135）","enExp":"Prompted by the 2001 terrorist attacks, the United States enacted the 'Bioterrorism Act' in 2003 in the food field. (Textbook p.135)","kmExp":"ដោយសារអំពើភេរវកម្មព្រមៗគ្នាក្នុងឆ្នាំ ២០០១ សហរដ្ឋអាមេរិកបានចេញ «ច្បាប់ស្ដីពីអំពើភេរវកម្មជីវសាស្ត្រ» ក្នុងឆ្នាំ ២០០៣ ក្នុងវិស័យចំណីអាហារ។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1014","q":"フードディフェンスの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>導入<rt>どうにゅう</rt></ruby>された<ruby>法律<rt>ほうりつ</rt></ruby>はどれか。","en":"In which law was the concept of food defense introduced?","km":"តើគំនិតនៃការការពារចំណីអាហារ ត្រូវបានដាក់ឲ្យប្រើក្នុងច្បាប់ណា?","options":[["2003<ruby>年<rt>ねん</rt></ruby>のバイオテロ<ruby>法<rt>ほう</rt></ruby>","The Bioterrorism Act of 2003","ច្បាប់ស្ដីពីអំពើភេរវកម្មជីវសាស្ត្រ ឆ្នាំ ២០០៣"],["<ruby>日本<rt>にほん</rt></ruby>の<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby>","Japan's Food Sanitation Act","ច្បាប់អនាម័យចំណីអាហាររបស់ជប៉ុន"],["<ruby>労働安全衛生法<rt>ろうどうあんぜんえいせいほう</rt></ruby>","The Industrial Safety and Health Act","ច្បាប់សុវត្ថិភាព និងអនាម័យការងារ"],["2011<ruby>年<rt>ねん</rt></ruby>に<ruby>制定<rt>せいてい</rt></ruby>された<ruby>食品安全強化法<rt>しょくひんあんぜんきょうかほう</rt></ruby>（ＦＳＭＡ）","The Food Safety Modernization Act (FSMA), enacted in 2011","ច្បាប់ពង្រឹងសុវត្ថិភាពចំណីអាហារ ដែលចេញក្នុងឆ្នាំ ២០១១"]],"ans":3,"exp":"アメリカは2011<ruby>年<rt>ねん</rt></ruby>に「<ruby>食品安全強化法<rt>しょくひんあんぜんきょうかほう</rt></ruby>（ＦＳＭＡ）」を<ruby>制定<rt>せいてい</rt></ruby>しました。ＦＳＭＡでは<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>する<ruby>食品防御<rt>しょくひんぼうぎょ</rt></ruby>（フードディフェンス）の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>導入<rt>どうにゅう</rt></ruby>されました。（テキスト p.135）","enExp":"In 2011 the United States enacted the Food Safety Modernization Act (FSMA), which introduced the concept of food defense. (Textbook p.135)","kmExp":"ក្នុងឆ្នាំ ២០១១ សហរដ្ឋអាមេរិកបានចេញ «ច្បាប់ពង្រឹងសុវត្ថិភាពចំណីអាហារ» ហើយច្បាប់នេះបានដាក់ឲ្យប្រើគំនិតនៃការការពារចំណីអាហារ។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1015","q":"2007<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>～2008<ruby>年<rt>ねん</rt></ruby>１<ruby>月<rt>がつ</rt></ruby>に<ruby>日本<rt>にほん</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>した<ruby>事件<rt>じけん</rt></ruby>はどれか。","en":"Which incident occurred in Japan from December 2007 to January 2008?","km":"តើករណីណាបានកើតឡើងនៅជប៉ុន ពីខែធ្នូ ឆ្នាំ ២០០៧ ដល់ខែមករា ឆ្នាំ ២០០៨?","options":[["<ruby>国内<rt>こくない</rt></ruby>での<ruby>冷凍食品<rt>れいとうしょくひん</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>","The incident of pesticide mixed into frozen food in Japan","ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងចំណីអាហារត្រជាក់ក្នុងស្រុក"],["<ruby>中国産冷凍餃子<rt>ちゅうごくさんれいとうぎょうざ</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>","The incident of pesticide mixed into frozen gyoza made in China","ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងគាវត្រជាក់ផលិតនៅចិន"],["ＢＳＥの<ruby>発生<rt>はっせい</rt></ruby>","The outbreak of BSE","ការផ្ទុះជំងឺគោឆ្កួត"],["<ruby>事故米<rt>じこまい</rt></ruby>の<ruby>不正規流通<rt>ふせいきりゅうつう</rt></ruby>の<ruby>事件<rt>じけん</rt></ruby>","The incident of improper distribution of accident-contaminated rice","ករណីចែកចាយអង្ករដែលមានបញ្ហាដោយខុសច្បាប់"]],"ans":1,"exp":"<ruby>日本<rt>にほん</rt></ruby>では、2007<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>～2008<ruby>年<rt>ねん</rt></ruby>１<ruby>月<rt>がつ</rt></ruby>に「<ruby>中国産冷凍餃子<rt>ちゅうごくさんれいとうぎょうざ</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>」が<ruby>発生<rt>はっせい</rt></ruby>しました。（テキスト p.135）","enExp":"In Japan, the 'incident of pesticide mixed into frozen gyoza made in China' occurred from December 2007 to January 2008. (Textbook p.135)","kmExp":"នៅជប៉ុន ពីខែធ្នូ ឆ្នាំ ២០០៧ ដល់ខែមករា ឆ្នាំ ២០០៨ បានកើត «ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងគាវត្រជាក់ផលិតនៅចិន»។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1016","q":"2013<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>に<ruby>発生<rt>はっせい</rt></ruby>した<ruby>事件<rt>じけん</rt></ruby>はどれか。","en":"Which incident occurred in December 2013?","km":"តើករណីណាបានកើតឡើងក្នុងខែធ្នូ ឆ្នាំ ២០១៣?","options":[["<ruby>中国産冷凍餃子<rt>ちゅうごくさんれいとうぎょうざ</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>","The incident of pesticide mixed into frozen gyoza made in China","ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងគាវត្រជាក់ផលិតនៅចិន"],["<ruby>世界同時多発<rt>せかいどうじたはつ</rt></ruby>テロ","The simultaneous terrorist attacks around the world","អំពើភេរវកម្មព្រមៗគ្នានៅទូទាំងពិភពលោក"],["<ruby>国内<rt>こくない</rt></ruby>での<ruby>冷凍食品<rt>れいとうしょくひん</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>","The incident of pesticide mixed into frozen food in Japan","ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងចំណីអាហារត្រជាក់ក្នុងស្រុក"],["<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>の<ruby>火災<rt>かさい</rt></ruby>","A fire at a food factory","អគ្គិភ័យនៅរោងចក្រចំណីអាហារ"]],"ans":2,"exp":"<ruby>日本<rt>にほん</rt></ruby>では、2013<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>に「<ruby>国内<rt>こくない</rt></ruby>での<ruby>冷凍食品<rt>れいとうしょくひん</rt></ruby>への<ruby>農薬混入事件<rt>のうやくこんにゅうじけん</rt></ruby>」が<ruby>発生<rt>はっせい</rt></ruby>しました。（テキスト p.135）","enExp":"In Japan, the 'incident of pesticide mixed into frozen food in Japan' occurred in December 2013. (Textbook p.135)","kmExp":"នៅជប៉ុន ក្នុងខែធ្នូ ឆ្នាំ ២០១៣ បានកើត «ករណីថ្នាំសម្លាប់សត្វល្អិតលាយក្នុងចំណីអាហារត្រជាក់ក្នុងស្រុក»។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1017","q":"<ruby>事件発生<rt>じけんはっせい</rt></ruby>を<ruby>受<rt>う</rt></ruby>け、2014<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>に<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>がしたことは<ruby>何<rt>なに</rt></ruby>か。","en":"In response to the incidents, what did the Ministry of Agriculture, Forestry and Fisheries do in April 2014?","km":"បន្ទាប់ពីករណីទាំងនោះ តើក្រសួងកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ បានធ្វើអ្វីក្នុងខែមេសា ឆ្នាំ ២០១៤?","options":[["「<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>毒物等<rt>どくぶつとう</rt></ruby>の<ruby>混入<rt>こんにゅう</rt></ruby>の<ruby>未然防止等<rt>みぜんぼうしとう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>検討会<rt>けんとうかい</rt></ruby>」を<ruby>開催<rt>かいさい</rt></ruby>した","It held a study meeting on preventing the intentional mixing of poisonous substances into food","បានបើកកិច្ចប្រជុំសិក្សាស្ដីពីការពារជាមុននូវការលាយបញ្ចូលសារធាតុពុលចូលក្នុងចំណីអាហារដោយចេតនា"],["<ruby>新<rt>あたら</rt></ruby>しい<ruby>法律<rt>ほうりつ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>った","It made a new law","បានបង្កើតច្បាប់ថ្មី"],["すべての<ruby>冷凍食品<rt>れいとうしょくひん</rt></ruby>の<ruby>販売<rt>はんばい</rt></ruby>を<ruby>止<rt>と</rt></ruby>めた","It stopped the sale of all frozen food","បានបញ្ឈប់ការលក់ចំណីអាហារត្រជាក់ទាំងអស់"],["<ruby>会社<rt>かいしゃ</rt></ruby>にカメラの<ruby>設置<rt>せっち</rt></ruby>を<ruby>義務付<rt>ぎむづ</rt></ruby>けた","It required companies to install cameras","បានតម្រូវឲ្យក្រុមហ៊ុនដំឡើងកាមេរ៉ា"]],"ans":0,"exp":"<ruby>事件発生<rt>じけんはっせい</rt></ruby>を<ruby>受<rt>う</rt></ruby>け、2014<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>に<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>が「<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>毒物等<rt>どくぶつとう</rt></ruby>の<ruby>混入<rt>こんにゅう</rt></ruby>の<ruby>未然防止等<rt>みぜんぼうしとう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>検討会<rt>けんとうかい</rt></ruby>」を<ruby>開催<rt>かいさい</rt></ruby>し、<ruby>同年<rt>どうねん</rt></ruby>６<ruby>月<rt>がつ</rt></ruby>に<ruby>報告書<rt>ほうこくしょ</rt></ruby>をまとめました。（テキスト p.135）","enExp":"In response to the incidents, in April 2014 the Ministry held a study meeting on preventing the intentional mixing of poisonous substances into food, and compiled a report in June of the same year. (Textbook p.135)","kmExp":"បន្ទាប់ពីករណីទាំងនោះ ក្នុងខែមេសា ឆ្នាំ ២០១៤ ក្រសួងបានបើកកិច្ចប្រជុំសិក្សាស្ដីពីការពារជាមុននូវការលាយបញ្ចូលសារធាតុពុលចូលក្នុងចំណីអាហារដោយចេតនា ហើយបានចងក្រងរបាយការណ៍ក្នុងខែមិថុនាឆ្នាំដដែល។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1018","q":"<ruby>報告書<rt>ほうこくしょ</rt></ruby>の<ruby>提言<rt>ていげん</rt></ruby>を<ruby>受<rt>う</rt></ruby>けた<ruby>後<rt>ご</rt></ruby>の<ruby>動<rt>うご</rt></ruby>きとして<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which describes the movement after the report's recommendations were received?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីសកម្មភាពបន្ទាប់ពីទទួលបានសំណើក្នុងរបាយការណ៍?","options":[["フードディフェンスの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みは<ruby>終<rt>お</rt></ruby>わった","Food defense efforts came to an end","ការខិតខំការពារចំណីអាហារបានបញ្ចប់"],["<ruby>外国企業<rt>がいこくきぎょう</rt></ruby>だけがガイドラインを<ruby>作<rt>つく</rt></ruby>った","Only foreign companies made guidelines","តែក្រុមហ៊ុនបរទេសប៉ុណ្ណោះបានធ្វើគោលការណ៍ណែនាំ"],["<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>がすべての<ruby>工場<rt>こうじょう</rt></ruby>を<ruby>検査<rt>けんさ</rt></ruby>した","The Ministry inspected every factory","ក្រសួងបានត្រួតពិនិត្យរោងចក្រទាំងអស់"],["<ruby>日本企業<rt>にほんきぎょう</rt></ruby>や<ruby>関係業界団体<rt>かんけいぎょうかいだんたい</rt></ruby>がガイドラインを<ruby>作成<rt>さくせい</rt></ruby>するなど、フードディフェンスの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みが<ruby>進<rt>すす</rt></ruby>んだ","Japanese companies and related industry groups created guidelines, and food defense efforts advanced","ក្រុមហ៊ុនជប៉ុន និងសមាគមឧស្សាហកម្មពាក់ព័ន្ធបានបង្កើតគោលការណ៍ណែនាំ ហើយការខិតខំការពារចំណីអាហារបានរីកចម្រើន"]],"ans":3,"exp":"その<ruby>後<rt>ご</rt></ruby>、<ruby>報告書<rt>ほうこくしょ</rt></ruby>の<ruby>提言<rt>ていげん</rt></ruby>を<ruby>受<rt>う</rt></ruby>け、<ruby>日本企業<rt>にほんきぎょう</rt></ruby>や<ruby>関係業界団体<rt>かんけいぎょうかいだんたい</rt></ruby>がガイドラインを<ruby>作成<rt>さくせい</rt></ruby>するなど「フードディフェンス」の<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みが<ruby>進<rt>すす</rt></ruby>んでいます。（テキスト p.135）","enExp":"Afterwards, receiving the report's recommendations, Japanese companies and related industry groups created guidelines, and 'food defense' efforts have advanced. (Textbook p.135)","kmExp":"បន្ទាប់មក ដោយទទួលបានសំណើក្នុងរបាយការណ៍ ក្រុមហ៊ុនជប៉ុន និងសមាគមឧស្សាហកម្មពាក់ព័ន្ធបានបង្កើតគោលការណ៍ណែនាំ ហើយការខិតខំ «ការការពារចំណីអាហារ» បានរីកចម្រើន។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1019","q":"<ruby>新<rt>あたら</rt></ruby>しい<ruby>作業者<rt>さぎょうしゃ</rt></ruby>がポケットのある<ruby>作業服<rt>さぎょうふく</rt></ruby>を<ruby>着<rt>き</rt></ruby>て<ruby>工場<rt>こうじょう</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ろうとしている。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"A new worker is about to enter the factory wearing work clothes with pockets. What is the correct response for a supervisor?","km":"កម្មករថ្មីម្នាក់កំពុងចូលរោងចក្រ ដោយស្លៀកសម្លៀកបំពាក់ការងារដែលមានហោប៉ៅ។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើការឆ្លើយតបណាត្រឹមត្រូវ?","options":[["ポケットに<ruby>何<rt>なに</rt></ruby>も<ruby>入<rt>はい</rt></ruby>っていなければよいと<ruby>言<rt>い</rt></ruby>う","Say it is fine as long as nothing is in the pockets","ប្រាប់ថា មិនអីទេ ឲ្យតែគ្មានអ្វីក្នុងហោប៉ៅ"],["そのまま<ruby>入<rt>はい</rt></ruby>れる","Let the worker enter as is","ឲ្យចូលទាំងបែបនោះ"],["フードディフェンスの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みとして、ポケットのない<ruby>作業服<rt>さぎょうふく</rt></ruby>に<ruby>着替<rt>きが</rt></ruby>えるよう<ruby>伝<rt>つた</rt></ruby>える","As a food defense measure, tell the worker to change into work clothes without pockets","ក្នុងនាមជាវិធានការការពារចំណីអាហារ ប្រាប់ឲ្យប្ដូរទៅសម្លៀកបំពាក់ការងារដែលគ្មានហោប៉ៅ"],["<ruby>作業服<rt>さぎょうふく</rt></ruby>は<ruby>自由<rt>じゆう</rt></ruby>だと<ruby>言<rt>い</rt></ruby>う","Say work clothes are up to each person","ប្រាប់ថា សម្លៀកបំពាក់ការងារជាសេរីភាពផ្ទាល់ខ្លួន"]],"ans":2,"exp":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>１<ruby>号学習用<rt>ごうがくしゅうよう</rt></ruby>テキストでは、フードディフェンスの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みとして、ポケットのない<ruby>作業服<rt>さぎょうふく</rt></ruby>の<ruby>着用<rt>ちゃくよう</rt></ruby>やカメラの<ruby>設置<rt>せっち</rt></ruby>などについて<ruby>説明<rt>せつめい</rt></ruby>しています。（テキスト p.135）","enExp":"The Specified Skilled Worker No. 1 learning text explains food defense measures such as wearing work clothes without pockets and installing cameras. (Textbook p.135)","kmExp":"សៀវភៅសិក្សាជំនាញជាក់លាក់លេខ ១ ពន្យល់អំពីវិធានការការពារចំណីអាហារ ដូចជាការស្លៀកសម្លៀកបំពាក់ការងារគ្មានហោប៉ៅ និងការដំឡើងកាមេរ៉ា។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1020","q":"カメラの<ruby>設置<rt>せっち</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about installing cameras is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីការដំឡើងកាមេរ៉ា?","options":[["<ruby>作業員<rt>さぎょういん</rt></ruby>を<ruby>監視<rt>かんし</rt></ruby>するためだけにある","They exist only to monitor workers","មានតែដើម្បីឃ្លាំមើលកម្មករប៉ុណ្ណោះ"],["<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>こったときに<ruby>作業員<rt>さぎょういん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るためにも<ruby>重要<rt>じゅうよう</rt></ruby>で、<ruby>多<rt>おお</rt></ruby>くの<ruby>企業<rt>きぎょう</rt></ruby>で<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>まれている","They are also important for protecting workers when an accident happens, and many companies are working on them","វាក៏សំខាន់សម្រាប់ការពារកម្មករពេលមានឧប្បត្តិហេតុ ហើយក្រុមហ៊ុនជាច្រើនកំពុងអនុវត្ត"],["<ruby>法律<rt>ほうりつ</rt></ruby>ですべての<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>義務付<rt>ぎむづ</rt></ruby>けられている","They are required by law at every company","ច្បាប់តម្រូវឲ្យគ្រប់ក្រុមហ៊ុនទាំងអស់"],["<ruby>事故<rt>じこ</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べるためには<ruby>使<rt>つか</rt></ruby>えない","They cannot be used to investigate the cause of an accident","មិនអាចប្រើដើម្បីស៊ើបរកមូលហេតុឧប្បត្តិហេតុបានទេ"]],"ans":1,"exp":"カメラの<ruby>設置<rt>せっち</rt></ruby>は、<ruby>事故<rt>じこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>こったときに<ruby>作業員<rt>さぎょういん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>るためにも<ruby>重要<rt>じゅうよう</rt></ruby>であり、<ruby>多<rt>おお</rt></ruby>くの<ruby>企業<rt>きぎょう</rt></ruby>で<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>まれています。（テキスト p.135）","enExp":"Installing cameras is also important for protecting workers when an accident happens, and many companies are working on it. (Textbook p.135)","kmExp":"ការដំឡើងកាមេរ៉ា ក៏សំខាន់សម្រាប់ការពារកម្មករពេលមានឧប្បត្តិហេតុដែរ ហើយក្រុមហ៊ុនជាច្រើនកំពុងអនុវត្ត។ (សៀវភៅ ទំព័រ ១៣៥)"},{"id":"S1021","q":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>の<ruby>報告書<rt>ほうこくしょ</rt></ruby>で、フードディフェンスでは<ruby>何<rt>なに</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>重要<rt>じゅうよう</rt></ruby>と<ruby>指摘<rt>してき</rt></ruby>されているか。","en":"According to the Ministry's report, what is pointed out as the most important thing in food defense?","km":"យោងតាមរបាយការណ៍របស់ក្រសួង តើអ្វីត្រូវបានចង្អុលបង្ហាញថា សំខាន់បំផុតក្នុងការការពារចំណីអាហារ?","options":[["<ruby>会社<rt>かいしゃ</rt></ruby>のガバナンスの<ruby>強化<rt>きょうか</rt></ruby>","Strengthening the company's governance","ការពង្រឹងអភិបាលកិច្ចរបស់ក្រុមហ៊ុន"],["カメラを<ruby>増<rt>ふ</rt></ruby>やすこと","Increasing the number of cameras","ការបង្កើនចំនួនកាមេរ៉ា"],["<ruby>作業服<rt>さぎょうふく</rt></ruby>を<ruby>変<rt>か</rt></ruby>えること","Changing the work clothes","ការផ្លាស់ប្ដូរសម្លៀកបំពាក់ការងារ"],["<ruby>検査<rt>けんさ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと","Increasing inspections","ការបង្កើនការត្រួតពិនិត្យ"]],"ans":0,"exp":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>の<ruby>報告書<rt>ほうこくしょ</rt></ruby>で<ruby>指摘<rt>してき</rt></ruby>されているように、フードディフェンスでは<ruby>会社<rt>かいしゃ</rt></ruby>のガバナンスの<ruby>強化<rt>きょうか</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.136）","enExp":"As pointed out in the Ministry's report, the most important thing in food defense is strengthening the company's governance. (Textbook p.136)","kmExp":"ដូចដែលបានចង្អុលបង្ហាញក្នុងរបាយការណ៍របស់ក្រសួង ក្នុងការការពារចំណីអាហារ អ្វីដែលសំខាន់បំផុត គឺការពង្រឹងអភិបាលកិច្ចរបស់ក្រុមហ៊ុន។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1022","q":"<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>混入<rt>こんにゅう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みはどれか。","en":"To prevent intentional contamination, which effort is important for a supervisor?","km":"ដើម្បីការពារការលាយបញ្ចូលដោយចេតនា តើការខិតខំមួយណាសំខាន់សម្រាប់អ្នកគ្រប់គ្រងក្រុម?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>疑<rt>うたが</rt></ruby>って<ruby>毎日<rt>まいにち</rt></ruby><ruby>荷物<rt>にもつ</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べる","Suspect the workers and check their belongings every day","សង្ស័យកម្មករ ហើយត្រួតពិនិត្យឥវ៉ាន់របស់ពួកគេរាល់ថ្ងៃ"],["<ruby>作業者同士<rt>さぎょうしゃどうし</rt></ruby>が<ruby>話<rt>はな</rt></ruby>さないようにする","Make sure workers do not talk to each other","ធ្វើឲ្យកម្មករមិននិយាយគ្នា"],["<ruby>問題<rt>もんだい</rt></ruby>が<ruby>起<rt>お</rt></ruby>こるまで<ruby>何<rt>なに</rt></ruby>もしない","Do nothing until a problem happens","មិនធ្វើអ្វីទាំងអស់ រហូតដល់មានបញ្ហា"],["<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>混入<rt>こんにゅう</rt></ruby>をしたいと<ruby>思<rt>おも</rt></ruby>わせない<ruby>職場<rt>しょくば</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るため、コミュニケーションの<ruby>確立<rt>かくりつ</rt></ruby>に<ruby>向<rt>む</rt></ruby>けて<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む","Work to establish communication, so as to build a workplace where nobody wants to contaminate food intentionally","ខិតខំបង្កើតទំនាក់ទំនង ដើម្បីកសាងកន្លែងធ្វើការ ដែលគ្មានអ្នកណាចង់លាយបញ្ចូលដោយចេតនា"]],"ans":3,"exp":"<ruby>具体的<rt>ぐたいてき</rt></ruby>には、<ruby>意図的<rt>いとてき</rt></ruby>な<ruby>混入<rt>こんにゅう</rt></ruby>をしたいと<ruby>思<rt>おも</rt></ruby>わせない<ruby>職場<rt>しょくば</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ることが<ruby>大切<rt>たいせつ</rt></ruby>とされています。このため、<ruby>職長<rt>しょくちょう</rt></ruby>として、コミュニケーションの<ruby>確立<rt>かくりつ</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.136）","enExp":"Specifically, it is said to be important to build a workplace where nobody wants to contaminate food intentionally. For this, supervisors need to work on establishing communication. (Textbook p.136)","kmExp":"ជាក់លាក់ គេថា ការកសាងកន្លែងធ្វើការ ដែលគ្មានអ្នកណាចង់លាយបញ្ចូលដោយចេតនា គឺជាការសំខាន់។ ដើម្បីធ្វើដូច្នេះ អ្នកគ្រប់គ្រងក្រុមត្រូវខិតខំបង្កើតទំនាក់ទំនង។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1023","q":"ＳＤＧｓを<ruby>決<rt>き</rt></ruby>めたのはいつ、どのような<ruby>会議<rt>かいぎ</rt></ruby>か。","en":"When, and at what kind of meeting, were the SDGs decided?","km":"តើគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព ត្រូវបានសម្រេចនៅពេលណា និងក្នុងកិច្ចប្រជុំបែបណា?","options":[["2001<ruby>年<rt>ねん</rt></ruby>の<ruby>世界会議<rt>せかいかいぎ</rt></ruby>","A world conference in 2001","សន្និសីទពិភពលោកក្នុងឆ្នាំ ២០០១"],["2016<ruby>年<rt>ねん</rt></ruby>の<ruby>日本<rt>にほん</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>","A meeting in Japan in 2016","កិច្ចប្រជុំនៅជប៉ុនក្នុងឆ្នាំ ២០១៦"],["2015<ruby>年<rt>ねん</rt></ruby>に<ruby>開催<rt>かいさい</rt></ruby>された<ruby>国連<rt>こくれん</rt></ruby>サミット","The United Nations Summit held in 2015","កិច្ចប្រជុំកំពូលអង្គការសហប្រជាជាតិ ដែលបើកក្នុងឆ្នាំ ២០១៥"],["2030<ruby>年<rt>ねん</rt></ruby>の<ruby>国連総会<rt>こくれんそうかい</rt></ruby>","The UN General Assembly in 2030","មហាសន្និបាតអង្គការសហប្រជាជាតិក្នុងឆ្នាំ ២០៣០"]],"ans":2,"exp":"2015<ruby>年<rt>ねん</rt></ruby>に<ruby>開催<rt>かいさい</rt></ruby>された<ruby>国連<rt>こくれん</rt></ruby>サミットは、<ruby>持続可能<rt>じぞくかのう</rt></ruby>な<ruby>開発目標<rt>かいはつもくひょう</rt></ruby>（ＳＤＧｓ）を<ruby>決<rt>き</rt></ruby>めました。（テキスト p.136）","enExp":"The United Nations Summit held in 2015 decided the Sustainable Development Goals (SDGs). (Textbook p.136)","kmExp":"កិច្ចប្រជុំកំពូលអង្គការសហប្រជាជាតិ ដែលបើកក្នុងឆ្នាំ ២០១៥ បានសម្រេចគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1024","q":"ＳＤＧｓの<ruby>目標<rt>もくひょう</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the SDG goals is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព?","options":[["10の<ruby>目標<rt>もくひょう</rt></ruby>を2025<ruby>年<rt>ねん</rt></ruby>までに<ruby>解決<rt>かいけつ</rt></ruby>する","To solve 10 goals by 2025","ដោះស្រាយ ១០ គោលដៅត្រឹមឆ្នាំ ២០២៥"],["<ruby>世界<rt>せかい</rt></ruby>の<ruby>課題<rt>かだい</rt></ruby>を2030<ruby>年<rt>ねん</rt></ruby>までに<ruby>解決<rt>かいけつ</rt></ruby>していこうとする17の<ruby>目標<rt>もくひょう</rt></ruby>である","They are 17 goals to solve the world's issues by 2030","ជាគោលដៅចំនួន ១៧ ដើម្បីដោះស្រាយបញ្ហារបស់ពិភពលោកត្រឹមឆ្នាំ ២០៣០"],["17の<ruby>目標<rt>もくひょう</rt></ruby>を2050<ruby>年<rt>ねん</rt></ruby>までに<ruby>解決<rt>かいけつ</rt></ruby>する","To solve 17 goals by 2050","ដោះស្រាយ ១៧ គោលដៅត្រឹមឆ្នាំ ២០៥០"],["<ruby>日本<rt>にほん</rt></ruby>だけの17の<ruby>目標<rt>もくひょう</rt></ruby>である","They are 17 goals for Japan only","ជាគោលដៅចំនួន ១៧ សម្រាប់តែជប៉ុនប៉ុណ្ណោះ"]],"ans":1,"exp":"<ruby>世界中<rt>せかいじゅう</rt></ruby>にある<ruby>課題<rt>かだい</rt></ruby>を<ruby>世界<rt>せかい</rt></ruby>のすべての<ruby>人<rt>ひと</rt></ruby>で2030<ruby>年<rt>ねん</rt></ruby>までに<ruby>解決<rt>かいけつ</rt></ruby>していこうとする17の<ruby>目標<rt>もくひょう</rt></ruby>がＳＤＧｓです。（テキスト p.136）","enExp":"The SDGs are 17 goals through which all people in the world aim to solve the world's issues by 2030. (Textbook p.136)","kmExp":"គោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព គឺជាគោលដៅចំនួន ១៧ ដែលមនុស្សទាំងអស់នៅលើពិភពលោករួមគ្នាដោះស្រាយបញ្ហារបស់ពិភពលោកត្រឹមឆ្នាំ ២០៣០។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1025","q":"ＳＤＧｓが<ruby>解決<rt>かいけつ</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>す<ruby>課題<rt>かだい</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which is included among the issues the SDGs aim to solve?","km":"តើអ្វីខ្លះរួមបញ្ចូលក្នុងបញ្ហាដែលគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាពចង់ដោះស្រាយ?","options":[["<ruby>環境問題<rt>かんきょうもんだい</rt></ruby>・<ruby>差別<rt>さべつ</rt></ruby>・<ruby>貧困<rt>ひんこん</rt></ruby>・<ruby>人権問題<rt>じんけんもんだい</rt></ruby>","Environmental problems, discrimination, poverty and human rights problems","បញ្ហាបរិស្ថាន ការរើសអើង ភាពក្រីក្រ និងបញ្ហាសិទ្ធិមនុស្ស"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>故障<rt>こしょう</rt></ruby>・<ruby>残業<rt>ざんぎょう</rt></ruby>・<ruby>欠勤<rt>けっきん</rt></ruby>","Machine breakdowns, overtime and absences","ម៉ាស៊ីនខូច ការងារបន្ថែមម៉ោង និងអវត្តមាន"],["<ruby>価格競争<rt>かかくきょうそう</rt></ruby>・<ruby>広告<rt>こうこく</rt></ruby>・<ruby>販売<rt>はんばい</rt></ruby>","Price competition, advertising and sales","ការប្រកួតប្រជែងតម្លៃ ការផ្សាយពាណិជ្ជកម្ម និងការលក់"],["<ruby>天気<rt>てんき</rt></ruby>・<ruby>地震<rt>じしん</rt></ruby>・<ruby>台風<rt>たいふう</rt></ruby>だけ","Only weather, earthquakes and typhoons","តែអាកាសធាតុ រញ្ជួយដី និងព្យុះប៉ុណ្ណោះ"]],"ans":0,"exp":"<ruby>世界中<rt>せかいじゅう</rt></ruby>にある<ruby>環境問題<rt>かんきょうもんだい</rt></ruby>・<ruby>差別<rt>さべつ</rt></ruby>・<ruby>貧困<rt>ひんこん</rt></ruby>・<ruby>人権問題<rt>じんけんもんだい</rt></ruby>といった<ruby>課題<rt>かだい</rt></ruby>を<ruby>解決<rt>かいけつ</rt></ruby>していこうとするのがＳＤＧｓです。（テキスト p.136）","enExp":"The SDGs aim to solve issues such as environmental problems, discrimination, poverty and human rights problems that exist around the world. (Textbook p.136)","kmExp":"គោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព ចង់ដោះស្រាយបញ្ហាដូចជា បញ្ហាបរិស្ថាន ការរើសអើង ភាពក្រីក្រ និងបញ្ហាសិទ្ធិមនុស្ស ដែលមាននៅទូទាំងពិភពលោក។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1026","q":"１<ruby>章<rt>しょう</rt></ruby>から５<ruby>章<rt>しょう</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>した<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みとＳＤＧｓの<ruby>関係<rt>かんけい</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the relationship between the efforts explained in Chapters 1 to 5 and the SDGs is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីទំនាក់ទំនងរវាងការខិតខំដែលពន្យល់ក្នុងជំពូកទី ១ ដល់ទី ៥ និងគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព?","options":[["ＳＤＧｓとは<ruby>関係<rt>かんけい</rt></ruby>がない","They have no relationship with the SDGs","គ្មានទំនាក់ទំនងនឹងគោលដៅទាំងនោះទេ"],["<ruby>一部<rt>いちぶ</rt></ruby>だけが<ruby>関係<rt>かんけい</rt></ruby>する","Only a part of them is related","មានតែមួយផ្នែកប៉ុណ្ណោះដែលពាក់ព័ន្ធ"],["ＳＤＧｓの<ruby>後<rt>あと</rt></ruby>にやめるものである","They are to be stopped after the SDGs","ត្រូវបញ្ឈប់បន្ទាប់ពីគោលដៅទាំងនោះ"],["すべてＳＤＧｓの<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>達成<rt>たっせい</rt></ruby>に<ruby>貢献<rt>こうけん</rt></ruby>するものである","All of them contribute to achieving the SDG goals","ទាំងអស់សុទ្ធតែចូលរួមចំណែកក្នុងការសម្រេចគោលដៅទាំងនោះ"]],"ans":3,"exp":"１<ruby>章<rt>しょう</rt></ruby>から５<ruby>章<rt>しょう</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>した<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みはすべてＳＤＧｓの<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>達成<rt>たっせい</rt></ruby>に<ruby>貢献<rt>こうけん</rt></ruby>するものです。（テキスト p.136）","enExp":"All the efforts explained in Chapters 1 to 5 contribute to achieving the SDG goals. (Textbook p.136)","kmExp":"ការខិតខំទាំងអស់ដែលពន្យល់ក្នុងជំពូកទី ១ ដល់ទី ៥ សុទ្ធតែចូលរួមចំណែកក្នុងការសម្រេចគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព។ (សៀវភៅ ទំព័រ ១៣៦)"},{"id":"S1027","q":"ＥＳＧの３つの<ruby>要素<rt>ようそ</rt></ruby>はどれか。","en":"What are the three elements of ESG?","km":"តើធាតុទាំងបីនៃ អ៊ីអេសជី គឺជាអ្វី?","options":[["<ruby>品質<rt>ひんしつ</rt></ruby>・<ruby>価格<rt>かかく</rt></ruby>・<ruby>納期<rt>のうき</rt></ruby>","Quality, price and delivery date","គុណភាព តម្លៃ និងកាលកំណត់ប្រគល់"],["<ruby>環境<rt>かんきょう</rt></ruby>（Environment）、<ruby>社会<rt>しゃかい</rt></ruby>（Social）、ガバナンス（Governance）","Environment, Social and Governance","បរិស្ថាន សង្គម និងអភិបាលកិច្ច"],["<ruby>安全<rt>あんぜん</rt></ruby>・<ruby>衛生<rt>えいせい</rt></ruby>・<ruby>教育<rt>きょういく</rt></ruby>","Safety, hygiene and education","សុវត្ថិភាព អនាម័យ និងការអប់រំ"],["<ruby>生産<rt>せいさん</rt></ruby>・<ruby>販売<rt>はんばい</rt></ruby>・<ruby>消費<rt>しょうひ</rt></ruby>","Production, sales and consumption","ផលិតកម្ម ការលក់ និងការប្រើប្រាស់"]],"ans":1,"exp":"ＥＳＧは「<ruby>環境<rt>かんきょう</rt></ruby>（Environment）」「<ruby>社会<rt>しゃかい</rt></ruby>（Social）」「ガバナンス（Governance）」の<ruby>英語<rt>えいご</rt></ruby>の<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>文字<rt>もじ</rt></ruby>を<ruby>取<rt>と</rt></ruby>ったものです。（テキスト p.137）","enExp":"ESG is made from the first letters of the English words 'Environment', 'Social' and 'Governance'. (Textbook p.137)","kmExp":"អ៊ីអេសជី គឺយកអក្សរដំបូងនៃពាក្យអង់គ្លេស «បរិស្ថាន» «សង្គម» និង «អភិបាលកិច្ច» មកផ្សំ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1028","q":"ＥＳＧ<ruby>投資<rt>とうし</rt></ruby>とはどのような<ruby>投資方法<rt>とうしほうほう</rt></ruby>か。","en":"What kind of investment method is ESG investment?","km":"តើការវិនិយោគ អ៊ីអេសជី ជាវិធីវិនិយោគបែបណា?","options":[["<ruby>利益<rt>りえき</rt></ruby>だけを<ruby>考<rt>かんが</rt></ruby>える<ruby>投資方法<rt>とうしほうほう</rt></ruby>","An investment method that considers only profit","វិធីវិនិយោគដែលគិតតែផលចំណេញ"],["<ruby>日本国内<rt>にほんこくない</rt></ruby>だけへの<ruby>投資方法<rt>とうしほうほう</rt></ruby>","An investment method only within Japan","វិធីវិនិយោគតែក្នុងប្រទេសជប៉ុន"],["<ruby>環境<rt>かんきょう</rt></ruby>・<ruby>社会<rt>しゃかい</rt></ruby>・ガバナンスの３つの<ruby>要素<rt>ようそ</rt></ruby>を<ruby>考慮<rt>こうりょ</rt></ruby>した<ruby>投資方法<rt>とうしほうほう</rt></ruby>","An investment method that considers the three elements: environment, society and governance","វិធីវិនិយោគដែលគិតគូរធាតុទាំងបី គឺបរិស្ថាន សង្គម និងអភិបាលកិច្ច"],["<ruby>食品会社<rt>しょくひんがいしゃ</rt></ruby>だけへの<ruby>投資方法<rt>とうしほうほう</rt></ruby>","An investment method only in food companies","វិធីវិនិយោគតែក្នុងក្រុមហ៊ុនចំណីអាហារ"]],"ans":2,"exp":"その３つの<ruby>要素<rt>ようそ</rt></ruby>を<ruby>考慮<rt>こうりょ</rt></ruby>した<ruby>投資方法<rt>とうしほうほう</rt></ruby>を「ＥＳＧ<ruby>投資<rt>とうし</rt></ruby>」といいます。（テキスト p.137）","enExp":"An investment method that considers those three elements is called 'ESG investment'. (Textbook p.137)","kmExp":"វិធីវិនិយោគដែលគិតគូរធាតុទាំងបីនោះ ហៅថា «ការវិនិយោគ អ៊ីអេសជី»។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1029","q":"ＥＳＧ<ruby>投資<rt>とうし</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れはどこを<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がっているか。","en":"Centred on which region is the trend of ESG investment spreading?","km":"តើនិន្នាការនៃការវិនិយោគ អ៊ីអេសជី កំពុងរីករាលដាលដោយផ្តោតលើតំបន់ណា?","options":[["<ruby>欧米<rt>おうべい</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がっている","It is spreading, centred on Europe and the United States","កំពុងរីករាលដាល ដោយផ្តោតលើអឺរ៉ុប និងសហរដ្ឋអាមេរិក"],["<ruby>日本<rt>にほん</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がっている","It is spreading, centred on Japan","កំពុងរីករាលដាល ដោយផ្តោតលើជប៉ុន"],["アジアを<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がっている","It is spreading, centred on Asia","កំពុងរីករាលដាល ដោយផ្តោតលើអាស៊ី"],["<ruby>南米<rt>なんべい</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がっている","It is spreading, centred on South America","កំពុងរីករាលដាល ដោយផ្តោតលើអាមេរិកខាងត្បូង"]],"ans":0,"exp":"ＳＤＧｓとともに、<ruby>欧米<rt>おうべい</rt></ruby>を<ruby>中心<rt>ちゅうしん</rt></ruby>にＥＳＧ<ruby>投資<rt>とうし</rt></ruby>の<ruby>流<rt>なが</rt></ruby>れが<ruby>広<rt>ひろ</rt></ruby>がっています。（テキスト p.137）","enExp":"Together with the SDGs, the trend of ESG investment is spreading, centred on Europe and the United States. (Textbook p.137)","kmExp":"ទន្ទឹមនឹងគោលដៅអភិវឌ្ឍន៍ប្រកបដោយចីរភាព និន្នាការនៃការវិនិយោគ អ៊ីអេសជី កំពុងរីករាលដាល ដោយផ្តោតលើអឺរ៉ុប និងសហរដ្ឋអាមេរិក។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1030","q":"ＥＳＧ<ruby>投資<rt>とうし</rt></ruby>で<ruby>重視<rt>じゅうし</rt></ruby>される<ruby>課題<rt>かだい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で、<ruby>最近特<rt>さいきんとく</rt></ruby>に<ruby>大<rt>おお</rt></ruby>きな<ruby>課題<rt>かだい</rt></ruby>となっているものは<ruby>何<rt>なに</rt></ruby>か。","en":"Among the issues emphasised in ESG investment, what has recently become an especially big issue?","km":"ក្នុងចំណោមបញ្ហាដែលគេយកចិត្តទុកដាក់ក្នុងការវិនិយោគ អ៊ីអេសជី តើអ្វីដែលថ្មីៗនេះក្លាយជាបញ្ហាធំជាពិសេស?","options":[["「<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>」","'The price of food'","«តម្លៃចំណីអាហារ»"],["「<ruby>新<rt>あたら</rt></ruby>しい<ruby>機械<rt>きかい</rt></ruby>」","'New machines'","«ម៉ាស៊ីនថ្មី»"],["「<ruby>広告<rt>こうこく</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>」","'Advertising methods'","«វិធីផ្សាយពាណិជ្ជកម្ម»"],["「ビジネスと<ruby>人権<rt>じんけん</rt></ruby>」","'Business and human rights'","«អាជីវកម្ម និងសិទ្ធិមនុស្ស»"]],"ans":3,"exp":"「ＥＳＧ<ruby>投資<rt>とうし</rt></ruby>」で<ruby>重視<rt>じゅうし</rt></ruby>される<ruby>課題<rt>かだい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>でも、<ruby>特<rt>とく</rt></ruby>に<ruby>最近<rt>さいきん</rt></ruby>では、「ビジネスと<ruby>人権<rt>じんけん</rt></ruby>」が<ruby>大<rt>おお</rt></ruby>きな<ruby>課題<rt>かだい</rt></ruby>となっています。（テキスト p.137）","enExp":"Among the issues emphasised in ESG investment, 'business and human rights' has recently become an especially big issue. (Textbook p.137)","kmExp":"ក្នុងចំណោមបញ្ហាដែលគេយកចិត្តទុកដាក់ក្នុងការវិនិយោគ អ៊ីអេសជី «អាជីវកម្ម និងសិទ្ធិមនុស្ស» បានក្លាយជាបញ្ហាធំជាពិសេសនាពេលថ្មីៗនេះ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1031","q":"<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）とはどのようなプロセスか。","en":"What kind of process is human rights due diligence (DD)?","km":"តើការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស ជាដំណើរការបែបណា?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>賃金<rt>ちんぎん</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>手続<rt>てつづ</rt></ruby>き","A procedure for deciding workers' wages","នីតិវិធីកំណត់ប្រាក់ខែរបស់កម្មករ"],["<ruby>新<rt>あたら</rt></ruby>しい<ruby>商品<rt>しょうひん</rt></ruby>を<ruby>開発<rt>かいはつ</rt></ruby>する<ruby>流<rt>なが</rt></ruby>れ","A flow for developing new products","លំហូរអភិវឌ្ឍផលិតផលថ្មី"],["<ruby>企業<rt>きぎょう</rt></ruby>が、<ruby>事業活動<rt>じぎょうかつどう</rt></ruby>とサプライチェーンを<ruby>通<rt>つう</rt></ruby>じて<ruby>直面<rt>ちょくめん</rt></ruby>する<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>特定<rt>とくてい</rt></ruby>して<ruby>評価<rt>ひょうか</rt></ruby>するとともに、<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>防止<rt>ぼうし</rt></ruby>または<ruby>軽減<rt>けいげん</rt></ruby>するための<ruby>措置<rt>そち</rt></ruby>を<ruby>講<rt>こう</rt></ruby>じ、その<ruby>効果<rt>こうか</rt></ruby>をモニタリングするプロセス","A process in which a company identifies and evaluates the human rights risks it faces through its business activities and supply chain, takes measures to prevent or reduce those risks, and monitors the effects","ដំណើរការដែលក្រុមហ៊ុនកំណត់ និងវាយតម្លៃហានិភ័យសិទ្ធិមនុស្សដែលខ្លួនជួបប្រទះតាមរយៈសកម្មភាពអាជីវកម្ម និងខ្សែសង្វាក់ផ្គត់ផ្គង់ ចាត់វិធានការការពារ ឬកាត់បន្ថយហានិភ័យនោះ ហើយតាមដានលទ្ធផល"],["<ruby>工場<rt>こうじょう</rt></ruby>を<ruby>検査<rt>けんさ</rt></ruby>する<ruby>制度<rt>せいど</rt></ruby>","A system for inspecting factories","ប្រព័ន្ធត្រួតពិនិត្យរោងចក្រ"]],"ans":2,"exp":"<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）とは、<ruby>企業<rt>きぎょう</rt></ruby>が、<ruby>事業活動<rt>じぎょうかつどう</rt></ruby>とサプライチェーンを<ruby>通<rt>つう</rt></ruby>じて<ruby>直面<rt>ちょくめん</rt></ruby>する<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>特定<rt>とくてい</rt></ruby>して<ruby>評価<rt>ひょうか</rt></ruby>するとともに、<ruby>人権<rt>じんけん</rt></ruby>リスクを<ruby>防止<rt>ぼうし</rt></ruby>または<ruby>軽減<rt>けいげん</rt></ruby>するための<ruby>措置<rt>そち</rt></ruby>を<ruby>講<rt>こう</rt></ruby>じ、その<ruby>効果<rt>こうか</rt></ruby>をモニタリングするプロセスのことです。（テキスト p.137）","enExp":"Human rights due diligence (DD) is the process of identifying and evaluating human rights risks faced through business activities and the supply chain, taking measures to prevent or reduce them, and monitoring the effects. (Textbook p.137)","kmExp":"ការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស គឺជាដំណើរការកំណត់ និងវាយតម្លៃហានិភ័យសិទ្ធិមនុស្ស ដែលក្រុមហ៊ុនជួបប្រទះតាមរយៈសកម្មភាពអាជីវកម្ម និងខ្សែសង្វាក់ផ្គត់ផ្គង់ ចាត់វិធានការការពារ ឬកាត់បន្ថយ ហើយតាមដានលទ្ធផល។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1032","q":"<ruby>欧米<rt>おうべい</rt></ruby>における<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンスの<ruby>動<rt>うご</rt></ruby>きについて<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the movement on human rights due diligence in Europe and the United States is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីចលនានៃការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្សនៅអឺរ៉ុប និងសហរដ្ឋអាមេរិក?","options":[["<ruby>禁止<rt>きんし</rt></ruby>された","It has been prohibited","វាត្រូវបានហាមឃាត់"],["<ruby>義務化<rt>ぎむか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>んでいる","Making it mandatory is progressing","ការធ្វើឲ្យវាក្លាយជាកាតព្វកិច្ចកំពុងរីកចម្រើន"],["<ruby>任意<rt>にんい</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>だけが<ruby>行<rt>おこな</rt></ruby>う","Only voluntary companies do it","មានតែក្រុមហ៊ុនស្ម័គ្រចិត្តប៉ុណ្ណោះដែលធ្វើ"],["<ruby>日本<rt>にほん</rt></ruby>より<ruby>遅<rt>おく</rt></ruby>れている","It lags behind Japan","យឺតជាងជប៉ុន"]],"ans":1,"exp":"<ruby>欧米<rt>おうべい</rt></ruby>では<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）の<ruby>義務化<rt>ぎむか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>むなど、<ruby>環境問題<rt>かんきょうもんだい</rt></ruby>に<ruby>次<rt>つ</rt></ruby>ぐ、<ruby>大<rt>おお</rt></ruby>きなテーマとなっています。（テキスト p.137）","enExp":"In Europe and the United States, making human rights due diligence (DD) mandatory is progressing, and it has become a major theme next to environmental problems. (Textbook p.137)","kmExp":"នៅអឺរ៉ុប និងសហរដ្ឋអាមេរិក ការធ្វើឲ្យការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្សក្លាយជាកាតព្វកិច្ចកំពុងរីកចម្រើន ហើយវាបានក្លាយជាប្រធានបទធំបន្ទាប់ពីបញ្ហាបរិស្ថាន។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1033","q":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>の「<ruby>食品企業向<rt>しょくひんきぎょうむ</rt></ruby>け<ruby>人権尊重<rt>じんけんそんちょう</rt></ruby>の<ruby>取組<rt>とりくみ</rt></ruby>のための<ruby>手引<rt>てび</rt></ruby>き」で、<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>進<rt>すす</rt></ruby>める<ruby>必要<rt>ひつよう</rt></ruby>があるとされている<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みはどれか。","en":"According to the Ministry's 'Guidebook for food companies on respecting human rights', which efforts must companies advance?","km":"យោងតាម «សៀវភៅណែនាំសម្រាប់ក្រុមហ៊ុនចំណីអាហារស្ដីពីការគោរពសិទ្ធិមនុស្ស» របស់ក្រសួង តើក្រុមហ៊ុនត្រូវជំរុញការខិតខំអ្វីខ្លះ?","options":[["<ruby>人権方針<rt>じんけんほうしん</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>、<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）の<ruby>実施<rt>じっし</rt></ruby>、<ruby>救済<rt>きゅうさい</rt></ruby>などの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>み","Formulating a human rights policy, implementing human rights due diligence (DD), and providing remedies","ការរៀបចំគោលនយោបាយសិទ្ធិមនុស្ស ការអនុវត្តការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស និងការផ្ដល់ដំណោះស្រាយ"],["<ruby>新商品<rt>しんしょうひん</rt></ruby>の<ruby>開発<rt>かいはつ</rt></ruby>、<ruby>広告<rt>こうこく</rt></ruby>、<ruby>販売促進<rt>はんばいそくしん</rt></ruby>","Developing new products, advertising and sales promotion","ការអភិវឌ្ឍផលិតផលថ្មី ការផ្សាយពាណិជ្ជកម្ម និងការជំរុញការលក់"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>購入<rt>こうにゅう</rt></ruby>、<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>建設<rt>けんせつ</rt></ruby>、<ruby>移転<rt>いてん</rt></ruby>","Purchasing machines, building factories and relocating","ការទិញម៉ាស៊ីន ការសាងសង់រោងចក្រ និងការផ្លាស់ទីតាំង"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>採用<rt>さいよう</rt></ruby>、<ruby>給料<rt>きゅうりょう</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>、<ruby>休暇<rt>きゅうか</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>","Hiring workers, deciding salaries and deciding holidays","ការជ្រើសរើសកម្មករ ការកំណត់ប្រាក់ខែ និងការកំណត់ថ្ងៃឈប់សម្រាក"]],"ans":0,"exp":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>は「<ruby>食品企業向<rt>しょくひんきぎょうむ</rt></ruby>け<ruby>人権尊重<rt>じんけんそんちょう</rt></ruby>の<ruby>取組<rt>とりくみ</rt></ruby>のための<ruby>手引<rt>てび</rt></ruby>き」（<ruby>令和<rt>れいわ</rt></ruby>５<ruby>年<rt>ねん</rt></ruby>12<ruby>月<rt>がつ</rt></ruby>25<ruby>日<rt>にち</rt></ruby>）を<ruby>定<rt>さだ</rt></ruby>めています。その<ruby>中<rt>なか</rt></ruby>で、<ruby>強制労働<rt>きょうせいろうどう</rt></ruby>や<ruby>児童労働<rt>じどうろうどう</rt></ruby>といった<ruby>人権<rt>じんけん</rt></ruby>リスクに<ruby>対応<rt>たいおう</rt></ruby>するため、<ruby>会社<rt>かいしゃ</rt></ruby>は①<ruby>人権方針<rt>じんけんほうしん</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>、②<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）の<ruby>実施<rt>じっし</rt></ruby>、③<ruby>救済<rt>きゅうさい</rt></ruby>などの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みを<ruby>進<rt>すす</rt></ruby>める<ruby>必要<rt>ひつよう</rt></ruby>があるとしています。（テキスト p.137）","enExp":"The Ministry established the 'Guidebook for food companies on respecting human rights' (25 December 2023). It states that, to address human rights risks such as forced labour and child labour, companies need to advance efforts such as (1) formulating a human rights policy, (2) implementing human rights due diligence (DD), and (3) providing remedies. (Textbook p.137)","kmExp":"ក្រសួងបានកំណត់ «សៀវភៅណែនាំសម្រាប់ក្រុមហ៊ុនចំណីអាហារស្ដីពីការគោរពសិទ្ធិមនុស្ស» (ថ្ងៃទី ២៥ ខែធ្នូ ឆ្នាំ ២០២៣)។ ក្នុងនោះថា ដើម្បីឆ្លើយតបនឹងហានិភ័យសិទ្ធិមនុស្សដូចជា ពលកម្មដោយបង្ខំ និងពលកម្មកុមារ ក្រុមហ៊ុនត្រូវជំរុញការខិតខំដូចជា ១. ការរៀបចំគោលនយោបាយសិទ្ធិមនុស្ស ២. ការអនុវត្តការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស ៣. ការផ្ដល់ដំណោះស្រាយ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1034","q":"<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>人権方針<rt>じんけんほうしん</rt></ruby>を<ruby>定<rt>さだ</rt></ruby>め、<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンスを<ruby>進<rt>すす</rt></ruby>めている。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>現場<rt>げんば</rt></ruby>で<ruby>大切<rt>たいせつ</rt></ruby>なことはどれか。","en":"The company has set a human rights policy and is advancing human rights due diligence. What is important for a supervisor at the work site?","km":"ក្រុមហ៊ុនបានកំណត់គោលនយោបាយសិទ្ធិមនុស្ស និងកំពុងជំរុញការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើអ្វីសំខាន់នៅកន្លែងធ្វើការ?","options":[["<ruby>人権<rt>じんけん</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>なので<ruby>現場<rt>げんば</rt></ruby>では<ruby>何<rt>なに</rt></ruby>もしない","Human rights are the company's problem, so do nothing at the site","សិទ្ធិមនុស្សជាបញ្ហារបស់ក្រុមហ៊ុន ដូច្នេះមិនធ្វើអ្វីនៅកន្លែងធ្វើការ"],["<ruby>気<rt>き</rt></ruby>になることがあっても<ruby>誰<rt>だれ</rt></ruby>にも<ruby>言<rt>い</rt></ruby>わない","Even if something concerns you, tell no one","ទោះមានរឿងគួរឲ្យបារម្ភ ក៏មិនប្រាប់អ្នកណា"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>で<ruby>取引先<rt>とりひきさき</rt></ruby>を<ruby>変<rt>か</rt></ruby>える","Change suppliers on one's own judgement","ផ្លាស់ប្ដូរអ្នកផ្គត់ផ្គង់ដោយការសម្រេចចិត្តខ្លួនឯង"],["チーム<ruby>員<rt>いん</rt></ruby>の<ruby>働<rt>はたら</rt></ruby>き<ruby>方<rt>かた</rt></ruby>に<ruby>強制労働<rt>きょうせいろうどう</rt></ruby>や<ruby>児童労働<rt>じどうろうどう</rt></ruby>のような<ruby>人権<rt>じんけん</rt></ruby>リスクがないか<ruby>注意<rt>ちゅうい</rt></ruby>し、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>に<ruby>沿<rt>そ</rt></ruby>って<ruby>対応<rt>たいおう</rt></ruby>する","Pay attention to whether there are human rights risks such as forced labour or child labour in how team members work, and respond in line with the company policy","យកចិត្តទុកដាក់ថា ក្នុងរបៀបធ្វើការរបស់សមាជិកក្រុម មានហានិភ័យសិទ្ធិមនុស្សដូចជា ពលកម្មដោយបង្ខំ ឬពលកម្មកុមារ ឬអត់ ហើយឆ្លើយតបតាមគោលនយោបាយរបស់ក្រុមហ៊ុន"]],"ans":3,"exp":"<ruby>食品企業<rt>しょくひんきぎょう</rt></ruby>の<ruby>手引<rt>てび</rt></ruby>きでは、<ruby>強制労働<rt>きょうせいろうどう</rt></ruby>や<ruby>児童労働<rt>じどうろうどう</rt></ruby>といった<ruby>人権<rt>じんけん</rt></ruby>リスクに<ruby>対応<rt>たいおう</rt></ruby>するため、<ruby>会社<rt>かいしゃ</rt></ruby>は<ruby>人権方針<rt>じんけんほうしん</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>、<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス（ＤＤ）の<ruby>実施<rt>じっし</rt></ruby>、<ruby>救済<rt>きゅうさい</rt></ruby>などの<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みを<ruby>進<rt>すす</rt></ruby>める<ruby>必要<rt>ひつよう</rt></ruby>があるとしています。（テキスト p.137）","enExp":"The guidebook for food companies states that companies need to advance a human rights policy, human rights due diligence (DD) and remedies to address human rights risks such as forced labour and child labour. (Textbook p.137)","kmExp":"សៀវភៅណែនាំសម្រាប់ក្រុមហ៊ុនចំណីអាហារថា ដើម្បីឆ្លើយតបនឹងហានិភ័យសិទ្ធិមនុស្សដូចជា ពលកម្មដោយបង្ខំ និងពលកម្មកុមារ ក្រុមហ៊ុនត្រូវជំរុញគោលនយោបាយសិទ្ធិមនុស្ស ការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស និងការផ្ដល់ដំណោះស្រាយ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1035","q":"「<ruby>女性<rt>じょせい</rt></ruby>の<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>における<ruby>活躍<rt>かつやく</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」が<ruby>施行<rt>しこう</rt></ruby>されたのはいつからか。","en":"From when was the 'Act on Promotion of Women's Participation and Advancement in the Workplace' enforced?","km":"តើ «ច្បាប់ស្ដីពីការជំរុញការចូលរួមរបស់ស្ត្រីក្នុងជីវិតការងារ» ត្រូវបានអនុវត្តចាប់ពីពេលណា?","options":[["2015<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>から","From April 2015","ពីខែមេសា ឆ្នាំ ២០១៥"],["2016<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>から","From April 2016","ពីខែមេសា ឆ្នាំ ២០១៦"],["2020<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>から","From April 2020","ពីខែមេសា ឆ្នាំ ២០២០"],["2024<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>から","From April 2024","ពីខែមេសា ឆ្នាំ ២០២៤"]],"ans":1,"exp":"「<ruby>女性<rt>じょせい</rt></ruby>の<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>における<ruby>活躍<rt>かつやく</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」が2016<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>から<ruby>施行<rt>しこう</rt></ruby>されています。（テキスト p.137）","enExp":"The 'Act on Promotion of Women's Participation and Advancement in the Workplace' has been in force since April 2016. (Textbook p.137)","kmExp":"«ច្បាប់ស្ដីពីការជំរុញការចូលរួមរបស់ស្ត្រីក្នុងជីវិតការងារ» ត្រូវបានអនុវត្តចាប់ពីខែមេសា ឆ្នាំ ២០១៦។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1036","q":"<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>・<ruby>公表<rt>こうひょう</rt></ruby>が<ruby>義務化<rt>ぎむか</rt></ruby>されている<ruby>事業主<rt>じぎょうぬし</rt></ruby>はどれか。","en":"Which employers are required to formulate and publish an action plan for promoting women's participation?","km":"តើនិយោជកបែបណា ដែលត្រូវបានតម្រូវឲ្យរៀបចំ និងប្រកាសផែនការសកម្មភាពជំរុញការចូលរួមរបស់ស្ត្រី?","options":[["<ruby>労働者数<rt>ろうどうしゃすう</rt></ruby>10<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>事業主<rt>じぎょうぬし</rt></ruby>","Employers with 10 or more workers","និយោជកដែលមានកម្មករ ១០ នាក់ឡើងទៅ"],["すべての<ruby>事業主<rt>じぎょうぬし</rt></ruby>","All employers","និយោជកទាំងអស់"],["<ruby>労働者数<rt>ろうどうしゃすう</rt></ruby>101<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>事業主<rt>じぎょうぬし</rt></ruby>","Employers with 101 or more workers","និយោជកដែលមានកម្មករ ១០១ នាក់ឡើងទៅ"],["<ruby>労働者数<rt>ろうどうしゃすう</rt></ruby>1000<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>事業主<rt>じぎょうぬし</rt></ruby>","Employers with 1,000 or more workers","និយោជកដែលមានកម្មករ ១០០០ នាក់ឡើងទៅ"]],"ans":2,"exp":"<ruby>現在<rt>げんざい</rt></ruby>、<ruby>労働者数<rt>ろうどうしゃすう</rt></ruby>101<ruby>人以上<rt>にんいじょう</rt></ruby>の<ruby>事業主<rt>じぎょうぬし</rt></ruby>にも、<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>・<ruby>公表<rt>こうひょう</rt></ruby>が<ruby>義務化<rt>ぎむか</rt></ruby>されています。（テキスト p.137）","enExp":"Currently, employers with 101 or more workers are also required to formulate and publish an action plan for promoting women's participation. (Textbook p.137)","kmExp":"បច្ចុប្បន្ន និយោជកដែលមានកម្មករ ១០១ នាក់ឡើងទៅ ក៏ត្រូវបានតម្រូវឲ្យរៀបចំ និងប្រកាសផែនការសកម្មភាពជំរុញការចូលរួមរបស់ស្ត្រីដែរ។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1037","q":"<ruby>義務化<rt>ぎむか</rt></ruby>されている<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is correct about the content of the required action plan?","km":"តើឃ្លាណាត្រឹមត្រូវអំពីខ្លឹមសារនៃផែនការសកម្មភាពដែលត្រូវបានតម្រូវ?","options":[["１つ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>数値目標<rt>すうちもくひょう</rt></ruby>を<ruby>定<rt>さだ</rt></ruby>めた<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>・<ruby>公表<rt>こうひょう</rt></ruby>","Formulating and publishing an action plan for promoting women's participation that sets one or more numerical targets","ការរៀបចំ និងប្រកាសផែនការសកម្មភាពជំរុញការចូលរួមរបស់ស្ត្រី ដែលកំណត់គោលដៅជាលេខមួយ ឬច្រើន"],["<ruby>女性<rt>じょせい</rt></ruby>だけを<ruby>採用<rt>さいよう</rt></ruby>する<ruby>計画<rt>けいかく</rt></ruby>","A plan to hire only women","ផែនការជ្រើសរើសតែស្ត្រី"],["<ruby>賃金<rt>ちんぎん</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>計画<rt>けいかく</rt></ruby>","A plan to decide wages","ផែនការកំណត់ប្រាក់ខែ"],["10<ruby>個<rt>こ</rt></ruby>の<ruby>数値目標<rt>すうちもくひょう</rt></ruby>を<ruby>定<rt>さだ</rt></ruby>めた<ruby>計画<rt>けいかく</rt></ruby>","A plan that sets ten numerical targets","ផែនការដែលកំណត់គោលដៅជាលេខចំនួនដប់"]],"ans":0,"exp":"１つ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>数値目標<rt>すうちもくひょう</rt></ruby>を<ruby>定<rt>さだ</rt></ruby>めた<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>の<ruby>策定<rt>さくてい</rt></ruby>・<ruby>公表<rt>こうひょう</rt></ruby>が<ruby>義務化<rt>ぎむか</rt></ruby>されています。（テキスト p.137）","enExp":"Employers are required to formulate and publish an action plan for promoting women's participation that sets one or more numerical targets. (Textbook p.137)","kmExp":"គេតម្រូវឲ្យរៀបចំ និងប្រកាសផែនការសកម្មភាពជំរុញការចូលរួមរបស់ស្ត្រី ដែលកំណត់គោលដៅជាលេខមួយ ឬច្រើន។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1038","q":"2024<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>に<ruby>厚生労働省<rt>こうせいろうどうしょう</rt></ruby>に<ruby>設置<rt>せっち</rt></ruby>されたものは<ruby>何<rt>なに</rt></ruby>か。","en":"What was established in the Ministry of Health, Labour and Welfare in April 2024?","km":"តើអ្វីត្រូវបានបង្កើតឡើងក្នុងក្រសួងសុខាភិបាល ការងារ និងសុខុមាលភាព ក្នុងខែមេសា ឆ្នាំ ២០២៤?","options":[["<ruby>食品産業<rt>しょくひんさんぎょう</rt></ruby>センター","The Food Industry Center","មជ្ឈមណ្ឌលឧស្សាហកម្មចំណីអាហារ"],["<ruby>人権<rt>じんけん</rt></ruby>デューデリジェンス<ruby>検討会<rt>けんとうかい</rt></ruby>","A study meeting on human rights due diligence","កិច្ចប្រជុំសិក្សាស្ដីពីការវាយតម្លៃស៊ីជម្រៅផ្នែកសិទ្ធិមនុស្ស"],["フードディフェンス<ruby>検討会<rt>けんとうかい</rt></ruby>","A study meeting on food defense","កិច្ចប្រជុំសិក្សាស្ដីពីការការពារចំណីអាហារ"],["「<ruby>女性<rt>じょせい</rt></ruby>の<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>における<ruby>活躍<rt>かつやく</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>プロジェクトチーム」","The 'Project Team for Promoting Women's Participation and Advancement in the Workplace'","«ក្រុមគម្រោងជំរុញការចូលរួមរបស់ស្ត្រីក្នុងជីវិតការងារ»"]],"ans":3,"exp":"2024<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>、<ruby>女性活躍<rt>じょせいかつやく</rt></ruby>の<ruby>環境整備<rt>かんきょうせいび</rt></ruby>に<ruby>向<rt>む</rt></ruby>けた<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>みを<ruby>加速<rt>かそく</rt></ruby>させるため、「<ruby>女性<rt>じょせい</rt></ruby>の<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>における<ruby>活躍<rt>かつやく</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>プロジェクトチーム」が<ruby>厚生労働省<rt>こうせいろうどうしょう</rt></ruby>に<ruby>設置<rt>せっち</rt></ruby>されました。（テキスト p.137）","enExp":"In April 2024, to accelerate efforts to prepare an environment for women's participation, the 'Project Team for Promoting Women's Participation and Advancement in the Workplace' was established in the Ministry of Health, Labour and Welfare. (Textbook p.137)","kmExp":"ក្នុងខែមេសា ឆ្នាំ ២០២៤ ដើម្បីពន្លឿនការខិតខំរៀបចំបរិយាកាសសម្រាប់ការចូលរួមរបស់ស្ត្រី «ក្រុមគម្រោងជំរុញការចូលរួមរបស់ស្ត្រីក្នុងជីវិតការងារ» ត្រូវបានបង្កើតឡើងក្នុងក្រសួងសុខាភិបាល ការងារ និងសុខុមាលភាព។ (សៀវភៅ ទំព័រ ១៣៧)"},{"id":"S1039","q":"2025<ruby>年<rt>ねん</rt></ruby>３<ruby>月<rt>がつ</rt></ruby>20<ruby>日<rt>にち</rt></ruby>にまとめられた<ruby>報告書<rt>ほうこくしょ</rt></ruby>で、<ruby>男女<rt>だんじょ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>賃金格差<rt>ちんぎんかくさ</rt></ruby>が<ruby>比較的大<rt>ひかくてきおお</rt></ruby>きい<ruby>産業<rt>さんぎょう</rt></ruby>として<ruby>指定<rt>してい</rt></ruby>された５つの<ruby>業種<rt>ぎょうしゅ</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれるものはどれか。","en":"Which set is included in the five industries designated in the report compiled on 20 March 2025 as having a relatively large gender wage gap?","km":"តើក្រុមណារួមបញ្ចូលក្នុងឧស្សាហកម្មទាំងប្រាំ ដែលត្រូវបានកំណត់ក្នុងរបាយការណ៍ចងក្រងថ្ងៃទី ២០ ខែមីនា ឆ្នាំ ២០២៥ ថាមានគម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រីធំគួរសម?","options":[["<ruby>農業<rt>のうぎょう</rt></ruby>、<ruby>漁業<rt>ぎょぎょう</rt></ruby>、<ruby>建設<rt>けんせつ</rt></ruby>、<ruby>運輸<rt>うんゆ</rt></ruby>、<ruby>医療<rt>いりょう</rt></ruby>","Agriculture, fisheries, construction, transport and medical care","កសិកម្ម នេសាទ សំណង់ ដឹកជញ្ជូន និងពេទ្យ"],["<ruby>金融<rt>きんゆう</rt></ruby>・<ruby>保険<rt>ほけん</rt></ruby>、<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>、<ruby>小売<rt>こうり</rt></ruby>、<ruby>電機<rt>でんき</rt></ruby>・<ruby>精密<rt>せいみつ</rt></ruby>、<ruby>航空運輸<rt>こうくううんゆ</rt></ruby>","Finance and insurance, food manufacturing, retail, electrical and precision machinery, and air transport","ហិរញ្ញវត្ថុ និងធានារ៉ាប់រង ការផលិតចំណីអាហារ ការលក់រាយ គ្រឿងអគ្គិសនី និងគ្រឿងច្បាស់លាស់ និងការដឹកជញ្ជូនតាមអាកាស"],["<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>、<ruby>農業<rt>のうぎょう</rt></ruby>、<ruby>水産業<rt>すいさんぎょう</rt></ruby>、<ruby>林業<rt>りんぎょう</rt></ruby>、<ruby>鉱業<rt>こうぎょう</rt></ruby>","Food manufacturing, agriculture, fisheries, forestry and mining","ការផលិតចំណីអាហារ កសិកម្ម នេសាទ ព្រៃឈើ និងរ៉ែ"],["<ruby>銀行<rt>ぎんこう</rt></ruby>、<ruby>病院<rt>びょういん</rt></ruby>、<ruby>学校<rt>がっこう</rt></ruby>、<ruby>役所<rt>やくしょ</rt></ruby>、<ruby>鉄道<rt>てつどう</rt></ruby>","Banks, hospitals, schools, government offices and railways","ធនាគារ មន្ទីរពេទ្យ សាលារៀន ការិយាល័យរដ្ឋ និងផ្លូវដែក"]],"ans":1,"exp":"<ruby>報告書<rt>ほうこくしょ</rt></ruby>では、<ruby>男女<rt>だんじょ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>賃金格差<rt>ちんぎんかくさ</rt></ruby>が<ruby>比較的大<rt>ひかくてきおお</rt></ruby>きい<ruby>産業<rt>さんぎょう</rt></ruby>として５つの<ruby>業種<rt>ぎょうしゅ</rt></ruby>が<ruby>指定<rt>してい</rt></ruby>されました。５つの<ruby>業種<rt>ぎょうしゅ</rt></ruby>は、<ruby>金融<rt>きんゆう</rt></ruby>・<ruby>保険<rt>ほけん</rt></ruby>、<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>、<ruby>小売<rt>こうり</rt></ruby>、<ruby>電機<rt>でんき</rt></ruby>・<ruby>精密<rt>せいみつ</rt></ruby>、<ruby>航空運輸<rt>こうくううんゆ</rt></ruby>です。<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>も<ruby>指定<rt>してい</rt></ruby>されています。（テキスト p.138）","enExp":"The report designated five industries as having a relatively large gender wage gap: finance and insurance, food manufacturing, retail, electrical and precision machinery, and air transport. Food manufacturing is also designated. (Textbook p.138)","kmExp":"របាយការណ៍បានកំណត់ឧស្សាហកម្មចំនួនប្រាំ ដែលមានគម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រីធំគួរសម គឺហិរញ្ញវត្ថុ និងធានារ៉ាប់រង ការផលិតចំណីអាហារ ការលក់រាយ គ្រឿងអគ្គិសនី និងគ្រឿងច្បាស់លាស់ និងការដឹកជញ្ជូនតាមអាកាស។ ឧស្សាហកម្មផលិតចំណីអាហារក៏ត្រូវបានកំណត់ដែរ។ (សៀវភៅ ទំព័រ ១៣៨)"},{"id":"S1040","q":"<ruby>指定<rt>してい</rt></ruby>された<ruby>業種<rt>ぎょうしゅ</rt></ruby>に<ruby>求<rt>もと</rt></ruby>められていることは<ruby>何<rt>なに</rt></ruby>か。","en":"What is required of the designated industries?","km":"តើឧស្សាហកម្មដែលត្រូវបានកំណត់ ត្រូវបានទាមទារឲ្យធ្វើអ្វី?","options":[["<ruby>賃金<rt>ちんぎん</rt></ruby>をすぐに<ruby>同<rt>おな</rt></ruby>じにしなければならない","They must make wages the same immediately","ត្រូវធ្វើឲ្យប្រាក់ខែដូចគ្នាភ្លាមៗ"],["<ruby>女性<rt>じょせい</rt></ruby>の<ruby>採用<rt>さいよう</rt></ruby>を<ruby>止<rt>や</rt></ruby>める","They must stop hiring women","ត្រូវបញ្ឈប់ការជ្រើសរើសស្ត្រី"],["2025<ruby>年<rt>ねん</rt></ruby>を<ruby>目標<rt>もくひょう</rt></ruby>に<ruby>男女<rt>だんじょ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>賃金格差<rt>ちんぎんかくさ</rt></ruby>を<ruby>無<rt>な</rt></ruby>くすためのアクションプラン<ruby>策定<rt>さくてい</rt></ruby>に<ruby>着手<rt>ちゃくしゅ</rt></ruby>し、できるだけ<ruby>早期<rt>そうき</rt></ruby>に<ruby>公表<rt>こうひょう</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>がある","They need to start formulating an action plan to eliminate the gender wage gap, targeting 2025, and publish it as early as possible","ត្រូវចាប់ផ្ដើមរៀបចំផែនការសកម្មភាពដើម្បីលុបបំបាត់គម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រី ដោយកំណត់គោលដៅឆ្នាំ ២០២៥ ហើយប្រកាសឲ្យបានឆាប់តាមដែលអាចធ្វើបាន"],["<ruby>報告書<rt>ほうこくしょ</rt></ruby>を<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>に<ruby>出<rt>だ</rt></ruby>す","They must submit a report to the Ministry of Agriculture, Forestry and Fisheries","ត្រូវដាក់របាយការណ៍ទៅក្រសួងកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ"]],"ans":2,"exp":"<ruby>指定<rt>してい</rt></ruby>された<ruby>業種<rt>ぎょうしゅ</rt></ruby>は、2025<ruby>年<rt>ねん</rt></ruby>を<ruby>目標<rt>もくひょう</rt></ruby>に<ruby>男女<rt>だんじょ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>賃金格差<rt>ちんぎんかくさ</rt></ruby>を<ruby>無<rt>な</rt></ruby>くすためのアクションプラン<ruby>策定<rt>さくてい</rt></ruby>に<ruby>着手<rt>ちゃくしゅ</rt></ruby>し、できるだけ<ruby>早期<rt>そうき</rt></ruby>に<ruby>公表<rt>こうひょう</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>があります。（テキスト p.138）","enExp":"The designated industries need to start formulating an action plan to eliminate the gender wage gap, targeting 2025, and publish it as early as possible. (Textbook p.138)","kmExp":"ឧស្សាហកម្មដែលត្រូវបានកំណត់ ត្រូវចាប់ផ្ដើមរៀបចំផែនការសកម្មភាពដើម្បីលុបបំបាត់គម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រី ដោយកំណត់គោលដៅឆ្នាំ ២០២៥ ហើយប្រកាសឲ្យបានឆាប់តាមដែលអាចធ្វើបាន។ (សៀវភៅ ទំព័រ ១៣៨)"},{"id":"S1041","q":"<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>で<ruby>男女賃金格差解消<rt>だんじょちんぎんかくさかいしょう</rt></ruby>アクションプランが<ruby>公表<rt>こうひょう</rt></ruby>された。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>姿勢<rt>しせい</rt></ruby>はどれか。","en":"An action plan to eliminate the gender wage gap has been published for the food manufacturing industry. What is the correct attitude for a supervisor?","km":"ផែនការសកម្មភាពលុបបំបាត់គម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រី ត្រូវបានប្រកាសសម្រាប់ឧស្សាហកម្មផលិតចំណីអាហារ។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើឥរិយាបថណាត្រឹមត្រូវ?","options":[["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>や<ruby>計画<rt>けいかく</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>し、<ruby>男女<rt>だんじょ</rt></ruby>ともに<ruby>働<rt>はたら</rt></ruby>きやすい<ruby>職場<rt>しょくば</rt></ruby>づくりにチームと<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>む","Understand the company policy and plan, and work with the team to build a workplace where both men and women can work comfortably","យល់គោលនយោបាយ និងផែនការរបស់ក្រុមហ៊ុន ហើយធ្វើការជាមួយក្រុមដើម្បីកសាងកន្លែងធ្វើការ ដែលទាំងបុរស និងស្ត្រីធ្វើការបានស្រួល"],["<ruby>自分<rt>じぶん</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>ないので<ruby>何<rt>なに</rt></ruby>もしない","Do nothing because it does not concern oneself","មិនធ្វើអ្វី ព្រោះមិនពាក់ព័ន្ធនឹងខ្លួន"],["<ruby>計画<rt>けいかく</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>をチーム<ruby>員<rt>いん</rt></ruby>に<ruby>知<rt>し</rt></ruby>らせない","Do not tell the team members about the plan","មិនប្រាប់សមាជិកក្រុមអំពីផែនការ"],["<ruby>女性<rt>じょせい</rt></ruby>だけに<ruby>仕事<rt>しごと</rt></ruby>を<ruby>変<rt>か</rt></ruby>えるよう<ruby>言<rt>い</rt></ruby>う","Tell only the women to change their work","ប្រាប់តែស្ត្រីឲ្យផ្លាស់ប្ដូរការងារ"]],"ans":0,"exp":"<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>については、2025<ruby>年<rt>ねん</rt></ruby>７<ruby>月<rt>がつ</rt></ruby>に<ruby>公表<rt>こうひょう</rt></ruby>されています（<ruby>食品産業<rt>しょくひんさんぎょう</rt></ruby>センター<ruby>男女賃金格差解消<rt>だんじょちんぎんかくさかいしょう</rt></ruby>アクションプラン）。<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>方針<rt>ほうしん</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>し、チーム<ruby>員<rt>いん</rt></ruby>とともに<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>むことが<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.138）","enExp":"For food manufacturing, the plan was published in July 2025 (the Food Industry Center's action plan to eliminate the gender wage gap). It is important for supervisors to understand the company policy and work on it with their team members. (Textbook p.138)","kmExp":"សម្រាប់ឧស្សាហកម្មផលិតចំណីអាហារ ផែនការនេះត្រូវបានប្រកាសក្នុងខែកក្កដា ឆ្នាំ ២០២៥ (ផែនការសកម្មភាពលុបបំបាត់គម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រី របស់មជ្ឈមណ្ឌលឧស្សាហកម្មចំណីអាហារ)។ អ្នកគ្រប់គ្រងក្រុមត្រូវយល់គោលនយោបាយរបស់ក្រុមហ៊ុន ហើយធ្វើការជាមួយសមាជិកក្រុម ជាការសំខាន់។ (សៀវភៅ ទំព័រ ១៣៨)"},{"id":"S1042","q":"<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>の<ruby>男女賃金格差解消<rt>だんじょちんぎんかくさかいしょう</rt></ruby>アクションプランが<ruby>公表<rt>こうひょう</rt></ruby>されたのはいつか。","en":"When was the food manufacturing industry's action plan to eliminate the gender wage gap published?","km":"តើផែនការសកម្មភាពលុបបំបាត់គម្លាតប្រាក់ខែរវាងបុរស និងស្ត្រី របស់ឧស្សាហកម្មផលិតចំណីអាហារ ត្រូវបានប្រកាសនៅពេលណា?","options":[["2024<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>","April 2024","ខែមេសា ឆ្នាំ ២០២៤"],["2025<ruby>年<rt>ねん</rt></ruby>３<ruby>月<rt>がつ</rt></ruby>","March 2025","ខែមីនា ឆ្នាំ ២០២៥"],["2016<ruby>年<rt>ねん</rt></ruby>４<ruby>月<rt>がつ</rt></ruby>","April 2016","ខែមេសា ឆ្នាំ ២០១៦"],["2025<ruby>年<rt>ねん</rt></ruby>７<ruby>月<rt>がつ</rt></ruby>","July 2025","ខែកក្កដា ឆ្នាំ ២០២៥"]],"ans":3,"exp":"<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>については、2025<ruby>年<rt>ねん</rt></ruby>７<ruby>月<rt>がつ</rt></ruby>に<ruby>公表<rt>こうひょう</rt></ruby>されています。（テキスト p.138）","enExp":"For the food manufacturing industry, the plan was published in July 2025. (Textbook p.138)","kmExp":"សម្រាប់ឧស្សាហកម្មផលិតចំណីអាហារ ផែនការនេះត្រូវបានប្រកាសក្នុងខែកក្កដា ឆ្នាំ ២០២៥។ (សៀវភៅ ទំព័រ ១៣៨)"},{"id":"S1043","q":"<ruby>工場<rt>こうじょう</rt></ruby>で、まだ<ruby>食<rt>た</rt></ruby>べられる<ruby>食品<rt>しょくひん</rt></ruby>が<ruby>大量<rt>たいりょう</rt></ruby>に<ruby>捨<rt>す</rt></ruby>てられている。<ruby>食品<rt>しょくひん</rt></ruby>ロス<ruby>削減推進法<rt>さくげんすいしんほう</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>に<ruby>沿<rt>そ</rt></ruby>った<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"At the factory, a large amount of food that could still be eaten is being thrown away. What is a supervisor's response in line with the Food Loss Reduction Promotion Act?","km":"នៅរោងចក្រ ចំណីអាហារដែលនៅអាចបរិភោគបានច្រើនកំពុងត្រូវបានបោះចោល។ តើការឆ្លើយតបរបស់អ្នកគ្រប់គ្រងក្រុម ស្របតាមគំនិតនៃច្បាប់ជំរុញការកាត់បន្ថយការបាត់បង់ចំណីអាហារ គឺជាអ្វី?","options":[["<ruby>捨<rt>す</rt></ruby>てる<ruby>量<rt>りょう</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>決<rt>き</rt></ruby>めるので<ruby>何<rt>なに</rt></ruby>もしない","Do nothing because the company decides the amount thrown away","មិនធ្វើអ្វី ព្រោះបរិមាណដែលបោះចោលជាការសម្រេចរបស់ក្រុមហ៊ុន"],["<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>削減<rt>さくげん</rt></ruby>に<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>むよう、チームと<ruby>工夫<rt>くふう</rt></ruby>する","Work out ideas with the team to actively reduce food loss","រកគំនិតជាមួយក្រុម ដើម្បីខិតខំកាត់បន្ថយការបាត់បង់ចំណីអាហារយ៉ាងសកម្ម"],["<ruby>捨<rt>す</rt></ruby>てる<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>る","Have the workers take the discarded food home","ឲ្យកម្មករយកចំណីអាហារដែលបោះចោលទៅផ្ទះ"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>さない","Leave no records","មិនទុកកំណត់ត្រា"]],"ans":1,"exp":"「<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>削減<rt>さくげん</rt></ruby>の<ruby>推進<rt>すいしん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」（<ruby>食品<rt>しょくひん</rt></ruby>ロス<ruby>削減推進法<rt>さくげんすいしんほう</rt></ruby>）では、<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、<ruby>国<rt>くに</rt></ruby>などが<ruby>実施<rt>じっし</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>削減<rt>さくげん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>施策<rt>しさく</rt></ruby>に<ruby>協力<rt>きょうりょく</rt></ruby>するよう<ruby>努<rt>つと</rt></ruby>めるとともに、<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>削減<rt>さくげん</rt></ruby>について<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>むよう<ruby>努<rt>つと</rt></ruby>めることとしています。（テキスト p.142）","enExp":"Under the Food Loss Reduction Promotion Act, businesses are to endeavour to cooperate with the food-loss reduction measures implemented by the national government and others, and to actively work on reducing food loss. (Textbook p.142)","kmExp":"តាម «ច្បាប់ស្ដីពីការជំរុញការកាត់បន្ថយការបាត់បង់ចំណីអាហារ» អាជីវករត្រូវខិតខំសហការជាមួយវិធានការកាត់បន្ថយការបាត់បង់ចំណីអាហារ ដែលរដ្ឋ និងស្ថាប័នដទៃអនុវត្ត ហើយខិតខំធ្វើការយ៉ាងសកម្មលើការកាត់បន្ថយការបាត់បង់ចំណីអាហារ។ (សៀវភៅ ទំព័រ ១៤២)"},{"id":"S1044","q":"<ruby>食品<rt>しょくひん</rt></ruby>リサイクル<ruby>法<rt>ほう</rt></ruby>で、<ruby>事業者<rt>じぎょうしゃ</rt></ruby>が<ruby>食品廃棄物等<rt>しょくひんはいきぶつとう</rt></ruby>について<ruby>進<rt>すす</rt></ruby>めることとされているものはどれか。","en":"Under the Food Recycling Act, what are businesses to advance regarding food waste and the like?","km":"តាមច្បាប់កែច្នៃចំណីអាហារឡើងវិញ តើអាជីវករត្រូវជំរុញអ្វី ទាក់ទងនឹងកាកសំណល់ចំណីអាហារ?","options":[["すべて<ruby>燃<rt>も</rt></ruby>やして<ruby>捨<rt>す</rt></ruby>てること","To burn and throw away everything","ដុត និងបោះចោលទាំងអស់"],["<ruby>海外<rt>かいがい</rt></ruby>へ<ruby>輸出<rt>ゆしゅつ</rt></ruby>すること","To export it overseas","នាំចេញទៅក្រៅប្រទេស"],["<ruby>発生抑制<rt>はっせいよくせい</rt></ruby>と<ruby>減量化<rt>げんりょうか</rt></ruby>による<ruby>最終処分量<rt>さいしゅうしょぶんりょう</rt></ruby>の<ruby>減少<rt>げんしょう</rt></ruby>と、<ruby>飼料<rt>しりょう</rt></ruby>や<ruby>肥料等<rt>ひりょうとう</rt></ruby>への<ruby>利用<rt>りよう</rt></ruby>、<ruby>熱回収等<rt>ねつかいしゅうとう</rt></ruby>の<ruby>再生利用<rt>さいせいりよう</rt></ruby>","Reducing the final disposal amount through suppression of generation and volume reduction, and recycling such as use as feed or fertiliser and heat recovery","ការកាត់បន្ថយបរិមាណចោលចុងក្រោយ តាមរយៈការទប់ស្កាត់ការកកើត និងការកាត់បន្ថយបរិមាណ និងការកែច្នៃឡើងវិញ ដូចជាការប្រើជាចំណីសត្វ ឬជី និងការទាញយកកម្ដៅ"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>外<rt>そと</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>すること","To store it outside the factory","រក្សាទុកនៅខាងក្រៅរោងចក្រ"]],"ans":2,"exp":"「<ruby>食品循環資源<rt>しょくひんじゅんかんしげん</rt></ruby>の<ruby>再生利用等<rt>さいせいりようとう</rt></ruby>の<ruby>促進<rt>そくしん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」（<ruby>食品<rt>しょくひん</rt></ruby>リサイクル<ruby>法<rt>ほう</rt></ruby>）では、<ruby>事業者<rt>じぎょうしゃ</rt></ruby>は、<ruby>製造<rt>せいぞう</rt></ruby>・<ruby>加工<rt>かこう</rt></ruby>・<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>過程<rt>かてい</rt></ruby>で<ruby>生<rt>しょう</rt></ruby>じた<ruby>食品廃棄物等<rt>しょくひんはいきぶつとう</rt></ruby>について、①<ruby>発生抑制<rt>はっせいよくせい</rt></ruby>と<ruby>減量化<rt>げんりょうか</rt></ruby>による<ruby>最終処分量<rt>さいしゅうしょぶんりょう</rt></ruby>の<ruby>減少<rt>げんしょう</rt></ruby>、②<ruby>飼料<rt>しりょう</rt></ruby>や<ruby>肥料等<rt>ひりょうとう</rt></ruby>への<ruby>利用<rt>りよう</rt></ruby>、<ruby>熱回収等<rt>ねつかいしゅうとう</rt></ruby>の<ruby>再生利用<rt>さいせいりよう</rt></ruby>を<ruby>進<rt>すす</rt></ruby>めることとしています。（テキスト p.142）","enExp":"Under the Food Recycling Act, businesses are to advance (1) reducing the final disposal amount through suppression of generation and volume reduction of food waste arising in manufacturing, processing and cooking, and (2) recycling such as use as feed or fertiliser and heat recovery. (Textbook p.142)","kmExp":"តាម «ច្បាប់ស្ដីពីការជំរុញការកែច្នៃធនធានចំណីអាហារឡើងវិញ» អាជីវករត្រូវជំរុញ ១. ការកាត់បន្ថយបរិមាណចោលចុងក្រោយ តាមរយៈការទប់ស្កាត់ការកកើត និងការកាត់បន្ថយបរិមាណកាកសំណល់ចំណីអាហារដែលកើតក្នុងដំណើរការផលិត កែច្នៃ និងចម្អិន ២. ការកែច្នៃឡើងវិញ ដូចជាការប្រើជាចំណីសត្វ ឬជី និងការទាញយកកម្ដៅ។ (សៀវភៅ ទំព័រ ១៤២)"},{"id":"S1045","q":"プラスチック<ruby>新法<rt>しんぽう</rt></ruby>で、<ruby>食品製造業者<rt>しょくひんせいぞうぎょうしゃ</rt></ruby>や<ruby>関係者<rt>かんけいしゃ</rt></ruby>に<ruby>求<rt>もと</rt></ruby>められていることはどれか。","en":"Under the new Plastic Resource Circulation Act, what is required of food manufacturers and related parties?","km":"តាមច្បាប់ថ្មីស្ដីពីចរាចរធនធានប្លាស្ទិក តើអ្នកផលិតចំណីអាហារ និងភាគីពាក់ព័ន្ធ ត្រូវបានទាមទារឲ្យធ្វើអ្វី?","options":[["プラスチック<ruby>使用製品廃棄物<rt>しようせいひんはいきぶつ</rt></ruby>やプラスチック<ruby>副産物<rt>ふくさんぶつ</rt></ruby>の<ruby>排出<rt>はいしゅつ</rt></ruby>を<ruby>抑制<rt>よくせい</rt></ruby>し、プラスチック<ruby>使用製品廃棄物<rt>しようせいひんはいきぶつ</rt></ruby>の<ruby>回収<rt>かいしゅう</rt></ruby>と<ruby>再資源化等<rt>さいしげんかとう</rt></ruby>を<ruby>促進<rt>そくしん</rt></ruby>すること","To suppress the discharge of plastic product waste and plastic by-products, and to promote the collection and recycling of plastic product waste","ទប់ស្កាត់ការបញ្ចេញកាកសំណល់ផលិតផលប្លាស្ទិក និងផលិតផលអនុផលប្លាស្ទិក ហើយជំរុញការប្រមូល និងការកែច្នៃកាកសំណល់ផលិតផលប្លាស្ទិកឡើងវិញជាធនធាន"],["プラスチックをすべて<ruby>紙<rt>かみ</rt></ruby>に<ruby>変<rt>か</rt></ruby>えること","To change all plastic to paper","ប្ដូរប្លាស្ទិកទាំងអស់ទៅជាក្រដាស"],["プラスチックの<ruby>使用<rt>しよう</rt></ruby>を<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>禁止<rt>きんし</rt></ruby>すること","To prohibit the use of plastic by law","ហាមឃាត់ការប្រើប្លាស្ទិកដោយច្បាប់"],["<ruby>廃棄物<rt>はいきぶつ</rt></ruby>を<ruby>海外<rt>かいがい</rt></ruby>に<ruby>送<rt>おく</rt></ruby>ること","To send waste overseas","បញ្ជូនកាកសំណល់ទៅក្រៅប្រទេស"]],"ans":0,"exp":"「プラスチックに<ruby>係<rt>かか</rt></ruby>る<ruby>資源循環<rt>しげんじゅんかん</rt></ruby>の<ruby>促進等<rt>そくしんとう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」（プラスチック<ruby>新法<rt>しんぽう</rt></ruby>）では、<ruby>食品製造業者<rt>しょくひんせいぞうぎょうしゃ</rt></ruby>や<ruby>関係者<rt>かんけいしゃ</rt></ruby>が、プラスチック<ruby>使用製品廃棄物<rt>しようせいひんはいきぶつ</rt></ruby>やプラスチック<ruby>副産物<rt>ふくさんぶつ</rt></ruby>の<ruby>排出<rt>はいしゅつ</rt></ruby>を<ruby>抑制<rt>よくせい</rt></ruby>すること、プラスチック<ruby>使用製品廃棄物<rt>しようせいひんはいきぶつ</rt></ruby>の<ruby>回収<rt>かいしゅう</rt></ruby>と<ruby>再資源化等<rt>さいしげんかとう</rt></ruby>を<ruby>促進<rt>そくしん</rt></ruby>することとされています。（テキスト p.142）","enExp":"Under the Act on Promotion of Resource Circulation for Plastics (the new plastics act), food manufacturers and related parties are to suppress the discharge of plastic product waste and plastic by-products, and to promote the collection and recycling of plastic product waste. (Textbook p.142)","kmExp":"តាម «ច្បាប់ស្ដីពីការជំរុញចរាចរធនធានទាក់ទងនឹងប្លាស្ទិក» អ្នកផលិតចំណីអាហារ និងភាគីពាក់ព័ន្ធ ត្រូវទប់ស្កាត់ការបញ្ចេញកាកសំណល់ផលិតផលប្លាស្ទិក និងផលិតផលអនុផលប្លាស្ទិក ហើយជំរុញការប្រមូល និងការកែច្នៃកាកសំណល់ផលិតផលប្លាស្ទិកឡើងវិញជាធនធាន។ (សៀវភៅ ទំព័រ ១៤២)"},{"id":"S1046","q":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>が2021<ruby>年<rt>ねん</rt></ruby>５<ruby>月<rt>がつ</rt></ruby>に<ruby>策定<rt>さくてい</rt></ruby>した「みどりの<ruby>食料<rt>しょくりょう</rt></ruby>システム<ruby>戦略<rt>せんりゃく</rt></ruby>」で<ruby>目指<rt>めざ</rt></ruby>していることは<ruby>何<rt>なに</rt></ruby>か。","en":"What does the 'Green Food System Strategy', formulated by the Ministry in May 2021, aim for?","km":"តើ «យុទ្ធសាស្ត្រប្រព័ន្ធស្បៀងបៃតង» ដែលក្រសួងបានរៀបចំក្នុងខែឧសភា ឆ្នាំ ២០២១ មានគោលបំណងអ្វី?","options":[["2030<ruby>年<rt>ねん</rt></ruby>までに<ruby>食品<rt>しょくひん</rt></ruby>ロスをゼロにする","To make food loss zero by 2030","ធ្វើឲ្យការបាត់បង់ចំណីអាហារស្មើសូន្យត្រឹមឆ្នាំ ២០៣០"],["2025<ruby>年<rt>ねん</rt></ruby>までにプラスチックをなくす","To eliminate plastic by 2025","លុបបំបាត់ប្លាស្ទិកត្រឹមឆ្នាំ ២០២៥"],["2050<ruby>年<rt>ねん</rt></ruby>までに<ruby>人口<rt>じんこう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす","To increase the population by 2050","បង្កើនប្រជាជនត្រឹមឆ្នាំ ២០៥០"],["2050<ruby>年<rt>ねん</rt></ruby>までに<ruby>農林水産業<rt>のうりんすいさんぎょう</rt></ruby>のＣＯ２<ruby>排出<rt>はいしゅつ</rt></ruby>ゼロを<ruby>目指<rt>めざ</rt></ruby>す","To aim for zero CO2 emissions from the agriculture, forestry and fisheries industries by 2050","មានគោលបំណងធ្វើឲ្យការបញ្ចេញឧស្ម័នកាបូនិកពីវិស័យកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ ស្មើសូន្យត្រឹមឆ្នាំ ២០៥០"]],"ans":3,"exp":"<ruby>農林水産省<rt>のうりんすいさんしょう</rt></ruby>は、2021<ruby>年<rt>ねん</rt></ruby>５<ruby>月<rt>がつ</rt></ruby>、「みどりの<ruby>食料<rt>しょくりょう</rt></ruby>システム<ruby>戦略<rt>せんりゃく</rt></ruby>」を<ruby>策定<rt>さくてい</rt></ruby>し、2050<ruby>年<rt>ねん</rt></ruby>までに<ruby>農林水産業<rt>のうりんすいさんぎょう</rt></ruby>のＣＯ２<ruby>排出<rt>はいしゅつ</rt></ruby>ゼロを<ruby>目指<rt>めざ</rt></ruby>すこととしています。（テキスト p.143）","enExp":"In May 2021 the Ministry formulated the 'Green Food System Strategy', aiming for zero CO2 emissions from the agriculture, forestry and fisheries industries by 2050. (Textbook p.143)","kmExp":"ក្នុងខែឧសភា ឆ្នាំ ២០២១ ក្រសួងបានរៀបចំ «យុទ្ធសាស្ត្រប្រព័ន្ធស្បៀងបៃតង» ដោយមានគោលបំណងធ្វើឲ្យការបញ្ចេញឧស្ម័នកាបូនិកពីវិស័យកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ ស្មើសូន្យត្រឹមឆ្នាំ ២០៥០។ (សៀវភៅ ទំព័រ ១៤៣)"},{"id":"S1047","q":"ＩＳＯ 14001はどのような<ruby>目的<rt>もくてき</rt></ruby>のマネジメントシステムか。","en":"What kind of purpose does the ISO 14001 management system have?","km":"តើប្រព័ន្ធគ្រប់គ្រង អាយអេសអូ ១៤០០១ មានគោលបំណងបែបណា?","options":[["<ruby>商品<rt>しょうひん</rt></ruby>・サービスの<ruby>品質向上<rt>ひんしつこうじょう</rt></ruby>を<ruby>目的<rt>もくてき</rt></ruby>とした<ruby>品質<rt>ひんしつ</rt></ruby>マネジメントシステム","A quality management system aimed at improving the quality of products and services","ប្រព័ន្ធគ្រប់គ្រងគុណភាព ដែលមានគោលបំណងលើកកម្ពស់គុណភាពផលិតផល និងសេវាកម្ម"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>活動<rt>かつどう</rt></ruby>による<ruby>環境<rt>かんきょう</rt></ruby>への<ruby>負荷<rt>ふか</rt></ruby>を<ruby>最小限<rt>さいしょうげん</rt></ruby>にすることを<ruby>目的<rt>もくてき</rt></ruby>とした<ruby>環境<rt>かんきょう</rt></ruby>マネジメントシステム","An environmental management system aimed at minimising the burden on the environment from the company's activities","ប្រព័ន្ធគ្រប់គ្រងបរិស្ថាន ដែលមានគោលបំណងកាត់បន្ថយបន្ទុកលើបរិស្ថានពីសកម្មភាពរបស់ក្រុមហ៊ុនឲ្យនៅតិចបំផុត"],["<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するための<ruby>食品安全<rt>しょくひんあんぜん</rt></ruby>マネジメントシステム","A food safety management system for manufacturing safe food","ប្រព័ន្ធគ្រប់គ្រងសុវត្ថិភាពចំណីអាហារ សម្រាប់ផលិតចំណីអាហារដែលមានសុវត្ថិភាព"],["<ruby>賃金<rt>ちんぎん</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>するシステム","A system for managing wages","ប្រព័ន្ធគ្រប់គ្រងប្រាក់ខែ"]],"ans":1,"exp":"ＩＳＯ 14001（<ruby>環境<rt>かんきょう</rt></ruby>マネジメントシステム）は、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>活動<rt>かつどう</rt></ruby>による<ruby>環境<rt>かんきょう</rt></ruby>への<ruby>負荷<rt>ふか</rt></ruby>を<ruby>最小限<rt>さいしょうげん</rt></ruby>にすることを<ruby>目的<rt>もくてき</rt></ruby>としたマネジメントシステムです。なお、ＩＳＯ 9001は<ruby>品質<rt>ひんしつ</rt></ruby>マネジメントシステム、ＩＳＯ 22000は<ruby>食品安全<rt>しょくひんあんぜん</rt></ruby>マネジメントシステムです。（テキスト p.140）","enExp":"ISO 14001 (environmental management system) aims to minimise the burden on the environment from the company's activities. ISO 9001 is the quality management system, and ISO 22000 is the food safety management system. (Textbook p.140)","kmExp":"អាយអេសអូ ១៤០០១ (ប្រព័ន្ធគ្រប់គ្រងបរិស្ថាន) មានគោលបំណងកាត់បន្ថយបន្ទុកលើបរិស្ថានពីសកម្មភាពរបស់ក្រុមហ៊ុនឲ្យនៅតិចបំផុត។ អាយអេសអូ ៩០០១ ជាប្រព័ន្ធគ្រប់គ្រងគុណភាព ហើយអាយអេសអូ ២២០០០ ជាប្រព័ន្ធគ្រប់គ្រងសុវត្ថិភាពចំណីអាហារ។ (សៀវភៅ ទំព័រ ១៤០)"},{"id":"S1048","q":"ＩＳＯ 22000について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about ISO 22000 is correct?","km":"តើឃ្លាណាត្រឹមត្រូវអំពី អាយអេសអូ ២២០០០?","options":[["<ruby>環境<rt>かんきょう</rt></ruby>への<ruby>負荷<rt>ふか</rt></ruby>を<ruby>最小限<rt>さいしょうげん</rt></ruby>にするシステムである","It is a system for minimising the burden on the environment","ជាប្រព័ន្ធកាត់បន្ថយបន្ទុកលើបរិស្ថានឲ្យនៅតិចបំផុត"],["<ruby>日本<rt>にほん</rt></ruby>だけの<ruby>規格<rt>きかく</rt></ruby>である","It is a standard only for Japan","ជាស្តង់ដារសម្រាប់តែជប៉ុន"],["<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するための<ruby>仕組<rt>しく</rt></ruby>み<ruby>作<rt>づく</rt></ruby>りのマネジメントシステムで、ＨＡＣＣＰを<ruby>基礎<rt>きそ</rt></ruby>としてＩＳＯ 9001も<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れている","It is a management system for building a framework to manufacture safe food, based on HACCP and also incorporating ISO 9001","ជាប្រព័ន្ធគ្រប់គ្រងសម្រាប់កសាងយន្តការផលិតចំណីអាហារដែលមានសុវត្ថិភាព ដោយផ្អែកលើ ហាសាប់ និងបញ្ចូលអាយអេសអូ ៩០០១ ផងដែរ"],["<ruby>認証<rt>にんしょう</rt></ruby>は<ruby>法律<rt>ほうりつ</rt></ruby>で<ruby>義務付<rt>ぎむづ</rt></ruby>けられている","Its certification is required by law","ការបញ្ជាក់របស់វាត្រូវបានតម្រូវដោយច្បាប់"]],"ans":2,"exp":"ＩＳＯ 22000（<ruby>食品安全<rt>しょくひんあんぜん</rt></ruby>マネジメントシステム）は、<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するための<ruby>仕組<rt>しく</rt></ruby>み<ruby>作<rt>づく</rt></ruby>りのマネジメントシステムです。ＨＡＣＣＰを<ruby>基礎<rt>きそ</rt></ruby>としてＩＳＯ 9001も<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れています。（テキスト p.140）","enExp":"ISO 22000 (food safety management system) is a management system for building a framework to manufacture safe food. It is based on HACCP and also incorporates ISO 9001. (Textbook p.140)","kmExp":"អាយអេសអូ ២២០០០ (ប្រព័ន្ធគ្រប់គ្រងសុវត្ថិភាពចំណីអាហារ) ជាប្រព័ន្ធគ្រប់គ្រងសម្រាប់កសាងយន្តការផលិតចំណីអាហារដែលមានសុវត្ថិភាព។ វាផ្អែកលើ ហាសាប់ និងបញ្ចូលអាយអេសអូ ៩០០១ ផងដែរ។ (សៀវភៅ ទំព័រ ១៤០)"},{"id":"S1049","q":"ＦＳＳＣ 22000で<ruby>追加<rt>ついか</rt></ruby>で<ruby>要求<rt>ようきゅう</rt></ruby>されているものは<ruby>何<rt>なに</rt></ruby>か。","en":"What is additionally required in FSSC 22000?","km":"តើអ្វីត្រូវបានទាមទារបន្ថែមក្នុង អេហ្វអេសអេសស៊ី ២២០០០?","options":[["<ruby>清掃<rt>せいそう</rt></ruby>などについて<ruby>具体的<rt>ぐたいてき</rt></ruby>に<ruby>示<rt>しめ</rt></ruby>した「<ruby>前提条件<rt>ぜんていじょうけん</rt></ruby>プログラム」（ＰＲＰｓ）","The 'prerequisite programmes' (PRPs), which show specifics such as cleaning","«កម្មវិធីលក្ខខណ្ឌមូលដ្ឋាន» ដែលបង្ហាញជាក់លាក់ដូចជាការសម្អាត"],["<ruby>新<rt>あたら</rt></ruby>しい<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>建設<rt>けんせつ</rt></ruby>","Building a new factory","ការសាងសង់រោងចក្រថ្មី"],["<ruby>外国語<rt>がいこくご</rt></ruby>の<ruby>表示<rt>ひょうじ</rt></ruby>","Displays in foreign languages","ការបង្ហាញជាភាសាបរទេស"],["<ruby>作業員<rt>さぎょういん</rt></ruby>の<ruby>増員<rt>ぞういん</rt></ruby>","Increasing the number of workers","ការបង្កើនចំនួនកម្មករ"]],"ans":0,"exp":"ＦＳＳＣ 22000は、オランダの<ruby>食品安全認証財団<rt>しょくひんあんぜんにんしょうざいだん</rt></ruby>が<ruby>開発<rt>かいはつ</rt></ruby>し、<ruby>所有<rt>しょゆう</rt></ruby>している<ruby>認証<rt>にんしょう</rt></ruby>スキームです。<ruby>清掃<rt>せいそう</rt></ruby>などについて<ruby>具体的<rt>ぐたいてき</rt></ruby>に<ruby>示<rt>しめ</rt></ruby>した「<ruby>前提条件<rt>ぜんていじょうけん</rt></ruby>プログラム」（<ruby>略称<rt>りゃくしょう</rt></ruby>は「ＰＲＰｓ」です。）が<ruby>追加<rt>ついか</rt></ruby>で<ruby>要求<rt>ようきゅう</rt></ruby>されています。（テキスト p.141）","enExp":"FSSC 22000 is a certification scheme developed and owned by the Foundation for Food Safety Certification in the Netherlands. 'Prerequisite programmes' (PRPs), which show specifics such as cleaning, are additionally required. (Textbook p.141)","kmExp":"អេហ្វអេសអេសស៊ី ២២០០០ ជាគម្រោងបញ្ជាក់ដែលអភិវឌ្ឍ និងគ្រប់គ្រងដោយមូលនិធិបញ្ជាក់សុវត្ថិភាពចំណីអាហាររបស់ហូឡង់។ «កម្មវិធីលក្ខខណ្ឌមូលដ្ឋាន» ដែលបង្ហាញជាក់លាក់ដូចជាការសម្អាត ត្រូវបានទាមទារបន្ថែម។ (សៀវភៅ ទំព័រ ១៤១)"},{"id":"S1050","q":"<ruby>労働施策総合推進法<rt>ろうどうしさくそうごうすいしんほう</rt></ruby>で<ruby>事業主<rt>じぎょうぬし</rt></ruby>に<ruby>義務化<rt>ぎむか</rt></ruby>されていることは<ruby>何<rt>なに</rt></ruby>か。","en":"What are employers required to do under the Comprehensive Promotion of Labour Policies Act?","km":"តើនិយោជកត្រូវបានតម្រូវឲ្យធ្វើអ្វី តាមច្បាប់ជំរុញគោលនយោបាយការងារដោយទូលំទូលាយ?","options":[["セクシャルハラスメントの<ruby>防止対策<rt>ぼうしたいさく</rt></ruby>だけ","Only measures to prevent sexual harassment","តែវិធានការការពារការយាយីផ្លូវភេទប៉ុណ្ណោះ"],["<ruby>育児休業<rt>いくじきゅうぎょう</rt></ruby>の<ruby>取得<rt>しゅとく</rt></ruby>","Taking childcare leave","ការទទួលបានការឈប់សម្រាកថែទាំកូន"],["<ruby>女性活躍推進<rt>じょせいかつやくすいしん</rt></ruby>の<ruby>行動計画<rt>こうどうけいかく</rt></ruby>","Action plans for promoting women's participation","ផែនការសកម្មភាពជំរុញការចូលរួមរបស់ស្ត្រី"],["パワーハラスメントの<ruby>防止対策<rt>ぼうしたいさく</rt></ruby>","Measures to prevent power harassment","វិធានការការពារការយាយីដោយអំណាច"]],"ans":3,"exp":"「<ruby>労働施策<rt>ろうどうしさく</rt></ruby>の<ruby>総合的<rt>そうごうてき</rt></ruby>な<ruby>推進並<rt>すいしんなら</rt></ruby>びに<ruby>労働者<rt>ろうどうしゃ</rt></ruby>の<ruby>雇用<rt>こよう</rt></ruby>の<ruby>安定及<rt>あんていおよ</rt></ruby>び<ruby>職業生活<rt>しょくぎょうせいかつ</rt></ruby>の<ruby>充実等<rt>じゅうじつとう</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>」（<ruby>略称<rt>りゃくしょう</rt></ruby>は「<ruby>労働施策総合推進法<rt>ろうどうしさくそうごうすいしんほう</rt></ruby>」です。）では、<ruby>事業主<rt>じぎょうぬし</rt></ruby>によるパワーハラスメントの<ruby>防止対策<rt>ぼうしたいさく</rt></ruby>が<ruby>義務化<rt>ぎむか</rt></ruby>されています。（テキスト p.139）","enExp":"Under the Act on the Comprehensive Promotion of Labour Policies (short name: Comprehensive Promotion of Labour Policies Act), employers are required to take measures to prevent power harassment. (Textbook p.139)","kmExp":"តាម «ច្បាប់ស្ដីពីការជំរុញគោលនយោបាយការងារដោយទូលំទូលាយ» និយោជកត្រូវបានតម្រូវឲ្យចាត់វិធានការការពារការយាយីដោយអំណាច។ (សៀវភៅ ទំព័រ ១៣៩)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set10_ch6_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ១០',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

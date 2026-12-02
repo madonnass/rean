@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៦ — ជំពូកទី ៤ ការគ្រប់គ្រងផលិតកម្ម ផ្នែកទី ១ (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ៦ ជំពូកទី ៤ ការគ្រប់គ្រងផលិតកម្ម ផ្នែកទី ១ ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S601","q":"<ruby>第<rt>だい</rt></ruby>４<ruby>章<rt>しょう</rt></ruby>で<ruby>説明<rt>せつめい</rt></ruby>する<ruby>生産管理<rt>せいさんかんり</rt></ruby>の２<ruby>項目<rt>こうもく</rt></ruby>はどれか。","en":"Which two items of production management are explained in Chapter 4?","km":"តើការគ្រប់គ្រងផលិតកម្មពីរមុខដែលពន្យល់ក្នុងជំពូកទី ៤ ជាអ្វី?","options":[["<ruby>品質管理<rt>ひんしつかんり</rt></ruby>と<ruby>原価管理<rt>げんかかんり</rt></ruby>","Quality management and cost management","ការគ្រប់គ្រងគុណភាព និងការគ្រប់គ្រងថ្លៃដើម"],["<ruby>原価管理<rt>げんかかんり</rt></ruby>と<ruby>納期管理<rt>のうきかんり</rt></ruby>","Cost management and delivery-date management","ការគ្រប់គ្រងថ្លៃដើម និងការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ"],["<ruby>納期管理<rt>のうきかんり</rt></ruby>と<ruby>在庫管理<rt>ざいこかんり</rt></ruby>","Delivery-date management and inventory management","ការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ និងការគ្រប់គ្រងស្តុក"],["<ruby>品質管理<rt>ひんしつかんり</rt></ruby>と<ruby>在庫管理<rt>ざいこかんり</rt></ruby>","Quality management and inventory management","ការគ្រប់គ្រងគុណភាព និងការគ្រប់គ្រងស្តុក"]],"ans":1,"exp":"<ruby>第<rt>だい</rt></ruby>４<ruby>章<rt>しょう</rt></ruby>では<ruby>生産管理<rt>せいさんかんり</rt></ruby>として、Ｃ：「<ruby>原価<rt>げんか</rt></ruby>」の<ruby>管理<rt>かんり</rt></ruby>である「<ruby>原価管理<rt>げんかかんり</rt></ruby>」と、Ｄ：「<ruby>納期<rt>のうき</rt></ruby>」の<ruby>管理<rt>かんり</rt></ruby>である「<ruby>納期管理<rt>のうきかんり</rt></ruby>」の２<ruby>項目<rt>こうもく</rt></ruby>について<ruby>説明<rt>せつめい</rt></ruby>します。（テキスト p.86）","enExp":"Chapter 4 explains two items of production management: C, 'cost management', the management of cost, and D, 'delivery-date management', the management of delivery dates. (Textbook p.86)","kmExp":"ជំពូកទី ៤ ពន្យល់ពីការគ្រប់គ្រងផលិតកម្មពីរមុខ គឺ គ៖ «ការគ្រប់គ្រងថ្លៃដើម» និង ឃ៖ «ការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ» (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S602","q":"ＱＣＤのＣとＤは、それぞれ<ruby>何<rt>なに</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すか。","en":"In QCD, what do C and D stand for, respectively?","km":"ក្នុង QCD តើអក្សរ C និង D តំណាងឲ្យអ្វីរៀងគ្នា?","options":[["Ｃは「<ruby>原価<rt>げんか</rt></ruby>」、Ｄは「<ruby>納期<rt>のうき</rt></ruby>」","C is 'cost' and D is 'delivery date'","C គឺ «ថ្លៃដើម» ហើយ D គឺ «កាលកំណត់ប្រគល់ទំនិញ»"],["Ｃは「<ruby>納期<rt>のうき</rt></ruby>」、Ｄは「<ruby>原価<rt>げんか</rt></ruby>」","C is 'delivery date' and D is 'cost'","C គឺ «កាលកំណត់ប្រគល់ទំនិញ» ហើយ D គឺ «ថ្លៃដើម»"],["Ｃは「<ruby>品質<rt>ひんしつ</rt></ruby>」、Ｄは「<ruby>原価<rt>げんか</rt></ruby>」","C is 'quality' and D is 'cost'","C គឺ «គុណភាព» ហើយ D គឺ «ថ្លៃដើម»"],["Ｃは「<ruby>原価<rt>げんか</rt></ruby>」、Ｄは「<ruby>品質<rt>ひんしつ</rt></ruby>」","C is 'cost' and D is 'quality'","C គឺ «ថ្លៃដើម» ហើយ D គឺ «គុណភាព»"]],"ans":0,"exp":"ＱＣＤは<ruby>製造会社<rt>せいぞうがいしゃ</rt></ruby>の<ruby>活動<rt>かつどう</rt></ruby>の<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>管理要素<rt>かんりようそ</rt></ruby>で、Ｑは<ruby>品質<rt>ひんしつ</rt></ruby>、Ｃは<ruby>原価<rt>げんか</rt></ruby>（<ruby>製品<rt>せいひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るための<ruby>費用<rt>ひよう</rt></ruby>）、Ｄは<ruby>納期<rt>のうき</rt></ruby>（<ruby>製品<rt>せいひん</rt></ruby>を<ruby>納<rt>おさ</rt></ruby>めると<ruby>約束<rt>やくそく</rt></ruby>した<ruby>日<rt>ひ</rt></ruby>）です。（テキスト p.86）","enExp":"QCD is an important management element of a manufacturing company's activities: Q is quality, C is cost (the expense of making the product), and D is the delivery date (the promised day to deliver the product). (Textbook p.86)","kmExp":"QCD ជាធាតុគ្រប់គ្រងសំខាន់នៃសកម្មភាពក្រុមហ៊ុនផលិត គឺ Q ជាគុណភាព C ជាថ្លៃដើម (ចំណាយសម្រាប់ផលិតផលិតផល) ហើយ D ជាកាលកំណត់ប្រគល់ទំនិញ (ថ្ងៃដែលបានសន្យាប្រគល់ផលិតផល) (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S603","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>預<rt>あず</rt></ruby>かる<ruby>製造現場<rt>せいぞうげんば</rt></ruby>と<ruby>原価管理<rt>げんかかんり</rt></ruby>・<ruby>納期管理<rt>のうきかんり</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the relationship between a supervisor's manufacturing site and cost / delivery-date management is correct?","km":"តើឃ្លាមួយណាត្រឹមត្រូវ អំពីទំនាក់ទំនងរវាងកន្លែងផលិតដែលអ្នកគ្រប់គ្រងក្រុមទទួលខុសត្រូវ ជាមួយការគ្រប់គ្រងថ្លៃដើម និងកាលកំណត់ប្រគល់ទំនិញ?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>製品<rt>せいひん</rt></ruby>をお<ruby>客様<rt>きゃくさま</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby>お<ruby>届<rt>とど</rt></ruby>けすることで<ruby>納期管理<rt>のうきかんり</rt></ruby>をする","The supervisor manages delivery dates by delivering products directly to customers","អ្នកគ្រប់គ្រងក្រុមគ្រប់គ្រងកាលកំណត់ ដោយប្រគល់ផលិតផលជូនអតិថិជនផ្ទាល់"],["<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>現場<rt>げんば</rt></ruby>の<ruby>原価<rt>げんか</rt></ruby>を<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>管理<rt>かんり</rt></ruby>するのが<ruby>仕事<rt>しごと</rt></ruby>である","The supervisor's job is to manage the site's costs directly","ការងាររបស់អ្នកគ្រប់គ្រងក្រុម គឺគ្រប់គ្រងថ្លៃដើមនៅកន្លែងផលិតផ្ទាល់"],["<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>現場<rt>げんば</rt></ruby>の<ruby>生産管理<rt>せいさんかんり</rt></ruby>を<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>することで、<ruby>結果<rt>けっか</rt></ruby>として<ruby>良好<rt>りょうこう</rt></ruby>な<ruby>原価管理<rt>げんかかんり</rt></ruby>と<ruby>納期管理<rt>のうきかんり</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>する","By carrying out the site's production management appropriately, the supervisor achieves good cost and delivery-date management as a result","អ្នកគ្រប់គ្រងក្រុមអនុវត្តការគ្រប់គ្រងផលិតកម្មនៅកន្លែងផលិតឲ្យបានសមស្រប នោះជាលទ្ធផលនឹងសម្រេចបានការគ្រប់គ្រងថ្លៃដើម និងកាលកំណត់ប្រគល់ទំនិញបានល្អ"],["<ruby>生産管理<rt>せいさんかんり</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>本社<rt>ほんしゃ</rt></ruby>だけの<ruby>仕事<rt>しごと</rt></ruby>で、<ruby>職長<rt>しょくちょう</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>がない","Production management is only the head office's job and has nothing to do with the supervisor","ការគ្រប់គ្រងផលិតកម្មជាការងាររបស់ទីស្នាក់ការកណ្តាលតែប៉ុណ្ណោះ មិនទាក់ទងនឹងអ្នកគ្រប់គ្រងក្រុមទេ"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>預<rt>あず</rt></ruby>かる<ruby>製造現場<rt>せいぞうげんば</rt></ruby>では、<ruby>原価<rt>げんか</rt></ruby>を<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>管理<rt>かんり</rt></ruby>することも、<ruby>製品<rt>せいひん</rt></ruby>をお<ruby>客様<rt>きゃくさま</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby>お<ruby>届<rt>とど</rt></ruby>けすることもありません。<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>現場<rt>げんば</rt></ruby>の<ruby>生産管理<rt>せいさんかんり</rt></ruby>を<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>することで、<ruby>結果<rt>けっか</rt></ruby>として<ruby>良好<rt>りょうこう</rt></ruby>な<ruby>原価管理<rt>げんかかんり</rt></ruby>と<ruby>納期管理<rt>のうきかんり</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>します。（テキスト p.86）","enExp":"At the site in the supervisor's charge, costs are not managed directly, nor are products delivered directly to customers. By carrying out the site's production management appropriately, the supervisor achieves good cost and delivery-date management as a result. (Textbook p.86)","kmExp":"នៅកន្លែងផលិតដែលអ្នកគ្រប់គ្រងក្រុមទទួលខុសត្រូវ គេមិនគ្រប់គ្រងថ្លៃដើមផ្ទាល់ ហើយក៏មិនប្រគល់ផលិតផលជូនអតិថិជនផ្ទាល់ដែរ។ អ្នកគ្រប់គ្រងក្រុមអនុវត្តការគ្រប់គ្រងផលិតកម្មនៅកន្លែងផលិតឲ្យបានសមស្រប នោះជាលទ្ធផលនឹងសម្រេចបានការគ្រប់គ្រងថ្លៃដើម និងកាលកំណត់បានល្អ (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S604","q":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>でのコストは、<ruby>大<rt>おお</rt></ruby>きく<ruby>分<rt>わ</rt></ruby>けて<ruby>何<rt>なに</rt></ruby>と<ruby>何<rt>なに</rt></ruby>と<ruby>何<rt>なに</rt></ruby>の３つになるか。","en":"Into which three categories are costs at a manufacturing site broadly divided?","km":"តើថ្លៃចំណាយនៅកន្លែងផលិត បែងចែកជា ៣ ប្រភេទធំៗអ្វីខ្លះ?","options":[["<ruby>労務費<rt>ろうむひ</rt></ruby>、<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>、<ruby>動燃費<rt>どうねんひ</rt></ruby>","Labour cost, raw-material cost, and power/fuel cost","ថ្លៃពលកម្ម ថ្លៃវត្ថុធាតុដើម និងថ្លៃថាមពល"],["<ruby>労務費<rt>ろうむひ</rt></ruby>、<ruby>広告費<rt>こうこくひ</rt></ruby>、<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>","Labour cost, advertising cost, and raw-material cost","ថ្លៃពលកម្ម ថ្លៃផ្សាយពាណិជ្ជកម្ម និងថ្លៃវត្ថុធាតុដើម"],["<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>、<ruby>動燃費<rt>どうねんひ</rt></ruby>、<ruby>研究費<rt>けんきゅうひ</rt></ruby>","Raw-material cost, power/fuel cost, and research cost","ថ្លៃវត្ថុធាតុដើម ថ្លៃថាមពល និងថ្លៃស្រាវជ្រាវ"],["<ruby>人件費<rt>じんけんひ</rt></ruby>、<ruby>地代<rt>ちだい</rt></ruby>、<ruby>動燃費<rt>どうねんひ</rt></ruby>","Personnel cost, land rent, and power/fuel cost","ថ្លៃបុគ្គលិក ថ្លៃជួលដី និងថ្លៃថាមពល"]],"ans":0,"exp":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>でのコストは、<ruby>働<rt>はたら</rt></ruby>いてくれる<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>支払<rt>しはら</rt></ruby>う「<ruby>労務費<rt>ろうむひ</rt></ruby>」、<ruby>使用<rt>しよう</rt></ruby>する<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>するときに<ruby>支払<rt>しはら</rt></ruby>う「<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>」、<ruby>設備<rt>せつび</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすために<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>動力資源<rt>どうりょくしげん</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>である「<ruby>動燃費<rt>どうねんひ</rt></ruby>」の３つに<ruby>大別<rt>たいべつ</rt></ruby>できます。（テキスト p.86）","enExp":"Costs at a manufacturing site fall into three categories: labour cost paid to the workers, raw-material cost paid when purchasing raw materials, and power/fuel cost, the cost of the power resources needed to run the equipment. (Textbook p.86)","kmExp":"ថ្លៃចំណាយនៅកន្លែងផលិតបែងចែកជា ៣ គឺ ថ្លៃពលកម្មដែលបង់ឲ្យកម្មករ ថ្លៃវត្ថុធាតុដើមដែលបង់ពេលទិញវត្ថុធាតុដើម និងថ្លៃថាមពលដែលជាថ្លៃធនធានថាមពលសម្រាប់ដំណើរការឧបករណ៍ (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S605","q":"「<ruby>動燃費<rt>どうねんひ</rt></ruby>」とは、どのような<ruby>費用<rt>ひよう</rt></ruby>のことか。","en":"What cost does 'power/fuel cost' refer to?","km":"តើ «ថ្លៃថាមពល» ជាថ្លៃចំណាយបែបណា?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>支払<rt>しはら</rt></ruby>う<ruby>給料<rt>きゅうりょう</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>","The cost of wages paid to workers","ថ្លៃប្រាក់ខែដែលបង់ឲ្យកម្មករ"],["<ruby>設備<rt>せつび</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすために<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>水<rt>みず</rt></ruby>、<ruby>電気<rt>でんき</rt></ruby>、<ruby>石油<rt>せきゆ</rt></ruby>、ガス<ruby>等<rt>とう</rt></ruby><ruby>動力資源<rt>どうりょくしげん</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>","The cost of power resources such as water, electricity, oil and gas needed to run the equipment","ថ្លៃធនធានថាមពល ដូចជាទឹក អគ្គិសនី ប្រេង និងហ្គាស ដែលត្រូវការសម្រាប់ដំណើរការឧបករណ៍"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>するときに<ruby>支払<rt>しはら</rt></ruby>う<ruby>費用<rt>ひよう</rt></ruby>","The cost paid when purchasing raw materials","ថ្លៃដែលបង់ពេលទិញវត្ថុធាតុដើម"],["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>運<rt>はこ</rt></ruby>ぶための<ruby>輸送<rt>ゆそう</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>","The transport cost of carrying the products","ថ្លៃដឹកជញ្ជូនផលិតផល"]],"ans":1,"exp":"「<ruby>動燃費<rt>どうねんひ</rt></ruby>」は、<ruby>設備<rt>せつび</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすために<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>水<rt>みず</rt></ruby>、<ruby>電気<rt>でんき</rt></ruby>、<ruby>石油<rt>せきゆ</rt></ruby>、ガス<ruby>等<rt>とう</rt></ruby><ruby>動力資源<rt>どうりょくしげん</rt></ruby>の<ruby>費用<rt>ひよう</rt></ruby>です。（テキスト p.86）","enExp":"'Power/fuel cost' is the cost of power resources such as water, electricity, oil and gas, which are needed to run the equipment. (Textbook p.86)","kmExp":"«ថ្លៃថាមពល» គឺជាថ្លៃធនធានថាមពល ដូចជាទឹក អគ្គិសនី ប្រេង និងហ្គាស ដែលត្រូវការសម្រាប់ដំណើរការឧបករណ៍ (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S606","q":"「<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>」とは、どのような<ruby>費用<rt>ひよう</rt></ruby>のことか。","en":"What cost does 'raw-material cost' refer to?","km":"តើ «ថ្លៃវត្ថុធាតុដើម» ជាថ្លៃចំណាយបែបណា?","options":[["<ruby>設備<rt>せつび</rt></ruby>を<ruby>修理<rt>しゅうり</rt></ruby>するための<ruby>費用<rt>ひよう</rt></ruby>","The cost of repairing the equipment","ថ្លៃជួសជុលឧបករណ៍"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>教育<rt>きょういく</rt></ruby>にかかる<ruby>費用<rt>ひよう</rt></ruby>","The cost of training the workers","ថ្លៃបណ្តុះបណ្តាលកម្មករ"],["<ruby>建物<rt>たてもの</rt></ruby>を<ruby>借<rt>か</rt></ruby>りるための<ruby>費用<rt>ひよう</rt></ruby>","The cost of renting the building","ថ្លៃជួលអគារ"],["<ruby>使用<rt>しよう</rt></ruby>する<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>するときに<ruby>支払<rt>しはら</rt></ruby>う<ruby>費用<rt>ひよう</rt></ruby>","The cost paid when purchasing the raw materials that will be used","ថ្លៃដែលបង់ពេលទិញវត្ថុធាតុដើមដែលនឹងយកមកប្រើ"]],"ans":3,"exp":"「<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>」は、<ruby>使用<rt>しよう</rt></ruby>する<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>するときに<ruby>支払<rt>しはら</rt></ruby>う<ruby>費用<rt>ひよう</rt></ruby>です。なお、「<ruby>労務費<rt>ろうむひ</rt></ruby>」は<ruby>働<rt>はたら</rt></ruby>いてくれる<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>支払<rt>しはら</rt></ruby>う<ruby>費用<rt>ひよう</rt></ruby>です。（テキスト p.86）","enExp":"'Raw-material cost' is the cost paid when purchasing the raw materials to be used. 'Labour cost' is the cost paid to the workers. (Textbook p.86)","kmExp":"«ថ្លៃវត្ថុធាតុដើម» គឺជាថ្លៃដែលបង់ពេលទិញវត្ថុធាតុដើមដែលនឹងយកមកប្រើ។ ចំណែក «ថ្លៃពលកម្ម» គឺជាថ្លៃដែលបង់ឲ្យកម្មករ (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S607","q":"「<ruby>原価管理<rt>げんかかんり</rt></ruby>」とは、どのような<ruby>管理<rt>かんり</rt></ruby>のことか。","en":"What is 'cost management'?","km":"តើ «ការគ្រប់គ្រងថ្លៃដើម» ជាអ្វី?","options":[["コストをできるだけ０に<ruby>近<rt>ちか</rt></ruby>づけるための<ruby>管理<rt>かんり</rt></ruby>","Management to bring costs as close to zero as possible","ការគ្រប់គ្រងដើម្បីធ្វើឲ្យថ្លៃចំណាយជិតសូន្យតាមដែលអាចធ្វើបាន"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるための<ruby>管理<rt>かんり</rt></ruby>","Management to decide the price of the product","ការគ្រប់គ្រងដើម្បីកំណត់តម្លៃផលិតផល"],["コストを<ruby>予定<rt>よてい</rt></ruby>した<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めるための<ruby>管理<rt>かんり</rt></ruby>","Management to keep costs within the planned range","ការគ្រប់គ្រងដើម្បីរក្សាថ្លៃចំណាយឲ្យនៅក្នុងចន្លោះដែលបានគ្រោងទុក"],["コストを<ruby>計算<rt>けいさん</rt></ruby>して<ruby>記録<rt>きろく</rt></ruby>するだけの<ruby>管理<rt>かんり</rt></ruby>","Management that only calculates and records costs","ការគ្រប់គ្រងដែលគ្រាន់តែគណនា និងកត់ត្រាថ្លៃចំណាយ"]],"ans":2,"exp":"<ruby>原価管理<rt>げんかかんり</rt></ruby>とは、<ruby>労務費<rt>ろうむひ</rt></ruby>、<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>、<ruby>動燃費<rt>どうねんひ</rt></ruby>などのコストを<ruby>予定<rt>よてい</rt></ruby>した<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めるための<ruby>管理<rt>かんり</rt></ruby>です。（テキスト p.86）","enExp":"Cost management is management to keep costs such as labour cost, raw-material cost and power/fuel cost within the planned range. (Textbook p.86)","kmExp":"ការគ្រប់គ្រងថ្លៃដើម គឺជាការគ្រប់គ្រងដើម្បីរក្សាថ្លៃចំណាយ ដូចជាថ្លៃពលកម្ម ថ្លៃវត្ថុធាតុដើម និងថ្លៃថាមពល ឲ្យនៅក្នុងចន្លោះដែលបានគ្រោងទុក (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S608","q":"<ruby>生産性<rt>せいさんせい</rt></ruby>や<ruby>原単位<rt>げんたんい</rt></ruby>は、どのような<ruby>指標<rt>しひょう</rt></ruby>か。","en":"What kind of indicators are productivity and unit requirement?","km":"តើផលិតភាព និងបរិមាណធនធានក្នុងមួយឯកតា ជារង្វាស់បែបណា?","options":[["<ruby>人<rt>ひと</rt></ruby>や<ruby>動力資源<rt>どうりょくしげん</rt></ruby>をどれだけ<ruby>有効<rt>ゆうこう</rt></ruby>に<ruby>利用<rt>りよう</rt></ruby>したかの<ruby>指標<rt>しひょう</rt></ruby>","Indicators of how effectively people and power resources were used","រង្វាស់បង្ហាញថាមនុស្ស និងធនធានថាមពលត្រូវបានប្រើប្រាស់មានប្រសិទ្ធភាពកម្រិតណា"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>品質<rt>ひんしつ</rt></ruby>がどれだけよいかの<ruby>指標<rt>しひょう</rt></ruby>","Indicators of how good the product quality is","រង្វាស់បង្ហាញថាគុណភាពផលិតផលល្អកម្រិតណា"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>がどれだけ<ruby>多<rt>おお</rt></ruby>いかの<ruby>指標<rt>しひょう</rt></ruby>","Indicators of how many workers there are","រង្វាស់បង្ហាញថាមានកម្មករប៉ុន្មាននាក់"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>利益<rt>りえき</rt></ruby>がどれだけ<ruby>大<rt>おお</rt></ruby>きいかの<ruby>指標<rt>しひょう</rt></ruby>","Indicators of how large the company's profit is","រង្វាស់បង្ហាញថាប្រាក់ចំណេញរបស់ក្រុមហ៊ុនធំកម្រិតណា"]],"ans":0,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>や<ruby>原単位<rt>げんたんい</rt></ruby>は、<ruby>人<rt>ひと</rt></ruby>や<ruby>動力資源<rt>どうりょくしげん</rt></ruby>をどれだけ<ruby>有効<rt>ゆうこう</rt></ruby>に<ruby>利用<rt>りよう</rt></ruby>したかの<ruby>指標<rt>しひょう</rt></ruby>です。この<ruby>指標<rt>しひょう</rt></ruby>を<ruby>予定<rt>よてい</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めて<ruby>一層<rt>いっそう</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことが<ruby>生産管理<rt>せいさんかんり</rt></ruby>であり、<ruby>原価管理<rt>げんかかんり</rt></ruby>になります。（テキスト p.86）","enExp":"Productivity and unit requirement are indicators of how effectively people and power resources were used. Keeping these indicators within the planned range and improving them further is production management, and it is cost management. (Textbook p.86)","kmExp":"ផលិតភាព និងបរិមាណធនធានក្នុងមួយឯកតា ជារង្វាស់បង្ហាញថាមនុស្ស និងធនធានថាមពលត្រូវបានប្រើមានប្រសិទ្ធភាពកម្រិតណា។ ការរក្សារង្វាស់ទាំងនេះឲ្យនៅក្នុងចន្លោះគ្រោងទុក និងកែលម្អបន្ថែម គឺជាការគ្រប់គ្រងផលិតកម្ម ហើយក៏ជាការគ្រប់គ្រងថ្លៃដើម (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S609","q":"<ruby>歩留<rt>ぶどま</rt></ruby>りは、<ruby>何<rt>なに</rt></ruby>についての<ruby>指標<rt>しひょう</rt></ruby>か。","en":"What is the yield rate an indicator of?","km":"តើអត្រាទិន្នផលជារង្វាស់អំពីអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>働<rt>はたら</rt></ruby>きについての<ruby>指標<rt>しひょう</rt></ruby>","An indicator of the workers' work","រង្វាស់អំពីការងាររបស់កម្មករ"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>についての<ruby>指標<rt>しひょう</rt></ruby>","An indicator concerning raw materials","រង្វាស់អំពីវត្ថុធាតុដើម"],["<ruby>電気<rt>でんき</rt></ruby>やガスなどの<ruby>動力資源<rt>どうりょくしげん</rt></ruby>についての<ruby>指標<rt>しひょう</rt></ruby>","An indicator concerning power resources such as electricity and gas","រង្វាស់អំពីធនធានថាមពល ដូចជាអគ្គិសនី និងហ្គាស"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売価格<rt>はんばいかかく</rt></ruby>についての<ruby>指標<rt>しひょう</rt></ruby>","An indicator of the product's selling price","រង្វាស់អំពីតម្លៃលក់ផលិតផល"]],"ans":1,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>や<ruby>原単位<rt>げんたんい</rt></ruby>は<ruby>人<rt>ひと</rt></ruby>や<ruby>動力資源<rt>どうりょくしげん</rt></ruby>をどれだけ<ruby>有効<rt>ゆうこう</rt></ruby>に<ruby>利用<rt>りよう</rt></ruby>したかの<ruby>指標<rt>しひょう</rt></ruby>であり、<ruby>歩留<rt>ぶどま</rt></ruby>りは、<ruby>原材料<rt>げんざいりょう</rt></ruby>についての<ruby>指標<rt>しひょう</rt></ruby>になります。（テキスト p.86）","enExp":"Productivity and unit requirement are indicators of how effectively people and power resources were used, while the yield rate is an indicator concerning raw materials. (Textbook p.86)","kmExp":"ផលិតភាព និងបរិមាណធនធានក្នុងមួយឯកតា ជារង្វាស់អំពីការប្រើមនុស្ស និងធនធានថាមពលមានប្រសិទ្ធភាពកម្រិតណា ចំណែកអត្រាទិន្នផលជារង្វាស់អំពីវត្ថុធាតុដើម (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S610","q":"<ruby>担当<rt>たんとう</rt></ruby>するラインで、<ruby>電気<rt>でんき</rt></ruby>の<ruby>使用量<rt>しようりょう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えてコストが<ruby>予定<rt>よてい</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えそうになっている。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"On your line, electricity use is rising and costs are about to exceed the planned range. What is the appropriate response as a supervisor?","km":"នៅខ្សែផលិតដែលអ្នកទទួលខុសត្រូវ ការប្រើអគ្គិសនីកើនឡើង ហើយថ្លៃចំណាយជិតលើសចន្លោះគ្រោងទុក។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើវិធានការមួយណាសមស្រប?","options":[["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げるように<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>頼<rt>たの</rt></ruby>む","Ask the company to raise the product price","សុំក្រុមហ៊ុនឲ្យដំឡើងតម្លៃផលិតផល"],["コストのことは<ruby>本社<rt>ほんしゃ</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>なので、<ruby>何<rt>なに</rt></ruby>もしない","Do nothing, because costs are the head office's job","មិនធ្វើអ្វីទេ ព្រោះរឿងថ្លៃចំណាយជាការងាររបស់ទីស្នាក់ការកណ្តាល"],["<ruby>生産性<rt>せいさんせい</rt></ruby>や<ruby>原単位<rt>げんたんい</rt></ruby>などの<ruby>指標<rt>しひょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>予定<rt>よてい</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>まるように<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う","Check indicators such as productivity and unit requirement, and make improvements so they stay within the planned range","ពិនិត្យរង្វាស់ដូចជាផលិតភាព និងបរិមាណធនធានក្នុងមួយឯកតា ហើយធ្វើការកែលម្អឲ្យស្ថិតនៅក្នុងចន្លោះគ្រោងទុក"],["<ruby>記録<rt>きろく</rt></ruby>をごまかして、コストが<ruby>低<rt>ひく</rt></ruby>いように<ruby>見<rt>み</rt></ruby>せる","Falsify the records so the costs look low","កែបន្លំកំណត់ត្រា ដើម្បីឲ្យថ្លៃចំណាយមើលទៅទាប"]],"ans":2,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>や<ruby>原単位<rt>げんたんい</rt></ruby>などの<ruby>指標<rt>しひょう</rt></ruby>を<ruby>予定<rt>よてい</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めて<ruby>一層<rt>いっそう</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことが<ruby>生産管理<rt>せいさんかんり</rt></ruby>であり、<ruby>原価管理<rt>げんかかんり</rt></ruby>になります。<ruby>現場<rt>げんば</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>現場<rt>げんば</rt></ruby>の<ruby>生産管理<rt>せいさんかんり</rt></ruby>を<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>することが<ruby>求<rt>もと</rt></ruby>められます。（テキスト p.86）","enExp":"Keeping indicators such as productivity and unit requirement within the planned range and improving them further is production management and cost management. The site supervisor is expected to carry out the site's production management appropriately. (Textbook p.86)","kmExp":"ការរក្សារង្វាស់ដូចជាផលិតភាព និងបរិមាណធនធានក្នុងមួយឯកតា ឲ្យនៅក្នុងចន្លោះគ្រោងទុក និងកែលម្អបន្ថែម គឺជាការគ្រប់គ្រងផលិតកម្ម និងការគ្រប់គ្រងថ្លៃដើម។ អ្នកគ្រប់គ្រងក្រុមត្រូវអនុវត្តការគ្រប់គ្រងផលិតកម្មនៅកន្លែងផលិតឲ្យបានសមស្រប (សៀវភៅ ទំព័រ ៨៦)។"},{"id":"S611","q":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>う「<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>」と「<ruby>納期管理<rt>のうきかんり</rt></ruby>」の<ruby>関係<rt>かんけい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement correctly describes the relationship between 'progress management' at a manufacturing site and 'delivery-date management'?","km":"តើឃ្លាមួយណាត្រឹមត្រូវ អំពីទំនាក់ទំនងរវាង «ការគ្រប់គ្រងដំណើរការការងារ» នៅកន្លែងផលិត និង «ការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ»?","options":[["<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>は、<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>としてお<ruby>客様<rt>きゃくさま</rt></ruby>への<ruby>納期<rt>のうき</rt></ruby>を<ruby>保証<rt>ほしょう</rt></ruby>する<ruby>納期管理<rt>のうきかんり</rt></ruby>の<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>一部分<rt>いちぶぶん</rt></ruby>である","Progress management is an important part of delivery-date management, which guarantees delivery dates to customers for the whole company","ការគ្រប់គ្រងដំណើរការការងារ គឺជាផ្នែកសំខាន់មួយនៃការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ ដែលធានាកាលកំណត់ជូនអតិថិជនសម្រាប់ក្រុមហ៊ុនទាំងមូល"],["<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>と<ruby>納期管理<rt>のうきかんり</rt></ruby>は、まったく<ruby>関係<rt>かんけい</rt></ruby>がない","Progress management and delivery-date management are completely unrelated","ការគ្រប់គ្រងដំណើរការការងារ និងការគ្រប់គ្រងកាលកំណត់ មិនទាក់ទងគ្នាទាល់តែសោះ"],["<ruby>納期管理<rt>のうきかんり</rt></ruby>は<ruby>現場<rt>げんば</rt></ruby>の<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>の<ruby>一部分<rt>いちぶぶん</rt></ruby>である","Delivery-date management is a part of the site's progress management","ការគ្រប់គ្រងកាលកំណត់ គឺជាផ្នែកមួយនៃការគ្រប់គ្រងដំណើរការការងារនៅកន្លែងផលិត"],["<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>は<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるための<ruby>管理<rt>かんり</rt></ruby>である","Progress management is management for deciding product prices","ការគ្រប់គ្រងដំណើរការការងារ គឺជាការគ្រប់គ្រងសម្រាប់កំណត់តម្លៃផលិតផល"]],"ans":0,"exp":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>では<ruby>計画通<rt>けいかくどお</rt></ruby>りに<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>進<rt>すす</rt></ruby>めるための「<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>」を<ruby>行<rt>おこな</rt></ruby>います。これは<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>としてお<ruby>客様<rt>きゃくさま</rt></ruby>への<ruby>納期<rt>のうき</rt></ruby>を<ruby>保証<rt>ほしょう</rt></ruby>する<ruby>納期管理<rt>のうきかんり</rt></ruby>の<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>一部分<rt>いちぶぶん</rt></ruby>です。（テキスト p.86-87）","enExp":"Manufacturing sites carry out 'progress management' to advance work according to plan. This is an important part of delivery-date management, which guarantees delivery dates to customers for the company as a whole. (Textbook pp.86-87)","kmExp":"កន្លែងផលិតធ្វើ «ការគ្រប់គ្រងដំណើរការការងារ» ដើម្បីឲ្យការងារដំណើរការតាមផែនការ។ នេះគឺជាផ្នែកសំខាន់មួយនៃការគ្រប់គ្រងកាលកំណត់ប្រគល់ទំនិញ ដែលធានាកាលកំណត់ជូនអតិថិជនសម្រាប់ក្រុមហ៊ុនទាំងមូល (សៀវភៅ ទំព័រ ៨៦-៨៧)។"},{"id":"S612","q":"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>納期<rt>のうき</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>生産<rt>せいさん</rt></ruby>するために、それぞれの<ruby>製造現場<rt>せいぞうげんば</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>なことはどれか。","en":"In order to produce products in time for the delivery date, what is necessary at each manufacturing site?","km":"ដើម្បីផលិតផលិតផលឲ្យទាន់កាលកំណត់ប្រគល់ទំនិញ តើនៅកន្លែងផលិតនីមួយៗត្រូវការអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>をできるだけ<ruby>多<rt>おお</rt></ruby>くすること","To use as many workers as possible","ប្រើកម្មករឲ្យបានច្រើនតាមដែលអាចធ្វើបាន"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>在庫<rt>ざいこ</rt></ruby>をできるだけ<ruby>多<rt>おお</rt></ruby>くすること","To keep as much product inventory as possible","រក្សាស្តុកផលិតផលឲ្យបានច្រើនតាមដែលអាចធ្វើបាន"],["<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>をできるだけ<ruby>長<rt>なが</rt></ruby>くすること","To make the working hours as long as possible","ធ្វើឲ្យម៉ោងការងារវែងតាមដែលអាចធ្វើបាន"],["<ruby>予定通<rt>よていどお</rt></ruby>り<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>進捗<rt>しんちょく</rt></ruby>していること","That the work is progressing according to schedule","ការងារដំណើរការទៅតាមការគ្រោងទុក"]],"ans":3,"exp":"<ruby>製品<rt>せいひん</rt></ruby>を<ruby>納期<rt>のうき</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>生産<rt>せいさん</rt></ruby>するためには、それぞれの<ruby>製造現場<rt>せいぞうげんば</rt></ruby>で<ruby>予定通<rt>よていどお</rt></ruby>り<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>進捗<rt>しんちょく</rt></ruby>していることが<ruby>必要<rt>ひつよう</rt></ruby>です。この<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>も<ruby>生産管理<rt>せいさんかんり</rt></ruby>の<ruby>一部<rt>いちぶ</rt></ruby>になります。（テキスト p.86-87）","enExp":"To produce products in time for the delivery date, the work at each manufacturing site must be progressing according to schedule. This progress management is also part of production management. (Textbook pp.86-87)","kmExp":"ដើម្បីផលិតផលិតផលឲ្យទាន់កាលកំណត់ ការងារនៅកន្លែងផលិតនីមួយៗត្រូវដំណើរការទៅតាមការគ្រោងទុក។ ការគ្រប់គ្រងដំណើរការការងារនេះក៏ជាផ្នែកមួយនៃការគ្រប់គ្រងផលិតកម្មដែរ (សៀវភៅ ទំព័រ ៨៦-៨៧)។"},{"id":"S613","q":"<ruby>生産管理<rt>せいさんかんり</rt></ruby>で<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>決定<rt>けってい</rt></ruby>しなければならないことはどれか。","en":"What must be decided first in production management?","km":"តើក្នុងការគ្រប់គ្រងផលិតកម្ម អ្វីត្រូវសម្រេចមុនគេ?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>休日<rt>きゅうじつ</rt></ruby>","The workers' days off","ថ្ងៃឈប់សម្រាករបស់កម្មករ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売価格<rt>はんばいかかく</rt></ruby>","The selling price of the products","តម្លៃលក់ផលិតផល"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>建物<rt>たてもの</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>","The colour of the factory building","ពណ៌អគាររោងចក្រ"],["「<ruby>生産計画<rt>せいさんけいかく</rt></ruby>」","The 'production plan'","«ផែនការផលិតកម្ម»"]],"ans":3,"exp":"<ruby>生産管理<rt>せいさんかんり</rt></ruby>で<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>決定<rt>けってい</rt></ruby>しなければならないことが「<ruby>生産計画<rt>せいさんけいかく</rt></ruby>」です。<ruby>会社<rt>かいしゃ</rt></ruby>は、<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>事業計画<rt>じぎょうけいかく</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づき<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立<rt>た</rt></ruby>てます。（テキスト p.87）","enExp":"The first thing that must be decided in production management is the 'production plan'. The company draws up the production plan based on the overall business plan. (Textbook p.87)","kmExp":"អ្វីដែលត្រូវសម្រេចមុនគេក្នុងការគ្រប់គ្រងផលិតកម្ម គឺ «ផែនការផលិតកម្ម»។ ក្រុមហ៊ុនរៀបចំផែនការផលិតកម្មដោយផ្អែកលើផែនការអាជីវកម្មរួម (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S614","q":"<ruby>会社<rt>かいしゃ</rt></ruby>は<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>何<rt>なに</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて<ruby>立<rt>た</rt></ruby>てるか。","en":"What does the company base its production plan on?","km":"តើក្រុមហ៊ុនរៀបចំផែនការផលិតកម្មដោយផ្អែកលើអ្វី?","options":[["<ruby>前年<rt>ぜんねん</rt></ruby>の<ruby>天気<rt>てんき</rt></ruby>","Last year's weather","អាកាសធាតុកាលពីឆ្នាំមុន"],["<ruby>他社<rt>たしゃ</rt></ruby>の<ruby>広告<rt>こうこく</rt></ruby>","Other companies' advertising","ការផ្សាយពាណិជ្ជកម្មរបស់ក្រុមហ៊ុនដទៃ"],["<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>事業計画<rt>じぎょうけいかく</rt></ruby>","The overall business plan","ផែនការអាជីវកម្មរួម"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>希望<rt>きぼう</rt></ruby>だけ","Only the workers' wishes","តែបំណងរបស់កម្មករប៉ុណ្ណោះ"]],"ans":2,"exp":"<ruby>会社<rt>かいしゃ</rt></ruby>は、<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>事業計画<rt>じぎょうけいかく</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づき<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立<rt>た</rt></ruby>てます。<ruby>生産計画<rt>せいさんけいかく</rt></ruby>は、お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>納期<rt>のうき</rt></ruby>を<ruby>満足<rt>まんぞく</rt></ruby>させる<ruby>製品<rt>せいひん</rt></ruby>を<ruby>販売<rt>はんばい</rt></ruby>して<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>利益<rt>りえき</rt></ruby>を<ruby>得<rt>え</rt></ruby>る<ruby>計画<rt>けいかく</rt></ruby>になります。（テキスト p.87）","enExp":"The company draws up the production plan based on the overall business plan. The production plan is a plan to sell products that satisfy customers' delivery dates and obtain the necessary profit. (Textbook p.87)","kmExp":"ក្រុមហ៊ុនរៀបចំផែនការផលិតកម្មដោយផ្អែកលើផែនការអាជីវកម្មរួម។ ផែនការផលិតកម្ម គឺជាផែនការលក់ផលិតផលដែលបំពេញតាមកាលកំណត់របស់អតិថិជន និងទទួលបានប្រាក់ចំណេញចាំបាច់ (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S615","q":"<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立案<rt>りつあん</rt></ruby>するときに<ruby>決<rt>き</rt></ruby>めることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which of the following is decided when the company-wide production plan is drawn up?","km":"តើនៅពេលរៀបចំផែនការផលិតកម្មរបស់ក្រុមហ៊ុនទាំងមូល គេសម្រេចរឿងមួយណា?","options":[["<ruby>生産量<rt>せいさんりょう</rt></ruby>や<ruby>生産時期<rt>せいさんじき</rt></ruby>、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上目標<rt>こうじょうもくひょう</rt></ruby>、<ruby>要員<rt>よういん</rt></ruby>・<ruby>設備<rt>せつび</rt></ruby>や<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>調達<rt>ちょうたつ</rt></ruby>・<ruby>購買計画<rt>こうばいけいかく</rt></ruby>","Production volume and timing, productivity improvement targets, and procurement/purchase plans for staff, equipment and raw materials","បរិមាណ និងពេលវេលាផលិត គោលដៅបង្កើនផលិតភាព និងផែនការផ្គត់ផ្គង់-ទិញ បុគ្គលិក ឧបករណ៍ និងវត្ថុធាតុដើម"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>昼食<rt>ちゅうしょく</rt></ruby>のメニュー","The workers' lunch menu","បញ្ជីម្ហូបអាហារថ្ងៃត្រង់របស់កម្មករ"],["<ruby>会社<rt>かいしゃ</rt></ruby>のロゴのデザイン","The design of the company logo","ការរចនានិមិត្តសញ្ញាក្រុមហ៊ុន"],["<ruby>社員旅行<rt>しゃいんりょこう</rt></ruby>の<ruby>行<rt>い</rt></ruby>き<ruby>先<rt>さき</rt></ruby>","The destination of the company trip","គោលដៅដំណើរកម្សាន្តរបស់បុគ្គលិក"]],"ans":0,"exp":"<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立案<rt>りつあん</rt></ruby>します。ここでは<ruby>生産量<rt>せいさんりょう</rt></ruby>や<ruby>生産時期<rt>せいさんじき</rt></ruby>を<ruby>決<rt>き</rt></ruby>め、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上目標<rt>こうじょうもくひょう</rt></ruby>を<ruby>立<rt>た</rt></ruby>て、<ruby>要員<rt>よういん</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>や<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>調達<rt>ちょうたつ</rt></ruby>・<ruby>購買計画<rt>こうばいけいかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>めます。（テキスト p.87）","enExp":"First, the company-wide production plan is drawn up. In it, production volume and timing are decided, productivity improvement targets are set, and procurement/purchase plans for staff, equipment and raw materials are decided. (Textbook p.87)","kmExp":"ដំបូងគេរៀបចំផែនការផលិតកម្មរបស់ក្រុមហ៊ុនទាំងមូល។ ក្នុងនោះគេសម្រេចបរិមាណ និងពេលវេលាផលិត កំណត់គោលដៅបង្កើនផលិតភាព និងសម្រេចផែនការផ្គត់ផ្គង់-ទិញ បុគ្គលិក ឧបករណ៍ និងវត្ថុធាតុដើម (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S616","q":"<ruby>生産計画<rt>せいさんけいかく</rt></ruby>の<ruby>立案<rt>りつあん</rt></ruby>の<ruby>順序<rt>じゅんじょ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct order for drawing up production plans?","km":"តើលំដាប់នៃការរៀបចំផែនការផលិតកម្មមួយណាត្រឹមត្រូវ?","options":[["<ruby>個別<rt>こべつ</rt></ruby>のラインの<ruby>計画<rt>けいかく</rt></ruby>→<ruby>工場単位<rt>こうじょうたんい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>→<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>","Individual line plan → factory-unit plan → company-wide plan","ផែនការខ្សែផលិតនីមួយៗ → ផែនការរោងចក្រ → ផែនការក្រុមហ៊ុនទាំងមូល"],["<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>→<ruby>工場単位<rt>こうじょうたんい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>→<ruby>個別<rt>こべつ</rt></ruby>のラインや<ruby>製造現場単位<rt>せいぞうげんばたんい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>","Company-wide plan → factory-unit plan → plans for individual lines and manufacturing sites","ផែនការក្រុមហ៊ុនទាំងមូល → ផែនការរោងចក្រ → ផែនការខ្សែផលិត និងកន្លែងផលិតនីមួយៗ"],["<ruby>工場単位<rt>こうじょうたんい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>→<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>→<ruby>個別<rt>こべつ</rt></ruby>のラインの<ruby>計画<rt>けいかく</rt></ruby>","Factory-unit plan → company-wide plan → individual line plan","ផែនការរោងចក្រ → ផែនការក្រុមហ៊ុនទាំងមូល → ផែនការខ្សែផលិតនីមួយៗ"],["<ruby>個別<rt>こべつ</rt></ruby>のラインの<ruby>計画<rt>けいかく</rt></ruby>だけを<ruby>立案<rt>りつあん</rt></ruby>すればよい","Only the individual line plans need to be drawn up","គ្រាន់តែរៀបចំផែនការខ្សែផលិតនីមួយៗគឺគ្រប់គ្រាន់ហើយ"]],"ans":1,"exp":"<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立案<rt>りつあん</rt></ruby>し、<ruby>次<rt>つぎ</rt></ruby>にこの<ruby>大<rt>おお</rt></ruby>きな<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>工場単位<rt>こうじょうたんい</rt></ruby>に<ruby>展開<rt>てんかい</rt></ruby>して<ruby>工場単位<rt>こうじょうたんい</rt></ruby>の<ruby>具体的<rt>ぐたいてき</rt></ruby>な<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立案<rt>りつあん</rt></ruby>します。さらにそれをもとに、<ruby>個別<rt>こべつ</rt></ruby>のラインや<ruby>製造現場単位<rt>せいぞうげんばたんい</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>を<ruby>立<rt>た</rt></ruby>てます。（テキスト p.87）","enExp":"First the company-wide production plan is drawn up; next, this large plan is deployed to factory units and a concrete factory-unit production plan is drawn up; then, based on that, production plans for individual lines and manufacturing sites are drawn up. (Textbook p.87)","kmExp":"ដំបូងគេរៀបចំផែនការផលិតកម្មរបស់ក្រុមហ៊ុនទាំងមូល បន្ទាប់មកបំបែកផែនការធំនេះទៅតាមរោងចក្រ និងរៀបចំផែនការផលិតកម្មជាក់លាក់របស់រោងចក្រ រួចផ្អែកលើនោះរៀបចំផែនការសម្រាប់ខ្សែផលិត និងកន្លែងផលិតនីមួយៗ (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S617","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>作成<rt>さくせい</rt></ruby>する<ruby>計画<rt>けいかく</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which plans does a supervisor create?","km":"តើអ្នកគ្រប់គ្រងក្រុមបង្កើតផែនការអ្វីខ្លះ?","options":[["<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>事業計画<rt>じぎょうけいかく</rt></ruby>","The company-wide business plan","ផែនការអាជីវកម្មរបស់ក្រុមហ៊ុនទាំងមូល"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>調達<rt>ちょうたつ</rt></ruby>・<ruby>購買計画<rt>こうばいけいかく</rt></ruby>","The factory's procurement/purchase plan","ផែនការផ្គត់ផ្គង់-ទិញរបស់រោងចក្រ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売計画<rt>はんばいけいかく</rt></ruby>","The product sales plan","ផែនការលក់ផលិតផល"],["<ruby>自分<rt>じぶん</rt></ruby>が<ruby>担当<rt>たんとう</rt></ruby>する<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>作業計画<rt>さぎょうけいかく</rt></ruby>や<ruby>進捗計画<rt>しんちょくけいかく</rt></ruby>","Work plans and progress plans for the manufacturing site in their charge","ផែនការការងារ និងផែនការដំណើរការ សម្រាប់កន្លែងផលិតដែលខ្លួនទទួលខុសត្រូវ"]],"ans":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>工場<rt>こうじょう</rt></ruby>が<ruby>決定<rt>けってい</rt></ruby>した<ruby>生産計画<rt>せいさんけいかく</rt></ruby>や<ruby>生産性向上計画<rt>せいさんせいこうじょうけいかく</rt></ruby>をもとに、<ruby>自分<rt>じぶん</rt></ruby>が<ruby>担当<rt>たんとう</rt></ruby>する<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>作業計画<rt>さぎょうけいかく</rt></ruby>や<ruby>進捗計画<rt>しんちょくけいかく</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>します。そしてこの<ruby>計画<rt>けいかく</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>し、<ruby>生産性向上<rt>せいさんせいこうじょう</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>します。（テキスト p.87）","enExp":"Based on the production plan and productivity improvement plan decided by the factory, the supervisor creates work plans and progress plans for the manufacturing site in their charge, carries them out, and achieves productivity improvement. (Textbook p.87)","kmExp":"អ្នកគ្រប់គ្រងក្រុមផ្អែកលើផែនការផលិតកម្ម និងផែនការបង្កើនផលិតភាពដែលរោងចក្របានសម្រេច ដើម្បីបង្កើតផែនការការងារ និងផែនការដំណើរការ សម្រាប់កន្លែងផលិតដែលខ្លួនទទួលខុសត្រូវ រួចអនុវត្តផែនការនោះ និងសម្រេចការបង្កើនផលិតភាព (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S618","q":"「<ruby>生産性<rt>せいさんせい</rt></ruby>」の<ruby>定義<rt>ていぎ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct definition of 'productivity'?","km":"តើនិយមន័យនៃ «ផលិតភាព» មួយណាត្រឹមត្រូវ?","options":[["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>速<rt>はや</rt></ruby>さだけを<ruby>表<rt>あらわ</rt></ruby>すもの","It expresses only the speed of making products","វាបង្ហាញតែល្បឿននៃការផលិតផលិតផលប៉ុណ្ណោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すもの","It expresses the number of workers","វាបង្ហាញចំនួនកម្មករ"],["<ruby>何<rt>なに</rt></ruby>かの<ruby>成果<rt>せいか</rt></ruby>を<ruby>得<rt>え</rt></ruby>るために<ruby>投入<rt>とうにゅう</rt></ruby>した<ruby>資源<rt>しげん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>得<rt>え</rt></ruby>られた<ruby>成果<rt>せいか</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>","The ratio of the results obtained to the resources invested to obtain some result","សមាមាត្ររវាងលទ្ធផលដែលទទួលបាន ធៀបនឹងធនធានដែលបានប្រើដើម្បីទទួលបានលទ្ធផលនោះ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>売上<rt>うりあげ</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すもの","It expresses the company's total sales","វាបង្ហាញចំណូលលក់សរុបរបស់ក្រុមហ៊ុន"]],"ans":2,"exp":"「<ruby>生産性<rt>せいさんせい</rt></ruby>」とは、「<ruby>何<rt>なに</rt></ruby>かの<ruby>成果<rt>せいか</rt></ruby>を<ruby>得<rt>え</rt></ruby>るために<ruby>投入<rt>とうにゅう</rt></ruby>した<ruby>資源<rt>しげん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>得<rt>え</rt></ruby>られた<ruby>成果<rt>せいか</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>」です。<ruby>成果<rt>せいか</rt></ruby>は、<ruby>工場<rt>こうじょう</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>した<ruby>製品<rt>せいひん</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>や<ruby>金額<rt>きんがく</rt></ruby>、あるいは<ruby>利益<rt>りえき</rt></ruby>と<ruby>考<rt>かんが</rt></ruby>えます。（テキスト p.87）","enExp":"'Productivity' is the ratio of the results obtained to the resources invested in order to obtain some result. The results can be thought of as the quantity or monetary value of products manufactured at the factory, or profit. (Textbook p.87)","kmExp":"«ផលិតភាព» គឺជាសមាមាត្ររវាងលទ្ធផលដែលទទួលបាន ធៀបនឹងធនធានដែលបានប្រើដើម្បីទទួលបានលទ្ធផលណាមួយ។ លទ្ធផលអាចគិតជាបរិមាណ ឬតម្លៃប្រាក់នៃផលិតផលដែលផលិតនៅរោងចក្រ ឬជាប្រាក់ចំណេញ (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S619","q":"<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>式<rt>しき</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which formula for productivity is correct?","km":"តើរូបមន្តផលិតភាពមួយណាត្រឹមត្រូវ?","options":[["<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）÷<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）","Output ÷ input","បរិមាណផលិតបាន ÷ បរិមាណធនធានប្រើ"],["<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）÷<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）","Input ÷ output","បរិមាណធនធានប្រើ ÷ បរិមាណផលិតបាន"],["<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）×<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）","Output × input","បរិមាណផលិតបាន × បរិមាណធនធានប្រើ"],["<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）－<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）","Output − input","បរិមាណផលិតបាន − បរិមាណធនធានប្រើ"]],"ans":0,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>定義<rt>ていぎ</rt></ruby>は、<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）を<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）で<ruby>割<rt>わ</rt></ruby>ったものになります。なお、<ruby>産出量<rt>さんしゅつりょう</rt></ruby>を「<ruby>出来高<rt>できだか</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ぶことがあります。（テキスト p.87）","enExp":"Productivity is defined as output (OUTPUT) divided by input (INPUT). Output is also sometimes called 'production volume (dekidaka)'. (Textbook p.87)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន (OUTPUT) ចែកនឹងបរិមាណធនធានប្រើ (INPUT)។ បរិមាណផលិតបាន ក៏ហៅម្យ៉ាងទៀតថា «បរិមាណផលិតផលសម្រេច» (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S620","q":"<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>で、<ruby>産出量<rt>さんしゅつりょう</rt></ruby>のことを<ruby>別<rt>べつ</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>で<ruby>何<rt>なに</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ぶことがあるか。","en":"In the explanation of productivity, by what other name is output sometimes called?","km":"ក្នុងការពន្យល់អំពីផលិតភាព តើបរិមាណផលិតបានហៅម្យ៉ាងទៀតថាអ្វី?","options":[["<ruby>仕掛品<rt>しかけひん</rt></ruby>","Work in progress","ផលិតផលកំពុងផលិតមិនទាន់រួច"],["「<ruby>出来高<rt>できだか</rt></ruby>」","'Production volume (dekidaka)'","«បរិមាណផលិតផលសម្រេច»"],["<ruby>在庫<rt>ざいこ</rt></ruby>","Inventory","ស្តុក"],["<ruby>原単位<rt>げんたんい</rt></ruby>","Unit requirement","បរិមាណធនធានក្នុងមួយឯកតា"]],"ans":1,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）を<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）で<ruby>割<rt>わ</rt></ruby>ったもので、<ruby>産出量<rt>さんしゅつりょう</rt></ruby>を「<ruby>出来高<rt>できだか</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ぶことがあります。（テキスト p.87）","enExp":"Productivity is output (OUTPUT) divided by input (INPUT), and output is sometimes called 'dekidaka' (production volume). (Textbook p.87)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន (OUTPUT) ចែកនឹងបរិមាណធនធានប្រើ (INPUT) ហើយបរិមាណផលិតបានហៅម្យ៉ាងទៀតថា «បរិមាណផលិតផលសម្រេច» (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S621","q":"<ruby>製品<rt>せいひん</rt></ruby>２００ｋｇを５<ruby>時間<rt>じかん</rt></ruby>かけて<ruby>生産<rt>せいさん</rt></ruby>した。<ruby>時間当<rt>じかんあ</rt></ruby>たりの<ruby>生産性<rt>せいさんせい</rt></ruby>はどれか。","en":"200 kg of product was produced over 5 hours. What is the productivity per hour?","km":"ផលិតផល ២០០ គីឡូក្រាម ត្រូវបានផលិតក្នុងរយៈពេល ៥ ម៉ោង។ តើផលិតភាពក្នុងមួយម៉ោងប៉ុន្មាន?","options":[["２５ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","25 kg/hour","២៥ គីឡូក្រាម/ម៉ោង"],["４０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","40 kg/hour","៤០ គីឡូក្រាម/ម៉ោង"],["５０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","50 kg/hour","៥០ គីឡូក្រាម/ម៉ោង"],["１００ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","100 kg/hour","១០០ គីឡូក្រាម/ម៉ោង"]],"ans":1,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>投入量<rt>とうにゅうりょう</rt></ruby>です。２００ｋｇ÷５<ruby>時間<rt>じかん</rt></ruby>＝４０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>となります。（テキスト p.87）","enExp":"Productivity is output ÷ input. 200 kg ÷ 5 hours = 40 kg/hour. (Textbook p.87)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន ÷ បរិមាណធនធានប្រើ។ ២០០ គីឡូក្រាម ÷ ៥ ម៉ោង = ៤០ គីឡូក្រាម/ម៉ោង (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S622","q":"<ruby>販売価格<rt>はんばいかかく</rt></ruby>１００<ruby>万円<rt>まんえん</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>を４<ruby>人<rt>にん</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>した。１<ruby>人当<rt>ひとりあ</rt></ruby>たりの<ruby>生産性<rt>せいさんせい</rt></ruby>はどれか。","en":"Products with a selling price of 1,000,000 yen were produced by 4 people. What is the productivity per person?","km":"ផលិតផលមានតម្លៃលក់ ១០០ ម៉ឺនយ៉េន ត្រូវបានផលិតដោយមនុស្ស ៤ នាក់។ តើផលិតភាពក្នុងម្នាក់ប៉ុន្មាន?","options":[["４<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","40,000 yen/person","៤ ម៉ឺនយ៉េន/នាក់"],["１０<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","100,000 yen/person","១០ ម៉ឺនយ៉េន/នាក់"],["２５<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","250,000 yen/person","២៥ ម៉ឺនយ៉េន/នាក់"],["４０<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","400,000 yen/person","៤០ ម៉ឺនយ៉េន/នាក់"]],"ans":2,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>投入量<rt>とうにゅうりょう</rt></ruby>です。１００<ruby>万円<rt>まんえん</rt></ruby>÷４<ruby>人<rt>にん</rt></ruby>＝２５<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>となります。（テキスト p.87）","enExp":"Productivity is output ÷ input. 1,000,000 yen ÷ 4 people = 250,000 yen/person. (Textbook p.87)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន ÷ បរិមាណធនធានប្រើ។ ១០០ ម៉ឺនយ៉េន ÷ ៤ នាក់ = ២៥ ម៉ឺនយ៉េន/នាក់ (សៀវភៅ ទំព័រ ៨៧)។"},{"id":"S623","q":"<ruby>製品<rt>せいひん</rt></ruby>６００ｋｇを４<ruby>時間<rt>じかん</rt></ruby>かけて<ruby>生産<rt>せいさん</rt></ruby>した。<ruby>時間当<rt>じかんあ</rt></ruby>たりの<ruby>生産性<rt>せいさんせい</rt></ruby>はどれか。","en":"600 kg of product was produced over 4 hours. What is the productivity per hour?","km":"ផលិតផល ៦០០ គីឡូក្រាម ត្រូវបានផលិតក្នុងរយៈពេល ៤ ម៉ោង។ តើផលិតភាពក្នុងមួយម៉ោងប៉ុន្មាន?","options":[["１５０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","150 kg/hour","១៥០ គីឡូក្រាម/ម៉ោង"],["１００ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","100 kg/hour","១០០ គីឡូក្រាម/ម៉ោង"],["２００ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","200 kg/hour","២០០ គីឡូក្រាម/ម៉ោង"],["２４０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>","240 kg/hour","២៤០ គីឡូក្រាម/ម៉ោង"]],"ans":0,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>投入量<rt>とうにゅうりょう</rt></ruby>です。６００ｋｇ÷４<ruby>時間<rt>じかん</rt></ruby>＝１５０ｋｇ／<ruby>時間<rt>じかん</rt></ruby>となります。（テキスト p.87-88）","enExp":"Productivity is output ÷ input. 600 kg ÷ 4 hours = 150 kg/hour. (Textbook pp.87-88)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន ÷ បរិមាណធនធានប្រើ។ ៦០០ គីឡូក្រាម ÷ ៤ ម៉ោង = ១៥០ គីឡូក្រាម/ម៉ោង (សៀវភៅ ទំព័រ ៨៧-៨៨)។"},{"id":"S624","q":"<ruby>販売価格<rt>はんばいかかく</rt></ruby>２４０<ruby>万円<rt>まんえん</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>を６<ruby>人<rt>にん</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>した。１<ruby>人当<rt>ひとりあ</rt></ruby>たりの<ruby>生産性<rt>せいさんせい</rt></ruby>はどれか。","en":"Products with a selling price of 2,400,000 yen were produced by 6 people. What is the productivity per person?","km":"ផលិតផលមានតម្លៃលក់ ២៤០ ម៉ឺនយ៉េន ត្រូវបានផលិតដោយមនុស្ស ៦ នាក់។ តើផលិតភាពក្នុងម្នាក់ប៉ុន្មាន?","options":[["２４<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","240,000 yen/person","២៤ ម៉ឺនយ៉េន/នាក់"],["３０<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","300,000 yen/person","៣០ ម៉ឺនយ៉េន/នាក់"],["３６<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","360,000 yen/person","៣៦ ម៉ឺនយ៉េន/នាក់"],["４０<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>","400,000 yen/person","៤០ ម៉ឺនយ៉េន/នាក់"]],"ans":3,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>投入量<rt>とうにゅうりょう</rt></ruby>です。２４０<ruby>万円<rt>まんえん</rt></ruby>÷６<ruby>人<rt>にん</rt></ruby>＝４０<ruby>万円<rt>まんえん</rt></ruby>／<ruby>人<rt>ひと</rt></ruby>となります。（テキスト p.87-88）","enExp":"Productivity is output ÷ input. 2,400,000 yen ÷ 6 people = 400,000 yen/person. (Textbook pp.87-88)","kmExp":"ផលិតភាព គឺជាបរិមាណផលិតបាន ÷ បរិមាណធនធានប្រើ។ ២៤០ ម៉ឺនយ៉េន ÷ ៦ នាក់ = ៤០ ម៉ឺនយ៉េន/នាក់ (សៀវភៅ ទំព័រ ៨៧-៨៨)។"},{"id":"S625","q":"<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させる<ruby>方法<rt>ほうほう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct way to improve productivity?","km":"តើវិធីមួយណាត្រឹមត្រូវ ដើម្បីបង្កើនផលិតភាព?","options":[["<ruby>分子<rt>ぶんし</rt></ruby>の<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らし、<ruby>分母<rt>ぶんぼ</rt></ruby>の<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やす","Decrease the output in the numerator and increase the resource input in the denominator","បន្ថយលទ្ធផលផលិតនៅភាគយក និងបង្កើនធនធានប្រើនៅភាគបែង"],["<ruby>分子<rt>ぶんし</rt></ruby>と<ruby>分母<rt>ぶんぼ</rt></ruby>をまったく<ruby>変<rt>か</rt></ruby>えない","Change neither the numerator nor the denominator at all","មិនផ្លាស់ប្តូរទាំងភាគយក និងភាគបែងទាល់តែសោះ"],["<ruby>分子<rt>ぶんし</rt></ruby>の<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>（ＯＵＴＰＵＴ）を<ruby>拡大<rt>かくだい</rt></ruby>する、または<ruby>分母<rt>ぶんぼ</rt></ruby>の<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）を<ruby>削減<rt>さくげん</rt></ruby>する","Expand the output (OUTPUT) in the numerator, or reduce the resource input (INPUT) in the denominator","ពង្រីកលទ្ធផលផលិត (OUTPUT) នៅភាគយក ឬបន្ថយធនធានប្រើ (INPUT) នៅភាគបែង"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>だけを<ruby>上<rt>あ</rt></ruby>げる","Only raise the product price","គ្រាន់តែដំឡើងតម្លៃផលិតផលប៉ុណ្ណោះ"]],"ans":2,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させるには、<ruby>分子<rt>ぶんし</rt></ruby>の<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>（ＯＵＴＰＵＴ）を<ruby>拡大<rt>かくだい</rt></ruby>する、または<ruby>分母<rt>ぶんぼ</rt></ruby>の<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）を<ruby>削減<rt>さくげん</rt></ruby>することが<ruby>考<rt>かんが</rt></ruby>えられます。（テキスト p.88）","enExp":"To improve productivity, one can expand the output (OUTPUT) in the numerator, or reduce the resource input (INPUT) in the denominator. (Textbook p.88)","kmExp":"ដើម្បីបង្កើនផលិតភាព អាចពង្រីកលទ្ធផលផលិត (OUTPUT) នៅភាគយក ឬបន្ថយធនធានប្រើ (INPUT) នៅភាគបែង (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S626","q":"<ruby>新<rt>あたら</rt></ruby>しい<ruby>設備<rt>せつび</rt></ruby>を<ruby>入<rt>い</rt></ruby>れたため、<ruby>投入資源量<rt>とうにゅうしげんりょう</rt></ruby>は<ruby>増<rt>ふ</rt></ruby>えたが、それ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>で<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>も<ruby>増<rt>ふ</rt></ruby>えた。このとき<ruby>生産性<rt>せいさんせい</rt></ruby>はどうなるか。","en":"New equipment was introduced, so resource input increased, but output increased by an even greater proportion. What happens to productivity?","km":"ដោយដាក់ឧបករណ៍ថ្មី បរិមាណធនធានប្រើបានកើនឡើង ប៉ុន្តែលទ្ធផលផលិតកើនឡើងក្នុងសមាមាត្រធំជាងនោះទៀត។ តើផលិតភាពទៅជាយ៉ាងណា?","options":[["<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>低下<rt>ていか</rt></ruby>する","Productivity always falls","ផលិតភាពធ្លាក់ចុះជានិច្ច"],["<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>する","Productivity improves","ផលិតភាពកើនឡើង"],["<ruby>生産性<rt>せいさんせい</rt></ruby>はまったく<ruby>変<rt>か</rt></ruby>わらない","Productivity does not change at all","ផលិតភាពមិនផ្លាស់ប្តូរទាល់តែសោះ"],["<ruby>投入量<rt>とうにゅうりょう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えたので、<ruby>計算<rt>けいさん</rt></ruby>できない","It cannot be calculated because input increased","គណនាមិនបានទេ ព្រោះធនធានប្រើកើនឡើង"]],"ans":1,"exp":"<ruby>投入資源量<rt>とうにゅうしげんりょう</rt></ruby>は<ruby>増<rt>ふ</rt></ruby>えるものの、それ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>で<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>が<ruby>増加<rt>ぞうか</rt></ruby>するときも、<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>します。また、<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>は<ruby>減少<rt>げんしょう</rt></ruby>するものの<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>がそれ<ruby>以上<rt>いじょう</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>で<ruby>削減<rt>さくげん</rt></ruby>するときも<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>します。（テキスト p.88）","enExp":"Even when resource input increases, if output increases by a greater proportion, productivity improves. Likewise, even when output decreases, if resource input is reduced by a greater proportion, productivity improves. (Textbook p.88)","kmExp":"ទោះបីធនធានប្រើកើនឡើងក៏ដោយ បើលទ្ធផលផលិតកើនឡើងក្នុងសមាមាត្រធំជាង ផលិតភាពនឹងកើនឡើង។ ដូចគ្នានេះដែរ ទោះលទ្ធផលផលិតថយចុះ បើធនធានប្រើថយចុះក្នុងសមាមាត្រធំជាង ផលិតភាពក៏កើនឡើងដែរ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S627","q":"<ruby>他<rt>ほか</rt></ruby>のラインで<ruby>成果<rt>せいか</rt></ruby>が<ruby>出<rt>で</rt></ruby>た<ruby>生産性向上<rt>せいさんせいこうじょう</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>を、そのまま<ruby>自分<rt>じぶん</rt></ruby>のラインでも<ruby>使<rt>つか</rt></ruby>おうとしている。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>はどれか。","en":"Another line's successful productivity-improvement method is about to be copied as-is onto your own line. What is the correct thinking for a supervisor?","km":"វិធីបង្កើនផលិតភាពដែលទទួលបានជោគជ័យនៅខ្សែផលិតផ្សេង ត្រូវបានគេយកមកប្រើដូចគ្នានៅខ្សែផលិតរបស់អ្នក។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើការគិតមួយណាត្រឹមត្រូវ?","options":[["それぞれの<ruby>製造現場<rt>せいぞうげんば</rt></ruby>に<ruby>適<rt>てき</rt></ruby>した<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上<rt>こうじょう</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>すことが<ruby>必要<rt>ひつよう</rt></ruby>である","It is necessary to aim for productivity improvement by a method suited to each manufacturing site","ត្រូវខំបង្កើនផលិតភាពដោយវិធីដែលសមស្របនឹងកន្លែងផលិតនីមួយៗ"],["<ruby>他<rt>ほか</rt></ruby>のラインの<ruby>方法<rt>ほうほう</rt></ruby>は、どの<ruby>現場<rt>げんば</rt></ruby>でもそのまま<ruby>使<rt>つか</rt></ruby>える","Another line's method can be used as-is at any site","វិធីរបស់ខ្សែផលិតផ្សេង អាចប្រើដូចគ្នានៅគ្រប់កន្លែង"],["<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上<rt>こうじょう</rt></ruby>は<ruby>設備<rt>せつび</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しくする<ruby>時<rt>とき</rt></ruby>だけ<ruby>考<rt>かんが</rt></ruby>えればよい","Productivity improvement only needs to be considered when equipment is renewed","ការបង្កើនផលិតភាព គិតតែពេលប្តូរឧបករណ៍ថ្មីគឺគ្រប់គ្រាន់ហើយ"],["<ruby>自分<rt>じぶん</rt></ruby>のラインの<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>他<rt>ほか</rt></ruby>のラインと<ruby>比<rt>くら</rt></ruby>べる<ruby>必要<rt>ひつよう</rt></ruby>はない","There is no need to compare your line's productivity with other lines","មិនចាំបាច់ប្រៀបធៀបផលិតភាពខ្សែផលិតរបស់ខ្លួនជាមួយខ្សែផ្សេងទេ"]],"ans":0,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させる<ruby>方法<rt>ほうほう</rt></ruby>は、<ruby>産出成果<rt>さんしゅつせいか</rt></ruby>の<ruby>拡大<rt>かくだい</rt></ruby>や<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>の<ruby>削減<rt>さくげん</rt></ruby>などがありますが、それぞれの<ruby>製造現場<rt>せいぞうげんば</rt></ruby>に<ruby>適<rt>てき</rt></ruby>した<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上<rt>こうじょう</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>すことが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.88）","enExp":"Ways to improve productivity include expanding output and reducing resource input, but it is necessary to aim for improvement by a method suited to each manufacturing site. (Textbook p.88)","kmExp":"វិធីបង្កើនផលិតភាពមានដូចជា ពង្រីកលទ្ធផលផលិត និងបន្ថយធនធានប្រើ ប៉ុន្តែត្រូវខំបង្កើនដោយវិធីដែលសមស្របនឹងកន្លែងផលិតនីមួយៗ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S628","q":"「<ruby>原単位<rt>げんたんい</rt></ruby>」の<ruby>定義<rt>ていぎ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct definition of 'unit requirement'?","km":"តើនិយមន័យនៃ «បរិមាណធនធានក្នុងមួយឯកតា» មួយណាត្រឹមត្រូវ?","options":[["<ruby>産出量<rt>さんしゅつりょう</rt></ruby>を<ruby>投入量<rt>とうにゅうりょう</rt></ruby>で<ruby>割<rt>わ</rt></ruby>ったもので、<ruby>生産性<rt>せいさんせい</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じものである","Output divided by input; the same as productivity","បរិមាណផលិតបានចែកនឹងធនធានប្រើ ដូចគ្នានឹងផលិតភាព"],["<ruby>投入量<rt>とうにゅうりょう</rt></ruby>と<ruby>産出量<rt>さんしゅつりょう</rt></ruby>を<ruby>足<rt>た</rt></ruby>したものである","Input plus output","ធនធានប្រើបូកនឹងបរិមាណផលិតបាន"],["<ruby>投入量<rt>とうにゅうりょう</rt></ruby>から<ruby>産出量<rt>さんしゅつりょう</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いたものである","Input minus output","ធនធានប្រើដកនឹងបរិមាណផលិតបាន"],["<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）を<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）で<ruby>割<rt>わ</rt></ruby>ったもので、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>逆数<rt>ぎゃくすう</rt></ruby>である","Input (INPUT) divided by output (OUTPUT); the reciprocal of productivity","ធនធានប្រើ (INPUT) ចែកនឹងបរិមាណផលិតបាន (OUTPUT) គឺជាចំនួនច្រាសនៃផលិតភាព"]],"ans":3,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>の<ruby>定義<rt>ていぎ</rt></ruby>は、<ruby>投入量<rt>とうにゅうりょう</rt></ruby>（ＩＮＰＵＴ）を<ruby>産出量<rt>さんしゅつりょう</rt></ruby>（ＯＵＴＰＵＴ）で<ruby>割<rt>わ</rt></ruby>ったもので、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>逆数<rt>ぎゃくすう</rt></ruby>（<ruby>分子<rt>ぶんし</rt></ruby>と<ruby>分母<rt>ぶんぼ</rt></ruby>が<ruby>逆<rt>ぎゃく</rt></ruby>の<ruby>数値<rt>すうち</rt></ruby>）になります。（テキスト p.88）","enExp":"Unit requirement is defined as input (INPUT) divided by output (OUTPUT); it is the reciprocal of productivity (a value with numerator and denominator reversed). (Textbook p.88)","kmExp":"បរិមាណធនធានក្នុងមួយឯកតា គឺជាធនធានប្រើ (INPUT) ចែកនឹងបរិមាណផលិតបាន (OUTPUT) ហើយជាចំនួនច្រាសនៃផលិតភាព (ភាគយក និងភាគបែងដូរកន្លែងគ្នា) (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S629","q":"<ruby>原単位<rt>げんたんい</rt></ruby>が<ruby>示<rt>しめ</rt></ruby>すものはどれか。","en":"What does the unit requirement show?","km":"តើបរិមាណធនធានក្នុងមួយឯកតា បង្ហាញពីអ្វី?","options":[["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売価格<rt>はんばいかかく</rt></ruby>がどれだけ<ruby>高<rt>たか</rt></ruby>いか","How high the product's selling price is","តម្លៃលក់ផលិតផលខ្ពស់កម្រិតណា"],["<ruby>会社全体<rt>かいしゃぜんたい</rt></ruby>の<ruby>利益<rt>りえき</rt></ruby>がどれだけあるか","How much profit the whole company has","ក្រុមហ៊ុនទាំងមូលមានប្រាក់ចំណេញប៉ុន្មាន"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>がどれだけ<ruby>速<rt>はや</rt></ruby>く<ruby>働<rt>はたら</rt></ruby>くか","How fast the workers work","កម្មករធ្វើការលឿនកម្រិតណា"],["<ruby>製品単位当<rt>せいひんたんいあ</rt></ruby>たりどれだけの<ruby>資源<rt>しげん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>か","How much resource is needed per unit of product","ក្នុងមួយឯកតាផលិតផល ត្រូវការធនធានប៉ុន្មាន"]],"ans":3,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>は、<ruby>製品単位当<rt>せいひんたんいあ</rt></ruby>たりの<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>を<ruby>示<rt>しめ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>で、<ruby>分母<rt>ぶんぼ</rt></ruby>の<ruby>産出量<rt>さんしゅつりょう</rt></ruby>は<ruby>製品<rt>せいひん</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>であることが<ruby>一般的<rt>いっぱんてき</rt></ruby>です。つまり、<ruby>製品単位当<rt>せいひんたんいあ</rt></ruby>たりどれだけの<ruby>資源<rt>しげん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かを<ruby>示<rt>しめ</rt></ruby>しています。（テキスト p.88）","enExp":"The unit requirement is an indicator showing the resource input per unit of product; the output in the denominator is generally the production volume of the product. In other words, it shows how much resource is needed per unit of product. (Textbook p.88)","kmExp":"បរិមាណធនធានក្នុងមួយឯកតា ជារង្វាស់បង្ហាញធនធានប្រើក្នុងមួយឯកតាផលិតផល ហើយបរិមាណផលិតបាននៅភាគបែង ជាទូទៅគឺបរិមាណផលិតរបស់ផលិតផល។ និយាយម្យ៉ាងទៀត វាបង្ហាញថាក្នុងមួយឯកតាផលិតផលត្រូវការធនធានប៉ុន្មាន (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S630","q":"<ruby>原単位<rt>げんたんい</rt></ruby>の<ruby>計算<rt>けいさん</rt></ruby>で、<ruby>分母<rt>ぶんぼ</rt></ruby>になる<ruby>産出量<rt>さんしゅつりょう</rt></ruby>の<ruby>指標<rt>しひょう</rt></ruby>として<ruby>使<rt>つか</rt></ruby>われるものはどれか。","en":"In calculating the unit requirement, what is used as the output indicator in the denominator?","km":"ក្នុងការគណនាបរិមាណធនធានក្នុងមួយឯកតា តើរង្វាស់ផលិតបាននៅភាគបែងប្រើអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>","The number of workers","ចំនួនកម្មករ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>","The production volume of the product","បរិមាណផលិតរបស់ផលិតផល"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売金額<rt>はんばいきんがく</rt></ruby>だけ","Only the product's sales amount","តែតម្លៃលក់ផលិតផលប៉ុណ្ណោះ"],["<ruby>自由<rt>じゆう</rt></ruby>に<ruby>選<rt>えら</rt></ruby>んだ<ruby>利益<rt>りえき</rt></ruby>","Freely chosen profit","ប្រាក់ចំណេញដែលជ្រើសរើសដោយសេរី"]],"ans":1,"exp":"<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>計算<rt>けいさん</rt></ruby>に<ruby>使<rt>つか</rt></ruby>う<ruby>産出量<rt>さんしゅつりょう</rt></ruby>の<ruby>指標<rt>しひょう</rt></ruby>は<ruby>自由<rt>じゆう</rt></ruby>に<ruby>選<rt>えら</rt></ruby>べますが、<ruby>原単位<rt>げんたんい</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>製品生産量<rt>せいひんせいさんりょう</rt></ruby>が<ruby>産出量<rt>さんしゅつりょう</rt></ruby>の<ruby>指標<rt>しひょう</rt></ruby>になります。<ruby>単位当<rt>たんいあ</rt></ruby>たりの<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するために、どれだけの<ruby>資源<rt>しげん</rt></ruby>を<ruby>投入<rt>とうにゅう</rt></ruby>したかという<ruby>指標<rt>しひょう</rt></ruby>です。（テキスト p.88）","enExp":"The output indicator used for productivity can be chosen freely, but for the unit requirement, the production volume of the product is the output indicator. It shows how much resource was invested to manufacture one unit of product. (Textbook p.88)","kmExp":"រង្វាស់ផលិតបានសម្រាប់ផលិតភាពអាចជ្រើសរើសដោយសេរី ប៉ុន្តែសម្រាប់បរិមាណធនធានក្នុងមួយឯកតា គេប្រើបរិមាណផលិតរបស់ផលិតផលជារង្វាស់ផលិតបាន។ វាបង្ហាញថាដើម្បីផលិតផលិតផលមួយឯកតា បានប្រើធនធានប៉ុន្មាន (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S631","q":"２００ｋｇの<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するのに５<ruby>時間<rt>じかん</rt></ruby>（３００<ruby>分<rt>ふん</rt></ruby>）かかった。<ruby>原単位<rt>げんたんい</rt></ruby>はどれか。","en":"It took 5 hours (300 minutes) to manufacture 200 kg of product. What is the unit requirement?","km":"ការផលិតផលិតផល ២០០ គីឡូក្រាម ប្រើពេល ៥ ម៉ោង (៣០០ នាទី)។ តើបរិមាណធនធានក្នុងមួយឯកតាប៉ុន្មាន?","options":[["１．５<ruby>分<rt>ふん</rt></ruby>／ｋｇ","1.5 minutes/kg","១.៥ នាទី/គីឡូក្រាម"],["０．５<ruby>分<rt>ふん</rt></ruby>／ｋｇ","0.5 minutes/kg","០.៥ នាទី/គីឡូក្រាម"],["２．５<ruby>分<rt>ふん</rt></ruby>／ｋｇ","2.5 minutes/kg","២.៥ នាទី/គីឡូក្រាម"],["１５<ruby>分<rt>ふん</rt></ruby>／ｋｇ","15 minutes/kg","១៥ នាទី/គីឡូក្រាម"]],"ans":0,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>は<ruby>投入量<rt>とうにゅうりょう</rt></ruby>÷<ruby>産出量<rt>さんしゅつりょう</rt></ruby>です。３００<ruby>分<rt>ふん</rt></ruby>÷２００ｋｇ＝１．５<ruby>分<rt>ふん</rt></ruby>／ｋｇとなります。（テキスト p.88）","enExp":"Unit requirement is input ÷ output. 300 minutes ÷ 200 kg = 1.5 minutes/kg. (Textbook p.88)","kmExp":"បរិមាណធនធានក្នុងមួយឯកតា គឺជាធនធានប្រើ ÷ បរិមាណផលិតបាន។ ៣០០ នាទី ÷ ២០០ គីឡូក្រាម = ១.៥ នាទី/គីឡូក្រាម (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S632","q":"３００ｋｇの<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するのに６<ruby>時間<rt>じかん</rt></ruby>（３６０<ruby>分<rt>ふん</rt></ruby>）かかった。<ruby>原単位<rt>げんたんい</rt></ruby>はどれか。","en":"It took 6 hours (360 minutes) to manufacture 300 kg of product. What is the unit requirement?","km":"ការផលិតផលិតផល ៣០០ គីឡូក្រាម ប្រើពេល ៦ ម៉ោង (៣៦០ នាទី)។ តើបរិមាណធនធានក្នុងមួយឯកតាប៉ុន្មាន?","options":[["０．８<ruby>分<rt>ふん</rt></ruby>／ｋｇ","0.8 minutes/kg","០.៨ នាទី/គីឡូក្រាម"],["２．０<ruby>分<rt>ふん</rt></ruby>／ｋｇ","2.0 minutes/kg","២.០ នាទី/គីឡូក្រាម"],["１．２<ruby>分<rt>ふん</rt></ruby>／ｋｇ","1.2 minutes/kg","១.២ នាទី/គីឡូក្រាម"],["１．５<ruby>分<rt>ふん</rt></ruby>／ｋｇ","1.5 minutes/kg","១.៥ នាទី/គីឡូក្រាម"]],"ans":2,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>は<ruby>投入量<rt>とうにゅうりょう</rt></ruby>÷<ruby>産出量<rt>さんしゅつりょう</rt></ruby>です。３６０<ruby>分<rt>ふん</rt></ruby>÷３００ｋｇ＝１．２<ruby>分<rt>ふん</rt></ruby>／ｋｇとなります。（テキスト p.88）","enExp":"Unit requirement is input ÷ output. 360 minutes ÷ 300 kg = 1.2 minutes/kg. (Textbook p.88)","kmExp":"បរិមាណធនធានក្នុងមួយឯកតា គឺជាធនធានប្រើ ÷ បរិមាណផលិតបាន។ ៣៦០ នាទី ÷ ៣០០ គីឡូក្រាម = ១.២ នាទី/គីឡូក្រាម (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S633","q":"２５０ｋｇの<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するのに、<ruby>電力<rt>でんりょく</rt></ruby>５００ｋＷｈを<ruby>使用<rt>しよう</rt></ruby>した。<ruby>電力<rt>でんりょく</rt></ruby>の<ruby>原単位<rt>げんたんい</rt></ruby>はどれか。","en":"500 kWh of electricity was used to manufacture 250 kg of product. What is the electricity unit requirement?","km":"ការផលិតផលិតផល ២៥០ គីឡូក្រាម បានប្រើអគ្គិសនី ៥០០ គីឡូវ៉ាត់ម៉ោង។ តើបរិមាណអគ្គិសនីក្នុងមួយឯកតាប៉ុន្មាន?","options":[["０．５ｋＷｈ／ｋｇ","0.5 kWh/kg","០.៥ គីឡូវ៉ាត់ម៉ោង/គីឡូក្រាម"],["２ｋＷｈ／ｋｇ","2 kWh/kg","២ គីឡូវ៉ាត់ម៉ោង/គីឡូក្រាម"],["２０ｋＷｈ／ｋｇ","20 kWh/kg","២០ គីឡូវ៉ាត់ម៉ោង/គីឡូក្រាម"],["２５０ｋＷｈ／ｋｇ","250 kWh/kg","២៥០ គីឡូវ៉ាត់ម៉ោង/គីឡូក្រាម"]],"ans":1,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>は<ruby>投入量<rt>とうにゅうりょう</rt></ruby>÷<ruby>産出量<rt>さんしゅつりょう</rt></ruby>です。５００ｋＷｈ÷２５０ｋｇ＝２ｋＷｈ／ｋｇとなります。（テキスト p.88）","enExp":"Unit requirement is input ÷ output. 500 kWh ÷ 250 kg = 2 kWh/kg. (Textbook p.88)","kmExp":"បរិមាណធនធានក្នុងមួយឯកតា គឺជាធនធានប្រើ ÷ បរិមាណផលិតបាន។ ៥០០ គីឡូវ៉ាត់ម៉ោង ÷ ២៥០ គីឡូក្រាម = ២ គីឡូវ៉ាត់ម៉ោង/គីឡូក្រាម (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S634","q":"<ruby>生産管理<rt>せいさんかんり</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>はどれか。","en":"What is the purpose of production management?","km":"តើគោលបំណងនៃការគ្រប់គ្រងផលិតកម្មជាអ្វី?","options":[["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>原価<rt>げんか</rt></ruby>を<ruby>低減<rt>ていげん</rt></ruby>すること","To reduce the cost of the product","បន្ថយថ្លៃដើមរបស់ផលិតផល"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げること","To raise the price of the product","ដំឡើងតម្លៃផលិតផល"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと","To increase the number of workers","បង្កើនចំនួនកម្មករ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>建物<rt>たてもの</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きくすること","To make the company building bigger","ធ្វើឲ្យអគារក្រុមហ៊ុនធំជាងមុន"]],"ans":0,"exp":"<ruby>生産管理<rt>せいさんかんり</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>は、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>原価<rt>げんか</rt></ruby>を<ruby>低減<rt>ていげん</rt></ruby>することです。これは、<ruby>製品単位当<rt>せいひんたんいあ</rt></ruby>たりの<ruby>資源投入量<rt>しげんとうにゅうりょう</rt></ruby>を<ruby>削減<rt>さくげん</rt></ruby>することであり、<ruby>原単位<rt>げんたんい</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げることです。そのための<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>手段<rt>しゅだん</rt></ruby>の１つが<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>することです。（テキスト p.88）","enExp":"The purpose of production management is to reduce the cost of the product. This means reducing the resource input per unit of product — lowering the unit requirement. One important means for this is improving productivity. (Textbook p.88)","kmExp":"គោលបំណងនៃការគ្រប់គ្រងផលិតកម្ម គឺបន្ថយថ្លៃដើមរបស់ផលិតផល។ នេះមានន័យថា បន្ថយធនធានប្រើក្នុងមួយឯកតាផលិតផល ពោលគឺបន្ថយបរិមាណធនធានក្នុងមួយឯកតា។ មធ្យោបាយសំខាន់មួយសម្រាប់រឿងនេះ គឺការបង្កើនផលិតភាព (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S635","q":"「<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>」とは、どのような<ruby>時間<rt>じかん</rt></ruby>のことか。","en":"What is 'standard time'?","km":"តើ «ពេលវេលាស្តង់ដារ» ជាពេលវេលាបែបណា?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>好<rt>す</rt></ruby>きなときに<ruby>使<rt>つか</rt></ruby>う<ruby>時間<rt>じかん</rt></ruby>","Time that workers use whenever they like","ពេលវេលាដែលកម្មករប្រើនៅពេលណាក៏បានតាមចិត្ត"],["<ruby>機械<rt>きかい</rt></ruby>が<ruby>止<rt>と</rt></ruby>まっている<ruby>時間<rt>じかん</rt></ruby>","The time the machine is stopped","ពេលវេលាដែលម៉ាស៊ីនឈប់"],["<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>残業<rt>ざんぎょう</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>","The daily overtime hours","ម៉ោងធ្វើការបន្ថែមប្រចាំថ្ងៃ"],["<ruby>一定<rt>いってい</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するのに<ruby>必要<rt>ひつよう</rt></ruby>であると<ruby>認<rt>みと</rt></ruby>められた<ruby>時間<rt>じかん</rt></ruby>","The time recognised as necessary to manufacture a certain unit of product","ពេលវេលាដែលទទួលស្គាល់ថាចាំបាច់សម្រាប់ផលិតផលិតផលក្នុងបរិមាណឯកតាកំណត់មួយ"]],"ans":3,"exp":"「<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>」とは、<ruby>一定<rt>いってい</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>するのに<ruby>必要<rt>ひつよう</rt></ruby>であると<ruby>認<rt>みと</rt></ruby>められた<ruby>時間<rt>じかん</rt></ruby>のことです。（テキスト p.88）","enExp":"'Standard time' is the time recognised as necessary to manufacture a certain unit of product. (Textbook p.88)","kmExp":"«ពេលវេលាស្តង់ដារ» គឺជាពេលវេលាដែលទទួលស្គាល់ថាចាំបាច់សម្រាប់ផលិតផលិតផលក្នុងបរិមាណឯកតាកំណត់មួយ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S636","q":"<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>は、どのようにして<ruby>求<rt>もと</rt></ruby>められるか。","en":"How is standard time obtained?","km":"តើពេលវេលាស្តង់ដារគណនាដូចម្តេច?","options":[["<ruby>一日<rt>いちにち</rt></ruby>の<ruby>作業時間<rt>さぎょうじかん</rt></ruby>を<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>で<ruby>割<rt>わ</rt></ruby>って<ruby>求<rt>もと</rt></ruby>める","By dividing one day's working hours by the number of workers","យកម៉ោងការងារមួយថ្ងៃចែកនឹងចំនួនកម្មករ"],["<ruby>一番速<rt>いちばんはや</rt></ruby>い<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>をそのまま<ruby>使<rt>つか</rt></ruby>う","By using the fastest worker's time as-is","ប្រើពេលវេលារបស់កម្មករដែលលឿនបំផុតដូចដើម"],["<ruby>過去<rt>かこ</rt></ruby>の<ruby>一番長<rt>いちばんなが</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>を<ruby>使<rt>つか</rt></ruby>う","By using the longest time in the past","ប្រើពេលវេលាវែងបំផុតកាលពីមុន"],["その<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>各工程<rt>かくこうてい</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>とされる<ruby>時間<rt>じかん</rt></ruby>を<ruby>合計<rt>ごうけい</rt></ruby>したもの","The total of the times required in each process for manufacturing that product","ផលបូកនៃពេលវេលាដែលត្រូវការនៅដំណាក់កាលនីមួយៗសម្រាប់ផលិតផលិតផលនោះ"]],"ans":3,"exp":"<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>は、その<ruby>製品<rt>せいひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>各工程<rt>かくこうてい</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>とされる<ruby>時間<rt>じかん</rt></ruby>を<ruby>合計<rt>ごうけい</rt></ruby>したものです。（テキスト p.88）","enExp":"Standard time is the total of the times required in each process for manufacturing that product. (Textbook p.88)","kmExp":"ពេលវេលាស្តង់ដារ គឺជាផលបូកនៃពេលវេលាដែលត្រូវការនៅដំណាក់កាលនីមួយៗសម្រាប់ផលិតផលិតផលនោះ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S637","q":"<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>理由<rt>りゆう</rt></ruby>はどれか。","en":"Why is it important to set standard time?","km":"តើមូលហេតុអ្វីបានជាការកំណត់ពេលវេលាស្តង់ដារសំខាន់?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるため","To decide the workers' wages","ដើម្បីកំណត់ប្រាក់ខែរបស់កម្មករ"],["<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>だから","Because it is necessary for progress management","ព្រោះវាចាំបាច់សម្រាប់ការគ្រប់គ្រងដំណើរការការងារ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるため","To decide the product price","ដើម្បីកំណត់តម្លៃផលិតផល"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>だから","Because it is necessary for machine inspection","ព្រោះវាចាំបាច់សម្រាប់ការត្រួតពិនិត្យម៉ាស៊ីន"]],"ans":1,"exp":"<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>なのは、<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>だからです。（テキスト p.88）","enExp":"Setting standard time is important because it is necessary for progress management. (Textbook p.88)","kmExp":"ការកំណត់ពេលវេលាស្តង់ដារសំខាន់ ព្រោះវាចាំបាច់សម្រាប់ការគ្រប់គ្រងដំណើរការការងារ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S638","q":"「<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>」とは、どのようなことか。","en":"What is 'progress management'?","km":"តើ «ការគ្រប់គ្រងដំណើរការការងារ» ជាអ្វី?","options":[["<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進行状況<rt>しんこうじょうきょう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>し、<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>すること","Grasping the progress of the work and adjusting the daily progress of the work","តាមដានសភាពដំណើរការការងារ និងកែសម្រួលដំណើរការការងារប្រចាំថ្ងៃ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>出勤<rt>しゅっきん</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>すること","Recording the workers' attendance","កត់ត្រាការមកធ្វើការរបស់កម្មករ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>在庫<rt>ざいこ</rt></ruby>を<ruby>数<rt>かぞ</rt></ruby>えること","Counting the product inventory","រាប់ស្តុកផលិតផល"],["<ruby>機械<rt>きかい</rt></ruby>の<ruby>掃除<rt>そうじ</rt></ruby>をすること","Cleaning the machines","សម្អាតម៉ាស៊ីន"]],"ans":0,"exp":"「<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>」とは、<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進行状況<rt>しんこうじょうきょう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>し、<ruby>毎日<rt>まいにち</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進<rt>すす</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>することです。（テキスト p.88）","enExp":"'Progress management' means grasping the progress status of the work and adjusting the daily progress of the work. (Textbook p.88)","kmExp":"«ការគ្រប់គ្រងដំណើរការការងារ» គឺជាការតាមដានសភាពដំណើរការការងារ និងកែសម្រួលដំណើរការការងារប្រចាំថ្ងៃ (សៀវភៅ ទំព័រ ៨៨)។"},{"id":"S639","q":"「<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>」（<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>）とは、どのような<ruby>生産性<rt>せいさんせい</rt></ruby>のことか。","en":"What is 'man-hour productivity' (labour productivity)?","km":"តើ «ផលិតភាពក្នុងមួយមនុស្ស-ម៉ោង» (ផលិតភាពពលកម្ម) ជាផលិតភាពបែបណា?","options":[["<ruby>設備<rt>せつび</rt></ruby>の<ruby>台数<rt>だいすう</rt></ruby>を<ruby>分母<rt>ぶんぼ</rt></ruby>とする<ruby>生産性<rt>せいさんせい</rt></ruby>","Productivity with the number of machines in the denominator","ផលិតភាពដែលមានចំនួនម៉ាស៊ីននៅភាគបែង"],["<ruby>時間<rt>じかん</rt></ruby>だけを<ruby>分母<rt>ぶんぼ</rt></ruby>とする<ruby>生産性<rt>せいさんせい</rt></ruby>","Productivity with only time in the denominator","ផលិតភាពដែលមានតែពេលវេលានៅភាគបែង"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>工数<rt>こうすう</rt></ruby>を<ruby>分母<rt>ぶんぼ</rt></ruby>とする<ruby>生産性<rt>せいさんせい</rt></ruby>","Productivity with the workers' man-hours in the denominator","ផលិតភាពដែលមានបរិមាណការងាររបស់កម្មករ (មនុស្ស-ម៉ោង) នៅភាគបែង"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>を<ruby>分母<rt>ぶんぼ</rt></ruby>とする<ruby>生産性<rt>せいさんせい</rt></ruby>","Productivity with the amount of raw material in the denominator","ផលិតភាពដែលមានបរិមាណវត្ថុធាតុដើមនៅភាគបែង"]],"ans":2,"exp":"<ruby>出来高<rt>できだか</rt></ruby>を<ruby>分子<rt>ぶんし</rt></ruby>、<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>を<ruby>分母<rt>ぶんぼ</rt></ruby>として<ruby>算出<rt>さんしゅつ</rt></ruby>される「<ruby>標準出来高<rt>ひょうじゅんできだか</rt></ruby>」は、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>指標<rt>しひょう</rt></ruby>として<ruby>利用<rt>りよう</rt></ruby>できます。<ruby>同様<rt>どうよう</rt></ruby>に、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>工数<rt>こうすう</rt></ruby>を<ruby>分母<rt>ぶんぼ</rt></ruby>とすることでも<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>することができ、これを「<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>」または「<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>」といいます。（テキスト p.88-89）","enExp":"The 'standard output' calculated with output in the numerator and standard time in the denominator can be used as a productivity indicator. Similarly, productivity can be grasped with the workers' man-hours in the denominator; this is called 'man-hour productivity' or 'labour productivity'. (Textbook pp.88-89)","kmExp":"«បរិមាណផលិតផលស្តង់ដារ» ដែលគណនាដោយយកបរិមាណផលិតផលសម្រេចនៅភាគយក និងពេលវេលាស្តង់ដារនៅភាគបែង អាចប្រើជារង្វាស់ផលិតភាព។ ដូចគ្នានេះដែរ គេអាចយល់ផលិតភាពដោយយកបរិមាណការងាររបស់កម្មករនៅភាគបែង ដែលហៅថា «ផលិតភាពក្នុងមួយមនុស្ស-ម៉ោង» ឬ «ផលិតភាពពលកម្ម» (សៀវភៅ ទំព័រ ៨៨-៨៩)។"},{"id":"S640","q":"「<ruby>工数<rt>こうすう</rt></ruby>」の<ruby>単位<rt>たんい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the units of man-hours is correct?","km":"តើឃ្លាមួយណាត្រឹមត្រូវ អំពីឯកតានៃបរិមាណការងារ?","options":[["１<ruby>人<rt>ひとり</rt></ruby>が８<ruby>時間働<rt>じかんはたら</rt></ruby>いた<ruby>場合<rt>ばあい</rt></ruby>を１<ruby>人時<rt>にんじ</rt></ruby>（ＭＨ）とする","One person working for eight hours is 1 man-hour (MH)","មនុស្សម្នាក់ធ្វើការ ៨ ម៉ោង គឺ ១ មនុស្ស-ម៉ោង (MH)"],["１<ruby>人<rt>ひとり</rt></ruby>が１<ruby>時間働<rt>じかんはたら</rt></ruby>いた<ruby>場合<rt>ばあい</rt></ruby>を１<ruby>人時<rt>にんじ</rt></ruby>（ＭＨ）とし、<ruby>時間<rt>じかん</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>を<ruby>日<rt>ひ</rt></ruby>や<ruby>月<rt>つき</rt></ruby>とする<ruby>場合<rt>ばあい</rt></ruby>は<ruby>人日<rt>にんにち</rt></ruby>、<ruby>人月<rt>にんげつ</rt></ruby>という<ruby>工数単位<rt>こうすうたんい</rt></ruby>になる","One person working for one hour is 1 man-hour (MH); when the time unit is days or months, the man-hour units are man-days and man-months","មនុស្សម្នាក់ធ្វើការមួយម៉ោង គឺ ១ មនុស្ស-ម៉ោង (MH) ហើយបើឯកតាពេលវេលាជាថ្ងៃ ឬខែ ឯកតាបរិមាណការងារគឺ មនុស្ស-ថ្ងៃ និង មនុស្ស-ខែ"],["<ruby>工数<rt>こうすう</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>はｋｇで<ruby>表<rt>あらわ</rt></ruby>す","Man-hours are expressed in kg","បរិមាណការងារ បង្ហាញជាគីឡូក្រាម"],["１０<ruby>人<rt>にん</rt></ruby>で１<ruby>時間働<rt>じかんはたら</rt></ruby>いた<ruby>場合<rt>ばあい</rt></ruby>も１<ruby>人時<rt>にんじ</rt></ruby>（ＭＨ）とする","Ten people working for one hour is also 1 man-hour (MH)","មនុស្ស ១០ នាក់ធ្វើការមួយម៉ោង ក៏រាប់ជា ១ មនុស្ស-ម៉ោង (MH) ដែរ"]],"ans":1,"exp":"<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>評価<rt>ひょうか</rt></ruby>する<ruby>単位<rt>たんい</rt></ruby>として「<ruby>工数<rt>こうすう</rt></ruby>」があり、１<ruby>人<rt>ひとり</rt></ruby>が１<ruby>時間働<rt>じかんはたら</rt></ruby>いた<ruby>場合<rt>ばあい</rt></ruby>を１<ruby>人時<rt>にんじ</rt></ruby>（ＭＨ）として<ruby>表<rt>あらわ</rt></ruby>します。<ruby>時間<rt>じかん</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>を<ruby>日<rt>ひ</rt></ruby>や<ruby>月<rt>つき</rt></ruby>とする<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>人日<rt>にんにち</rt></ruby>、<ruby>人月<rt>にんげつ</rt></ruby>という<ruby>工数単位<rt>こうすうたんい</rt></ruby>になります。（テキスト p.89-90）","enExp":"As a unit for evaluating workers' productivity there are 'man-hours': one person working for one hour is expressed as 1 man-hour (MH). When the time unit is days or months, the units become man-days and man-months. (Textbook pp.89-90)","kmExp":"ជាឯកតាសម្រាប់វាយតម្លៃផលិតភាពរបស់កម្មករ មាន «បរិមាណការងារ» គឺមនុស្សម្នាក់ធ្វើការមួយម៉ោង រាប់ជា ១ មនុស្ស-ម៉ោង (MH)។ បើឯកតាពេលវេលាជាថ្ងៃ ឬខែ ឯកតានឹងក្លាយជា មនុស្ស-ថ្ងៃ និង មនុស្ស-ខែ (សៀវភៅ ទំព័រ ៨៩-៩០)។"},{"id":"S641","q":"１２<ruby>人<rt>にん</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が７<ruby>時間働<rt>じかんはたら</rt></ruby>いた。<ruby>工数<rt>こうすう</rt></ruby>はどれか。","en":"12 workers worked for 7 hours. What is the man-hour total?","km":"កម្មករ ១២ នាក់បានធ្វើការ ៧ ម៉ោង។ តើបរិមាណការងារសរុបប៉ុន្មាន?","options":[["１９ＭＨ","19 MH","១៩ MH"],["７４ＭＨ","74 MH","៧៤ MH"],["９６ＭＨ","96 MH","៩៦ MH"],["８４ＭＨ","84 MH","៨៤ MH"]],"ans":3,"exp":"<ruby>工数<rt>こうすう</rt></ruby>は<ruby>人数<rt>にんずう</rt></ruby>×<ruby>時間<rt>じかん</rt></ruby>で<ruby>求<rt>もと</rt></ruby>めます。１２<ruby>人<rt>にん</rt></ruby>×７<ruby>時間<rt>じかん</rt></ruby>＝８４ＭＨとなります。（テキスト p.90）","enExp":"Man-hours are obtained as number of people × hours. 12 people × 7 hours = 84 MH. (Textbook p.90)","kmExp":"បរិមាណការងារ គណនាដោយ ចំនួនមនុស្ស × ម៉ោង។ ១២ នាក់ × ៧ ម៉ោង = ៨៤ MH (សៀវភៅ ទំព័រ ៩០)។"},{"id":"S642","q":"９<ruby>人<rt>にん</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が８<ruby>時間働<rt>じかんはたら</rt></ruby>いて、<ruby>製品<rt>せいひん</rt></ruby>３，６００ｋｇを<ruby>製造<rt>せいぞう</rt></ruby>した。<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>はどれか。","en":"9 workers worked for 8 hours and manufactured 3,600 kg of product. What is the man-hour productivity?","km":"កម្មករ ៩ នាក់បានធ្វើការ ៨ ម៉ោង និងផលិតផលិតផលបាន ៣៦០០ គីឡូក្រាម។ តើផលិតភាពក្នុងមួយមនុស្ស-ម៉ោងប៉ុន្មាន?","options":[["４０ｋｇ／ＭＨ","40 kg/MH","៤០ គីឡូក្រាម/MH"],["５０ｋｇ／ＭＨ","50 kg/MH","៥០ គីឡូក្រាម/MH"],["７２ｋｇ／ＭＨ","72 kg/MH","៧២ គីឡូក្រាម/MH"],["４５０ｋｇ／ＭＨ","450 kg/MH","៤៥០ គីឡូក្រាម/MH"]],"ans":1,"exp":"<ruby>工数<rt>こうすう</rt></ruby>は９<ruby>人<rt>にん</rt></ruby>×８<ruby>時間<rt>じかん</rt></ruby>＝７２ＭＨです。<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は<ruby>産出量<rt>さんしゅつりょう</rt></ruby>÷<ruby>工数<rt>こうすう</rt></ruby>なので、３，６００ｋｇ÷７２ＭＨ＝５０ｋｇ／ＭＨとなります。（テキスト p.90）","enExp":"Man-hours are 9 people × 8 hours = 72 MH. Man-hour productivity is output ÷ man-hours, so 3,600 kg ÷ 72 MH = 50 kg/MH. (Textbook p.90)","kmExp":"បរិមាណការងារគឺ ៩ នាក់ × ៨ ម៉ោង = ៧២ MH។ ផលិតភាពក្នុងមួយមនុស្ស-ម៉ោង គឺបរិមាណផលិតបាន ÷ បរិមាណការងារ ដូច្នេះ ៣៦០០ គីឡូក្រាម ÷ ៧២ MH = ៥០ គីឡូក្រាម/MH (សៀវភៅ ទំព័រ ៩០)។"},{"id":"S643","q":"<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct way to set the axes of a progress control chart?","km":"តើការរៀបចំអ័ក្សនៃក្រាបគ្រប់គ្រងដំណើរការមួយណាត្រឹមត្រូវ?","options":[["<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>出来高<rt>できだか</rt></ruby>（<ruby>累積<rt>るいせき</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>）、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>時間<rt>じかん</rt></ruby>をおく","Cumulative production volume (output) on the vertical axis and time on the horizontal axis","អ័ក្សឈរ ជាបរិមាណផលិតផលសម្រេច (បរិមាណផលិតសរុបបន្ត) ហើយអ័ក្សដេក ជាពេលវេលា"],["<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>時間<rt>じかん</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>出来高<rt>できだか</rt></ruby>をおく","Time on the vertical axis and output on the horizontal axis","អ័ក្សឈរ ជាពេលវេលា ហើយអ័ក្សដេក ជាបរិមាណផលិតផលសម្រេច"],["<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>日付<rt>ひづけ</rt></ruby>をおく","Number of workers on the vertical axis and date on the horizontal axis","អ័ក្សឈរ ជាចំនួនកម្មករ ហើយអ័ក្សដេក ជាកាលបរិច្ឆេទ"],["<ruby>縦軸<rt>たてじく</rt></ruby>にコスト、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>品質<rt>ひんしつ</rt></ruby>をおく","Cost on the vertical axis and quality on the horizontal axis","អ័ក្សឈរ ជាថ្លៃចំណាយ ហើយអ័ក្សដេក ជាគុណភាព"]],"ans":0,"exp":"<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>は、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>出来高<rt>できだか</rt></ruby>（<ruby>累積<rt>るいせき</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>）、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>時間<rt>じかん</rt></ruby>をおいて<ruby>標準線<rt>ひょうじゅんせん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き、さらに<ruby>標準線<rt>ひょうじゅんせん</rt></ruby>の<ruby>上下<rt>じょうげ</rt></ruby>にばらつきの<ruby>許容幅<rt>きょようはば</rt></ruby>（<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>）を<ruby>引<rt>ひ</rt></ruby>いたものです。（テキスト p.89）","enExp":"A progress control chart places output (cumulative production volume) on the vertical axis and time on the horizontal axis, draws a standard line, and draws the allowable variation range (control limit lines) above and below the standard line. (Textbook p.89)","kmExp":"ក្រាបគ្រប់គ្រងដំណើរការ ដាក់បរិមាណផលិតផលសម្រេច (បរិមាណផលិតសរុបបន្ត) នៅអ័ក្សឈរ និងពេលវេលានៅអ័ក្សដេក គូសបន្ទាត់ស្តង់ដារ ហើយគូសចន្លោះប្រែប្រួលដែលអនុញ្ញាត (បន្ទាត់ដែនកំណត់ត្រួតពិនិត្យ) នៅពីលើ និងពីក្រោមបន្ទាត់ស្តង់ដារ (សៀវភៅ ទំព័រ ៨៩)។"},{"id":"S644","q":"<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>で、<ruby>実績<rt>じっせき</rt></ruby>の<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>が<ruby>標準線<rt>ひょうじゅんせん</rt></ruby>の<ruby>下<rt>した</rt></ruby>のエリアにある。この<ruby>状態<rt>じょうたい</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"On the progress control chart, the actual-results line is in the area below the standard line. What is the correct judgement of this state?","km":"នៅលើក្រាបគ្រប់គ្រងដំណើរការ បន្ទាត់លទ្ធផលជាក់ស្តែងស្ថិតនៅតំបន់ខាងក្រោមបន្ទាត់ស្តង់ដារ។ តើការវិនិច្ឆ័យសភាពនេះមួយណាត្រឹមត្រូវ?","options":[["<ruby>予定以上<rt>よていいじょう</rt></ruby>に<ruby>進<rt>すす</rt></ruby>んでいる","Progress is better than planned","ដំណើរការលឿនជាងការគ្រោងទុក"],["<ruby>標準通<rt>ひょうじゅんどお</rt></ruby>りに<ruby>進<rt>すす</rt></ruby>んでいる","Progress is exactly on standard","ដំណើរការត្រូវតាមស្តង់ដារល្មម"],["<ruby>進捗<rt>しんちょく</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れがある","There is a delay in progress","ដំណើរការមានការយឺតយ៉ាវ"],["<ruby>図<rt>ず</rt></ruby>の<ruby>書<rt>か</rt></ruby>き<ruby>方<rt>かた</rt></ruby>が<ruby>間違<rt>まちが</rt></ruby>っている","The chart has been drawn incorrectly","ក្រាបត្រូវបានគូសខុស"]],"ans":2,"exp":"<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>では、その<ruby>管理図<rt>かんりず</rt></ruby><ruby>上<rt>じょう</rt></ruby>に<ruby>実績<rt>じっせき</rt></ruby>を<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>で<ruby>記入<rt>きにゅう</rt></ruby>して<ruby>課題<rt>かだい</rt></ruby>の<ruby>有無<rt>うむ</rt></ruby>を<ruby>判断<rt>はんだん</rt></ruby>します。<ruby>標準線<rt>ひょうじゅんせん</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>のエリアに<ruby>実績<rt>じっせき</rt></ruby>があれば<ruby>予定以上<rt>よていいじょう</rt></ruby>、<ruby>下<rt>した</rt></ruby>のエリアであれば<ruby>進捗<rt>しんちょく</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れがあるということになります。（テキスト p.89）","enExp":"On the progress control chart, actual results are entered as a line graph to judge whether there are issues. If the actual results are in the area above the standard line, progress is better than planned; if they are in the area below, there is a delay in progress. (Textbook p.89)","kmExp":"នៅលើក្រាបគ្រប់គ្រងដំណើរការ គេកត់ត្រាលទ្ធផលជាក់ស្តែងជាបន្ទាត់ក្រាប ដើម្បីវិនិច្ឆ័យថាមានបញ្ហាឬអត់។ បើលទ្ធផលជាក់ស្តែងនៅតំបន់ខាងលើបន្ទាត់ស្តង់ដារ មានន័យថាដំណើរការលឿនជាងការគ្រោងទុក ហើយបើនៅតំបន់ខាងក្រោម មានន័យថាដំណើរការមានការយឺតយ៉ាវ (សៀវភៅ ទំព័រ ៨៩)។"},{"id":"S645","q":"<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>をしていたら、<ruby>出来高<rt>できだか</rt></ruby>が<ruby>進捗<rt>しんちょく</rt></ruby>の<ruby>標準<rt>ひょうじゅん</rt></ruby>より<ruby>少<rt>すく</rt></ruby>なくなっていることに<ruby>気<rt>き</rt></ruby>づいた。このときの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"While doing progress management, you notice that output has become less than the progress standard. What is the correct way to think about this?","km":"ពេលធ្វើការគ្រប់គ្រងដំណើរការការងារ អ្នកសង្កេតឃើញថាបរិមាណផលិតផលសម្រេចតិចជាងស្តង់ដារដំណើរការ។ តើការគិតមួយណាត្រឹមត្រូវ?","options":[["<ruby>出来高<rt>できだか</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないのは<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>責任<rt>せきにん</rt></ruby>なので、すぐにしかればよい","The low output is the workers' fault, so scold them at once","ផលិតបានតិចជាកំហុសរបស់កម្មករ ដូច្នេះត្រូវស្តីបន្ទោសភ្លាម"],["<ruby>標準<rt>ひょうじゅん</rt></ruby>のほうが<ruby>高<rt>たか</rt></ruby>すぎるので、<ruby>標準<rt>ひょうじゅん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げればよい","The standard is too high, so just lower the standard","ស្តង់ដារខ្ពស់ពេក ដូច្នេះគ្រាន់តែបន្ថយស្តង់ដារជាការស្រេច"],["<ruby>記録<rt>きろく</rt></ruby>をしないで、<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>ればよい","Do not record it and just watch how things go","មិនបាច់កត់ត្រា គ្រាន់តែតាមមើលសភាពការណ៍ទៅ"],["ラインに<ruby>何<rt>なに</rt></ruby>かの<ruby>課題<rt>かだい</rt></ruby>があると<ruby>考<rt>かんが</rt></ruby>える","Consider that the line has some kind of issue","គិតថាខ្សែផលិតមានបញ្ហាអ្វីមួយ"]],"ans":3,"exp":"<ruby>事例<rt>じれい</rt></ruby>４－１の<ruby>解説<rt>かいせつ</rt></ruby>では、１<ruby>分毎<rt>ふんごと</rt></ruby>に<ruby>製品<rt>せいひん</rt></ruby>が１２．５ｋｇ<ruby>出来上<rt>できあ</rt></ruby>がっていることが<ruby>進捗<rt>しんちょく</rt></ruby>の<ruby>標準<rt>ひょうじゅん</rt></ruby>になります。<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>では、<ruby>進捗<rt>しんちょく</rt></ruby>の<ruby>標準<rt>ひょうじゅん</rt></ruby>より<ruby>出来高<rt>できだか</rt></ruby>が<ruby>少<rt>すく</rt></ruby>なければ、ラインに<ruby>何<rt>なに</rt></ruby>かの<ruby>課題<rt>かだい</rt></ruby>があることになります。（テキスト p.89）","enExp":"In the explanation of Case 4-1, the progress standard is that 12.5 kg of product is completed every minute. In progress management, if output is less than the progress standard, it means the line has some kind of issue. (Textbook p.89)","kmExp":"ក្នុងការពន្យល់ឧទាហរណ៍ ៤-១ ស្តង់ដារដំណើរការគឺផលិតផលសម្រេច ១២.៥ គីឡូក្រាមក្នុងមួយនាទី។ ក្នុងការគ្រប់គ្រងដំណើរការការងារ បើបរិមាណផលិតផលសម្រេចតិចជាងស្តង់ដារដំណើរការ មានន័យថាខ្សែផលិតមានបញ្ហាអ្វីមួយ (សៀវភៅ ទំព័រ ៨៩)។"},{"id":"S646","q":"あるラインの<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>は、<ruby>製品<rt>せいひん</rt></ruby>４００ｋｇで４０<ruby>分<rt>ふん</rt></ruby>に<ruby>設定<rt>せってい</rt></ruby>されている。このラインが６<ruby>時間稼働<rt>じかんかどう</rt></ruby>したときの<ruby>標準出来高<rt>ひょうじゅんできだか</rt></ruby>はどれか。","en":"A line's standard time is set at 40 minutes for 400 kg of product. What is the standard output when this line operates for 6 hours?","km":"ពេលវេលាស្តង់ដាររបស់ខ្សែផលិតមួយ ត្រូវបានកំណត់ ៤០ នាទីសម្រាប់ផលិតផល ៤០០ គីឡូក្រាម។ តើបរិមាណផលិតផលស្តង់ដារជាអ្វី នៅពេលខ្សែផលិតនេះដំណើរការ ៦ ម៉ោង?","options":[["３，２００ｋｇ","3,200 kg","៣.២០០ គីឡូក្រាម"],["３，６００ｋｇ","3,600 kg","៣៦០០ គីឡូក្រាម"],["４，０００ｋｇ","4,000 kg","៤.០០០ គីឡូក្រាម"],["２，４００ｋｇ","2,400 kg","២.៤០០ គីឡូក្រាម"]],"ans":1,"exp":"１<ruby>分当<rt>ふんあ</rt></ruby>たりの<ruby>出来高<rt>できだか</rt></ruby>は４００ｋｇ÷４０<ruby>分<rt>ふん</rt></ruby>＝１０ｋｇ／<ruby>分<rt>ふん</rt></ruby>です。６<ruby>時間<rt>じかん</rt></ruby>は３６０<ruby>分<rt>ふん</rt></ruby>なので、<ruby>標準出来高<rt>ひょうじゅんできだか</rt></ruby>は１０ｋｇ／<ruby>分<rt>ふん</rt></ruby>×３６０<ruby>分<rt>ふん</rt></ruby>＝３，６００ｋｇとなります。（テキスト p.89）","enExp":"Output per minute is 400 kg ÷ 40 minutes = 10 kg/minute. Six hours is 360 minutes, so the standard output is 10 kg/minute × 360 minutes = 3,600 kg. (Textbook p.89)","kmExp":"បរិមាណផលិតផលសម្រេចក្នុងមួយនាទីគឺ ៤០០ គីឡូក្រាម ÷ ៤០ នាទី = ១០ គីឡូក្រាម/នាទី។ ៦ ម៉ោងគឺ ៣៦០ នាទី ដូច្នេះបរិមាណផលិតផលស្តង់ដារគឺ ១០ គីឡូក្រាម/នាទី × ៣៦០ នាទី = ៣៦០០ គីឡូក្រាម (សៀវភៅ ទំព័រ ៨៩)។"},{"id":"S647","q":"<ruby>事例<rt>じれい</rt></ruby>４－１のラインでは、６<ruby>時間<rt>じかん</rt></ruby>の<ruby>標準出来高<rt>ひょうじゅんできだか</rt></ruby>が４，５００ｋｇ、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>出来高<rt>できだか</rt></ruby>が４，８００ｋｇだった。ラインの<ruby>生産性<rt>せいさんせい</rt></ruby>はどれか。","en":"In Case 4-1, the line's standard output for 6 hours was 4,500 kg and the actual output was 4,800 kg. What is the line's productivity?","km":"ក្នុងឧទាហរណ៍ ៤-១ បរិមាណផលិតផលស្តង់ដាររបស់ខ្សែផលិតក្នុង ៦ ម៉ោងគឺ ៤៥០០ គីឡូក្រាម ហើយបរិមាណជាក់ស្តែងគឺ ៤៨០០ គីឡូក្រាម។ តើផលិតភាពរបស់ខ្សែផលិតប៉ុន្មាន?","options":[["９４％","94%","៩៤ ភាគរយ"],["１０４％","104%","១០៤ ភាគរយ"],["１０７％","107%","១០៧ ភាគរយ"],["１１２％","112%","១១២ ភាគរយ"]],"ans":2,"exp":"<ruby>事例<rt>じれい</rt></ruby>４－１でラインは６<ruby>時間稼働<rt>じかんかどう</rt></ruby>したので、<ruby>標準出来高<rt>ひょうじゅんできだか</rt></ruby>は１２．５ｋｇ／<ruby>分<rt>ふん</rt></ruby>×３６０<ruby>分<rt>ふん</rt></ruby>＝４，５００ｋｇになります。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>出来高<rt>できだか</rt></ruby>は４，８００ｋｇなので、<ruby>生産性<rt>せいさんせい</rt></ruby>は４，８００÷４，５００＝１０７％となり、ラインは<ruby>標準<rt>ひょうじゅん</rt></ruby>よりも<ruby>高<rt>たか</rt></ruby>い<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>実現<rt>じつげん</rt></ruby>しました。（テキスト p.89-90）","enExp":"In Case 4-1 the line operated for 6 hours, so the standard output is 12.5 kg/minute × 360 minutes = 4,500 kg. The actual output was 4,800 kg, so productivity is 4,800 ÷ 4,500 = 107%, and the line achieved higher productivity than standard. (Textbook pp.89-90)","kmExp":"ក្នុងឧទាហរណ៍ ៤-១ ខ្សែផលិតដំណើរការ ៦ ម៉ោង ដូច្នេះបរិមាណផលិតផលស្តង់ដារគឺ ១២.៥ គីឡូក្រាម/នាទី × ៣៦០ នាទី = ៤៥០០ គីឡូក្រាម។ បរិមាណជាក់ស្តែងគឺ ៤៨០០ គីឡូក្រាម ដូច្នេះផលិតភាពគឺ ៤៨០០ ÷ ៤៥០០ = ១០៧ ភាគរយ ហើយខ្សែផលិតសម្រេចបានផលិតភាពខ្ពស់ជាងស្តង់ដារ (សៀវភៅ ទំព័រ ៨៩-៩០)។"},{"id":"S648","q":"<ruby>事例<rt>じれい</rt></ruby>４－１で、<ruby>標準<rt>ひょうじゅん</rt></ruby>の<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は７５ｋｇ／ＭＨ、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は７２．７ｋｇ／ＭＨだった。<ruby>実際<rt>じっさい</rt></ruby>の<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は<ruby>標準<rt>ひょうじゅん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>してどれくらいか。","en":"In Case 4-1, the standard man-hour productivity was 75 kg/MH and the actual man-hour productivity was 72.7 kg/MH. What is the actual man-hour productivity relative to the standard?","km":"ក្នុងឧទាហរណ៍ ៤-១ ផលិតភាពក្នុងមួយមនុស្ស-ម៉ោងស្តង់ដារគឺ ៧៥ គីឡូក្រាម/MH ហើយជាក់ស្តែងគឺ ៧២.៧ គីឡូក្រាម/MH។ តើផលិតភាពជាក់ស្តែងធៀបនឹងស្តង់ដារប៉ុន្មានភាគរយ?","options":[["９７％","97%","៩៧ ភាគរយ"],["９０％","90%","៩០ ភាគរយ"],["１０３％","103%","១០៣ ភាគរយ"],["７５％","75%","៧៥ ភាគរយ"]],"ans":0,"exp":"<ruby>実際<rt>じっさい</rt></ruby>は４，８００ｋｇを１１<ruby>人<rt>にん</rt></ruby>で６<ruby>時間<rt>じかん</rt></ruby>かけて<ruby>製造<rt>せいぞう</rt></ruby>しているので、<ruby>工数<rt>こうすう</rt></ruby>は１１<ruby>人<rt>にん</rt></ruby>×６<ruby>時間<rt>じかん</rt></ruby>＝６６ＭＨとなり、<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は４，８００ｋｇ÷６６ＭＨ＝７２．７ｋｇ／ＭＨになります。<ruby>標準<rt>ひょうじゅん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して７２．７÷７５＝９７％でした。（テキスト p.90）","enExp":"Actually, 4,800 kg was manufactured by 11 people over 6 hours, so man-hours are 11 × 6 = 66 MH, and man-hour productivity is 4,800 kg ÷ 66 MH = 72.7 kg/MH. Relative to the standard, 72.7 ÷ 75 = 97%. (Textbook p.90)","kmExp":"ជាក់ស្តែង ផលិតផល ៤៨០០ គីឡូក្រាម ត្រូវបានផលិតដោយមនុស្ស ១១ នាក់ក្នុង ៦ ម៉ោង ដូច្នេះបរិមាណការងារគឺ ១១ × ៦ = ៦៦ MH ហើយផលិតភាពក្នុងមួយមនុស្ស-ម៉ោងគឺ ៤៨០០ ÷ ៦៦ MH = ៧២.៧ គីឡូក្រាម/MH។ ធៀបនឹងស្តង់ដារ ៧២.៧ ÷ ៧៥ = ៩៧ ភាគរយ (សៀវភៅ ទំព័រ ៩០)។"},{"id":"S649","q":"<ruby>事例<rt>じれい</rt></ruby>４－１では、ライン<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>したが<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>は<ruby>低下<rt>ていか</rt></ruby>した。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>多<rt>おお</rt></ruby>く<ruby>投入<rt>とうにゅう</rt></ruby>して<ruby>生産数量<rt>せいさんすうりょう</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げるか、<ruby>生産数量<rt>せいさんすうりょう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らしても<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やさないかを<ruby>決<rt>き</rt></ruby>めるのは<ruby>誰<rt>だれ</rt></ruby>か。","en":"In Case 4-1, line productivity improved but labour productivity fell. Who decides whether to invest more workers to raise the production quantity, or to reduce the quantity and not increase workers?","km":"ក្នុងឧទាហរណ៍ ៤-១ ផលិតភាពខ្សែផលិតបានកើនឡើង ប៉ុន្តែផលិតភាពពលកម្មបានថយចុះ។ តើអ្នកណាជាអ្នកសម្រេចថា ត្រូវបង្កើនកម្មករដើម្បីបង្កើនបរិមាណផលិត ឬបន្ថយបរិមាណផលិតដោយមិនបង្កើនកម្មករ?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>がその<ruby>場<rt>ば</rt></ruby>で<ruby>決<rt>き</rt></ruby>める","The supervisor decides on the spot","អ្នកគ្រប់គ្រងក្រុមសម្រេចនៅនឹងកន្លែង"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>多数決<rt>たすうけつ</rt></ruby>で<ruby>決<rt>き</rt></ruby>める","It is decided by a majority vote of the workers","សម្រេចដោយការបោះឆ្នោតភាគច្រើនរបស់កម្មករ"],["お<ruby>客様<rt>きゃくさま</rt></ruby>が<ruby>決<rt>き</rt></ruby>める","The customer decides","អតិថិជនជាអ្នកសម្រេច"],["それぞれの<ruby>企業<rt>きぎょう</rt></ruby>が<ruby>置<rt>お</rt></ruby>かれた<ruby>環境<rt>かんきょう</rt></ruby>で<ruby>経営者<rt>けいえいしゃ</rt></ruby>が<ruby>判断<rt>はんだん</rt></ruby>する","Management judges, according to the environment each company is in","អ្នកដឹកនាំក្រុមហ៊ុនជាអ្នកវិនិច្ឆ័យ ទៅតាមបរិយាកាសដែលក្រុមហ៊ុននីមួយៗស្ថិតនៅ"]],"ans":3,"exp":"<ruby>事例<rt>じれい</rt></ruby>４－１では<ruby>標準<rt>ひょうじゅん</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べてライン<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>したのに<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>は<ruby>低下<rt>ていか</rt></ruby>しました。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>多<rt>おお</rt></ruby>く<ruby>投入<rt>とうにゅう</rt></ruby>して<ruby>生産数量<rt>せいさんすうりょう</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げるか、<ruby>生産数量<rt>せいさんすうりょう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らしても<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やさないかは、それぞれの<ruby>企業<rt>きぎょう</rt></ruby>が<ruby>置<rt>お</rt></ruby>かれた<ruby>環境<rt>かんきょう</rt></ruby>で<ruby>経営者<rt>けいえいしゃ</rt></ruby>が<ruby>判断<rt>はんだん</rt></ruby>することになります。（テキスト p.90）","enExp":"In Case 4-1, line productivity improved compared with the standard, but labour productivity fell. Whether to invest more workers to raise the production quantity, or to reduce the quantity without increasing workers, is judged by management according to the environment each company is in. (Textbook p.90)","kmExp":"ក្នុងឧទាហរណ៍ ៤-១ ផលិតភាពខ្សែផលិតបានកើនឡើងធៀបនឹងស្តង់ដារ ប៉ុន្តែផលិតភាពពលកម្មបានថយចុះ។ ការសម្រេចថាបង្កើនកម្មករដើម្បីបង្កើនបរិមាណផលិត ឬបន្ថយបរិមាណផលិតដោយមិនបង្កើនកម្មករ គឺអ្នកដឹកនាំក្រុមហ៊ុនជាអ្នកវិនិច្ឆ័យ ទៅតាមបរិយាកាសដែលក្រុមហ៊ុននីមួយៗស្ថិតនៅ (សៀវភៅ ទំព័រ ៩០)។"},{"id":"S650","q":"ライン<ruby>生産性<rt>せいさんせい</rt></ruby>は<ruby>向上<rt>こうじょう</rt></ruby>したが<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>は<ruby>低下<rt>ていか</rt></ruby>した、という<ruby>事実<rt>じじつ</rt></ruby>がわかった。<ruby>職長<rt>しょくちょう</rt></ruby>や<ruby>管理者<rt>かんりしゃ</rt></ruby>の<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>役割<rt>やくわり</rt></ruby>はどれか。","en":"It has become clear that line productivity improved but labour productivity fell. What is an important role of supervisors and managers?","km":"គេបានដឹងការពិតថា ផលិតភាពខ្សែផលិតកើនឡើង ប៉ុន្តែផលិតភាពពលកម្មថយចុះ។ តើតួនាទីសំខាន់របស់អ្នកគ្រប់គ្រងក្រុម និងអ្នកគ្រប់គ្រងជាអ្វី?","options":[["<ruby>事実<rt>じじつ</rt></ruby>を<ruby>隠<rt>かく</rt></ruby>して、<ruby>報告<rt>ほうこく</rt></ruby>しないこと","To hide the facts and not report them","លាក់ការពិត ហើយមិនរាយការណ៍"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすことをその<ruby>場<rt>ば</rt></ruby>で<ruby>決<rt>き</rt></ruby>めること","To decide on the spot to reduce the number of workers","សម្រេចនៅនឹងកន្លែងថានឹងបន្ថយចំនួនកម្មករ"],["このような<ruby>事実<rt>じじつ</rt></ruby>を<ruby>分析<rt>ぶんせき</rt></ruby>して、<ruby>経営者<rt>けいえいしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>すること","To analyse such facts and report them to management","វិភាគការពិតបែបនេះ ហើយរាយការណ៍ជូនអ្នកដឹកនាំក្រុមហ៊ុន"],["<ruby>生産数量<rt>せいさんすうりょう</rt></ruby>を<ruby>勝手<rt>かって</rt></ruby>に<ruby>変<rt>か</rt></ruby>えること","To change the production quantity on one's own authority","ផ្លាស់ប្តូរបរិមាណផលិតតាមអំពើចិត្ត"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>や<ruby>管理者<rt>かんりしゃ</rt></ruby>は、このような<ruby>事実<rt>じじつ</rt></ruby>を<ruby>分析<rt>ぶんせき</rt></ruby>して、<ruby>経営者<rt>けいえいしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>することも<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>役割<rt>やくわり</rt></ruby>です。（テキスト p.90）","enExp":"It is also an important role of supervisors and managers to analyse such facts and report them to management. (Textbook p.90)","kmExp":"តួនាទីសំខាន់មួយរបស់អ្នកគ្រប់គ្រងក្រុម និងអ្នកគ្រប់គ្រង គឺវិភាគការពិតបែបនេះ ហើយរាយការណ៍ជូនអ្នកដឹកនាំក្រុមហ៊ុន (សៀវភៅ ទំព័រ ៩០)។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set06_ch4a_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៦',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

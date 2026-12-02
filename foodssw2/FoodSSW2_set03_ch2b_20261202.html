@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៣ — ជំពូកទី ២ អនាម័យចំណីអាហារ ផ្នែកទី ២ ប្រព័ន្ធហាស៊ីប (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ៣ ជំពូកទី ២ អនាម័យចំណីអាហារ ផ្នែកទី ២ ប្រព័ន្ធហាស៊ីប ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S301","q":"「HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」とは、どのような<ruby>衛生管理<rt>えいせいかんり</rt></ruby>か。","en":"What kind of hygiene management is 'HACCP-based hygiene management'?","km":"«ការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប» ជាការគ្រប់គ្រងអនាម័យបែបណា?","options":[["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>と<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>（HACCPプラン）を<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>行<rt>おこな</rt></ruby>う<ruby>衛生管理<rt>えいせいかんり</rt></ruby>","Hygiene management that combines general hygiene management with critical control point management (a HACCP plan)","ការគ្រប់គ្រងអនាម័យដែលផ្សំការគ្រប់គ្រងអនាម័យទូទៅ ជាមួយការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ (ផែនការហាស៊ីប)"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>だけを<ruby>行<rt>おこな</rt></ruby>う<ruby>衛生管理<rt>えいせいかんり</rt></ruby>","Hygiene management that does only general hygiene management","ការគ្រប់គ្រងអនាម័យដែលធ្វើតែការគ្រប់គ្រងអនាម័យទូទៅ"],["<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>だけで、<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>はしない<ruby>衛生管理<rt>えいせいかんり</rt></ruby>","Hygiene management that does only critical control point management, without general hygiene management","ការគ្រប់គ្រងអនាម័យដែលធ្វើតែការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ ដោយមិនធ្វើការគ្រប់គ្រងអនាម័យទូទៅ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>だけを<ruby>行<rt>おこな</rt></ruby>う<ruby>衛生管理<rt>えいせいかんり</rt></ruby>","Hygiene management that only inspects products","ការគ្រប់គ្រងអនាម័យដែលគ្រាន់តែត្រួតពិនិត្យផលិតផល"]],"ans":0,"exp":"「HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」は、「<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>」と「<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>」の<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせです。（テキスト p.52）","enExp":"HACCP-based hygiene management is a combination of general hygiene management and critical control point management. (Textbook p.52)","kmExp":"ការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប គឺជាការផ្សំគ្នារវាងការគ្រប់គ្រងអនាម័យទូទៅ និងការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ (សៀវភៅ ទំព័រ ៥២)។"},{"id":"S302","q":"<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>の<ruby>大前提<rt>だいぜんてい</rt></ruby>は、どれか。","en":"What is the major prerequisite for critical control point management?","km":"លក្ខខណ្ឌចម្បងបំផុតសម្រាប់ការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ គឺអ្វី?","options":[["<ruby>機械<rt>きかい</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しくすること","Making the machines new","ការធ្វើឲ្យម៉ាស៊ីនថ្មី"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>が<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>われること","That general hygiene management is carried out properly","ការគ្រប់គ្រងអនាម័យទូទៅត្រូវបានអនុវត្តយ៉ាងត្រឹមត្រូវ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと","Increasing the number of workers","ការបង្កើនចំនួនបុគ្គលិក"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げること","Lowering product prices","ការបញ្ចុះតម្លៃផលិតផល"]],"ans":1,"exp":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>が<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>われることが、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>の<ruby>大前提<rt>だいぜんてい</rt></ruby>です。（テキスト p.36）","enExp":"General hygiene management being carried out properly is the major prerequisite for critical control point management. (Textbook p.36)","kmExp":"ការគ្រប់គ្រងអនាម័យទូទៅត្រូវបានអនុវត្តយ៉ាងត្រឹមត្រូវ គឺជាលក្ខខណ្ឌចម្បងបំផុតសម្រាប់ការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ (សៀវភៅ ទំព័រ ៣៦)។"},{"id":"S303","q":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>や<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>実行<rt>じっこう</rt></ruby>されていないことがモニタリングで<ruby>分<rt>わ</rt></ruby>かった<ruby>場合<rt>ばあい</rt></ruby>、その<ruby>食品<rt>しょくひん</rt></ruby>はどうしなければならないか。","en":"If monitoring shows that general hygiene management or critical control point management was not carried out correctly, what must be done with that food?","km":"បើការតាមដានបង្ហាញថា ការគ្រប់គ្រងអនាម័យទូទៅ ឬការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ មិនត្រូវបានអនុវត្តត្រឹមត្រូវ តើត្រូវធ្វើដូចម្តេចចំពោះចំណីអាហារនោះ?","options":[["そのまま<ruby>出荷<rt>しゅっか</rt></ruby>する","Ship it as it is","បញ្ចេញទំនិញដូចដើម"],["<ruby>値段<rt>ねだん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げて<ruby>出荷<rt>しゅっか</rt></ruby>する","Lower the price and ship it","បញ្ចុះតម្លៃ រួចបញ្ចេញទំនិញ"],["<ruby>出荷<rt>しゅっか</rt></ruby>させない","Not ship it","មិនបញ្ចេញទំនិញ"],["<ruby>翌日<rt>よくじつ</rt></ruby>に<ruby>出荷<rt>しゅっか</rt></ruby>する","Ship it the next day","បញ្ចេញទំនិញនៅថ្ងៃបន្ទាប់"]],"ans":2,"exp":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>と<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>実行<rt>じっこう</rt></ruby>されていることを<ruby>監視<rt>かんし</rt></ruby>（モニタリング）して、<ruby>正<rt>ただ</rt></ruby>しく<ruby>実行<rt>じっこう</rt></ruby>されなかった<ruby>場合<rt>ばあい</rt></ruby>は、その<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>出荷<rt>しゅっか</rt></ruby>させないしくみです。（テキスト p.36）","enExp":"The system monitors that general hygiene management and critical control point management are carried out correctly, and if they were not, that food is not shipped. (Textbook p.36)","kmExp":"ប្រព័ន្ធនេះតាមដានឲ្យការគ្រប់គ្រងអនាម័យទូទៅ និងការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ ត្រូវបានអនុវត្តត្រឹមត្រូវ ហើយបើមិនត្រឹមត្រូវ ចំណីអាហារនោះមិនត្រូវបញ្ចេញទំនិញឡើយ (សៀវភៅ ទំព័រ ៣៦)។"},{"id":"S304","q":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>でも<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>でも、<ruby>記録<rt>きろく</rt></ruby>について<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておかなければならないことは、どれか。","en":"For both general hygiene management and critical control point management, what must be decided in advance about records?","km":"ទាំងការគ្រប់គ្រងអនាម័យទូទៅ និងការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ តើអ្វីដែលត្រូវសម្រេចទុកជាមុនអំពីកំណត់ត្រា?","options":[["<ruby>記録<rt>きろく</rt></ruby>する<ruby>紙<rt>かみ</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>","The color of the paper used for records","ពណ៌របស់ក្រដាសសម្រាប់កត់ត្រា"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる<ruby>日<rt>ひ</rt></ruby>","The day to throw records away","ថ្ងៃបោះចោលកំណត់ត្រា"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>る<ruby>人<rt>ひと</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>だけ","Only the name of the person who reads the records","គ្រាន់តែឈ្មោះរបស់អ្នកអានកំណត់ត្រា"],["「いつ」「<ruby>誰<rt>だれ</rt></ruby>が」「どのように<ruby>記録<rt>きろく</rt></ruby>するのか」の<ruby>手順<rt>てじゅん</rt></ruby>","The procedure: 'when', 'who' and 'how' records are made","លំដាប់ជំហាន «ពេលណា» «អ្នកណា» និង «កត់ត្រាដោយវិធីណា»"]],"ans":3,"exp":"<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>でも、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>でも、「いつ」「<ruby>誰<rt>だれ</rt></ruby>が」「どのように<ruby>記録<rt>きろく</rt></ruby>するのか」の<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めなければなりません。（テキスト p.36）","enExp":"For both general hygiene management and critical control point management, the procedure of 'when', 'who' and 'how' records are made must be decided in advance. (Textbook p.36)","kmExp":"ទាំងការគ្រប់គ្រងអនាម័យទូទៅ និងការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ ត្រូវសម្រេចទុកជាមុននូវលំដាប់ជំហាន «ពេលណា» «អ្នកណា» និង «កត់ត្រាដោយវិធីណា» (សៀវភៅ ទំព័រ ៣៦)។"},{"id":"S305","q":"<ruby>職長<rt>しょくちょう</rt></ruby>に、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>なのは、どのようなことか。","en":"What must a supervisor have the knowledge and skill to think about for themselves?","km":"តើអ្នកគ្រប់គ្រងក្រុមត្រូវមានចំណេះដឹង និងជំនាញគិតដោយខ្លួនឯងអំពីរឿងអ្វី?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>している<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>における<ruby>危害要因<rt>きがいよういん</rt></ruby>は<ruby>何<rt>なに</rt></ruby>かと、それぞれの<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>除去<rt>じょきょ</rt></ruby>するために<ruby>効果的<rt>こうかてき</rt></ruby>な<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>とHACCPプラン","What the hazard factors are in the food and drink products made at their own workplace, and what general hygiene management and HACCP plan are effective to remove each hazard","កត្តាគ្រោះថ្នាក់អ្វីខ្លះនៅក្នុងចំណីអាហារ និងភេសជ្ជៈដែលផលិតនៅកន្លែងការងាររបស់ខ្លួន និងការគ្រប់គ្រងអនាម័យទូទៅ ព្រមទាំងផែនការហាស៊ីបបែបណាដែលមានប្រសិទ្ធភាពក្នុងការលុបបំបាត់កត្តាគ្រោះថ្នាក់នីមួយៗ"],["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>の<ruby>決<rt>き</rt></ruby>め<ruby>方<rt>かた</rt></ruby>","How to decide product prices","វិធីកំណត់តម្លៃទំនិញ"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>広告<rt>こうこく</rt></ruby>の<ruby>作<rt>つく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>","How to make company advertisements","វិធីធ្វើការផ្សាយពាណិជ្ជកម្មរបស់ក្រុមហ៊ុន"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>休<rt>やす</rt></ruby>みの<ruby>決<rt>き</rt></ruby>め<ruby>方<rt>かた</rt></ruby>だけ","Only how to decide workers' days off","គ្រាន់តែវិធីកំណត់ថ្ងៃឈប់សម្រាករបស់បុគ្គលិក"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>には、①<ruby>自分<rt>じぶん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>している<ruby>飲食料品<rt>いんしょくりょうひん</rt></ruby>における<ruby>危害要因<rt>きがいよういん</rt></ruby>は<ruby>何<rt>なに</rt></ruby>か、②それぞれの<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>除去<rt>じょきょ</rt></ruby>するためにはどのような<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>とどのようなHACCPプランが<ruby>効果的<rt>こうかてき</rt></ruby>か、を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>える<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.36）","enExp":"A supervisor needs the knowledge and skill to think for themselves about (1) what the hazard factors are in the food and drink products made at their workplace, and (2) what general hygiene management and HACCP plan are effective to remove each hazard. (Textbook p.36)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវមានចំណេះដឹង និងជំនាញគិតដោយខ្លួនឯងអំពី ១) កត្តាគ្រោះថ្នាក់អ្វីខ្លះនៅក្នុងចំណីអាហារ និងភេសជ្ជៈដែលផលិតនៅកន្លែងការងាររបស់ខ្លួន ២) ការគ្រប់គ្រងអនាម័យទូទៅ និងផែនការហាស៊ីបបែបណាដែលមានប្រសិទ្ធភាពក្នុងការលុបបំបាត់កត្តាគ្រោះថ្នាក់នីមួយៗ (សៀវភៅ ទំព័រ ៣៦)។"},{"id":"S306","q":"<ruby>白飯<rt>はくはん</rt></ruby>の<ruby>製造<rt>せいぞう</rt></ruby>で、<ruby>炊飯<rt>すいはん</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>（CCP）とする<ruby>必要<rt>ひつよう</rt></ruby>がないのは、なぜか。","en":"In making cooked rice, why does the rice-cooking process not need to be a critical control point (CCP)?","km":"ក្នុងការផលិតបាយស ហេតុអ្វីដំណើរការដាំបាយមិនចាំបាច់ធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់?","options":[["お<ruby>米<rt>こめ</rt></ruby>には<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>絶対<rt>ぜったい</rt></ruby>にいないから","Because rice absolutely never contains food-poisoning bacteria","ព្រោះអង្ករគ្មានបាក់តេរីបង្កការពុលអាហារដាច់ខាត"],["<ruby>炊飯前<rt>すいはんまえ</rt></ruby>のお<ruby>米<rt>こめ</rt></ruby>と<ruby>水<rt>みず</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれているかもしれない<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>は、お<ruby>米<rt>こめ</rt></ruby>を<ruby>炊<rt>た</rt></ruby>く<ruby>工程<rt>こうてい</rt></ruby>（<ruby>加熱<rt>かねつ</rt></ruby>）で<ruby>殺菌<rt>さっきん</rt></ruby>されてしまうから","Because any food-poisoning bacteria that may be in the rice and water before cooking are killed during the cooking (heating) process","ព្រោះបាក់តេរីបង្កការពុលអាហារដែលអាចមានក្នុងអង្ករ និងទឹកមុនពេលដាំ ត្រូវបានសម្លាប់ក្នុងដំណើរការដាំបាយ (ការកំដៅ)"],["<ruby>炊飯<rt>すいはん</rt></ruby>は<ruby>短<rt>みじか</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>で<ruby>終<rt>お</rt></ruby>わるから","Because rice cooking finishes in a short time","ព្រោះការដាំបាយចប់ក្នុងរយៈពេលខ្លី"],["<ruby>白飯<rt>はくはん</rt></ruby>は<ruby>誰<rt>だれ</rt></ruby>も<ruby>食<rt>た</rt></ruby>べないから","Because nobody eats cooked rice","ព្រោះគ្មាននរណាបរិភោគបាយស"]],"ans":1,"exp":"<ruby>炊飯前<rt>すいはんまえ</rt></ruby>のお<ruby>米<rt>こめ</rt></ruby>と<ruby>水<rt>みず</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれているかもしれない<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>は、<ruby>普通<rt>ふつう</rt></ruby>にお<ruby>米<rt>こめ</rt></ruby>を<ruby>炊<rt>た</rt></ruby>く<ruby>工程<rt>こうてい</rt></ruby>（<ruby>加熱<rt>かねつ</rt></ruby>による<ruby>炊飯<rt>すいはん</rt></ruby>）で<ruby>殺菌<rt>さっきん</rt></ruby>されてしまうので、<ruby>炊飯<rt>すいはん</rt></ruby><ruby>工程<rt>こうてい</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とする<ruby>必要<rt>ひつよう</rt></ruby>はありません。（テキスト p.37）","enExp":"Any food-poisoning bacteria that may be in the rice and water before cooking are killed by the normal cooking (heating) process, so the cooking process does not need to be a critical control point. (Textbook p.37)","kmExp":"បាក់តេរីបង្កការពុលអាហារដែលអាចមានក្នុងអង្ករ និងទឹកមុនពេលដាំ ត្រូវបានសម្លាប់ដោយដំណើរការដាំបាយធម្មតា (ការកំដៅ) ដូច្នេះដំណើរការដាំបាយមិនចាំបាច់ធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់ទេ (សៀវភៅ ទំព័រ ៣៧)។"},{"id":"S307","q":"<ruby>炊飯<rt>すいはん</rt></ruby>した<ruby>後<rt>あと</rt></ruby>の<ruby>白飯<rt>はくはん</rt></ruby>が<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>で<ruby>汚染<rt>おせん</rt></ruby>されないようにするのは、どちらの<ruby>管理<rt>かんり</rt></ruby>か。","en":"Which type of management prevents cooked rice from being contaminated with food-poisoning bacteria after cooking?","km":"តើការគ្រប់គ្រងមួយណាដែលការពារកុំឲ្យបាយសបន្ទាប់ពីដាំរួច ប្រឡាក់ដោយបាក់តេរីបង្កការពុលអាហារ?","options":[["<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>（HACCPプラン）","Critical control point management (HACCP plan)","ការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ (ផែនការហាស៊ីប)"],["<ruby>販売管理<rt>はんばいかんり</rt></ruby>","Sales management","ការគ្រប់គ្រងការលក់"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>","General hygiene management","ការគ្រប់គ្រងអនាម័យទូទៅ"],["<ruby>在庫管理<rt>ざいこかんり</rt></ruby>","Stock management","ការគ្រប់គ្រងស្តុក"]],"ans":2,"exp":"<ruby>炊飯<rt>すいはん</rt></ruby>した<ruby>後<rt>あと</rt></ruby>の<ruby>白飯<rt>はくはん</rt></ruby>が<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>で<ruby>汚染<rt>おせん</rt></ruby>されないようにするのは<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>です。<ruby>白飯<rt>はくはん</rt></ruby>は、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>ではなく、<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>によって<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれないようにします。（テキスト p.37）","enExp":"Preventing cooked rice from being contaminated after cooking is done through general hygiene management; rice is kept free of hazards by general hygiene management, not by critical control point management. (Textbook p.37)","kmExp":"ការការពារកុំឲ្យបាយសបន្ទាប់ពីដាំរួចប្រឡាក់ដោយបាក់តេរីបង្កការពុលអាហារ គឺធ្វើឡើងដោយការគ្រប់គ្រងអនាម័យទូទៅ បាយសមិនប្រើការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ទេ (សៀវភៅ ទំព័រ ៣៧)។"},{"id":"S308","q":"<ruby>牡蠣<rt>かき</rt></ruby>フライの<ruby>製造<rt>せいぞう</rt></ruby>で、ノロウイルスをやっつけるための<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理基準<rt>かんりきじゅん</rt></ruby>は、どれか。","en":"In making fried oysters, what is the critical limit at the critical control point for killing norovirus?","km":"ក្នុងការផលិតអយស្ទ័របំពង តើលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងនៅចំណុចត្រួតពិនិត្យសំខាន់សម្រាប់សម្លាប់វីរុសណូរ៉ូ គឺអ្វី?","options":[["<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が65℃<ruby>以上<rt>いじょう</rt></ruby>で30<ruby>秒以上<rt>びょういじょう</rt></ruby><ruby>保<rt>たも</rt></ruby>たれること","The center temperature is kept at 65°C or above for 30 seconds or more","សីតុណ្ហភាពកណ្តាលរក្សានៅ ៦៥ អង្សាសេ ឬលើសនេះ រយៈពេល ៣០ វិនាទី ឬយូរជាងនេះ"],["<ruby>油<rt>あぶら</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>を<ruby>多<rt>おお</rt></ruby>くすること","Using a lot of oil","ការប្រើប្រេងច្រើន"],["<ruby>大<rt>おお</rt></ruby>きな<ruby>牡蠣<rt>かき</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うこと","Using large oysters","ការប្រើអយស្ទ័រធំ"],["フライの<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が85℃<ruby>以上<rt>いじょう</rt></ruby>で90<ruby>秒以上<rt>びょういじょう</rt></ruby><ruby>保<rt>たも</rt></ruby>たれること","The center temperature of the fried oysters is kept at 85°C or above for 90 seconds or more","សីតុណ្ហភាពកណ្តាលនៃអយស្ទ័របំពងរក្សានៅ ៨៥ អង្សាសេ ឬលើសនេះ រយៈពេល ៩០ វិនាទី ឬយូរជាងនេះ"]],"ans":3,"exp":"<ruby>牡蠣<rt>かき</rt></ruby>フライの<ruby>製造<rt>せいぞう</rt></ruby>では、フライを<ruby>揚<rt>あ</rt></ruby>げるときの<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が85℃<ruby>以上<rt>いじょう</rt></ruby>で90<ruby>秒以上<rt>びょういじょう</rt></ruby><ruby>保<rt>たも</rt></ruby>たれるようにしてノロウイルスをやっつけることを<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とするHACCPプランを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせるのが<ruby>効果的<rt>こうかてき</rt></ruby>です。（テキスト p.37）","enExp":"For fried oysters, it is effective to add a HACCP plan whose critical control point keeps the center temperature at 85°C or above for 90 seconds or more when frying, to kill norovirus. (Textbook p.37)","kmExp":"សម្រាប់អយស្ទ័របំពង ការផ្សំផែនការហាស៊ីបដែលយកការរក្សាសីតុណ្ហភាពកណ្តាលនៅ ៨៥ អង្សាសេ ឬលើសនេះ រយៈពេល ៩០ វិនាទី ឬយូរជាងនេះ ពេលបំពង ដើម្បីសម្លាប់វីរុសណូរ៉ូ ជាចំណុចត្រួតពិនិត្យសំខាន់ គឺមានប្រសិទ្ធភាព (សៀវភៅ ទំព័រ ៣៧)។"},{"id":"S309","q":"<ruby>加熱<rt>かねつ</rt></ruby>しない<ruby>惣菜<rt>そうざい</rt></ruby>（<ruby>刺身盛<rt>さしみも</rt></ruby>り<ruby>合<rt>あ</rt></ruby>わせ、<ruby>野菜<rt>やさい</rt></ruby>サラダなど）で、<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>（<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>やウイルス）に<ruby>対<rt>たい</rt></ruby>して<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>は、どれか。","en":"For ready-to-eat dishes that are not heated (sashimi platters, vegetable salads, etc.), what is the important idea against biological hazards (food-poisoning bacteria and viruses)?","km":"សម្រាប់ម្ហូបមិនកំដៅ (ចានសាស៊ីមី សាឡាត់បន្លែ ។ល។) តើគំនិតសំខាន់អ្វីក្នុងការប្រឆាំងនឹងកត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ (បាក់តេរីបង្កការពុលអាហារ និងវីរុស)?","options":[["「<ruby>付<rt>つ</rt></ruby>けない」「<ruby>増<rt>ふ</rt></ruby>やさない」","'Don't let them attach' and 'don't let them grow'","«កុំឲ្យជាប់» និង «កុំឲ្យកើន»"],["「<ruby>付<rt>つ</rt></ruby>ける」「<ruby>増<rt>ふ</rt></ruby>やす」","'Let them attach' and 'let them grow'","«ឲ្យជាប់» និង «ឲ្យកើន»"],["「<ruby>早<rt>はや</rt></ruby>く<ruby>売<rt>う</rt></ruby>る」「<ruby>安<rt>やす</rt></ruby>く<ruby>売<rt>う</rt></ruby>る」","'Sell quickly' and 'sell cheaply'","«លក់ឲ្យលឿន» និង «លក់ឲ្យថោក»"],["「<ruby>見<rt>み</rt></ruby>ない」「<ruby>考<rt>かんが</rt></ruby>えない」","'Don't look' and 'don't think'","«កុំមើល» និង «កុំគិត»"]],"ans":0,"exp":"<ruby>加熱<rt>かねつ</rt></ruby>しない<ruby>惣菜<rt>そうざい</rt></ruby>では、<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して「<ruby>付<rt>つ</rt></ruby>けない」「<ruby>増<rt>ふ</rt></ruby>やさない」ために、<ruby>手洗<rt>てあら</rt></ruby>いや<ruby>温度管理<rt>おんどかんり</rt></ruby>などの<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.37）","enExp":"For dishes that are not heated, general hygiene management such as hand-washing and temperature control is important so that biological hazards are not attached and do not grow. (Textbook p.37)","kmExp":"សម្រាប់ម្ហូបមិនកំដៅ ការគ្រប់គ្រងអនាម័យទូទៅ ដូចជាការលាងដៃ និងការគ្រប់គ្រងសីតុណ្ហភាព មានសារៈសំខាន់ដើម្បី «កុំឲ្យជាប់» និង «កុំឲ្យកើន» នូវកត្តាគ្រោះថ្នាក់ជីវសាស្ត្រ (សៀវភៅ ទំព័រ ៣៧)។"},{"id":"S310","q":"<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>野菜<rt>やさい</rt></ruby>を<ruby>殺菌液<rt>さっきんえき</rt></ruby>で<ruby>殺菌<rt>さっきん</rt></ruby>する<ruby>工程<rt>こうてい</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とするとき、<ruby>管理基準<rt>かんりきじゅん</rt></ruby>になるのは、どれか。","en":"When the process of sterilizing raw vegetables with a sterilizing liquid is made a critical control point, what are the critical limits?","km":"នៅពេលដំណើរការសម្លាប់មេរោគលើបន្លែឆៅដោយទឹកសម្លាប់មេរោគ ត្រូវបានធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់ តើលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងគឺអ្វី?","options":[["<ruby>野菜<rt>やさい</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>と<ruby>形<rt>かたち</rt></ruby>","The color and shape of the vegetables","ពណ៌ និងរូបរាងរបស់បន្លែ"],["<ruby>殺菌液<rt>さっきんえき</rt></ruby>の<ruby>濃度<rt>のうど</rt></ruby>と<ruby>殺菌時間<rt>さっきんじかん</rt></ruby>","The concentration of the sterilizing liquid and the sterilization time","កំហាប់ទឹកសម្លាប់មេរោគ និងរយៈពេលសម្លាប់មេរោគ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>","The number of workers","ចំនួនបុគ្គលិក"],["<ruby>容器<rt>ようき</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさだけ","Only the size of the container","គ្រាន់តែទំហំរបស់ប្រអប់ដាក់"]],"ans":1,"exp":"<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>野菜<rt>やさい</rt></ruby>を<ruby>殺菌液<rt>さっきんえき</rt></ruby>で<ruby>殺菌<rt>さっきん</rt></ruby>する<ruby>工程<rt>こうてい</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とすることもあります。そのときの<ruby>管理基準<rt>かんりきじゅん</rt></ruby>は、<ruby>殺菌液<rt>さっきんえき</rt></ruby>の<ruby>濃度<rt>のうど</rt></ruby>と<ruby>殺菌時間<rt>さっきんじかん</rt></ruby>です。（テキスト p.38）","enExp":"The process of sterilizing raw vegetables with a sterilizing liquid may be made a critical control point; its critical limits are the concentration of the sterilizing liquid and the sterilization time. (Textbook p.38)","kmExp":"ដំណើរការសម្លាប់មេរោគលើបន្លែឆៅដោយទឹកសម្លាប់មេរោគអាចធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់បាន លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងរបស់វាគឺ កំហាប់ទឹកសម្លាប់មេរោគ និងរយៈពេលសម្លាប់មេរោគ (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S311","q":"<ruby>加熱<rt>かねつ</rt></ruby>する<ruby>惣菜<rt>そうざい</rt></ruby>（<ruby>煮物<rt>にもの</rt></ruby>、コロッケ、<ruby>焼<rt>や</rt></ruby>き<ruby>魚<rt>さかな</rt></ruby>など）で、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>になるのは、どの<ruby>工程<rt>こうてい</rt></ruby>か。","en":"For dishes that are heated (simmered dishes, croquettes, grilled fish, etc.), which process becomes the critical control point?","km":"សម្រាប់ម្ហូបដែលត្រូវកំដៅ (ម្ហូបស្ងោរ ក្រូកែត ត្រីអាំង ។ល។) តើដំណើរការមួយណាក្លាយជាចំណុចត្រួតពិនិត្យសំខាន់?","options":[["<ruby>包装<rt>ほうそう</rt></ruby>する<ruby>工程<rt>こうてい</rt></ruby>","The packaging process","ដំណើរការវេចខ្ចប់"],["<ruby>値段<rt>ねだん</rt></ruby>を<ruby>付<rt>つ</rt></ruby>ける<ruby>工程<rt>こうてい</rt></ruby>","The price-tagging process","ដំណើរការដាក់តម្លៃ"],["<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>やウイルスを<ruby>殺菌<rt>さっきん</rt></ruby>する（やっつける）<ruby>加熱調理<rt>かねつちょうり</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>","The heating/cooking process that kills (destroys) food-poisoning bacteria and viruses","ដំណើរការចម្អិនដោយកំដៅដែលសម្លាប់បាក់តេរីបង្កការពុលអាហារ និងវីរុស"],["<ruby>箱<rt>はこ</rt></ruby>に<ruby>詰<rt>つ</rt></ruby>める<ruby>工程<rt>こうてい</rt></ruby>","The box-packing process","ដំណើរការដាក់ចូលប្រអប់"]],"ans":2,"exp":"<ruby>加熱<rt>かねつ</rt></ruby>する<ruby>惣菜<rt>そうざい</rt></ruby>では、<ruby>加熱調理<rt>かねつちょうり</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>で<ruby>生物的危害要因<rt>せいぶつてききがいよういん</rt></ruby>（<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>やウイルス）を<ruby>殺菌<rt>さっきん</rt></ruby>する（やっつける）ことが<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>となります。<ruby>管理基準<rt>かんりきじゅん</rt></ruby>は、<ruby>加熱<rt>かねつ</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>時間<rt>じかん</rt></ruby>です。（テキスト p.38）","enExp":"For dishes that are heated, the heating/cooking process that kills food-poisoning bacteria and viruses becomes the critical control point, and its critical limits are the heating temperature and time. (Textbook p.38)","kmExp":"សម្រាប់ម្ហូបដែលត្រូវកំដៅ ដំណើរការចម្អិនដោយកំដៅដែលសម្លាប់បាក់តេរីបង្កការពុលអាហារ និងវីរុស ក្លាយជាចំណុចត្រួតពិនិត្យសំខាន់ ហើយលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងរបស់វាគឺ សីតុណ្ហភាពកំដៅ និងរយៈពេលកំដៅ (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S312","q":"<ruby>定<rt>さだ</rt></ruby>められた<ruby>基準<rt>きじゅん</rt></ruby>で<ruby>殺菌<rt>さっきん</rt></ruby>しても<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ってしまうことがあるのは、どのようなときか。","en":"Even when sterilization is done to the set standard, food-poisoning bacteria may remain. When does this happen?","km":"ទោះបីសម្លាប់មេរោគតាមស្តង់ដារដែលបានកំណត់ក៏ដោយ បាក់តេរីបង្កការពុលអាហារអាចនៅសល់ តើករណីនោះកើតឡើងនៅពេលណា?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>若<rt>わか</rt></ruby>いとき","When the workers are young","នៅពេលបុគ្គលិកនៅក្មេង"],["<ruby>工場<rt>こうじょう</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>いとき","When the factory is large","នៅពេលរោងចក្រធំទូលាយ"],["<ruby>天気<rt>てんき</rt></ruby>が<ruby>良<rt>よ</rt></ruby>いとき","When the weather is good","នៅពេលអាកាសធាតុល្អ"],["<ruby>殺菌工程<rt>さっきんこうてい</rt></ruby>までの<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>で、<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えているとき","When general hygiene management up to the sterilization process was insufficient and food-poisoning bacteria have multiplied","នៅពេលការគ្រប់គ្រងអនាម័យទូទៅរហូតដល់ដំណើរការសម្លាប់មេរោគមិនគ្រប់គ្រាន់ ហើយបាក់តេរីបង្កការពុលអាហារបានកើនឡើង"]],"ans":3,"exp":"<ruby>殺菌工程<rt>さっきんこうてい</rt></ruby>までの<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>で<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えていると、<ruby>定<rt>さだ</rt></ruby>められた<ruby>基準<rt>きじゅん</rt></ruby>で<ruby>殺菌<rt>さっきん</rt></ruby>しても<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>ってしまうことがあります。<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>は、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>の<ruby>大前提<rt>だいぜんてい</rt></ruby>です。（テキスト p.38）","enExp":"If general hygiene management up to the sterilization process is insufficient and food-poisoning bacteria have multiplied, bacteria may remain even after sterilizing to the set standard. General hygiene management is the major prerequisite for critical control point management. (Textbook p.38)","kmExp":"បើការគ្រប់គ្រងអនាម័យទូទៅរហូតដល់ដំណើរការសម្លាប់មេរោគមិនគ្រប់គ្រាន់ ហើយបាក់តេរីបង្កការពុលអាហារបានកើនឡើង ទោះសម្លាប់មេរោគតាមស្តង់ដារក៏បាក់តេរីអាចនៅសល់ដែរ ការគ្រប់គ្រងអនាម័យទូទៅគឺជាលក្ខខណ្ឌចម្បងបំផុតសម្រាប់ការគ្រប់គ្រងចំណុចត្រួតពិនិត្យសំខាន់ (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S313","q":"ポテトサラダや、<ruby>茹<rt>ゆ</rt></ruby>で<ruby>卵<rt>たまご</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うタルタルソースを<ruby>作<rt>つく</rt></ruby>るとき、<ruby>茹<rt>ゆ</rt></ruby>でたじゃがいもや<ruby>茹<rt>ゆ</rt></ruby>で<ruby>卵<rt>たまご</rt></ruby>は、どうしなければならないか。","en":"When making potato salad or tartar sauce using boiled eggs, what must be done with the boiled potatoes and boiled eggs?","km":"នៅពេលធ្វើសាឡាត់ដំឡូង ឬទឹកជ្រលក់តារតារដែលប្រើស៊ុតស្ងោរ តើត្រូវធ្វើដូចម្តេចចំពោះដំឡូងស្ងោរ និងស៊ុតស្ងោរ?","options":[["すぐに<ruby>冷却<rt>れいきゃく</rt></ruby>して<ruby>調理<rt>ちょうり</rt></ruby>する","Cool them quickly and then prepare the dish","ធ្វើឲ្យត្រជាក់ភ្លាមៗ រួចចម្អិន"],["<ruby>長<rt>なが</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>、<ruby>室温<rt>しつおん</rt></ruby>に<ruby>置<rt>お</rt></ruby>いてから<ruby>調理<rt>ちょうり</rt></ruby>する","Leave them at room temperature for a long time before preparing","ទុកនៅសីតុណ្ហភាពបន្ទប់រយៈពេលយូរ រួចចម្អិន"],["<ruby>冷凍<rt>れいとう</rt></ruby>してから<ruby>翌週<rt>よくしゅう</rt></ruby><ruby>使<rt>つか</rt></ruby>う","Freeze them and use them the next week","កកទុក រួចប្រើនៅសប្តាហ៍ក្រោយ"],["<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>わずにそのまま<ruby>使<rt>つか</rt></ruby>う","Use them as they are without washing","ប្រើដូចដើមដោយមិនលាងទឹក"]],"ans":0,"exp":"<ruby>茹<rt>ゆ</rt></ruby>でたじゃがいもにハムなどを<ruby>加<rt>くわ</rt></ruby>えたポテトサラダや、<ruby>茹<rt>ゆ</rt></ruby>で<ruby>卵<rt>たまご</rt></ruby>を<ruby>使<rt>つか</rt></ruby>ったタルタルソースでは、<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>が<ruby>繁殖<rt>はんしょく</rt></ruby>しないよう、じゃがいもや<ruby>茹<rt>ゆ</rt></ruby>で<ruby>卵<rt>たまご</rt></ruby>は、すぐに<ruby>冷却<rt>れいきゃく</rt></ruby>して<ruby>調理<rt>ちょうり</rt></ruby>しなければなりません。（テキスト p.38）","enExp":"For potato salad with ham and tartar sauce made with boiled eggs, the potatoes and boiled eggs must be cooled quickly and then prepared, so that food-poisoning bacteria do not multiply. (Textbook p.38)","kmExp":"សម្រាប់សាឡាត់ដំឡូងដែលដាក់ហាំ និងទឹកជ្រលក់តារតារដែលធ្វើពីស៊ុតស្ងោរ ត្រូវធ្វើឲ្យដំឡូង និងស៊ុតស្ងោរត្រជាក់ភ្លាមៗ រួចចម្អិន ដើម្បីកុំឲ្យបាក់តេរីបង្កការពុលអាហារកើនឡើង (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S314","q":"<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>（<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>など）や<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>（アレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>の<ruby>交差汚染<rt>こうさおせん</rt></ruby>）に<ruby>対<rt>たい</rt></ruby>して、<ruby>基本<rt>きほん</rt></ruby>となる<ruby>管理<rt>かんり</rt></ruby>は、どれか。","en":"For physical hazards (such as hard foreign matter) and chemical hazards (allergen cross-contact), what is the basic management?","km":"ចំពោះកត្តាគ្រោះថ្នាក់រូបវន្ត (ដូចជាវត្ថុបរទេសរឹង) និងកត្តាគ្រោះថ្នាក់គីមី (ការប្រឡាក់ឆ្លងនៃសារធាតុអាឡែស៊ី) តើការគ្រប់គ្រងជាមូលដ្ឋានគឺអ្វី?","options":[["<ruby>最後<rt>さいご</rt></ruby>の<ruby>検査<rt>けんさ</rt></ruby>だけに<ruby>頼<rt>たよ</rt></ruby>ること","Relying only on the final inspection","ការពឹងផ្អែកតែលើការត្រួតពិនិត្យចុងក្រោយ"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけいれ</rt></ruby>から<ruby>保管<rt>ほかん</rt></ruby>、<ruby>下処理<rt>したしょり</rt></ruby>、<ruby>調理<rt>ちょうり</rt></ruby>、<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け、すべての<ruby>工程<rt>こうてい</rt></ruby>で<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>を<ruby>徹底<rt>てってい</rt></ruby>すること","Thoroughly carrying out general hygiene management in all processes, from receiving raw materials through storage, preparation, cooking and plating","ការអនុវត្តការគ្រប់គ្រងអនាម័យទូទៅយ៉ាងហ្មត់ចត់នៅគ្រប់ដំណើរការ ចាប់ពីការទទួលវត្ថុធាតុដើម ការរក្សាទុក ការរៀបចំមុន ការចម្អិន រហូតដល់ការរៀបដាក់ចាន"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>手洗<rt>てあら</rt></ruby>いをやめること","Stopping workers' hand-washing","ការបញ្ឈប់ការលាងដៃរបស់បុគ្គលិក"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>ないで<ruby>使<rt>つか</rt></ruby>うこと","Using raw materials without looking at them","ការប្រើវត្ថុធាតុដើមដោយមិនពិនិត្យ"]],"ans":1,"exp":"<ruby>物理的危害要因<rt>ぶつりてききがいよういん</rt></ruby>（<ruby>硬質異物<rt>こうしついぶつ</rt></ruby>など）や<ruby>化学的危害要因<rt>かがくてききがいよういん</rt></ruby>（アレルギー<ruby>物質<rt>ぶっしつ</rt></ruby>の<ruby>交差汚染<rt>こうさおせん</rt></ruby>）に<ruby>対<rt>たい</rt></ruby>しては、<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけいれ</rt></ruby>から<ruby>保管<rt>ほかん</rt></ruby>、<ruby>下処理<rt>したしょり</rt></ruby>、<ruby>調理<rt>ちょうり</rt></ruby>、<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け、すべての<ruby>工程<rt>こうてい</rt></ruby>で<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>を<ruby>徹底<rt>てってい</rt></ruby>しなければなりません。（テキスト p.38）","enExp":"For physical hazards and chemical hazards, general hygiene management must be thoroughly carried out in all processes from receiving raw materials through storage, preparation, cooking and plating. (Textbook p.38)","kmExp":"ចំពោះកត្តាគ្រោះថ្នាក់រូបវន្ត និងគីមី ត្រូវអនុវត្តការគ្រប់គ្រងអនាម័យទូទៅយ៉ាងហ្មត់ចត់នៅគ្រប់ដំណើរការ ចាប់ពីការទទួលវត្ថុធាតុដើម ការរក្សាទុក ការរៀបចំមុន ការចម្អិន រហូតដល់ការរៀបដាក់ចាន (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S315","q":"<ruby>包装後<rt>ほうそうご</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>の<ruby>全数<rt>ぜんすう</rt></ruby>を<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>に<ruby>通<rt>とお</rt></ruby>す<ruby>工程<rt>こうてい</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とするとき、<ruby>一定<rt>いってい</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさの<ruby>金属<rt>きんぞく</rt></ruby>が<ruby>探知<rt>たんち</rt></ruby>された<ruby>製品<rt>せいひん</rt></ruby>は、どうするか。","en":"When passing all packaged products through a metal detector is made a critical control point, what is done with a product in which metal of a certain size is detected?","km":"នៅពេលដំណើរការឲ្យផលិតផលវេចខ្ចប់រួចទាំងអស់ឆ្លងកាត់ម៉ាស៊ីនរាវរកលោហៈ ត្រូវបានធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់ តើត្រូវធ្វើដូចម្តេចចំពោះផលិតផលដែលរកឃើញលោហៈទំហំជាក់លាក់មួយ?","options":[["そのまま<ruby>出荷<rt>しゅっか</rt></ruby>する","Ship it as it is","បញ្ចេញទំនិញដូចដើម"],["<ruby>値段<rt>ねだん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げて<ruby>売<rt>う</rt></ruby>る","Lower the price and sell it","បញ្ចុះតម្លៃ រួចលក់"],["<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>く","Remove it","ដកចេញ"],["<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>に<ruby>回<rt>まわ</rt></ruby>す","Pass it on to the next day","ទុកដល់ថ្ងៃបន្ទាប់"]],"ans":2,"exp":"<ruby>包装後<rt>ほうそうご</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>の<ruby>全数<rt>ぜんすう</rt></ruby>を<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>に<ruby>通<rt>とお</rt></ruby>し、<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>製品<rt>せいひん</rt></ruby>（<ruby>一定<rt>いってい</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさの<ruby>金属<rt>きんぞく</rt></ruby>が<ruby>探知<rt>たんち</rt></ruby>された<ruby>製品<rt>せいひん</rt></ruby>）を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>く<ruby>工程<rt>こうてい</rt></ruby>を、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>とするときがあります。（テキスト p.38）","enExp":"Passing all packaged products through a metal detector and removing products that deviate from the critical limit (products in which metal of a certain size is detected) may be made a critical control point. (Textbook p.38)","kmExp":"ការឲ្យផលិតផលវេចខ្ចប់រួចទាំងអស់ឆ្លងកាត់ម៉ាស៊ីនរាវរកលោហៈ ហើយដកចេញនូវផលិតផលដែលងាកចេញពីលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង (ផលិតផលដែលរកឃើញលោហៈទំហំជាក់លាក់មួយ) អាចធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់បាន (សៀវភៅ ទំព័រ ៣៨)។"},{"id":"S316","q":"HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の12<ruby>手順<rt>てじゅん</rt></ruby>で、<ruby>手順<rt>てじゅん</rt></ruby>6～<ruby>手順<rt>てじゅん</rt></ruby>12は、どのようなものか。","en":"In the 12 steps of HACCP-based hygiene management, what are Steps 6 to 12?","km":"ក្នុង ១២ ជំហាននៃការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប តើជំហានទី ៦ ដល់ទី ១២ ជាអ្វី?","options":[["<ruby>準備<rt>じゅんび</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>","The preparation steps","ជំហានត្រៀមរៀបចំ"],["<ruby>検査<rt>けんさ</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>","The inspection steps","ជំហានត្រួតពិនិត្យ"],["<ruby>販売<rt>はんばい</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>","The selling steps","ជំហានលក់"],["HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の7<ruby>原則<rt>げんそく</rt></ruby>","The 7 principles of HACCP-based hygiene management","គោលការណ៍ទាំង ៧ នៃការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប"]],"ans":3,"exp":"<ruby>手順<rt>てじゅん</rt></ruby>6～<ruby>手順<rt>てじゅん</rt></ruby>12は、「HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の7<ruby>原則<rt>げんそく</rt></ruby>」です。（テキスト p.39）","enExp":"Steps 6 to 12 are the '7 principles of HACCP-based hygiene management'. (Textbook p.39)","kmExp":"ជំហានទី ៦ ដល់ទី ១២ គឺជា «គោលការណ៍ទាំង ៧ នៃការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប» (សៀវភៅ ទំព័រ ៣៩)។"},{"id":"S317","q":"HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の12<ruby>手順<rt>てじゅん</rt></ruby>で、<ruby>手順<rt>てじゅん</rt></ruby>1～<ruby>手順<rt>てじゅん</rt></ruby>5は、どのような<ruby>手順<rt>てじゅん</rt></ruby>か。","en":"In the 12 steps of HACCP-based hygiene management, what kind of steps are Steps 1 to 5?","km":"ក្នុង ១២ ជំហាននៃការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប តើជំហានទី ១ ដល់ទី ៥ ជាជំហានបែបណា?","options":[["7<ruby>原則<rt>げんそく</rt></ruby>を<ruby>実行<rt>じっこう</rt></ruby>するための<ruby>準備<rt>じゅんび</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>","Preparation steps for carrying out the 7 principles","ជំហានត្រៀមរៀបចំសម្រាប់អនុវត្តគោលការណ៍ទាំង ៧"],["7<ruby>原則<rt>げんそく</rt></ruby>そのもの","The 7 principles themselves","គោលការណ៍ទាំង ៧ ផ្ទាល់"],["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>売<rt>う</rt></ruby>るための<ruby>手順<rt>てじゅん</rt></ruby>","Steps for selling products","ជំហានសម្រាប់លក់ផលិតផល"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる<ruby>手順<rt>てじゅん</rt></ruby>","Steps for throwing records away","ជំហានសម្រាប់បោះចោលកំណត់ត្រា"]],"ans":0,"exp":"<ruby>手順<rt>てじゅん</rt></ruby>1～<ruby>手順<rt>てじゅん</rt></ruby>5は、HACCPによる<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の7<ruby>原則<rt>げんそく</rt></ruby>を<ruby>実行<rt>じっこう</rt></ruby>するための<ruby>準備<rt>じゅんび</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>です。（テキスト p.39）","enExp":"Steps 1 to 5 are the preparation steps for carrying out the 7 principles of HACCP-based hygiene management. (Textbook p.39)","kmExp":"ជំហានទី ១ ដល់ទី ៥ គឺជាជំហានត្រៀមរៀបចំសម្រាប់អនុវត្តគោលការណ៍ទាំង ៧ នៃការគ្រប់គ្រងអនាម័យតាមប្រព័ន្ធហាស៊ីប (សៀវភៅ ទំព័រ ៣៩)។"},{"id":"S318","q":"<ruby>日本<rt>にほん</rt></ruby>では、すべての<ruby>食品関連事業者<rt>しょくひんかんれんじぎょうしゃ</rt></ruby>が、<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby>で<ruby>義務化<rt>ぎむか</rt></ruby>されている<ruby>衛生管理<rt>えいせいかんり</rt></ruby>は、どれか。","en":"In Japan, what hygiene management are all food-related businesses required to carry out under the Food Sanitation Act?","km":"នៅប្រទេសជប៉ុន តើការគ្រប់គ្រងអនាម័យមួយណាដែលអាជីវកម្មពាក់ព័ន្ធនឹងចំណីអាហារទាំងអស់ត្រូវអនុវត្តតាមច្បាប់អនាម័យចំណីអាហារ?","options":[["<ruby>外国<rt>がいこく</rt></ruby>の<ruby>法律<rt>ほうりつ</rt></ruby>に<ruby>従<rt>したが</rt></ruby>うこと","Following foreign laws","ការអនុវត្តតាមច្បាប់បរទេស"],["「HACCPに<ruby>基<rt>もと</rt></ruby>づく<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」または「HACCPの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れた<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」","'HACCP-based hygiene management' or 'hygiene management incorporating the HACCP concept'","«ការគ្រប់គ្រងអនាម័យផ្អែកលើប្រព័ន្ធហាស៊ីប» ឬ «ការគ្រប់គ្រងអនាម័យដែលបញ្ចូលគំនិតហាស៊ីប»"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>をしないこと","Not doing general hygiene management","ការមិនធ្វើការគ្រប់គ្រងអនាម័យទូទៅ"],["<ruby>検査<rt>けんさ</rt></ruby>をしないこと","Not doing inspections","ការមិនធ្វើការត្រួតពិនិត្យ"]],"ans":1,"exp":"<ruby>日本<rt>にほん</rt></ruby>では、すべての<ruby>食品関連事業者<rt>しょくひんかんれんじぎょうしゃ</rt></ruby>が「HACCPに<ruby>基<rt>もと</rt></ruby>づく<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」または「HACCPの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れた<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」を<ruby>行<rt>おこな</rt></ruby>うことが、<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby>で<ruby>義務化<rt>ぎむか</rt></ruby>されています。（テキスト p.39）","enExp":"In Japan, all food-related businesses are required under the Food Sanitation Act to carry out either 'HACCP-based hygiene management' or 'hygiene management incorporating the HACCP concept'. (Textbook p.39)","kmExp":"នៅប្រទេសជប៉ុន អាជីវកម្មពាក់ព័ន្ធនឹងចំណីអាហារទាំងអស់ត្រូវអនុវត្ត «ការគ្រប់គ្រងអនាម័យផ្អែកលើប្រព័ន្ធហាស៊ីប» ឬ «ការគ្រប់គ្រងអនាម័យដែលបញ្ចូលគំនិតហាស៊ីប» តាមច្បាប់អនាម័យចំណីអាហារ (សៀវភៅ ទំព័រ ៣៩)។"},{"id":"S319","q":"<ruby>手順<rt>てじゅん</rt></ruby>1のHACCPチームは、どのような<ruby>人々<rt>ひとびと</rt></ruby>で<ruby>編成<rt>へんせい</rt></ruby>しなければならないか。","en":"What kind of people must the HACCP team in Step 1 be made up of?","km":"តើក្រុមហាស៊ីបនៅជំហានទី ១ ត្រូវបង្កើតឡើងពីមនុស្សបែបណា?","options":[["<ruby>新入社員<rt>しんにゅうしゃいん</rt></ruby>だけ","Only new employees","គ្រាន់តែបុគ្គលិកថ្មី"],["<ruby>営業<rt>えいぎょう</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>だけ","Only sales staff","គ្រាន់តែបុគ្គលិកផ្នែកលក់"],["<ruby>原料<rt>げんりょう</rt></ruby>、<ruby>製造方法<rt>せいぞうほうほう</rt></ruby>、<ruby>規格<rt>きかく</rt></ruby>などの<ruby>知識<rt>ちしき</rt></ruby>や、<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>専門知識<rt>せんもんちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>があり、<ruby>製造計画<rt>せいぞうけいかく</rt></ruby>や<ruby>人員配置<rt>じんいんはいち</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>責任<rt>せきにん</rt></ruby>・<ruby>権限<rt>けんげん</rt></ruby>がある<ruby>人々<rt>ひとびと</rt></ruby>","People with knowledge of raw materials, manufacturing methods and standards, specialist knowledge and skills about hazards, and the responsibility and authority to decide production plans and personnel assignments","មនុស្សដែលមានចំណេះដឹងអំពីវត្ថុធាតុដើម វិធីផលិត និងស្តង់ដារ មានចំណេះដឹងជំនាញ និងជំនាញអំពីកត្តាគ្រោះថ្នាក់ ព្រមទាំងមានការទទួលខុសត្រូវ និងសិទ្ធិសម្រេចផែនការផលិតកម្ម និងការរៀបចំបុគ្គលិក"],["パートの<ruby>人<rt>ひと</rt></ruby>だけ","Only part-time workers","គ្រាន់តែបុគ្គលិកក្រៅម៉ោង"]],"ans":2,"exp":"<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>原料<rt>げんりょう</rt></ruby>、<ruby>製造方法<rt>せいぞうほうほう</rt></ruby>、<ruby>規格<rt>きかく</rt></ruby>などの<ruby>知識<rt>ちしき</rt></ruby>や、<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>する<ruby>専門知識<rt>せんもんちしき</rt></ruby>、<ruby>工程管理<rt>こうていかんり</rt></ruby>などの<ruby>専門知識<rt>せんもんちしき</rt></ruby>や<ruby>技能<rt>ぎのう</rt></ruby>、<ruby>製造計画<rt>せいぞうけいかく</rt></ruby>や<ruby>人員配置<rt>じんいんはいち</rt></ruby>を<ruby>決<rt>き</rt></ruby>める<ruby>責任<rt>せきにん</rt></ruby>・<ruby>権限<rt>けんげん</rt></ruby>がある<ruby>人々<rt>ひとびと</rt></ruby>でチームを<ruby>編成<rt>へんせい</rt></ruby>することが、HACCPの<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>1）です。（テキスト p.40）","enExp":"Forming a team of people with knowledge of raw materials, manufacturing methods and standards, specialist knowledge and skills about hazards and process management, and the responsibility and authority to decide production plans and personnel assignments is the first step of HACCP (Step 1). (Textbook p.40)","kmExp":"ការបង្កើតក្រុមពីមនុស្សដែលមានចំណេះដឹងអំពីវត្ថុធាតុដើម វិធីផលិត និងស្តង់ដារ មានចំណេះដឹងជំនាញ និងជំនាញអំពីកត្តាគ្រោះថ្នាក់ និងការគ្រប់គ្រងដំណើរការ ព្រមទាំងមានការទទួលខុសត្រូវ និងសិទ្ធិសម្រេចផែនការផលិតកម្ម និងការរៀបចំបុគ្គលិក គឺជាជំហានដំបូងនៃហាស៊ីប (ជំហានទី ១) (សៀវភៅ ទំព័រ ៤០)។"},{"id":"S320","q":"<ruby>手順<rt>てじゅん</rt></ruby>2の<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>に<ruby>書<rt>か</rt></ruby>かれる<ruby>内容<rt>ないよう</rt></ruby>は、どれか。","en":"Which of the following is written in the product description in Step 2?","km":"តើខ្លឹមសារមួយណាដែលត្រូវបានសរសេរក្នុងឯកសារពិពណ៌នាផលិតផលនៅជំហានទី ២?","options":[["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>広告文<rt>こうこくぶん</rt></ruby>","Advertising copy for the product","អត្ថបទផ្សាយពាណិជ្ជកម្មរបស់ទំនិញ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>住所<rt>じゅうしょ</rt></ruby>","Workers' home addresses","អាសយដ្ឋានរបស់បុគ្គលិក"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>歴史<rt>れきし</rt></ruby>だけ","Only the company's history","គ្រាន់តែប្រវត្តិរបស់ក្រុមហ៊ុន"],["<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的特徴<rt>かがくてきとくちょう</rt></ruby>（<ruby>形<rt>かたち</rt></ruby>、<ruby>硬<rt>かた</rt></ruby>さ、<ruby>水分活性<rt>すいぶんかっせい</rt></ruby>（Aw）、<ruby>水素<rt>すいそ</rt></ruby>イオン<ruby>濃度<rt>のうど</rt></ruby>（pH）など）、<ruby>組成<rt>そせい</rt></ruby>、<ruby>原材料<rt>げんざいりょう</rt></ruby>、<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>、<ruby>包装形態<rt>ほうそうけいたい</rt></ruby>、<ruby>保存性<rt>ほぞんせい</rt></ruby>、<ruby>保存条件<rt>ほぞんじょうけん</rt></ruby>、<ruby>配送方法<rt>はいそうほうほう</rt></ruby>など","Physical and chemical characteristics (shape, hardness, water activity (Aw), pH, etc.), composition, raw materials, manufacturing process, packaging form, shelf life, storage conditions, distribution method, etc.","លក្ខណៈរូបវន្ត និងគីមី (រូបរាង ភាពរឹង សកម្មភាពទឹក កំហាប់អ៊ីដ្រូសែន ។ល។) សមាសភាព វត្ថុធាតុដើម ដំណើរការផលិត ទម្រង់វេចខ្ចប់ អាយុកាលរក្សាទុក លក្ខខណ្ឌរក្សាទុក វិធីដឹកជញ្ជូន ។ល។"]],"ans":3,"exp":"<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>は、<ruby>対象<rt>たいしょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>の<ruby>概要<rt>がいよう</rt></ruby>・<ruby>特徴<rt>とくちょう</rt></ruby>を<ruby>説明<rt>せつめい</rt></ruby>するもので、<ruby>物理的<rt>ぶつりてき</rt></ruby>・<ruby>化学的特徴<rt>かがくてきとくちょう</rt></ruby>、<ruby>組成<rt>そせい</rt></ruby>、<ruby>原材料<rt>げんざいりょう</rt></ruby>、<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>、<ruby>包装形態<rt>ほうそうけいたい</rt></ruby>、<ruby>保存性<rt>ほぞんせい</rt></ruby>、<ruby>保存条件<rt>ほぞんじょうけん</rt></ruby>、<ruby>配送方法<rt>はいそうほうほう</rt></ruby>などを<ruby>説明<rt>せつめい</rt></ruby>します。（テキスト p.40）","enExp":"The product description explains the outline and characteristics of the product: physical and chemical characteristics, composition, raw materials, manufacturing process, packaging form, shelf life, storage conditions, distribution method, and so on. (Textbook p.40)","kmExp":"ឯកសារពិពណ៌នាផលិតផលពន្យល់អំពីទិដ្ឋភាពទូទៅ និងលក្ខណៈរបស់ផលិតផល ដូចជាលក្ខណៈរូបវន្ត និងគីមី សមាសភាព វត្ថុធាតុដើម ដំណើរការផលិត ទម្រង់វេចខ្ចប់ អាយុកាលរក្សាទុក លក្ខខណ្ឌរក្សាទុក និងវិធីដឹកជញ្ជូន (សៀវភៅ ទំព័រ ៤០)។"},{"id":"S321","q":"<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>2）は、どの<ruby>手順<rt>てじゅん</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>されるか。","en":"In which step is the product description (Step 2) used?","km":"តើឯកសារពិពណ៌នាផលិតផល (ជំហានទី ២) ត្រូវបានប្រើនៅជំហានមួយណា?","options":[["<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>6（<ruby>原則<rt>げんそく</rt></ruby>1））","Hazard analysis (Step 6 (Principle 1))","ការវិភាគកត្តាគ្រោះថ្នាក់ (ជំហានទី ៦ (គោលការណ៍ទី ១))"],["<ruby>記録<rt>きろく</rt></ruby>の<ruby>保存<rt>ほぞん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>12）だけ","Only record storage (Step 12)","គ្រាន់តែការរក្សាទុកកំណត់ត្រា (ជំហានទី ១២)"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>販売<rt>はんばい</rt></ruby>","Selling the product","ការលក់ផលិតផល"],["<ruby>人員配置<rt>じんいんはいち</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>だけ","Only deciding personnel assignments","គ្រាន់តែការសម្រេចរៀបចំបុគ្គលិក"]],"ans":0,"exp":"<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>2）は、<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>6（<ruby>原則<rt>げんそく</rt></ruby>1））で<ruby>使用<rt>しよう</rt></ruby>します。（テキスト p.40）","enExp":"The product description (Step 2) is used in hazard analysis (Step 6 (Principle 1)). (Textbook p.40)","kmExp":"ឯកសារពិពណ៌នាផលិតផល (ជំហានទី ២) ត្រូវបានប្រើក្នុងការវិភាគកត្តាគ្រោះថ្នាក់ (ជំហានទី ៦ (គោលការណ៍ទី ១)) (សៀវភៅ ទំព័រ ៤០)។"},{"id":"S322","q":"<ruby>手順<rt>てじゅん</rt></ruby>3で<ruby>確認<rt>かくにん</rt></ruby>することは、どれか。","en":"What is confirmed in Step 3?","km":"តើអ្វីដែលត្រូវបញ្ជាក់នៅជំហានទី ៣?","options":[["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>","The price of the product","តម្លៃរបស់ទំនិញ"],["どのような<ruby>目的<rt>もくてき</rt></ruby>で、<ruby>誰<rt>だれ</rt></ruby>が<ruby>消費<rt>しょうひ</rt></ruby>するのか（<ruby>意図<rt>いと</rt></ruby>する<ruby>用途<rt>ようと</rt></ruby><ruby>及<rt>およ</rt></ruby>び<ruby>対象<rt>たいしょう</rt></ruby>となる<ruby>消費者<rt>しょうひしゃ</rt></ruby>）","For what purpose and by whom the product will be consumed (the intended use and the target consumers)","ប្រើប្រាស់ក្នុងគោលបំណងអ្វី និងអ្នកណាជាអ្នកប្រើប្រាស់ (ការប្រើប្រាស់ដែលមានបំណង និងអ្នកប្រើប្រាស់គោលដៅ)"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>住所<rt>じゅうしょ</rt></ruby>","The factory's address","អាសយដ្ឋានរបស់រោងចក្រ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>年齢<rt>ねんれい</rt></ruby>だけ","Only the workers' ages","គ្រាន់តែអាយុរបស់បុគ្គលិក"]],"ans":1,"exp":"<ruby>手順<rt>てじゅん</rt></ruby>3では、どのような<ruby>目的<rt>もくてき</rt></ruby>で、<ruby>誰<rt>だれ</rt></ruby>が<ruby>消費<rt>しょうひ</rt></ruby>するのかを<ruby>確認<rt>かくにん</rt></ruby>します。どのように<ruby>消費<rt>しょうひ</rt></ruby>されるのか（そのまま<ruby>食<rt>た</rt></ruby>べられたり<ruby>飲<rt>の</rt></ruby>まれたりするのか、<ruby>加熱<rt>かねつ</rt></ruby>されてから<ruby>消費<rt>しょうひ</rt></ruby>されるのかなど）も<ruby>確認<rt>かくにん</rt></ruby>します。（テキスト p.40）","enExp":"Step 3 confirms for what purpose and by whom the product will be consumed, and also how it will be consumed (eaten or drunk as it is, consumed after heating, and so on). (Textbook p.40)","kmExp":"ជំហានទី ៣ បញ្ជាក់ថា ប្រើប្រាស់ក្នុងគោលបំណងអ្វី និងអ្នកណាជាអ្នកប្រើប្រាស់ ព្រមទាំងរបៀបប្រើប្រាស់ផងដែរ (បរិភោគ ឬផឹកដូចដើម ប្រើប្រាស់បន្ទាប់ពីកំដៅ ។ល។) (សៀវភៅ ទំព័រ ៤០)។"},{"id":"S323","q":"<ruby>対象<rt>たいしょう</rt></ruby>となる<ruby>消費者<rt>しょうひしゃ</rt></ruby>によって、<ruby>考慮<rt>こうりょ</rt></ruby>すべき<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なってくることがあるのは、どのような<ruby>消費者<rt>しょうひしゃ</rt></ruby>がいる<ruby>場合<rt>ばあい</rt></ruby>か。","en":"The hazards to consider may differ depending on the target consumers. In which case does this happen?","km":"កត្តាគ្រោះថ្នាក់ដែលត្រូវពិចារណាអាចខុសគ្នាទៅតាមអ្នកប្រើប្រាស់គោលដៅ តើករណីនោះកើតឡើងនៅពេលណា?","options":[["<ruby>大人<rt>おとな</rt></ruby>だけが<ruby>消費<rt>しょうひ</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>","When only adults consume it","នៅពេលមានតែមនុស្សពេញវ័យប្រើប្រាស់"],["<ruby>近<rt>ちか</rt></ruby>くの<ruby>店<rt>みせ</rt></ruby>で<ruby>売<rt>う</rt></ruby>る<ruby>場合<rt>ばあい</rt></ruby>","When it is sold at a nearby shop","នៅពេលលក់នៅហាងជិតខាង"],["<ruby>乳幼児<rt>にゅうようじ</rt></ruby>も<ruby>消費<rt>しょうひ</rt></ruby>する<ruby>可能性<rt>かのうせい</rt></ruby>がある、または<ruby>病気<rt>びょうき</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>や<ruby>高齢者<rt>こうれいしゃ</rt></ruby>も<ruby>食<rt>た</rt></ruby>べている<ruby>場合<rt>ばあい</rt></ruby>","When infants may also consume it, or when sick people or elderly people also eat it","នៅពេលទារកក៏អាចប្រើប្រាស់ ឬអ្នកជំងឺ និងមនុស្សចាស់ក៏បរិភោគដែរ"],["<ruby>朝<rt>あさ</rt></ruby>に<ruby>消費<rt>しょうひ</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>","When it is consumed in the morning","នៅពេលប្រើប្រាស់នៅពេលព្រឹក"]],"ans":2,"exp":"<ruby>乳幼児<rt>にゅうようじ</rt></ruby>も<ruby>消費<rt>しょうひ</rt></ruby>する<ruby>可能性<rt>かのうせい</rt></ruby>があるのか、<ruby>病気<rt>びょうき</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>や<ruby>高齢者<rt>こうれいしゃ</rt></ruby>も<ruby>食<rt>た</rt></ruby>べているのかによって、<ruby>考慮<rt>こうりょ</rt></ruby>すべき<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>異<rt>こと</rt></ruby>なってくることがあります。（テキスト p.40）","enExp":"The hazards to consider may differ depending on whether infants may also consume the product, or whether sick people or elderly people also eat it. (Textbook p.40)","kmExp":"កត្តាគ្រោះថ្នាក់ដែលត្រូវពិចារណាអាចខុសគ្នា អាស្រ័យលើថាតើទារកក៏អាចប្រើប្រាស់ ឬអ្នកជំងឺ និងមនុស្សចាស់ក៏បរិភោគដែរឬទេ (សៀវភៅ ទំព័រ ៤០)។"},{"id":"S324","q":"<ruby>製造工程一覧図<rt>せいぞうこうていいちらんず</rt></ruby>（フローダイアグラム）は、どのように<ruby>並<rt>なら</rt></ruby>べたものか。","en":"How is the flow diagram arranged?","km":"តើដ្យាក្រាមលំហូរដំណើរការផលិតត្រូវបានរៀបចំដូចម្តេច?","options":[["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>時間<rt>じかん</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>値段<rt>ねだん</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べたもの","Time on the horizontal axis and prices on the vertical axis","រៀបពេលវេលាលើអ័ក្សផ្ដេក និងតម្លៃលើអ័ក្សបញ្ឈរ"],["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>作業者<rt>さぎょうしゃ</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>機械<rt>きかい</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べたもの","Workers on the horizontal axis and machines on the vertical axis","រៀបបុគ្គលិកលើអ័ក្សផ្ដេក និងម៉ាស៊ីនលើអ័ក្សបញ្ឈរ"],["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>国<rt>くに</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>都市<rt>とし</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べたもの","Countries on the horizontal axis and cities on the vertical axis","រៀបប្រទេសលើអ័ក្សផ្ដេក និងទីក្រុងលើអ័ក្សបញ្ឈរ"],["<ruby>横軸<rt>よこじく</rt></ruby>にすべての<ruby>原材料<rt>げんざいりょう</rt></ruby>や<ruby>包装資材<rt>ほうそうしざい</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>にすべての<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べたもの","All raw materials and packaging materials on the horizontal axis, and all manufacturing processes on the vertical axis","រៀបវត្ថុធាតុដើម និងសម្ភារៈវេចខ្ចប់ទាំងអស់លើអ័ក្សផ្ដេក និងដំណើរការផលិតទាំងអស់លើអ័ក្សបញ្ឈរ"]],"ans":3,"exp":"<ruby>製造工程一覧図<rt>せいぞうこうていいちらんず</rt></ruby>（フローダイアグラム）は、<ruby>横軸<rt>よこじく</rt></ruby>にすべての<ruby>原材料<rt>げんざいりょう</rt></ruby>や<ruby>包装資材<rt>ほうそうしざい</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>にすべての<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べたものです。（テキスト p.41）","enExp":"The flow diagram arranges all raw materials and packaging materials on the horizontal axis and all manufacturing processes on the vertical axis. (Textbook p.41)","kmExp":"ដ្យាក្រាមលំហូរដំណើរការផលិត រៀបវត្ថុធាតុដើម និងសម្ភារៈវេចខ្ចប់ទាំងអស់លើអ័ក្សផ្ដេក និងដំណើរការផលិតទាំងអស់លើអ័ក្សបញ្ឈរ (សៀវភៅ ទំព័រ ៤១)។"},{"id":"S325","q":"「<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけいれ</rt></ruby>」のプロセスで、アウトプットになるのは、どれか。","en":"In the 'receiving raw materials' process, which of the following is an output?","km":"ក្នុងដំណើរការ «ការទទួលវត្ថុធាតុដើម» តើមួយណាជាលទ្ធផលចេញ?","options":[["ダンボール<ruby>箱<rt>ばこ</rt></ruby>から<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>されて<ruby>原料保管庫<rt>げんりょうほかんこ</rt></ruby>に<ruby>入<rt>い</rt></ruby>れられた<ruby>原材料<rt>げんざいりょう</rt></ruby>と、<ruby>空<rt>から</rt></ruby>になったダンボール<ruby>箱<rt>ばこ</rt></ruby>","The raw materials taken out of the cardboard boxes and put into the raw-material store, and the emptied cardboard boxes","វត្ថុធាតុដើមដែលយកចេញពីប្រអប់ក្រដាស រួចដាក់ចូលឃ្លាំងរក្សាវត្ថុធាតុដើម និងប្រអប់ក្រដាសទទេ"],["トラックに<ruby>積<rt>つ</rt></ruby>まれている<ruby>原材料<rt>げんざいりょう</rt></ruby>","The raw materials loaded on the truck","វត្ថុធាតុដើមដែលនៅលើឡានដឹកទំនិញ"],["まだ<ruby>原材料<rt>げんざいりょう</rt></ruby>を<ruby>受<rt>う</rt></ruby>け<ruby>入<rt>い</rt></ruby>れていない<ruby>原料保管庫<rt>げんりょうほかんこ</rt></ruby>","The raw-material store that has not yet received the raw materials","ឃ្លាំងរក្សាវត្ថុធាតុដើមដែលមិនទាន់ទទួលវត្ថុធាតុដើម"],["<ruby>配達<rt>はいたつ</rt></ruby>に<ruby>来<rt>き</rt></ruby>た<ruby>運転手<rt>うんてんしゅ</rt></ruby>","The driver who came to deliver","អ្នកបើកបរដែលមកដឹកជញ្ជូន"]],"ans":0,"exp":"「<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>受入<rt>うけいれ</rt></ruby>」では、インプットは、ダンボール<ruby>箱<rt>ばこ</rt></ruby>に<ruby>入<rt>い</rt></ruby>れられてトラックに<ruby>積<rt>つ</rt></ruby>まれている<ruby>原材料<rt>げんざいりょう</rt></ruby>と、まだ<ruby>受<rt>う</rt></ruby>け<ruby>入<rt>い</rt></ruby>れていない<ruby>原料保管庫<rt>げんりょうほかんこ</rt></ruby>で、アウトプットは、ダンボール<ruby>箱<rt>ばこ</rt></ruby>から<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>されて<ruby>原料保管庫<rt>げんりょうほかんこ</rt></ruby>に<ruby>入<rt>い</rt></ruby>れられた<ruby>原材料<rt>げんざいりょう</rt></ruby>と、<ruby>空<rt>から</rt></ruby>になったダンボール<ruby>箱<rt>ばこ</rt></ruby>になります。（テキスト p.41）","enExp":"For 'receiving raw materials', the inputs are the raw materials in cardboard boxes loaded on the truck and the raw-material store that has not yet received them; the outputs are the raw materials taken out of the boxes and put into the store, and the emptied cardboard boxes. (Textbook p.41)","kmExp":"សម្រាប់ «ការទទួលវត្ថុធាតុដើម» ធាតុចូលគឺ វត្ថុធាតុដើមក្នុងប្រអប់ក្រដាសនៅលើឡានដឹកទំនិញ និងឃ្លាំងដែលមិនទាន់ទទួល រីឯលទ្ធផលចេញគឺ វត្ថុធាតុដើមដែលយកចេញពីប្រអប់ រួចដាក់ចូលឃ្លាំង និងប្រអប់ក្រដាសទទេ (សៀវភៅ ទំព័រ ៤១)។"},{"id":"S326","q":"ある<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>蒸気<rt>じょうき</rt></ruby>で<ruby>調理<rt>ちょうり</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、インプットとアウトプットの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>で<ruby>正<rt>ただ</rt></ruby>しいのは、どれか。","en":"When a food is cooked with steam, which statement about inputs and outputs is correct?","km":"នៅពេលចម្អិនចំណីអាហារដោយចំហាយទឹក តើការបកស្រាយមួយណាអំពីធាតុចូល និងលទ្ធផលចេញដែលត្រឹមត្រូវ?","options":[["<ruby>蒸気<rt>じょうき</rt></ruby>はインプットでもアウトプットでもない","Steam is neither an input nor an output","ចំហាយទឹកមិនមែនជាធាតុចូល ឬលទ្ធផលចេញទេ"],["<ruby>蒸気<rt>じょうき</rt></ruby>もインプットで、<ruby>排出<rt>はいしゅつ</rt></ruby>された<ruby>蒸気<rt>じょうき</rt></ruby>や、<ruby>蒸気<rt>じょうき</rt></ruby>が<ruby>凝縮<rt>ぎょうしゅく</rt></ruby>して<ruby>水<rt>みず</rt></ruby>になった<ruby>排水<rt>はいすい</rt></ruby>もアウトプットである","Steam is also an input, and the discharged steam and the drainage water from condensed steam are also outputs","ចំហាយទឹកក៏ជាធាតុចូលដែរ ហើយចំហាយដែលបញ្ចេញចេញ និងទឹកកខ្វក់ពីចំហាយដែលកកជាទឹក ក៏ជាលទ្ធផលចេញដែរ"],["<ruby>調理後<rt>ちょうりご</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>だけがアウトプットである","Only the cooked food is an output","មានតែចំណីអាហារបន្ទាប់ពីចម្អិនប៉ុណ្ណោះជាលទ្ធផលចេញ"],["<ruby>排水<rt>はいすい</rt></ruby>は<ruby>考<rt>かんが</rt></ruby>えなくてよい","Drainage water does not need to be considered","មិនចាំបាច់គិតអំពីទឹកកខ្វក់ទេ"]],"ans":1,"exp":"ある<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>蒸気<rt>じょうき</rt></ruby>で<ruby>調理<rt>ちょうり</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、<ruby>調理前<rt>ちょうりまえ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>だけでなく<ruby>蒸気<rt>じょうき</rt></ruby>もインプットです。<ruby>調理後<rt>ちょうりご</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>だけでなく、<ruby>排出<rt>はいしゅつ</rt></ruby>された<ruby>蒸気<rt>じょうき</rt></ruby>や、<ruby>蒸気<rt>じょうき</rt></ruby>が<ruby>凝縮<rt>ぎょうしゅく</rt></ruby>して<ruby>水<rt>みず</rt></ruby>になった<ruby>排水<rt>はいすい</rt></ruby>もアウトプットです。（テキスト p.42）","enExp":"When cooking a food with steam, not only the food before cooking but also the steam is an input; and not only the cooked food but also the discharged steam and the drainage water from condensed steam are outputs. (Textbook p.42)","kmExp":"នៅពេលចម្អិនចំណីអាហារដោយចំហាយទឹក មិនត្រឹមតែចំណីអាហារមុនចម្អិនទេ ចំហាយទឹកក៏ជាធាតុចូលដែរ ហើយមិនត្រឹមតែចំណីអាហារបន្ទាប់ពីចម្អិនទេ ចំហាយដែលបញ្ចេញចេញ និងទឹកកខ្វក់ពីចំហាយដែលកកជាទឹក ក៏ជាលទ្ធផលចេញដែរ (សៀវភៅ ទំព័រ ៤២)។"},{"id":"S327","q":"フローダイアグラムの<ruby>現場確認<rt>げんばかくにん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>5）をしていないと、どのような<ruby>問題<rt>もんだい</rt></ruby>が<ruby>起<rt>お</rt></ruby>こるか。","en":"What problem occurs if the on-site confirmation of the flow diagram (Step 5) is not done?","km":"បើមិនធ្វើការបញ្ជាក់នៅទីតាំងជាក់ស្តែងនៃដ្យាក្រាមលំហូរ (ជំហានទី ៥) តើនឹងកើតមានបញ្ហាអ្វី?","options":[["<ruby>製品<rt>せいひん</rt></ruby>が<ruby>安<rt>やす</rt></ruby>くなる","Products become cheaper","ផលិតផលកាន់តែថោក"],["<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>速<rt>はや</rt></ruby>くなる","Work becomes faster","ការងារកាន់តែលឿន"],["<ruby>危害要因分析<rt>きがいよういんぶんせき</rt></ruby>をしても、<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>見落<rt>みお</rt></ruby>としてしまう","Even if hazard analysis is done, important hazards will be overlooked","ទោះធ្វើការវិភាគកត្តាគ្រោះថ្នាក់ក៏ដោយ កត្តាគ្រោះថ្នាក់សំខាន់ៗនឹងត្រូវបានមើលរំលង"],["<ruby>記録<rt>きろく</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>える","Records increase","កំណត់ត្រាកើនឡើង"]],"ans":2,"exp":"<ruby>現場確認<rt>げんばかくにん</rt></ruby>していないフローダイアグラムでは、<ruby>危害要因分析<rt>きがいよういんぶんせき</rt></ruby>をしても、<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>見落<rt>みお</rt></ruby>としてしまうことになります。（テキスト p.44）","enExp":"With a flow diagram that has not been confirmed on site, important hazards will be overlooked even if hazard analysis is carried out. (Textbook p.44)","kmExp":"ជាមួយដ្យាក្រាមលំហូរដែលមិនបានបញ្ជាក់នៅទីតាំងជាក់ស្តែង ទោះធ្វើការវិភាគកត្តាគ្រោះថ្នាក់ក៏ដោយ កត្តាគ្រោះថ្នាក់សំខាន់ៗនឹងត្រូវបានមើលរំលង (សៀវភៅ ទំព័រ ៤៤)។"},{"id":"S328","q":"<ruby>現場確認<rt>げんばかくにん</rt></ruby>で、<ruby>殺菌前<rt>さっきんまえ</rt></ruby>のカット<ruby>野菜<rt>やさい</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っていたビニール<ruby>袋<rt>ぶくろ</rt></ruby>の<ruby>口<rt>くち</rt></ruby>が、<ruby>粘着性<rt>ねんちゃくせい</rt></ruby>のある<ruby>青<rt>あお</rt></ruby>いテープで<ruby>縛<rt>しば</rt></ruby>られていることが<ruby>分<rt>わ</rt></ruby>かった。フローダイアグラムはどうしなければならないか。","en":"During on-site confirmation, it is found that the mouth of the vinyl bag containing cut vegetables before sterilization is tied with sticky blue tape. What must be done to the flow diagram?","km":"ក្នុងការបញ្ជាក់នៅទីតាំងជាក់ស្តែង បានរកឃើញថាមាត់ថង់ប្លាស្ទិកដែលដាក់បន្លែកាត់មុនសម្លាប់មេរោគ ត្រូវបានចងដោយខ្សែអាត់ពណ៌ខៀវមានជាតិស្អិត តើត្រូវធ្វើដូចម្តេចចំពោះដ្យាក្រាមលំហូរ?","options":[["<ruby>何<rt>なに</rt></ruby>も<ruby>変<rt>か</rt></ruby>えなくてよい","Nothing needs to be changed","មិនចាំបាច់ផ្លាស់ប្តូរអ្វីទេ"],["ビニール<ruby>袋<rt>ぶくろ</rt></ruby>を<ruby>書<rt>か</rt></ruby>かなくてよい","The vinyl bag no longer needs to be written","មិនចាំបាច់សរសេរថង់ប្លាស្ទិកទេ"],["テープの<ruby>色<rt>いろ</rt></ruby>だけを<ruby>変<rt>か</rt></ruby>える","Only change the color of the tape","គ្រាន់តែផ្លាស់ប្តូរពណ៌ខ្សែអាត់"],["アウトプットを「<ruby>青<rt>あお</rt></ruby>いテープが<ruby>貼<rt>は</rt></ruby>りついていて、カッターで<ruby>切<rt>き</rt></ruby>り<ruby>裂<rt>さ</rt></ruby>かれたビニール<ruby>袋<rt>ぶくろ</rt></ruby>」に<ruby>修正<rt>しゅうせい</rt></ruby>する","Correct the output to 'a vinyl bag with blue tape stuck on it, cut open with a cutter'","កែប្រែលទ្ធផលចេញទៅជា «ថង់ប្លាស្ទិកដែលមានខ្សែអាត់ពណ៌ខៀវជាប់ ហើយត្រូវបានកាត់ដោយកាំបិតកាត់»"]],"ans":3,"exp":"<ruby>殺菌液<rt>さっきんえき</rt></ruby>による<ruby>殺菌前<rt>さっきんまえ</rt></ruby>のカット<ruby>野菜<rt>やさい</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っていたビニール<ruby>袋<rt>ぶくろ</rt></ruby>の<ruby>口<rt>くち</rt></ruby>が<ruby>粘着性<rt>ねんちゃくせい</rt></ruby>のある<ruby>青<rt>あお</rt></ruby>いテープで<ruby>縛<rt>しば</rt></ruby>られていることが<ruby>現場<rt>げんば</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>されたときは、アウトプットが、「ビニール<ruby>袋<rt>ぶくろ</rt></ruby>」ではなく、「<ruby>青<rt>あお</rt></ruby>いテープが<ruby>貼<rt>は</rt></ruby>りついていて、カッターで<ruby>切<rt>き</rt></ruby>り<ruby>裂<rt>さ</rt></ruby>かれたビニール<ruby>袋<rt>ぶくろ</rt></ruby>」に<ruby>修正<rt>しゅうせい</rt></ruby>されます。（テキスト p.44）","enExp":"When on-site confirmation finds that the mouth of the vinyl bag of cut vegetables before sterilization is tied with sticky blue tape, the output is corrected from 'vinyl bag' to 'a vinyl bag with blue tape stuck on it, cut open with a cutter'. (Textbook p.44)","kmExp":"នៅពេលការបញ្ជាក់នៅទីតាំងជាក់ស្តែងរកឃើញថាមាត់ថង់ប្លាស្ទិកដាក់បន្លែកាត់មុនសម្លាប់មេរោគត្រូវបានចងដោយខ្សែអាត់ពណ៌ខៀវមានជាតិស្អិត លទ្ធផលចេញត្រូវបានកែប្រែពី «ថង់ប្លាស្ទិក» ទៅជា «ថង់ប្លាស្ទិកដែលមានខ្សែអាត់ពណ៌ខៀវជាប់ ហើយត្រូវបានកាត់ដោយកាំបិតកាត់» (សៀវភៅ ទំព័រ ៤៤)។"},{"id":"S329","q":"<ruby>現場確認<rt>げんばかくにん</rt></ruby>で、「<ruby>清潔<rt>せいけつ</rt></ruby>な<ruby>包丁<rt>ほうちょう</rt></ruby>、まな<ruby>板<rt>いた</rt></ruby>」が、<ruby>実際<rt>じっさい</rt></ruby>には<ruby>複数回<rt>ふくすうかい</rt></ruby>の<ruby>野菜<rt>やさい</rt></ruby>の<ruby>根切<rt>ねき</rt></ruby>りで<ruby>繰<rt>く</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>し<ruby>使用<rt>しよう</rt></ruby>されていることが<ruby>分<rt>わ</rt></ruby>かった。どうしなければならないか。","en":"On-site confirmation shows that the 'clean knife and cutting board' are actually used repeatedly for multiple vegetable root-cutting rounds. What must be done?","km":"ការបញ្ជាក់នៅទីតាំងជាក់ស្តែងបង្ហាញថា «កាំបិត និងជ្រុងស្អាត» តាមពិតត្រូវបានប្រើម្តងហើយម្តងទៀតសម្រាប់ការកាត់គល់បន្លែច្រើនជុំ តើត្រូវធ្វើដូចម្តេច?","options":[["そのことをフローダイアグラムにも<ruby>記載<rt>きさい</rt></ruby>しなければならない","That fact must also be recorded in the flow diagram","ត្រូវកត់ត្រាការពិតនោះនៅក្នុងដ្យាក្រាមលំហូរផងដែរ"],["<ruby>書<rt>か</rt></ruby>かなくてよい","It does not need to be written","មិនចាំបាច់សរសេរទេ"],["<ruby>包丁<rt>ほうちょう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うのをやめる","Stop using knives","បញ្ឈប់ការប្រើកាំបិត"],["<ruby>野菜<rt>やさい</rt></ruby>の<ruby>根切<rt>ねき</rt></ruby>りをやめる","Stop cutting vegetable roots","បញ្ឈប់ការកាត់គល់បន្លែ"]],"ans":0,"exp":"「<ruby>野菜<rt>やさい</rt></ruby>の<ruby>根切<rt>ねき</rt></ruby>り」というプロセスでインプットとしていた「<ruby>清潔<rt>せいけつ</rt></ruby>な<ruby>包丁<rt>ほうちょう</rt></ruby>、まな<ruby>板<rt>いた</rt></ruby>」が、<ruby>実際<rt>じっさい</rt></ruby>には<ruby>複数回<rt>ふくすうかい</rt></ruby>の<ruby>野菜<rt>やさい</rt></ruby>の<ruby>根切<rt>ねき</rt></ruby>りで<ruby>繰<rt>く</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>し<ruby>使用<rt>しよう</rt></ruby>されていることが<ruby>現場確認<rt>げんばかくにん</rt></ruby>されたとき、フローダイアグラムにもそのことを<ruby>記載<rt>きさい</rt></ruby>しなければなりません。（テキスト p.44）","enExp":"When on-site confirmation shows that the 'clean knife and cutting board' listed as inputs for vegetable root cutting are actually used repeatedly over multiple rounds, that fact must be recorded in the flow diagram. (Textbook p.44)","kmExp":"នៅពេលការបញ្ជាក់នៅទីតាំងជាក់ស្តែងបង្ហាញថា «កាំបិត និងជ្រុងស្អាត» ដែលបានចុះជាធាតុចូលសម្រាប់ការកាត់គល់បន្លែ តាមពិតត្រូវបានប្រើម្តងហើយម្តងទៀតច្រើនជុំ ត្រូវកត់ត្រាការពិតនោះនៅក្នុងដ្យាក្រាមលំហូរផងដែរ (សៀវភៅ ទំព័រ ៤៤)។"},{"id":"S330","q":"<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>6（<ruby>原則<rt>げんそく</rt></ruby>1））は、<ruby>何<rt>なに</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて、<ruby>誰<rt>だれ</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>うか。","en":"Hazard analysis (Step 6 (Principle 1)) is carried out by whom, and based on what?","km":"តើការវិភាគកត្តាគ្រោះថ្នាក់ (ជំហានទី ៦ (គោលការណ៍ទី ១)) ធ្វើឡើងដោយអ្នកណា និងផ្អែកលើអ្វី?","options":[["<ruby>経験<rt>けいけん</rt></ruby>だけに<ruby>基<rt>もと</rt></ruby>づいて、<ruby>社長<rt>しゃちょう</rt></ruby>だけが<ruby>行<rt>おこな</rt></ruby>う","Only the company president, based only on experience","គ្រាន់តែប្រធានក្រុមហ៊ុន ដោយផ្អែកតែលើបទពិសោធន៍"],["<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>2）、<ruby>意図<rt>いと</rt></ruby>する<ruby>用途<rt>ようと</rt></ruby><ruby>及<rt>およ</rt></ruby>び<ruby>対象<rt>たいしょう</rt></ruby>となる<ruby>消費者<rt>しょうひしゃ</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>3）、フローダイアグラムの<ruby>作成<rt>さくせい</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>4）と<ruby>現場確認<rt>げんばかくにん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>5）の<ruby>結果<rt>けっか</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて、チーム（<ruby>手順<rt>てじゅん</rt></ruby>1）が<ruby>行<rt>おこな</rt></ruby>う","The team (Step 1), based on the results of the product description (Step 2), confirmation of intended use and target consumers (Step 3), and the creation (Step 4) and on-site confirmation (Step 5) of the flow diagram","ក្រុម (ជំហានទី ១) ដោយផ្អែកលើលទ្ធផលនៃឯកសារពិពណ៌នាផលិតផល (ជំហានទី ២) ការបញ្ជាក់ការប្រើប្រាស់ដែលមានបំណង និងអ្នកប្រើប្រាស់គោលដៅ (ជំហានទី ៣) និងការបង្កើត (ជំហានទី ៤) ព្រមទាំងការបញ្ជាក់នៅទីតាំងជាក់ស្តែង (ជំហានទី ៥) នៃដ្យាក្រាមលំហូរ"],["<ruby>検査結果<rt>けんさけっか</rt></ruby>だけに<ruby>基<rt>もと</rt></ruby>づいて、<ruby>外部<rt>がいぶ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う","An outside person, based only on inspection results","មនុស្សខាងក្រៅ ដោយផ្អែកតែលើលទ្ធផលត្រួតពិនិត្យ"],["<ruby>勘<rt>かん</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて、<ruby>誰<rt>だれ</rt></ruby>か<ruby>一人<rt>ひとり</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>う","One person, based on intuition","មនុស្សម្នាក់ ដោយផ្អែកលើអារម្មណ៍"]],"ans":1,"exp":"<ruby>製品説明書<rt>せいひんせつめいしょ</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>2）、<ruby>意図<rt>いと</rt></ruby>する<ruby>用途<rt>ようと</rt></ruby><ruby>及<rt>およ</rt></ruby>び<ruby>対象<rt>たいしょう</rt></ruby>となる<ruby>消費者<rt>しょうひしゃ</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>3）、<ruby>製造工程一覧図<rt>せいぞうこうていいちらんず</rt></ruby>（フローダイアグラム）の<ruby>作成<rt>さくせい</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>4）、<ruby>製造工程一覧図<rt>せいぞうこうていいちらんず</rt></ruby>の<ruby>現場確認<rt>げんばかくにん</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>5）の<ruby>結果<rt>けっか</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて、<ruby>製造<rt>せいぞう</rt></ruby>しようとしている<ruby>食品<rt>しょくひん</rt></ruby>にどのような<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれる<ruby>可能性<rt>かのうせい</rt></ruby>があるのかを、チーム（<ruby>手順<rt>てじゅん</rt></ruby>1）で<ruby>分析<rt>ぶんせき</rt></ruby>します。（テキスト p.45）","enExp":"Based on the results of Steps 2 to 5, the team (Step 1) analyzes what hazards may be included in the food to be manufactured. (Textbook p.45)","kmExp":"ដោយផ្អែកលើលទ្ធផលនៃជំហានទី ២ ដល់ទី ៥ ក្រុម (ជំហានទី ១) វិភាគថាកត្តាគ្រោះថ្នាក់អ្វីខ្លះដែលអាចមាននៅក្នុងចំណីអាហារដែលនឹងផលិត (សៀវភៅ ទំព័រ ៤៥)។"},{"id":"S331","q":"<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>評価<rt>ひょうか</rt></ruby>するときの、2つの<ruby>見方<rt>みかた</rt></ruby>は、どれか。","en":"What are the two viewpoints used when evaluating hazards?","km":"តើទស្សនៈទាំងពីរដែលប្រើក្នុងការវាយតម្លៃកត្តាគ្រោះថ្នាក់គឺអ្វី?","options":[["「<ruby>値段<rt>ねだん</rt></ruby>の<ruby>高<rt>たか</rt></ruby>さ」と「<ruby>売<rt>う</rt></ruby>れる<ruby>速<rt>はや</rt></ruby>さ」","'How expensive it is' and 'how fast it sells'","«ភាពថ្លៃ» និង «ភាពលក់លឿន»"],["「<ruby>色<rt>いろ</rt></ruby>の<ruby>美<rt>うつく</rt></ruby>しさ」と「<ruby>形<rt>かたち</rt></ruby>の<ruby>良<rt>よ</rt></ruby>さ」","'Beauty of color' and 'goodness of shape'","«ភាពស្រស់ស្អាតនៃពណ៌» និង «ភាពល្អនៃរូបរាង»"],["「<ruby>影響<rt>えいきょう</rt></ruby>の<ruby>重大性<rt>じゅうだいせい</rt></ruby>」と「<ruby>発生<rt>はっせい</rt></ruby>の<ruby>可能性<rt>かのうせい</rt></ruby>」","'Severity of the impact' and 'likelihood of occurrence'","«ភាពធ្ងន់ធ្ងរនៃផលប៉ះពាល់» និង «លទ្ធភាពនៃការកើតឡើង»"],["「<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>速<rt>はや</rt></ruby>さ」と「<ruby>人数<rt>にんずう</rt></ruby>の<ruby>多<rt>おお</rt></ruby>さ」","'Speed of work' and 'number of people'","«ល្បឿនការងារ» និង «ចំនួនមនុស្ស»"]],"ans":2,"exp":"「<ruby>影響<rt>えいきょう</rt></ruby>の<ruby>重大性<rt>じゅうだいせい</rt></ruby>」と「<ruby>発生<rt>はっせい</rt></ruby>の<ruby>可能性<rt>かのうせい</rt></ruby>」の<ruby>両方<rt>りょうほう</rt></ruby>から<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>評価<rt>ひょうか</rt></ruby>して、どの<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>対処<rt>たいしょ</rt></ruby>しなければならないのかを<ruby>決定<rt>けってい</rt></ruby>します。（テキスト p.46）","enExp":"Hazards are evaluated from both 'severity of the impact' and 'likelihood of occurrence', and it is decided which hazards must be dealt with. (Textbook p.46)","kmExp":"កត្តាគ្រោះថ្នាក់ត្រូវបានវាយតម្លៃពី «ភាពធ្ងន់ធ្ងរនៃផលប៉ះពាល់» និង «លទ្ធភាពនៃការកើតឡើង» ទាំងពីរ រួចសម្រេចថាត្រូវដោះស្រាយកត្តាគ្រោះថ្នាក់មួយណា (សៀវភៅ ទំព័រ ៤៦)។"},{"id":"S332","q":"<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>（CCP）が<ruby>決<rt>き</rt></ruby>められるのは、どのような<ruby>危害要因<rt>きがいよういん</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>か。","en":"In which case is a critical control point (CCP) determined?","km":"តើក្នុងករណីណាដែលចំណុចត្រួតពិនិត្យសំខាន់ត្រូវបានកំណត់?","options":[["<ruby>危害要因<rt>きがいよういん</rt></ruby>が<ruby>全<rt>まった</rt></ruby>くない<ruby>場合<rt>ばあい</rt></ruby>","When there are no hazards at all","នៅពេលគ្មានកត្តាគ្រោះថ្នាក់សោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>場合<rt>ばあい</rt></ruby>","When there are many workers","នៅពេលមានបុគ្គលិកច្រើន"],["<ruby>製品<rt>せいひん</rt></ruby>がよく<ruby>売<rt>う</rt></ruby>れる<ruby>場合<rt>ばあい</rt></ruby>","When the product sells well","នៅពេលផលិតផលលក់ដាច់"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>だけでは、<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれないようにすることができない<ruby>危害要因<rt>きがいよういん</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>","When there is a hazard that cannot be kept out of the food by general hygiene management alone","នៅពេលមានកត្តាគ្រោះថ្នាក់ដែលមិនអាចរារាំងមិនឲ្យចូលក្នុងចំណីអាហារបានដោយការគ្រប់គ្រងអនាម័យទូទៅតែមួយមុខ"]],"ans":3,"exp":"<ruby>手順<rt>てじゅん</rt></ruby>6（<ruby>原則<rt>げんそく</rt></ruby>1）で<ruby>行<rt>おこな</rt></ruby>った<ruby>危害要因分析<rt>きがいよういんぶんせき</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>、<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>だけでは<ruby>含<rt>ふく</rt></ruby>まれないようにすることができない<ruby>危害要因<rt>きがいよういん</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>、その<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くための<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>（CCP）を<ruby>決<rt>き</rt></ruby>めます。（テキスト p.46）","enExp":"As a result of hazard analysis, if there is a hazard that cannot be kept out by general hygiene management alone, a critical control point (CCP) is determined to remove that hazard. (Textbook p.46)","kmExp":"ជាលទ្ធផលនៃការវិភាគកត្តាគ្រោះថ្នាក់ បើមានកត្តាគ្រោះថ្នាក់ដែលមិនអាចរារាំងមិនឲ្យចូលបានដោយការគ្រប់គ្រងអនាម័យទូទៅតែមួយមុខ ចំណុចត្រួតពិនិត្យសំខាន់នឹងត្រូវបានកំណត់ដើម្បីលុបបំបាត់កត្តាគ្រោះថ្នាក់នោះ (សៀវភៅ ទំព័រ ៤៦)។"},{"id":"S333","q":"<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>になる<ruby>工程<rt>こうてい</rt></ruby>の<ruby>要件<rt>ようけん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいのは、どれか。","en":"Which is a correct requirement for a process to become a critical control point?","km":"តើលក្ខខណ្ឌមួយណាដែលត្រឹមត្រូវសម្រាប់ដំណើរការមួយក្លាយជាចំណុចត្រួតពិនិត្យសំខាន់?","options":[["その<ruby>工程<rt>こうてい</rt></ruby>の<ruby>管理状況<rt>かんりじょうきょう</rt></ruby>を<ruby>連続<rt>れんぞく</rt></ruby>して、または<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>監視<rt>かんし</rt></ruby>でき、その<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>できること","The management status of the process can be monitored continuously or at an appropriate frequency, and the results can be recorded","ស្ថានភាពគ្រប់គ្រងនៃដំណើរការនោះអាចតាមដានបានជាបន្តបន្ទាប់ ឬតាមភាពញឹកញាប់សមរម្យ ហើយលទ្ធផលអាចកត់ត្រាបាន"],["その<ruby>工程<rt>こうてい</rt></ruby>は<ruby>誰<rt>だれ</rt></ruby>も<ruby>見<rt>み</rt></ruby>なくてよいこと","Nobody needs to watch the process","គ្មាននរណាត្រូវមើលដំណើរការនោះទេ"],["その<ruby>工程<rt>こうてい</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>要<rt>い</rt></ruby>らないこと","No records are needed for the process","មិនត្រូវការកំណត់ត្រាសម្រាប់ដំណើរការនោះទេ"],["その<ruby>工程<rt>こうてい</rt></ruby>は<ruby>管理<rt>かんり</rt></ruby>できなくてよいこと","The process does not need to be controllable","ដំណើរការនោះមិនចាំបាច់គ្រប់គ្រងបានទេ"]],"ans":0,"exp":"<ruby>以下<rt>いか</rt></ruby>の3つの<ruby>要件<rt>ようけん</rt></ruby>を<ruby>満<rt>み</rt></ruby>たす<ruby>工程<rt>こうてい</rt></ruby>が<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>になります。1．この<ruby>工程<rt>こうてい</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>しないと<ruby>危害要因<rt>きがいよういん</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことができない。2．この<ruby>工程<rt>こうてい</rt></ruby>の<ruby>管理状況<rt>かんりじょうきょう</rt></ruby>を<ruby>連続<rt>れんぞく</rt></ruby>して、または<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>監視<rt>かんし</rt></ruby>でき、その<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>できる。3．この<ruby>工程<rt>こうてい</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>することができる。（テキスト p.46）","enExp":"A process that meets three requirements becomes a critical control point: (1) without managing this process, the hazard cannot be removed; (2) its management status can be monitored continuously or at an appropriate frequency and the results recorded; (3) the process can be managed (controlled). (Textbook p.46)","kmExp":"ដំណើរការដែលបំពេញលក្ខខណ្ឌទាំងបីក្លាយជាចំណុចត្រួតពិនិត្យសំខាន់៖ ១) បើមិនគ្រប់គ្រងដំណើរការនេះ មិនអាចលុបបំបាត់កត្តាគ្រោះថ្នាក់បាន ២) ស្ថានភាពគ្រប់គ្រងអាចតាមដានបានជាបន្តបន្ទាប់ ឬតាមភាពញឹកញាប់សមរម្យ ហើយលទ្ធផលអាចកត់ត្រាបាន ៣) ដំណើរការនេះអាចគ្រប់គ្រងបាន (សៀវភៅ ទំព័រ ៤៦)។"},{"id":"S334","q":"<ruby>同一<rt>どういつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して、<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>決定<rt>けってい</rt></ruby>されることがあるのは、なぜか。","en":"Why may several critical control points be determined for one and the same food?","km":"ហេតុអ្វីចំណុចត្រួតពិនិត្យសំខាន់ច្រើនអាចត្រូវបានកំណត់សម្រាប់ចំណីអាហារតែមួយ?","options":[["<ruby>記録<rt>きろく</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすため","To increase the records","ដើម្បីបង្កើនកំណត់ត្រា"],["<ruby>同一<rt>どういつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれる<ruby>可能性<rt>かのうせい</rt></ruby>がある<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>するため","To deal with the several hazards that may be included in the same food","ដើម្បីដោះស្រាយកត្តាគ្រោះថ្នាក់ច្រើនដែលអាចមាននៅក្នុងចំណីអាហារតែមួយនោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすため","To increase the number of workers","ដើម្បីបង្កើនចំនួនបុគ្គលិក"],["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>高<rt>たか</rt></ruby>く<ruby>売<rt>う</rt></ruby>るため","To sell the product at a higher price","ដើម្បីលក់ផលិតផលឲ្យបានថ្លៃ"]],"ans":1,"exp":"<ruby>同一<rt>どういつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれる<ruby>可能性<rt>かのうせい</rt></ruby>がある<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>危害要因<rt>きがいよういん</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>するために、<ruby>同一<rt>どういつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>決定<rt>けってい</rt></ruby>されることがあります。ハンバーグの<ruby>事例<rt>じれい</rt></ruby>では、<ruby>焼成<rt>しょうせい</rt></ruby>と<ruby>金属検出<rt>きんぞくけんしゅつ</rt></ruby>が<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>になっています。（テキスト p.46）","enExp":"Several critical control points may be determined for the same food in order to deal with the several hazards that may be included in it. In the hamburger example, grilling and metal detection are critical control points. (Textbook p.46)","kmExp":"ចំណុចត្រួតពិនិត្យសំខាន់ច្រើនអាចត្រូវបានកំណត់សម្រាប់ចំណីអាហារតែមួយ ដើម្បីដោះស្រាយកត្តាគ្រោះថ្នាក់ច្រើនដែលអាចមាននៅក្នុងវា ក្នុងឧទាហរណ៍ហាំប៊ឺហ្គឺ ការអាំង និងការរាវរកលោហៈគឺជាចំណុចត្រួតពិនិត្យសំខាន់ (សៀវភៅ ទំព័រ ៤៦)។"},{"id":"S335","q":"<ruby>加熱殺菌<rt>かねつさっきん</rt></ruby>を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>にしたとき、「75℃<ruby>以上<rt>いじょう</rt></ruby>で1<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>する」という<ruby>基準<rt>きじゅん</rt></ruby>は、どのようなものか。","en":"When heat sterilization is made a critical control point, what kind of limit is 'heat at 75°C or above for 1 minute or more'?","km":"នៅពេលការសម្លាប់មេរោគដោយកំដៅត្រូវបានធ្វើជាចំណុចត្រួតពិនិត្យសំខាន់ តើស្តង់ដារ «កំដៅនៅ ៧៥ អង្សាសេ ឬលើសនេះ រយៈពេល ១ នាទី ឬយូរជាងនេះ» ជាដែនកំណត់បែបណា?","options":[["<ruby>目安<rt>めやす</rt></ruby>で、<ruby>少<rt>すこ</rt></ruby>し<ruby>下回<rt>したまわ</rt></ruby>っても<ruby>問題<rt>もんだい</rt></ruby>ないもの","A rough guide that may be slightly undercut without any problem","គ្រាន់តែជាប៉ាន់ស្មាន ដែលទាបជាងបន្តិចក៏គ្មានបញ្ហា"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>目標<rt>もくひょう</rt></ruby>で、<ruby>守<rt>まも</rt></ruby>らなくてもよいもの","A target for workers that does not have to be met","គ្រាន់តែជាគោលដៅរបស់បុគ្គលិក ដែលមិនអនុវត្តក៏បាន"],["<ruby>許容限界<rt>きょようげんかい</rt></ruby>（Critical Limit CL）で、どちらか<ruby>一方<rt>いっぽう</rt></ruby>でも<ruby>未満<rt>みまん</rt></ruby>だと<ruby>許容<rt>きょよう</rt></ruby>できないもの","A critical limit (CL): if either value falls below it, it is not acceptable","ដែនកំណត់អនុញ្ញាត ដែលបើមួយណាទាបជាងក៏មិនអាចទទួលយកបាន"],["<ruby>販売<rt>はんばい</rt></ruby>のための<ruby>基準<rt>きじゅん</rt></ruby>","A standard for selling","ស្តង់ដារសម្រាប់ការលក់"]],"ans":2,"exp":"<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>をやっつけるために、ある<ruby>食品<rt>しょくひん</rt></ruby>を75℃<ruby>以上<rt>いじょう</rt></ruby>で1<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>する<ruby>工程<rt>こうてい</rt></ruby>（<ruby>加熱殺菌<rt>かねつさっきん</rt></ruby>）を<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>にしたとき、この75℃と1<ruby>分間<rt>ふんかん</rt></ruby>を「<ruby>許容限界<rt>きょようげんかい</rt></ruby>」（Critical Limit CL）と<ruby>呼<rt>よ</rt></ruby>びます。それ<ruby>以上<rt>いじょう</rt></ruby>は<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>だが、どちらか<ruby>一方<rt>いっぽう</rt></ruby>でも<ruby>未満<rt>みまん</rt></ruby>だと<ruby>許容<rt>きょよう</rt></ruby>できない、という<ruby>意味<rt>いみ</rt></ruby>です。（テキスト p.47）","enExp":"The 75°C and 1 minute are called the critical limit (CL): at or above them is fine, but if either one falls below, it is not acceptable (the bacteria cannot be killed). (Textbook p.47)","kmExp":"៧៥ អង្សាសេ និង ១ នាទី ត្រូវបានហៅថា ដែនកំណត់អនុញ្ញាត លើសពីនេះគឺមិនអី ប៉ុន្តែបើមួយណាទាបជាង គឺមិនអាចទទួលយកបាន (មិនអាចសម្លាប់បាក់តេរីបាន) (សៀវភៅ ទំព័រ ៤៧)។"},{"id":"S336","q":"「<ruby>管理基準<rt>かんりきじゅん</rt></ruby>」（Operational Limit OL）、<ruby>例<rt>たと</rt></ruby>えば「75.5℃<ruby>以上<rt>いじょう</rt></ruby>で62<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>」が<ruby>設定<rt>せってい</rt></ruby>されるのは、なぜか。","en":"Why is an operational limit (OL), for example '75.5°C or above for 62 seconds or more', set?","km":"ហេតុអ្វីដែនកំណត់ប្រតិបត្តិការ ឧទាហរណ៍ «៧៥.៥ អង្សាសេ ឬលើសនេះ រយៈពេល ៦២ វិនាទី ឬយូរជាងនេះ» ត្រូវបានកំណត់?","options":[["<ruby>記録<rt>きろく</rt></ruby>を<ruby>簡単<rt>かんたん</rt></ruby>に<ruby>書<rt>か</rt></ruby>くため","To make records easier to write","ដើម្បីឲ្យការកត់ត្រាងាយស្រួល"],["<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>速<rt>はや</rt></ruby>く<ruby>終<rt>お</rt></ruby>わらせるため","To finish work faster","ដើម្បីឲ្យការងារចប់លឿន"],["<ruby>製品<rt>せいひん</rt></ruby>をおいしくするためだけ","Only to make the product tastier","គ្រាន់តែដើម្បីឲ្យផលិតផលឆ្ងាញ់"],["<ruby>温度計<rt>おんどけい</rt></ruby>や<ruby>時計<rt>とけい</rt></ruby>の<ruby>精度<rt>せいど</rt></ruby>も<ruby>考慮<rt>こうりょ</rt></ruby>し、<ruby>絶対<rt>ぜったい</rt></ruby>に<ruby>許容限界<rt>きょようげんかい</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>しないよう、<ruby>許容限界<rt>きょようげんかい</rt></ruby>に<ruby>達<rt>たっ</rt></ruby>するまえに<ruby>改善措置<rt>かいぜんそち</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>えるようにするため","To allow corrective action before the critical limit is reached, taking the accuracy of thermometers and clocks into account, so that the critical limit is never deviated from","ដើម្បីឲ្យអាចចាត់វិធានការកែលម្អមុនពេលដល់ដែនកំណត់អនុញ្ញាត ដោយគិតពីភាពត្រឹមត្រូវនៃឧបករណ៍វាស់សីតុណ្ហភាព និងនាឡិកា ដើម្បីកុំឲ្យងាកចេញពីដែនកំណត់អនុញ្ញាតដាច់ខាត"]],"ans":3,"exp":"<ruby>温度計<rt>おんどけい</rt></ruby>や<ruby>時計<rt>とけい</rt></ruby>の<ruby>精度<rt>せいど</rt></ruby>も<ruby>考慮<rt>こうりょ</rt></ruby>し、<ruby>絶対<rt>ぜったい</rt></ruby>に<ruby>許容限界<rt>きょようげんかい</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>しないよう、<ruby>許容限界<rt>きょようげんかい</rt></ruby>に<ruby>達<rt>たっ</rt></ruby>するまえに<ruby>改善措置<rt>かいぜんそち</rt></ruby>が<ruby>行<rt>おこな</rt></ruby>えるように<ruby>設定<rt>せってい</rt></ruby>する<ruby>基準<rt>きじゅん</rt></ruby>を「<ruby>管理基準<rt>かんりきじゅん</rt></ruby>」（Operational Limit OL）と<ruby>呼<rt>よ</rt></ruby>びます。（テキスト p.47）","enExp":"The operational limit (OL) is a limit set so that corrective action can be taken before the critical limit is reached, considering the accuracy of thermometers and clocks, so the critical limit is never deviated from. (Textbook p.47)","kmExp":"ដែនកំណត់ប្រតិបត្តិការ គឺជាដែនកំណត់ដែលកំណត់ឡើងដើម្បីឲ្យអាចចាត់វិធានការកែលម្អមុនពេលដល់ដែនកំណត់អនុញ្ញាត ដោយគិតពីភាពត្រឹមត្រូវនៃឧបករណ៍វាស់សីតុណ្ហភាព និងនាឡិកា ដើម្បីកុំឲ្យងាកចេញពីដែនកំណត់អនុញ្ញាតដាច់ខាត (សៀវភៅ ទំព័រ ៤៧)។"},{"id":"S337","q":"<ruby>管理基準<rt>かんりきじゅん</rt></ruby>に<ruby>設定<rt>せってい</rt></ruby>されることがあるものは、どれか。","en":"Which of the following may be set as a critical/operational limit?","km":"តើមួយណាដែលអាចត្រូវបានកំណត់ជាលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង?","options":[["<ruby>冷却温度<rt>れいきゃくおんど</rt></ruby>、<ruby>冷却<rt>れいきゃく</rt></ruby>までの<ruby>時間<rt>じかん</rt></ruby>、<ruby>水素<rt>すいそ</rt></ruby>イオン<ruby>濃度<rt>のうど</rt></ruby>（pH）、<ruby>水分活性<rt>すいぶんかっせい</rt></ruby>（Aw）、<ruby>有効塩素濃度<rt>ゆうこうえんそのうど</rt></ruby>など","Cooling temperature, time until cooling, pH, water activity (Aw), effective chlorine concentration, etc.","សីតុណ្ហភាពធ្វើឲ្យត្រជាក់ រយៈពេលរហូតដល់ធ្វើឲ្យត្រជាក់ កំហាប់អ៊ីដ្រូសែន សកម្មភាពទឹក កំហាប់ក្លរីនមានប្រសិទ្ធភាព ។ល។"],["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>値段<rt>ねだん</rt></ruby>、<ruby>広告<rt>こうこく</rt></ruby>の<ruby>回数<rt>かいすう</rt></ruby>","Product prices and number of advertisements","តម្លៃទំនិញ និងចំនួនដងនៃការផ្សាយពាណិជ្ជកម្ម"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>通勤時間<rt>つうきんじかん</rt></ruby>","Workers' commuting time","រយៈពេលធ្វើដំណើរមកធ្វើការរបស់បុគ្គលិក"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>駐車場<rt>ちゅうしゃじょう</rt></ruby>の<ruby>広<rt>ひろ</rt></ruby>さ","The size of the factory parking lot","ទំហំចំណតឡានរបស់រោងចក្រ"]],"ans":0,"exp":"<ruby>加熱温度<rt>かねつおんど</rt></ruby>、<ruby>加熱時間<rt>かねつじかん</rt></ruby>のほか、<ruby>冷却温度<rt>れいきゃくおんど</rt></ruby>、<ruby>冷却<rt>れいきゃく</rt></ruby>までの<ruby>時間<rt>じかん</rt></ruby>、<ruby>水素<rt>すいそ</rt></ruby>イオン<ruby>濃度<rt>のうど</rt></ruby>（pH）、<ruby>水分活性<rt>すいぶんかっせい</rt></ruby>（Aw）、<ruby>有効塩素濃度<rt>ゆうこうえんそのうど</rt></ruby>などを<ruby>管理基準<rt>かんりきじゅん</rt></ruby>に<ruby>設定<rt>せってい</rt></ruby>することがあります。（テキスト p.47）","enExp":"Besides heating temperature and heating time, cooling temperature, time until cooling, pH, water activity (Aw) and effective chlorine concentration may be set as limits. (Textbook p.47)","kmExp":"ក្រៅពីសីតុណ្ហភាពកំដៅ និងរយៈពេលកំដៅ សីតុណ្ហភាពធ្វើឲ្យត្រជាក់ រយៈពេលរហូតដល់ធ្វើឲ្យត្រជាក់ កំហាប់អ៊ីដ្រូសែន សកម្មភាពទឹក និងកំហាប់ក្លរីនមានប្រសិទ្ធភាព អាចត្រូវបានកំណត់ជាលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង (សៀវភៅ ទំព័រ ៤៧)។"},{"id":"S338","q":"<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げの<ruby>加熱殺菌<rt>かねつさっきん</rt></ruby>で、<ruby>実際<rt>じっさい</rt></ruby>にモニタリングするのは、どれか。","en":"In the heat sterilization of fried chicken, what is actually monitored?","km":"ក្នុងការសម្លាប់មេរោគដោយកំដៅលើមាន់បំពង តើអ្វីដែលត្រូវបានតាមដានជាក់ស្តែង?","options":[["<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げ1つ1つの<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>を<ruby>連続<rt>れんぞく</rt></ruby>して<ruby>測<rt>はか</rt></ruby>ること","Continuously measuring the center temperature of every single piece of fried chicken","ការវាស់សីតុណ្ហភាពកណ្តាលនៃមាន់បំពងនីមួយៗជាបន្តបន្ទាប់"],["<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げをフライヤーに<ruby>入<rt>い</rt></ruby>れてから<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>すまでの<ruby>時間<rt>じかん</rt></ruby>と、その<ruby>間<rt>あいだ</rt></ruby>のフライヤーの<ruby>油<rt>あぶら</rt></ruby>の<ruby>温度計<rt>おんどけい</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>（すべての<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げについて）","The time from putting the fried chicken into the fryer until taking it out, and the fryer oil temperature readings during that time (for all the fried chicken)","រយៈពេលចាប់ពីដាក់មាន់បំពងចូលឆ្នាំងបំពង រហូតដល់យកចេញ និងតម្លៃឧបករណ៍វាស់សីតុណ្ហភាពប្រេងក្នុងអំឡុងពេលនោះ (សម្រាប់មាន់បំពងទាំងអស់)"],["<ruby>油<rt>あぶら</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>を<ruby>見<rt>み</rt></ruby>ることだけ","Only looking at the color of the oil","គ្រាន់តែមើលពណ៌របស់ប្រេង"],["<ruby>揚<rt>あ</rt></ruby>げる<ruby>人<rt>ひと</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>を<ruby>見<rt>み</rt></ruby>ることだけ","Only watching the person frying","គ្រាន់តែមើលអ្នកបំពង"]],"ans":1,"exp":"<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げそれぞれの<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が75℃<ruby>以上<rt>いじょう</rt></ruby>で1<ruby>分間維持<rt>ふんかんいじ</rt></ruby>されているかどうかを<ruby>連続<rt>れんぞく</rt></ruby>して<ruby>監視<rt>かんし</rt></ruby>することはできません。<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げをフライヤーに<ruby>入<rt>い</rt></ruby>れてから<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>すまでの<ruby>時間<rt>じかん</rt></ruby>と、その<ruby>間<rt>あいだ</rt></ruby>のフライヤーの<ruby>油<rt>あぶら</rt></ruby>の<ruby>温度計<rt>おんどけい</rt></ruby>の<ruby>値<rt>あたい</rt></ruby>を、すべての<ruby>鶏唐揚<rt>とりからあ</rt></ruby>げについてモニタリングします。このモニタリングの<ruby>方法<rt>ほうほう</rt></ruby>と<ruby>頻度<rt>ひんど</rt></ruby>を、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておきます。（テキスト p.47）","enExp":"The center temperature of each piece of fried chicken cannot be monitored continuously. Instead, the time in the fryer and the oil temperature readings are monitored for all the fried chicken; the monitoring method and frequency are set in advance. (Textbook p.47)","kmExp":"សីតុណ្ហភាពកណ្តាលនៃមាន់បំពងនីមួយៗមិនអាចតាមដានជាបន្តបន្ទាប់បានទេ ផ្ទុយទៅវិញ រយៈពេលក្នុងឆ្នាំងបំពង និងតម្លៃសីតុណ្ហភាពប្រេងត្រូវបានតាមដានសម្រាប់មាន់បំពងទាំងអស់ វិធីតាមដាន និងភាពញឹកញាប់ត្រូវកំណត់ទុកជាមុន (សៀវភៅ ទំព័រ ៤៧)។"},{"id":"S339","q":"モニタリングに<ruby>用<rt>もち</rt></ruby>いる<ruby>測定機器等<rt>そくていききとう</rt></ruby>（<ruby>温度計<rt>おんどけい</rt></ruby>、<ruby>時計<rt>とけい</rt></ruby>、<ruby>流量計<rt>りゅうりょうけい</rt></ruby>など）について、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておくことは、どれか。","en":"What must be set in advance about the measuring instruments used for monitoring (thermometers, clocks, flow meters, etc.)?","km":"តើអ្វីដែលត្រូវកំណត់ទុកជាមុនអំពីឧបករណ៍វាស់ដែលប្រើសម្រាប់ការតាមដាន (ឧបករណ៍វាស់សីតុណ្ហភាព នាឡិកា ឧបករណ៍វាស់លំហូរ ។ល។)?","options":[["<ruby>買<rt>か</rt></ruby>う<ruby>店<rt>みせ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めておくこと","Deciding which shop to buy them from","ការសម្រេចហាងដែលត្រូវទិញ"],["<ruby>色<rt>いろ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めておくこと","Deciding their color","ការសម្រេចពណ៌របស់វា"],["リスト<ruby>化<rt>か</rt></ruby>し、<ruby>校正<rt>こうせい</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>と<ruby>頻度<rt>ひんど</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておくこと","Listing them, and setting the calibration method and frequency in advance","ការចុះបញ្ជី និងការកំណត់ទុកជាមុននូវវិធីក្រិត និងភាពញឹកញាប់នៃការក្រិត"],["<ruby>置<rt>お</rt></ruby>く<ruby>場所<rt>ばしょ</rt></ruby>だけを<ruby>決<rt>き</rt></ruby>めること","Only deciding where to put them","គ្រាន់តែសម្រេចកន្លែងដាក់"]],"ans":2,"exp":"<ruby>温度計<rt>おんどけい</rt></ruby>や<ruby>時計<rt>とけい</rt></ruby>、<ruby>流量計<rt>りゅうりょうけい</rt></ruby>など、モニタリングに<ruby>用<rt>もち</rt></ruby>いる<ruby>測定機器等<rt>そくていききとう</rt></ruby>はリスト<ruby>化<rt>か</rt></ruby>し、<ruby>校正<rt>こうせい</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>と<ruby>頻度<rt>ひんど</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておきます。（テキスト p.48）","enExp":"Measuring instruments used for monitoring, such as thermometers, clocks and flow meters, are listed, and the calibration method and frequency are set in advance. (Textbook p.48)","kmExp":"ឧបករណ៍វាស់ដែលប្រើសម្រាប់ការតាមដាន ដូចជាឧបករណ៍វាស់សីតុណ្ហភាព នាឡិកា និងឧបករណ៍វាស់លំហូរ ត្រូវចុះបញ្ជី ហើយវិធីក្រិត និងភាពញឹកញាប់នៃការក្រិតត្រូវកំណត់ទុកជាមុន (សៀវភៅ ទំព័រ ៤៨)។"},{"id":"S340","q":"「<ruby>校正<rt>こうせい</rt></ruby>」とは、どのようなことか。","en":"What does 'calibration' mean?","km":"តើ «ការក្រិត» មានន័យដូចម្តេច?","options":[["<ruby>測定機器<rt>そくていきき</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しく<ruby>買<rt>か</rt></ruby>うこと","Buying new measuring instruments","ការទិញឧបករណ៍វាស់ថ្មី"],["<ruby>測定機器<rt>そくていきき</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>うこと","Washing measuring instruments","ការលាងឧបករណ៍វាស់"],["<ruby>測定機器<rt>そくていきき</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てること","Throwing measuring instruments away","ការបោះចោលឧបករណ៍វាស់"],["<ruby>測定機器<rt>そくていきき</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>測定<rt>そくてい</rt></ruby>できているかを<ruby>確認<rt>かくにん</rt></ruby>すること","Confirming that measuring instruments are measuring correctly","ការបញ្ជាក់ថាឧបករណ៍វាស់កំពុងវាស់បានត្រឹមត្រូវ"]],"ans":3,"exp":"「<ruby>校正<rt>こうせい</rt></ruby>」とは、<ruby>測定機器<rt>そくていきき</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しく<ruby>測定<rt>そくてい</rt></ruby>できているかを<ruby>確認<rt>かくにん</rt></ruby>することです。（テキスト p.48）","enExp":"Calibration means confirming that measuring instruments are measuring correctly. (Textbook p.48)","kmExp":"ការក្រិត គឺជាការបញ្ជាក់ថាឧបករណ៍វាស់កំពុងវាស់បានត្រឹមត្រូវ (សៀវភៅ ទំព័រ ៤៨)។"},{"id":"S341","q":"<ruby>手順<rt>てじゅん</rt></ruby>10（<ruby>原則<rt>げんそく</rt></ruby>5）で、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておく2<ruby>種類<rt>しゅるい</rt></ruby>の<ruby>改善措置<rt>かいぜんそち</rt></ruby>は、どれか。","en":"What are the two kinds of corrective action that must be set in advance in Step 10 (Principle 5)?","km":"តើវិធានការកែលម្អទាំងពីរប្រភេទដែលត្រូវកំណត់ទុកជាមុននៅជំហានទី ១០ (គោលការណ៍ទី ៥) គឺអ្វី?","options":[["①<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>にプロセスを<ruby>管理状態<rt>かんりじょうたい</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>す<ruby>措置<rt>そち</rt></ruby>と、②<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>","(1) Action to bring the process back under control when a critical control point deviates from its limit, and (2) appropriate action for food manufactured while deviated","១) វិធានការនាំដំណើរការត្រឡប់មកស្ថានភាពគ្រប់គ្រងវិញ នៅពេលចំណុចត្រួតពិនិត្យសំខាន់ងាកចេញពីលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង និង ២) វិធានការសមរម្យចំពោះចំណីអាហារដែលផលិតក្នុងស្ថានភាពងាកចេញ"],["①<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>る<ruby>措置<rt>そち</rt></ruby>と、②<ruby>記録<rt>きろく</rt></ruby>を<ruby>捨<rt>す</rt></ruby>てる<ruby>措置<rt>そち</rt></ruby>","(1) Action to scold workers, and (2) action to throw records away","១) វិធានការស្តីបន្ទោសបុគ្គលិក និង ២) វិធានការបោះចោលកំណត់ត្រា"],["①<ruby>値段<rt>ねだん</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる<ruby>措置<rt>そち</rt></ruby>と、②<ruby>広告<rt>こうこく</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>措置<rt>そち</rt></ruby>","(1) Action to lower prices, and (2) action to advertise","១) វិធានការបញ្ចុះតម្លៃ និង ២) វិធានការផ្សាយពាណិជ្ជកម្ម"],["①<ruby>機械<rt>きかい</rt></ruby>を<ruby>止<rt>と</rt></ruby>める<ruby>措置<rt>そち</rt></ruby>だけ","(1) Only the action to stop the machine","១) គ្រាន់តែវិធានការបញ្ឈប់ម៉ាស៊ីន"]],"ans":0,"exp":"<ruby>以下<rt>いか</rt></ruby>の2<ruby>種類<rt>しゅるい</rt></ruby>の<ruby>改善措置<rt>かいぜんそち</rt></ruby>を、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>設定<rt>せってい</rt></ruby>しておかなければなりません。①<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>、<ruby>逸脱<rt>いつだつ</rt></ruby>しないようにプロセスを<ruby>修正<rt>しゅうせい</rt></ruby>する<ruby>改善措置<rt>かいぜんそち</rt></ruby>。②<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>措置<rt>そち</rt></ruby>。（テキスト p.48）","enExp":"Two kinds of corrective action must be set in advance: (1) action to correct the process so it no longer deviates when a critical control point deviates from its limit, and (2) appropriate action for food manufactured while deviated. (Textbook p.48)","kmExp":"វិធានការកែលម្អពីរប្រភេទត្រូវកំណត់ទុកជាមុន៖ ១) វិធានការកែតម្រូវដំណើរការកុំឲ្យងាកចេញ នៅពេលចំណុចត្រួតពិនិត្យសំខាន់ងាកចេញពីលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង និង ២) វិធានការសមរម្យចំពោះចំណីអាហារដែលផលិតក្នុងស្ថានភាពងាកចេញ (សៀវភៅ ទំព័រ ៤៨)។"},{"id":"S342","q":"<ruby>連続式<rt>れんぞくしき</rt></ruby>フライヤーの<ruby>油温<rt>ゆおん</rt></ruby>が<ruby>徐々<rt>じょじょ</rt></ruby>に<ruby>低下<rt>ていか</rt></ruby>して<ruby>管理基準<rt>かんりきじゅん</rt></ruby>から<ruby>外<rt>はず</rt></ruby>れてしまった。<ruby>職長<rt>しょくちょう</rt></ruby>として、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>められた<ruby>改善措置<rt>かいぜんそち</rt></ruby>に<ruby>沿<rt>そ</rt></ruby>った<ruby>対応<rt>たいおう</rt></ruby>は、どれか。","en":"The oil temperature of a continuous fryer has gradually dropped and gone outside the limit. As the supervisor, what response follows the corrective actions decided in advance?","km":"សីតុណ្ហភាពប្រេងនៃឆ្នាំងបំពងបន្តបន្ទាប់បានធ្លាក់ចុះបន្តិចម្តងៗ រហូតចេញផុតពីលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ក្នុងនាមអ្នកគ្រប់គ្រងក្រុម តើការឆ្លើយតបមួយណាដែលស្របតាមវិធានការកែលម្អដែលបានសម្រេចទុកជាមុន?","options":[["<ruby>責任者<rt>せきにんしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>だけして、そのまま<ruby>製造<rt>せいぞう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>ける","Only report to the person in charge and keep manufacturing as before","គ្រាន់តែរាយការណ៍ទៅអ្នកទទួលខុសត្រូវ រួចបន្តផលិតដូចដើម"],["<ruby>油温<rt>ゆおん</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げて<ruby>管理状態<rt>かんりじょうたい</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>す<ruby>措置<rt>そち</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うとともに、<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>揚<rt>あ</rt></ruby>げた<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>特定<rt>とくてい</rt></ruby>し、<ruby>出荷<rt>しゅっか</rt></ruby>されないようにする","Take action to raise the oil temperature back under control, and identify the food fried while deviated so that it is not shipped","ចាត់វិធានការបង្កើនសីតុណ្ហភាពប្រេងឲ្យត្រឡប់មកស្ថានភាពគ្រប់គ្រងវិញ ព្រមទាំងកំណត់ចំណីអាហារដែលបំពងក្នុងស្ថានភាពងាកចេញ ដើម្បីកុំឲ្យបញ្ចេញទំនិញ"],["<ruby>油温<rt>ゆおん</rt></ruby>が<ruby>戻<rt>もど</rt></ruby>るまで<ruby>何<rt>なに</rt></ruby>もせず<ruby>待<rt>ま</rt></ruby>つ","Do nothing and wait until the oil temperature recovers","មិនធ្វើអ្វីទាំងអស់ ហើយរង់ចាំរហូតដល់សីតុណ្ហភាពប្រេងត្រឡប់មកវិញ"],["<ruby>揚<rt>あ</rt></ruby>げた<ruby>食品<rt>しょくひん</rt></ruby>をそのまま<ruby>出荷<rt>しゅっか</rt></ruby>する","Ship the fried food as it is","បញ្ចេញទំនិញចំណីអាហារដែលបំពងរួចដូចដើម"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>には、<ruby>工程<rt>こうてい</rt></ruby>が<ruby>管理基準<rt>かんりきじゅん</rt></ruby>から<ruby>逸脱<rt>いつだつ</rt></ruby>していることを<ruby>知<rt>し</rt></ruby>ったとき、すぐに<ruby>責任者<rt>せきにんしゃ</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>するだけではなく、<ruby>製造<rt>せいぞう</rt></ruby>ラインをどうすべきか、それまでに<ruby>製造<rt>せいぞう</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>をどうすべきか、<ruby>判断<rt>はんだん</rt></ruby>できるようになる<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>を<ruby>特定<rt>とくてい</rt></ruby>して、そのまま<ruby>出荷<rt>しゅっか</rt></ruby>されないようにしなければなりません。（テキスト p.49）","enExp":"A supervisor needs the knowledge and skill not only to report to the person in charge when a process deviates, but also to judge what to do with the production line and with the food manufactured up to that point. The range of food manufactured while deviated must be identified and kept from being shipped as it is. (Textbook p.49)","kmExp":"អ្នកគ្រប់គ្រងក្រុមត្រូវមានចំណេះដឹង និងជំនាញ មិនត្រឹមតែរាយការណ៍ទៅអ្នកទទួលខុសត្រូវនៅពេលដំណើរការងាកចេញប៉ុណ្ណោះទេ ថែមទាំងវិនិច្ឆ័យថាត្រូវធ្វើដូចម្តេចចំពោះខ្សែផលិតកម្ម និងចំណីអាហារដែលផលិតរហូតដល់ពេលនោះ ចំណីអាហារដែលផលិតក្នុងស្ថានភាពងាកចេញត្រូវកំណត់វិសាលភាព និងរារាំងកុំឲ្យបញ្ចេញទំនិញដូចដើម (សៀវភៅ ទំព័រ ៤៩)។"},{"id":"S343","q":"<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいのは、どれか。","en":"Which statement is correct about food manufactured while deviated from the limit?","km":"តើប្រយោគមួយណាដែលត្រឹមត្រូវអំពីចំណីអាហារដែលផលិតក្នុងស្ថានភាពងាកចេញពីលក្ខណៈវិនិច្ឆ័យ?","options":[["<ruby>見<rt>み</rt></ruby>た<ruby>目<rt>め</rt></ruby>が<ruby>良<rt>よ</rt></ruby>ければ<ruby>出荷<rt>しゅっか</rt></ruby>してよい","It may be shipped if it looks fine","អាចបញ្ចេញទំនិញបានបើមើលទៅល្អ"],["<ruby>少<rt>すこ</rt></ruby>しだけなら<ruby>出荷<rt>しゅっか</rt></ruby>してよい","A small amount may be shipped","អាចបញ្ចេញទំនិញបានបើមានតិច"],["<ruby>何<rt>なに</rt></ruby>かの<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>評価<rt>ひょうか</rt></ruby>されて<ruby>問題<rt>もんだい</rt></ruby>がないことが<ruby>確認<rt>かくにん</rt></ruby>されない<ruby>限<rt>かぎ</rt></ruby>り、そのまま<ruby>出荷<rt>しゅっか</rt></ruby>してはいけない","Unless it is evaluated by some method and confirmed to have no problem, it must not be shipped as it is","លើកលែងតែត្រូវបានវាយតម្លៃដោយវិធីណាមួយ ហើយបញ្ជាក់ថាគ្មានបញ្ហា ទើបអាចបញ្ចេញបាន បើមិនដូច្នោះមិនត្រូវបញ្ចេញទំនិញដូចដើមទេ"],["<ruby>翌日<rt>よくじつ</rt></ruby>なら<ruby>出荷<rt>しゅっか</rt></ruby>してよい","It may be shipped the next day","អាចបញ្ចេញទំនិញបាននៅថ្ងៃបន្ទាប់"]],"ans":2,"exp":"その<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>安全<rt>あんぜん</rt></ruby>でないかもしれないので、<ruby>逸脱<rt>いつだつ</rt></ruby>した<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>された<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>を<ruby>特定<rt>とくてい</rt></ruby>して、そのまま<ruby>出荷<rt>しゅっか</rt></ruby>されないようにしなければなりません。<ruby>何<rt>なに</rt></ruby>かの<ruby>方法<rt>ほうほう</rt></ruby>で<ruby>評価<rt>ひょうか</rt></ruby>されて<ruby>問題<rt>もんだい</rt></ruby>がないことが<ruby>確認<rt>かくにん</rt></ruby>されない<ruby>限<rt>かぎ</rt></ruby>り、その<ruby>食品<rt>しょくひん</rt></ruby>をそのまま<ruby>出荷<rt>しゅっか</rt></ruby>してはいけません。（テキスト p.49）","enExp":"Because that food may not be safe, the range of food manufactured while deviated must be identified and kept from being shipped as it is; unless it is evaluated by some method and confirmed to have no problem, it must not be shipped as it is. (Textbook p.49)","kmExp":"ដោយសារចំណីអាហារនោះអាចមិនមានសុវត្ថិភាព ចំណីអាហារដែលផលិតក្នុងស្ថានភាពងាកចេញត្រូវកំណត់វិសាលភាព និងរារាំងកុំឲ្យបញ្ចេញទំនិញដូចដើម លើកលែងតែត្រូវបានវាយតម្លៃដោយវិធីណាមួយ ហើយបញ្ជាក់ថាគ្មានបញ្ហា (សៀវភៅ ទំព័រ ៤៩)។"},{"id":"S344","q":"<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>がテストピースを<ruby>検知<rt>けんち</rt></ruby>しなかった<ruby>場合<rt>ばあい</rt></ruby>に<ruby>備<rt>そな</rt></ruby>えて、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておかなければならない<ruby>手順<rt>てじゅん</rt></ruby>は、どれか。","en":"What procedure must be decided in advance in case the metal detector fails to detect the test piece?","km":"តើលំដាប់ជំហានមួយណាដែលត្រូវសម្រេចទុកជាមុន ក្នុងករណីម៉ាស៊ីនរាវរកលោហៈមិនអាចរកឃើញដុំតេស្ត?","options":[["テストピースを<ruby>捨<rt>す</rt></ruby>てる<ruby>手順<rt>てじゅん</rt></ruby>","The procedure for throwing the test piece away","លំដាប់ជំហានបោះចោលដុំតេស្ត"],["<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>の<ruby>電源<rt>でんげん</rt></ruby>を<ruby>切<rt>き</rt></ruby>る<ruby>手順<rt>てじゅん</rt></ruby>","The procedure for switching off the metal detector","លំដាប់ជំហានបិទម៉ាស៊ីនរាវរកលោហៈ"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>書<rt>か</rt></ruby>かない<ruby>手順<rt>てじゅん</rt></ruby>","The procedure for not writing records","លំដាប់ជំហានមិនកត់ត្រា"],["それまでに<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>を<ruby>通過<rt>つうか</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>をどこまで<ruby>遡<rt>さかのぼ</rt></ruby>って<ruby>確保<rt>かくほ</rt></ruby>するのか、<ruby>正常<rt>せいじょう</rt></ruby>に<ruby>検知<rt>けんち</rt></ruby>できる<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>でもう<ruby>一度検査<rt>いちどけんさ</rt></ruby>して<ruby>合格<rt>ごうかく</rt></ruby>したら<ruby>出荷<rt>しゅっか</rt></ruby>できると<ruby>判定<rt>はんてい</rt></ruby>するのかどうか、などの<ruby>手順<rt>てじゅん</rt></ruby>","Procedures such as how far back to secure the food that has passed through the metal detector, and whether passing a re-inspection with a properly detecting metal detector allows it to be judged shippable","លំដាប់ជំហានដូចជា ត្រូវរក្សាទុកចំណីអាហារដែលបានឆ្លងកាត់ម៉ាស៊ីនរាវរកលោហៈត្រឡប់ទៅដល់ត្រឹមណា និងថាតើការត្រួតពិនិត្យម្តងទៀតដោយម៉ាស៊ីនរាវរកលោហៈដែលរកឃើញបានធម្មតា ហើយជាប់ អាចវិនិច្ឆ័យថាបញ្ចេញទំនិញបានឬទេ"]],"ans":3,"exp":"<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>がテストピースを<ruby>検知<rt>けんち</rt></ruby>しなかったとき、それまでに<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>を<ruby>通過<rt>つうか</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>をどうするのか、その<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>予<rt>あらかじ</rt></ruby>め<ruby>決<rt>き</rt></ruby>めておかなければなりません。どこまで<ruby>遡<rt>さかのぼ</rt></ruby>って<ruby>確保<rt>かくほ</rt></ruby>するのか、<ruby>正常<rt>せいじょう</rt></ruby>に<ruby>検知<rt>けんち</rt></ruby>できる<ruby>金属探知機<rt>きんぞくたんちき</rt></ruby>で、もう<ruby>一度検査<rt>いちどけんさ</rt></ruby>して<ruby>合格<rt>ごうかく</rt></ruby>したら<ruby>出荷<rt>しゅっか</rt></ruby>できると<ruby>判定<rt>はんてい</rt></ruby>するのかどうか、などの<ruby>手順<rt>てじゅん</rt></ruby>です。（テキスト p.49）","enExp":"If the metal detector fails to detect the test piece, what to do with the food that has passed through it must be decided in advance: how far back to secure products, and whether a pass on re-inspection with a properly detecting metal detector allows a shipping judgment. (Textbook p.49)","kmExp":"បើម៉ាស៊ីនរាវរកលោហៈមិនអាចរកឃើញដុំតេស្ត ត្រូវសម្រេចទុកជាមុនថាត្រូវធ្វើដូចម្តេចចំពោះចំណីអាហារដែលបានឆ្លងកាត់វា ដូចជាត្រូវរក្សាទុកត្រឡប់ទៅដល់ត្រឹមណា និងថាតើការត្រួតពិនិត្យម្តងទៀតដោយម៉ាស៊ីនដែលរកឃើញបានធម្មតា ហើយជាប់ អាចវិនិច្ឆ័យថាបញ្ចេញទំនិញបានឬទេ (សៀវភៅ ទំព័រ ៤៩)។"},{"id":"S345","q":"モニタリングの<ruby>担当者<rt>たんとうしゃ</rt></ruby>が<ruby>忙<rt>いそが</rt></ruby>しく、<ruby>温度<rt>おんど</rt></ruby>を<ruby>測<rt>はか</rt></ruby>らないで<ruby>記録表<rt>きろくひょう</rt></ruby>にいつもの<ruby>値<rt>あたい</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>込<rt>こ</rt></ruby>んでいた。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>は、どれか。","en":"The person in charge of monitoring was busy and wrote the usual values in the record sheet without measuring the temperature. What is the correct response for the supervisor?","km":"អ្នកទទួលបន្ទុកតាមដានរវល់ពេក ក៏សរសេរតម្លៃធម្មតាចូលក្នុងតារាងកំណត់ត្រាដោយមិនបានវាស់សីតុណ្ហភាព ក្នុងនាមអ្នកគ្រប់គ្រងក្រុម តើការឆ្លើយតបមួយណាដែលត្រឹមត្រូវ?","options":[["すぐにやめさせ、<ruby>実際<rt>じっさい</rt></ruby>に<ruby>測定<rt>そくてい</rt></ruby>して<ruby>記録<rt>きろく</rt></ruby>させる。<ruby>記録<rt>きろく</rt></ruby>は<ruby>測定<rt>そくてい</rt></ruby>した<ruby>結果<rt>けっか</rt></ruby>を<ruby>書<rt>か</rt></ruby>くものであることを<ruby>指導<rt>しどう</rt></ruby>する","Stop it at once and have the person actually measure and record; teach that records are for writing measured results","បញ្ឈប់ភ្លាមៗ ហើយឲ្យវាស់ និងកត់ត្រាជាក់ស្តែង ព្រមទាំងណែនាំថាកំណត់ត្រាគឺសម្រាប់សរសេរលទ្ធផលដែលបានវាស់"],["<ruby>製品<rt>せいひん</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がなさそうなので、そのまま<ruby>認<rt>みと</rt></ruby>める","Accept it as it is, since the product seems to have no problem","ទទួលយកដូចដើម ព្រោះផលិតផលហាក់ដូចជាគ្មានបញ្ហា"],["<ruby>後<rt>あと</rt></ruby>でまとめて<ruby>書<rt>か</rt></ruby>き<ruby>直<rt>なお</rt></ruby>させる","Have the person rewrite it all later","ឲ្យសរសេរឡើងវិញទាំងអស់នៅពេលក្រោយ"],["<ruby>見<rt>み</rt></ruby>なかったことにする","Pretend not to have seen it","ធ្វើដូចជាមិនបានឃើញ"]],"ans":0,"exp":"<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>になる<ruby>工程<rt>こうてい</rt></ruby>の<ruby>要件<rt>ようけん</rt></ruby>には、その<ruby>工程<rt>こうてい</rt></ruby>の<ruby>管理状況<rt>かんりじょうきょう</rt></ruby>を<ruby>監視<rt>かんし</rt></ruby>でき、その<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>できることがあります。モニタリングは<ruby>実際<rt>じっさい</rt></ruby>に<ruby>測定<rt>そくてい</rt></ruby>して<ruby>行<rt>おこな</rt></ruby>い、その<ruby>結果<rt>けっか</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>しなければなりません。<ruby>測<rt>はか</rt></ruby>らないで<ruby>値<rt>あたい</rt></ruby>を<ruby>書<rt>か</rt></ruby>くことは、<ruby>監視<rt>かんし</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>をしたことになりません。（テキスト p.46）","enExp":"One requirement for a critical control point is that its management status can be monitored and the results recorded. Monitoring must actually be measured and its results recorded; writing values without measuring is neither monitoring nor recording. (Textbook p.46)","kmExp":"លក្ខខណ្ឌមួយសម្រាប់ចំណុចត្រួតពិនិត្យសំខាន់ គឺស្ថានភាពគ្រប់គ្រងរបស់វាអាចតាមដានបាន ហើយលទ្ធផលអាចកត់ត្រាបាន ការតាមដានត្រូវវាស់ជាក់ស្តែង ហើយកត់ត្រាលទ្ធផលនោះ ការសរសេរតម្លៃដោយមិនវាស់ មិនមែនជាការតាមដាន ឬការកត់ត្រាទេ (សៀវភៅ ទំព័រ ៤៦)។"},{"id":"S346","q":"「<ruby>是正処置<rt>ぜせいしょち</rt></ruby>」（corrective action）とは、どのようなことか。","en":"What is a 'corrective action'?","km":"តើ «វិធានការកែតម្រូវ» មានន័យដូចម្តេច?","options":[["プロセスを<ruby>管理状態<rt>かんりじょうたい</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>すこと","Bringing the process back under control","ការនាំដំណើរការត្រឡប់មកស្ថានភាពគ្រប់គ្រងវិញ"],["プロセスが<ruby>管理状態<rt>かんりじょうたい</rt></ruby>でなくなってしまった<ruby>根本原因<rt>こんぽんげんいん</rt></ruby>を<ruby>明<rt>あき</rt></ruby>らかにし、<ruby>根本原因<rt>こんぽんげんいん</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことによって、<ruby>同<rt>おな</rt></ruby>じような<ruby>不適合<rt>ふてきごう</rt></ruby>を<ruby>再発<rt>さいはつ</rt></ruby>させないようにすること","Identifying the root cause of the process losing control and removing that root cause, so that the same kind of nonconformity does not happen again","ការស្វែងរកមូលហេតុឫសគល់ដែលធ្វើឲ្យដំណើរការចេញផុតពីស្ថានភាពគ្រប់គ្រង ហើយលុបបំបាត់មូលហេតុឫសគល់នោះ ដើម្បីកុំឲ្យភាពមិនសមស្របដដែលកើតឡើងម្តងទៀត"],["<ruby>記録<rt>きろく</rt></ruby>を<ruby>書<rt>か</rt></ruby>き<ruby>直<rt>なお</rt></ruby>すこと","Rewriting the records","ការសរសេរកំណត់ត្រាឡើងវិញ"],["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>値引<rt>ねび</rt></ruby>きすること","Discounting the product","ការបញ្ចុះតម្លៃផលិតផល"]],"ans":1,"exp":"プロセスを<ruby>管理状態<rt>かんりじょうたい</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>す<ruby>措置<rt>そち</rt></ruby>（<ruby>改善措置<rt>かいぜんそち</rt></ruby>）を「<ruby>修正<rt>しゅうせい</rt></ruby>（correction）」と<ruby>言<rt>い</rt></ruby>うことがあります。これに<ruby>対<rt>たい</rt></ruby>し、プロセスが<ruby>管理状態<rt>かんりじょうたい</rt></ruby>でなくなってしまった<ruby>根本原因<rt>こんぽんげんいん</rt></ruby>を<ruby>明<rt>あき</rt></ruby>らかにし、<ruby>根本原因<rt>こんぽんげんいん</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>くことによって<ruby>同<rt>おな</rt></ruby>じような<ruby>不適合<rt>ふてきごう</rt></ruby>を<ruby>再発<rt>さいはつ</rt></ruby>させないようにすることを、「<ruby>是正処置<rt>ぜせいしょち</rt></ruby>（corrective action）」と<ruby>言<rt>い</rt></ruby>います。（テキスト p.49）","enExp":"Bringing a process back under control is called a 'correction'. In contrast, identifying and removing the root cause so the same nonconformity does not recur is called a 'corrective action'. (Textbook p.49)","kmExp":"ការនាំដំណើរការត្រឡប់មកស្ថានភាពគ្រប់គ្រងវិញត្រូវបានហៅថា «ការកែតម្រូវភ្លាម» ផ្ទុយទៅវិញ ការស្វែងរក និងលុបបំបាត់មូលហេតុឫសគល់ ដើម្បីកុំឲ្យភាពមិនសមស្របដដែលកើតឡើងម្តងទៀត ត្រូវបានហៅថា «វិធានការកែតម្រូវ» (សៀវភៅ ទំព័រ ៤៩)។"},{"id":"S347","q":"「<ruby>妥当性確認<rt>だとうせいかくにん</rt></ruby>（Validation）」とは、どのような<ruby>検証<rt>けんしょう</rt></ruby>か。","en":"What kind of verification is 'validation'?","km":"តើ «ការបញ្ជាក់ភាពសមស្រប» ជាការផ្ទៀងផ្ទាត់បែបណា?","options":[["<ruby>管理方法<rt>かんりほうほう</rt></ruby>が<ruby>決<rt>き</rt></ruby>められた<ruby>通<rt>とお</rt></ruby>りに<ruby>実施<rt>じっし</rt></ruby>されているかを<ruby>確認<rt>かくにん</rt></ruby>する<ruby>検証<rt>けんしょう</rt></ruby>","Verification that confirms whether the management methods are carried out as decided","ការផ្ទៀងផ្ទាត់ដែលបញ្ជាក់ថាតើវិធីគ្រប់គ្រងត្រូវបានអនុវត្តតាមការសម្រេចឬទេ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>味<rt>あじ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>すること","Checking the taste of the product","ការពិនិត្យរសជាតិរបស់ផលិតផល"],["<ruby>原則<rt>げんそく</rt></ruby>1から<ruby>原則<rt>げんそく</rt></ruby>5までに<ruby>決<rt>き</rt></ruby>めた<ruby>管理方法<rt>かんりほうほう</rt></ruby>が、<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>除去<rt>じょきょ</rt></ruby>や<ruby>低減<rt>ていげん</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>であることを<ruby>確認<rt>かくにん</rt></ruby>する<ruby>検証<rt>けんしょう</rt></ruby>","Verification that confirms the management methods decided in Principles 1 to 5 are effective in removing or reducing hazards","ការផ្ទៀងផ្ទាត់ដែលបញ្ជាក់ថាវិធីគ្រប់គ្រងដែលបានសម្រេចក្នុងគោលការណ៍ទី ១ ដល់ទី ៥ មានប្រសិទ្ធភាពក្នុងការលុបបំបាត់ ឬកាត់បន្ថយកត្តាគ្រោះថ្នាក់"],["<ruby>値段<rt>ねだん</rt></ruby>が<ruby>正<rt>ただ</rt></ruby>しいか<ruby>確認<rt>かくにん</rt></ruby>すること","Checking whether the price is right","ការពិនិត្យថាតើតម្លៃត្រឹមត្រូវឬទេ"]],"ans":2,"exp":"<ruby>原則<rt>げんそく</rt></ruby>1から<ruby>原則<rt>げんそく</rt></ruby>5までに<ruby>決<rt>き</rt></ruby>めた<ruby>管理方法<rt>かんりほうほう</rt></ruby>が、<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>除去<rt>じょきょ</rt></ruby>や<ruby>低減<rt>ていげん</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>であることの<ruby>検証<rt>けんしょう</rt></ruby>を「<ruby>妥当性確認<rt>だとうせいかくにん</rt></ruby>（Validation）」と<ruby>言<rt>い</rt></ruby>います。（テキスト p.50）","enExp":"Confirming that the management methods decided in Principles 1 to 5 are effective in removing or reducing hazards is called 'validation'. (Textbook p.50)","kmExp":"ការបញ្ជាក់ថាវិធីគ្រប់គ្រងដែលបានសម្រេចក្នុងគោលការណ៍ទី ១ ដល់ទី ៥ មានប្រសិទ្ធភាពក្នុងការលុបបំបាត់ ឬកាត់បន្ថយកត្តាគ្រោះថ្នាក់ ត្រូវបានហៅថា «ការបញ្ជាក់ភាពសមស្រប» (សៀវភៅ ទំព័រ ៥០)។"},{"id":"S348","q":"「<ruby>検証<rt>けんしょう</rt></ruby>（Verification）」とは、どのような<ruby>検証<rt>けんしょう</rt></ruby>か。","en":"What kind of verification is 'verification'?","km":"តើ «ការផ្ទៀងផ្ទាត់» ជាការផ្ទៀងផ្ទាត់បែបណា?","options":[["<ruby>管理方法<rt>かんりほうほう</rt></ruby>が<ruby>有効<rt>ゆうこう</rt></ruby>かどうかを<ruby>初<rt>はじ</rt></ruby>めて<ruby>考<rt>かんが</rt></ruby>えること","Thinking for the first time about whether the management methods are effective","ការគិតជាលើកដំបូងថាតើវិធីគ្រប់គ្រងមានប្រសិទ្ធភាពឬទេ"],["<ruby>新<rt>あたら</rt></ruby>しい<ruby>製品<rt>せいひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ること","Making a new product","ការផលិតផលិតផលថ្មី"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>評価<rt>ひょうか</rt></ruby>すること","Evaluating workers","ការវាយតម្លៃបុគ្គលិក"],["<ruby>原則<rt>げんそく</rt></ruby>1から<ruby>原則<rt>げんそく</rt></ruby>5までに<ruby>決<rt>き</rt></ruby>めた<ruby>管理方法<rt>かんりほうほう</rt></ruby>が、<ruby>決<rt>き</rt></ruby>められた<ruby>通<rt>とお</rt></ruby>りに<ruby>実施<rt>じっし</rt></ruby>されているかどうかを<ruby>確認<rt>かくにん</rt></ruby>する<ruby>検証<rt>けんしょう</rt></ruby>","Verification that confirms whether the management methods decided in Principles 1 to 5 are being carried out as decided","ការផ្ទៀងផ្ទាត់ដែលបញ្ជាក់ថាតើវិធីគ្រប់គ្រងដែលបានសម្រេចក្នុងគោលការណ៍ទី ១ ដល់ទី ៥ កំពុងត្រូវបានអនុវត្តតាមការសម្រេចឬទេ"]],"ans":3,"exp":"<ruby>原則<rt>げんそく</rt></ruby>1から<ruby>原則<rt>げんそく</rt></ruby>5までに<ruby>決<rt>き</rt></ruby>めた<ruby>管理方法<rt>かんりほうほう</rt></ruby>が、<ruby>決<rt>き</rt></ruby>められた<ruby>通<rt>とお</rt></ruby>りに<ruby>実施<rt>じっし</rt></ruby>されているかどうかの<ruby>検証<rt>けんしょう</rt></ruby>を「<ruby>検証<rt>けんしょう</rt></ruby>（Verification）」と<ruby>言<rt>い</rt></ruby>います。<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>が<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>していなかったことの<ruby>検証<rt>けんしょう</rt></ruby>などです。（テキスト p.50）","enExp":"Confirming whether the management methods decided in Principles 1 to 5 are being carried out as decided is called 'verification' — for example, verifying that a critical control point did not deviate from its limit. (Textbook p.50)","kmExp":"ការបញ្ជាក់ថាតើវិធីគ្រប់គ្រងដែលបានសម្រេចក្នុងគោលការណ៍ទី ១ ដល់ទី ៥ កំពុងត្រូវបានអនុវត្តតាមការសម្រេចឬទេ ត្រូវបានហៅថា «ការផ្ទៀងផ្ទាត់» ឧទាហរណ៍ ការផ្ទៀងផ្ទាត់ថាចំណុចត្រួតពិនិត្យសំខាន់មិនបានងាកចេញពីលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង (សៀវភៅ ទំព័រ ៥០)។"},{"id":"S349","q":"<ruby>手順<rt>てじゅん</rt></ruby>12（<ruby>原則<rt>げんそく</rt></ruby>7）で、<ruby>原則<rt>げんそく</rt></ruby>4について<ruby>記録<rt>きろく</rt></ruby>されるものの<ruby>例<rt>れい</rt></ruby>は、どれか。","en":"In Step 12 (Principle 7), which is an example of what is recorded for Principle 4?","km":"នៅជំហានទី ១២ (គោលការណ៍ទី ៧) តើមួយណាជាឧទាហរណ៍នៃអ្វីដែលត្រូវបានកត់ត្រាសម្រាប់គោលការណ៍ទី ៤?","options":[["<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>監視方法<rt>かんしほうほう</rt></ruby>、<ruby>監視<rt>かんし</rt></ruby>に<ruby>用<rt>もち</rt></ruby>いる<ruby>測定器具<rt>そくていきぐ</rt></ruby>・<ruby>観測装置<rt>かんそくそうち</rt></ruby>、<ruby>測定器具<rt>そくていきぐ</rt></ruby>・<ruby>観測装置<rt>かんそくそうち</rt></ruby>の<ruby>校正<rt>こうせい</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>","The monitoring methods for critical control points, the measuring instruments and observation devices used for monitoring, and the calibration records of those instruments and devices","វិធីតាមដានចំណុចត្រួតពិនិត្យសំខាន់ ឧបករណ៍វាស់ និងឧបករណ៍សង្កេតដែលប្រើសម្រាប់ការតាមដាន និងកំណត់ត្រាការក្រិតនៃឧបករណ៍ទាំងនោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>","Records of workers' wages","កំណត់ត្រាប្រាក់ខែរបស់បុគ្គលិក"],["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>広告<rt>こうこく</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>","Records of product advertisements","កំណត់ត្រាការផ្សាយពាណិជ្ជកម្មរបស់ទំនិញ"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>掃除当番表<rt>そうじとうばんひょう</rt></ruby>だけ","Only the factory cleaning duty roster","គ្រាន់តែតារាងអ្នកទទួលបន្ទុកសម្អាតរោងចក្រ"]],"ans":0,"exp":"<ruby>原則<rt>げんそく</rt></ruby>4については、<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>監視方法<rt>かんしほうほう</rt></ruby>、<ruby>監視<rt>かんし</rt></ruby>に<ruby>用<rt>もち</rt></ruby>いる<ruby>測定器具<rt>そくていきぐ</rt></ruby>・<ruby>観測装置<rt>かんそくそうち</rt></ruby>、<ruby>測定器具<rt>そくていきぐ</rt></ruby>・<ruby>観測装置<rt>かんそくそうち</rt></ruby>の<ruby>校正<rt>こうせい</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>などが<ruby>記録<rt>きろく</rt></ruby>されます。（テキスト p.50）","enExp":"For Principle 4, the monitoring methods for critical control points, the measuring instruments and observation devices used, and their calibration records are recorded. (Textbook p.50)","kmExp":"សម្រាប់គោលការណ៍ទី ៤ វិធីតាមដានចំណុចត្រួតពិនិត្យសំខាន់ ឧបករណ៍វាស់ និងឧបករណ៍សង្កេតដែលប្រើ និងកំណត់ត្រាការក្រិតរបស់វា ត្រូវបានកត់ត្រា (សៀវភៅ ទំព័រ ៥០)។"},{"id":"S350","q":"「HACCPの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れた<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいのは、どれか。","en":"Which statement about 'hygiene management incorporating the HACCP concept' is correct?","km":"តើប្រយោគមួយណាដែលត្រឹមត្រូវអំពី «ការគ្រប់គ្រងអនាម័យដែលបញ្ចូលគំនិតហាស៊ីប»?","options":[["7<ruby>原則<rt>げんそく</rt></ruby>も<ruby>守<rt>まも</rt></ruby>らなくてよい","The 7 principles do not have to be followed either","មិនចាំបាច់អនុវត្តតាមគោលការណ៍ទាំង ៧ ទេ"],["HACCPの7<ruby>原則<rt>げんそく</rt></ruby>（<ruby>手順<rt>てじゅん</rt></ruby>6～<ruby>手順<rt>てじゅん</rt></ruby>12）に<ruby>従<rt>したが</rt></ruby>うが、<ruby>手順<rt>てじゅん</rt></ruby>1から<ruby>手順<rt>てじゅん</rt></ruby>5までは<ruby>義務化<rt>ぎむか</rt></ruby>されていない","It follows the 7 HACCP principles (Steps 6 to 12), but Steps 1 to 5 are not mandatory","អនុវត្តតាមគោលការណ៍ហាស៊ីបទាំង ៧ (ជំហានទី ៦ ដល់ទី ១២) ប៉ុន្តែជំហានទី ១ ដល់ទី ៥ មិនត្រូវបានតម្រូវទេ"],["<ruby>記録<rt>きろく</rt></ruby>は<ruby>残<rt>のこ</rt></ruby>さなくてよい","No records need to be kept","មិនចាំបាច់ទុកកំណត់ត្រាទេ"],["<ruby>一般衛生管理<rt>いっぱんえいせいかんり</rt></ruby>はしなくてよい","General hygiene management does not need to be done","មិនចាំបាច់ធ្វើការគ្រប់គ្រងអនាម័យទូទៅទេ"]],"ans":1,"exp":"「HACCPの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れた<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」は、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>専門家<rt>せんもんか</rt></ruby>が<ruby>立案<rt>りつあん</rt></ruby>した「<ruby>一般衛生管理計画<rt>いっぱんえいせいかんりけいかく</rt></ruby>」と「HACCPプラン」を<ruby>参考<rt>さんこう</rt></ruby>にしながら<ruby>管理<rt>かんり</rt></ruby>し、<ruby>記録<rt>きろく</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>す<ruby>衛生管理<rt>えいせいかんり</rt></ruby>です。HACCPの7<ruby>原則<rt>げんそく</rt></ruby>（12<ruby>手順<rt>てじゅん</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>6～<ruby>手順<rt>てじゅん</rt></ruby>12）に<ruby>従<rt>したが</rt></ruby>いますが、<ruby>手順<rt>てじゅん</rt></ruby>1（HACCPチームの<ruby>編成<rt>へんせい</rt></ruby>）から<ruby>手順<rt>てじゅん</rt></ruby>5（フローダイアグラムの<ruby>現場確認<rt>げんばかくにん</rt></ruby>）までは<ruby>義務化<rt>ぎむか</rt></ruby>されていません。（テキスト p.51）","enExp":"Hygiene management incorporating the HACCP concept manages hygiene while referring to an expert-prepared general hygiene management plan and HACCP plan, and leaves records. It follows the 7 HACCP principles (Steps 6 to 12 of the 12 steps), but Steps 1 to 5 are not mandatory. (Textbook p.51)","kmExp":"ការគ្រប់គ្រងអនាម័យដែលបញ្ចូលគំនិតហាស៊ីប គឺគ្រប់គ្រងអនាម័យដោយយោងតាម «ផែនការគ្រប់គ្រងអនាម័យទូទៅ» និង «ផែនការហាស៊ីប» ដែលអ្នកជំនាញបានរៀបចំទុកជាមុន ព្រមទាំងទុកកំណត់ត្រា វាអនុវត្តតាមគោលការណ៍ហាស៊ីបទាំង ៧ (ជំហានទី ៦ ដល់ទី ១២ ក្នុងចំណោម ១២ ជំហាន) ប៉ុន្តែជំហានទី ១ ដល់ទី ៥ មិនត្រូវបានតម្រូវទេ (សៀវភៅ ទំព័រ ៥១)។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set03_ch2b_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៣',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

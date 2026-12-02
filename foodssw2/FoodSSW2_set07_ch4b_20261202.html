@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៧ — ជំពូកទី ៤ ការគ្រប់គ្រងផលិតកម្ម ផ្នែកទី ២ ការអនុវត្តនៅកន្លែងធ្វើការ (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ៧ ជំពូកទី ៤ ការគ្រប់គ្រងផលិតកម្ម ផ្នែកទី ២ ការអនុវត្តនៅកន្លែងធ្វើការ ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S701","q":"<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>が、ラインの<ruby>稼働前<rt>かどうまえ</rt></ruby>に<ruby>自分<rt>じぶん</rt></ruby>の<ruby>現場<rt>げんば</rt></ruby>の<ruby>作業計画<rt>さぎょうけいかく</rt></ruby>を<ruby>立<rt>た</rt></ruby>てるとき、<ruby>何<rt>なに</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて<ruby>立<rt>た</rt></ruby>てるか。","en":"When the site supervisor draws up the work plan for their own site before the line starts operating, what is it based on?","km":"នៅពេលអ្នកគ្រប់គ្រងក្រុមនៅកន្លែងផលិតរៀបចំផែនការការងារសម្រាប់កន្លែងរបស់ខ្លួន មុនពេលខ្សែផលិតកម្មចាប់ផ្ដើមដំណើរការ តើគាត់ផ្អែកលើអ្វី?","options":[["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>","The factory's production plan","ផែនការផលិតកម្មរបស់រោងចក្រ"],["<ruby>前日<rt>ぜんじつ</rt></ruby>の<ruby>在庫<rt>ざいこ</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>だけ","Only the amount of stock from the previous day","តែបរិមាណស្តុករបស់ថ្ងៃមុនប៉ុណ្ណោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>希望<rt>きぼう</rt></ruby>する<ruby>時間<rt>じかん</rt></ruby>","The hours the workers hope for","ម៉ោងដែលកម្មករចង់បាន"],["お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>注文<rt>ちゅうもん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>だけ","Only the number of customer orders","តែចំនួនការបញ្ជាទិញរបស់អតិថិជនប៉ុណ្ណោះ"]],"ans":0,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づいて<ruby>自分<rt>じぶん</rt></ruby>の<ruby>製造現場<rt>せいぞうげんば</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>う<ruby>作業計画<rt>さぎょうけいかく</rt></ruby>を<ruby>立<rt>た</rt></ruby>て、<ruby>原材料<rt>げんざいりょう</rt></ruby>や<ruby>要員<rt>よういん</rt></ruby>を<ruby>算出<rt>さんしゅつ</rt></ruby>します。（テキスト p.91）","enExp":"The supervisor draws up the work plan for their own manufacturing site based on the factory's production plan, and calculates the raw materials and personnel needed. (Textbook p.91)","kmExp":"អ្នកគ្រប់គ្រងក្រុមរៀបចំផែនការការងារសម្រាប់កន្លែងផលិតរបស់ខ្លួន ដោយផ្អែកលើផែនការផលិតកម្មរបស់រោងចក្រ ហើយគណនាវត្ថុធាតុដើម និងចំនួនបុគ្គលិកដែលត្រូវការ។ (សៀវភៅ ទំព័រ ៩១)"},{"id":"S702","q":"<ruby>稼働前<rt>かどうまえ</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>で<ruby>不足<rt>ふそく</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかり、<ruby>手配<rt>てはい</rt></ruby>が<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わない<ruby>場合<rt>ばあい</rt></ruby>は、どうするか。","en":"Before start-up, a shortage is found and the arrangement cannot be made in time. What should be done?","km":"មុនពេលចាប់ផ្ដើមដំណើរការ បានរកឃើញថាមានការខ្វះខាត ហើយការរៀបចំផ្គត់ផ្គង់មិនទាន់ពេល។ តើត្រូវធ្វើដូចម្តេច?","options":[["<ruby>何<rt>なに</rt></ruby>もせずに<ruby>稼働<rt>かどう</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>める","Start operating without doing anything","ចាប់ផ្ដើមដំណើរការដោយមិនធ្វើអ្វីទាំងអស់"],["<ruby>不足<rt>ふそく</rt></ruby>を<ruby>隠<rt>かく</rt></ruby>して<ruby>報告<rt>ほうこく</rt></ruby>しない","Hide the shortage and not report it","លាក់ការខ្វះខាត ហើយមិនរាយការណ៍"],["<ruby>担当部門<rt>たんとうぶもん</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>して、<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>の<ruby>見直<rt>みなお</rt></ruby>しを<ruby>依頼<rt>いらい</rt></ruby>する","Contact the responsible department and ask for the factory's production plan to be reviewed","ទាក់ទងទៅផ្នែកទទួលខុសត្រូវ ហើយស្នើឲ្យពិនិត្យផែនការផលិតកម្មរបស់រោងចក្រឡើងវិញ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>に<ruby>残業<rt>ざんぎょう</rt></ruby>を<ruby>頼<rt>たの</rt></ruby>む","Ask the workers to work overtime","សុំឲ្យកម្មករធ្វើការលើសម៉ោង"]],"ans":2,"exp":"<ruby>不足<rt>ふそく</rt></ruby>があれば<ruby>手配<rt>てはい</rt></ruby>しますが、<ruby>手配<rt>てはい</rt></ruby>が<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わない<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>担当部門<rt>たんとうぶもん</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>して<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>生産計画<rt>せいさんけいかく</rt></ruby>の<ruby>見直<rt>みなお</rt></ruby>しを<ruby>依頼<rt>いらい</rt></ruby>します。（テキスト p.91）","enExp":"If there is a shortage, it is arranged; but if the arrangement cannot be made in time, the supervisor contacts the responsible department and asks for the factory's production plan to be reviewed. (Textbook p.91)","kmExp":"បើមានការខ្វះខាត ត្រូវរៀបចំផ្គត់ផ្គង់ ប៉ុន្តែបើការរៀបចំមិនទាន់ពេល ត្រូវទាក់ទងទៅផ្នែកទទួលខុសត្រូវ ហើយស្នើឲ្យពិនិត្យផែនការផលិតកម្មរបស់រោងចក្រឡើងវិញ។ (សៀវភៅ ទំព័រ ៩១)"},{"id":"S703","q":"<ruby>稼働前<rt>かどうまえ</rt></ruby>に<ruby>設備<rt>せつび</rt></ruby>について<ruby>行<rt>おこな</rt></ruby>うことはどれか。","en":"What is done about the equipment before start-up?","km":"មុនពេលចាប់ផ្ដើមដំណើរការ តើត្រូវធ្វើអ្វីចំពោះឧបករណ៍?","options":[["<ruby>設備<rt>せつび</rt></ruby>のスピードを<ruby>最大<rt>さいだい</rt></ruby>にする","Set the equipment speed to maximum","ដាក់ល្បឿនឧបករណ៍ឲ្យអតិបរមា"],["<ruby>設備<rt>せつび</rt></ruby>が<ruby>異常<rt>いじょう</rt></ruby>なく<ruby>稼働<rt>かどう</rt></ruby>することを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>調整<rt>ちょうせい</rt></ruby>・<ruby>修理<rt>しゅうり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う","Confirm the equipment operates without abnormality, and adjust or repair it as needed","ពិនិត្យបញ្ជាក់ថាឧបករណ៍ដំណើរការដោយគ្មានភាពមិនប្រក្រតី ហើយកែសម្រួល ឬជួសជុលតាមតម្រូវការ"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>掃除<rt>そうじ</rt></ruby>はしない","Not clean the equipment","មិនសម្អាតឧបករណ៍"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>は<ruby>終業時<rt>しゅうぎょうじ</rt></ruby>だけ<ruby>行<rt>おこな</rt></ruby>う","Inspect the equipment only at the end of work","ត្រួតពិនិត្យឧបករណ៍តែនៅពេលបញ្ចប់ការងារប៉ុណ្ណោះ"]],"ans":1,"exp":"<ruby>稼働前<rt>かどうまえ</rt></ruby>には、<ruby>設備<rt>せつび</rt></ruby>が<ruby>異常<rt>いじょう</rt></ruby>なく<ruby>稼働<rt>かどう</rt></ruby>することを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>調整<rt>ちょうせい</rt></ruby>、<ruby>修理<rt>しゅうり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.91）","enExp":"Before start-up, the supervisor confirms that the equipment operates without abnormality, and adjusts or repairs it as needed. (Textbook p.91)","kmExp":"មុនពេលចាប់ផ្ដើមដំណើរការ ត្រូវពិនិត្យបញ្ជាក់ថាឧបករណ៍ដំណើរការដោយគ្មានភាពមិនប្រក្រតី ហើយកែសម្រួល និងជួសជុលតាមតម្រូវការ។ (សៀវភៅ ទំព័រ ៩១)"},{"id":"S704","q":"<ruby>稼働中<rt>かどうちゅう</rt></ruby>、ラインの<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早期<rt>そうき</rt></ruby>に<ruby>発見<rt>はっけん</rt></ruby>するために、<ruby>特<rt>とく</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>進捗<rt>しんちょく</rt></ruby>データはどれか。","en":"During operation, which progress data needs particular attention in order to detect line abnormalities early?","km":"ក្នុងពេលកំពុងដំណើរការ ដើម្បីរកឃើញភាពមិនប្រក្រតីនៃខ្សែផលិតកម្មឲ្យបានឆាប់ តើត្រូវយកចិត្តទុកដាក់ជាពិសេសលើទិន្នន័យដំណើរការណា?","options":[["<ruby>前月<rt>ぜんげつ</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>データ","Last month's progress data","ទិន្នន័យដំណើរការរបស់ខែមុន"],["<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>データ","The whole year's progress data","ទិន្នន័យដំណើរការពេញមួយឆ្នាំ"],["ほかの<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>データ","Another factory's progress data","ទិន្នន័យដំណើរការរបស់រោងចក្រផ្សេង"],["<ruby>直近<rt>ちょっきん</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>データ","The most recent progress data","ទិន្នន័យដំណើរការថ្មីៗចុងក្រោយ"]],"ans":3,"exp":"ラインの<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早期<rt>そうき</rt></ruby>に<ruby>発見<rt>はっけん</rt></ruby>するためには、<ruby>直近<rt>ちょっきん</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>データに<ruby>注意<rt>ちゅうい</rt></ruby>することが<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>直近<rt>ちょっきん</rt></ruby>のデータが<ruby>標準<rt>ひょうじゅん</rt></ruby>より<ruby>低下<rt>ていか</rt></ruby>したときは、ただちに<ruby>原因<rt>げんいん</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>止<rt>と</rt></ruby>めて<ruby>対策<rt>たいさく</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.92）","enExp":"To detect line abnormalities early, particular attention must be paid to the most recent progress data. When the recent data drops below the standard, the cause is pinpointed and countermeasures are taken immediately. (Textbook p.92)","kmExp":"ដើម្បីរកឃើញភាពមិនប្រក្រតីនៃខ្សែផលិតកម្មឲ្យបានឆាប់ ត្រូវយកចិត្តទុកដាក់ជាពិសេសលើទិន្នន័យដំណើរការថ្មីៗចុងក្រោយ។ នៅពេលទិន្នន័យថ្មីៗធ្លាក់ទាបជាងស្តង់ដារ ត្រូវរកមូលហេតុឲ្យឃើញភ្លាម ហើយអនុវត្តវិធានការដោះស្រាយ។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"S705","q":"<ruby>稼働中<rt>かどうちゅう</rt></ruby>、<ruby>最初<rt>さいしょ</rt></ruby>は<ruby>管理許容範囲内<rt>かんりきょようはんいない</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>進捗遅延<rt>しんちょくちえん</rt></ruby>が、<ruby>徐々<rt>じょじょ</rt></ruby>に<ruby>拡大<rt>かくだい</rt></ruby>している。このような<ruby>異常<rt>いじょう</rt></ruby>を<ruby>早期<rt>そうき</rt></ruby>に<ruby>発見<rt>はっけん</rt></ruby>するために<ruby>推奨<rt>すいしょう</rt></ruby>されるものはどれか。","en":"During operation, a small progress delay that was at first within the management tolerance range is gradually growing. What is recommended in order to detect such an abnormality early?","km":"ក្នុងពេលកំពុងដំណើរការ ការយឺតយ៉ាវនៃដំណើរការតូចមួយដែលដំបូងស្ថិតក្នុងជួរអត់ធ្មត់គ្រប់គ្រង កំពុងពង្រីកបន្តិចម្ដងៗ។ ដើម្បីរកឃើញភាពមិនប្រក្រតីបែបនេះឲ្យបានឆាប់ តើគេណែនាំឲ្យប្រើអ្វី?","options":[["チェックリストだけ","Only a checklist","តែបញ្ជីពិនិត្យប៉ុណ្ណោះ"],["<ruby>進捗状態<rt>しんちょくじょうたい</rt></ruby>が<ruby>一目<rt>ひとめ</rt></ruby>でわかる<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>","A progress control chart that shows the progress state at a glance","ក្រាបគ្រប់គ្រងដំណើរការដែលមើលឃើញស្ថានភាពដំណើរការភ្លាម"],["<ruby>終業後<rt>しゅうぎょうご</rt></ruby>の<ruby>日報<rt>にっぽう</rt></ruby>だけ","Only the daily report after work","តែរបាយការណ៍ប្រចាំថ្ងៃក្រោយបញ្ចប់ការងារប៉ុណ្ណោះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>感覚<rt>かんかく</rt></ruby>だけ","Only the workers' feeling","តែអារម្មណ៍របស់កម្មករប៉ុណ្ណោះ"]],"ans":1,"exp":"<ruby>管理許容範囲内<rt>かんりきょようはんいない</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さな<ruby>異常<rt>いじょう</rt></ruby>が<ruby>徐々<rt>じょじょ</rt></ruby>に<ruby>拡大<rt>かくだい</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、チェックリストだけで<ruby>早期発見<rt>そうきはっけん</rt></ruby>するのは<ruby>困難<rt>こんなん</rt></ruby>なことが<ruby>多<rt>おお</rt></ruby>いので、<ruby>進捗状態<rt>しんちょくじょうたい</rt></ruby>が<ruby>一目<rt>ひとめ</rt></ruby>でわかる<ruby>進捗管理図<rt>しんちょくかんりず</rt></ruby>の<ruby>使用<rt>しよう</rt></ruby>を<ruby>推奨<rt>すいしょう</rt></ruby>します。（テキスト p.92）","enExp":"When a small abnormality within the tolerance range gradually grows, it is often difficult to detect it early with a checklist alone, so using a progress control chart that shows the progress state at a glance is recommended. (Textbook p.92)","kmExp":"នៅពេលភាពមិនប្រក្រតីតូចមួយក្នុងជួរអត់ធ្មត់គ្រប់គ្រងពង្រីកបន្តិចម្ដងៗ ការរកឃើញឲ្យបានឆាប់ដោយប្រើតែបញ្ជីពិនិត្យ ច្រើនតែពិបាក ដូច្នេះគេណែនាំឲ្យប្រើក្រាបគ្រប់គ្រងដំណើរការដែលមើលឃើញស្ថានភាពដំណើរការភ្លាម។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"S706","q":"<ruby>次<rt>つぎ</rt></ruby>のうち、<ruby>進捗<rt>しんちょく</rt></ruby>が<ruby>低下<rt>ていか</rt></ruby>する<ruby>要因<rt>よういん</rt></ruby>としてテキストに<ruby>挙<rt>あ</rt></ruby>げられているものはどれか。","en":"Which of the following is given in the textbook as a factor that lowers progress?","km":"ក្នុងចំណោមចម្លើយខាងក្រោម តើមួយណាដែលសៀវភៅបានលើកឡើងថាជាកត្តាធ្វើឲ្យដំណើរការធ្លាក់ចុះ?","options":[["お<ruby>客様<rt>きゃくさま</rt></ruby>からの<ruby>注文<rt>ちゅうもん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えた","Customer orders increased","ការបញ្ជាទិញពីអតិថិជនកើនឡើង"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がった","The workers' wages rose","ប្រាក់ខែរបស់កម្មករកើនឡើង"],["<ruby>原材料<rt>げんざいりょう</rt></ruby>のロットが<ruby>変<rt>か</rt></ruby>わって<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>手間<rt>てま</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えた","The raw-material lot changed and the work took more effort","ឡូត៍វត្ថុធាតុដើមបានផ្លាស់ប្ដូរ ហើយការងារត្រូវការកម្លាំងច្រើនជាងមុន"],["<ruby>工場<rt>こうじょう</rt></ruby>の<ruby>電気代<rt>でんきだい</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がった","The factory's electricity bill rose","ថ្លៃអគ្គិសនីរបស់រោងចក្រកើនឡើង"]],"ans":2,"exp":"<ruby>進捗<rt>しんちょく</rt></ruby>が<ruby>低下<rt>ていか</rt></ruby>する<ruby>要因<rt>よういん</rt></ruby>には、<ruby>前工程<rt>ぜんこうてい</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>で<ruby>仕掛品<rt>しかけひん</rt></ruby>の<ruby>供給<rt>きょうきゅう</rt></ruby>が<ruby>減<rt>へ</rt></ruby>った、<ruby>原材料<rt>げんざいりょう</rt></ruby>のロットが<ruby>変<rt>か</rt></ruby>わって<ruby>手間<rt>てま</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えた、<ruby>自工程<rt>じこうてい</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>の<ruby>異常<rt>いじょう</rt></ruby>、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>体調不良<rt>たいちょうふりょう</rt></ruby>などがあります。（テキスト p.92）","enExp":"Factors that lower progress include: an abnormality in the previous process reducing the supply of work in progress, a change of raw-material lot increasing the work effort, an abnormality in the equipment of one's own process, and a worker's poor physical condition. (Textbook p.92)","kmExp":"កត្តាដែលធ្វើឲ្យដំណើរការធ្លាក់ចុះមានដូចជា ភាពមិនប្រក្រតីនៅដំណាក់កាលមុនធ្វើឲ្យការផ្គត់ផ្គង់ផលិតផលពាក់កណ្ដាលសម្រេចថយចុះ ឡូត៍វត្ថុធាតុដើមផ្លាស់ប្ដូរធ្វើឲ្យការងារត្រូវការកម្លាំងច្រើនជាងមុន ភាពមិនប្រក្រតីនៃឧបករណ៍ក្នុងដំណាក់កាលរបស់ខ្លួន និងសុខភាពមិនល្អរបស់កម្មករ។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"S707","q":"<ruby>稼働終了後<rt>かどうしゅうりょうご</rt></ruby>、<ruby>清掃作業時<rt>せいそうさぎょうじ</rt></ruby>の<ruby>設備点検<rt>せつびてんけん</rt></ruby>で<ruby>設備<rt>せつび</rt></ruby>の<ruby>破損<rt>はそん</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかり、<ruby>破損部分<rt>はそんぶぶん</rt></ruby>の<ruby>破片<rt>はへん</rt></ruby>が<ruby>発見<rt>はっけん</rt></ruby>されない。どう<ruby>対応<rt>たいおう</rt></ruby>するか。","en":"After operation ends, equipment damage is found during the inspection at cleaning time, and the fragment of the damaged part cannot be found. How should this be handled?","km":"ក្រោយពេលបញ្ចប់ដំណើរការ ពេលត្រួតពិនិត្យឧបករណ៍ក្នុងពេលសម្អាត បានរកឃើញថាឧបករណ៍ខូចខាត ហើយរកបំណែកនៃផ្នែកដែលខូចមិនឃើញ។ តើត្រូវដោះស្រាយដូចម្តេច?","options":[["<ruby>破損部分<rt>はそんぶぶん</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>い、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>し、<ruby>製品<rt>せいひん</rt></ruby>への<ruby>混入<rt>こんにゅう</rt></ruby>の<ruby>可能性<rt>かのうせい</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>して<ruby>品質保証部門<rt>ひんしつほしょうぶもん</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>する","Check the damaged part, contact the supervisor, consider the possibility of contamination into products, and contact the quality assurance department","ពិនិត្យផ្នែកដែលខូច ទាក់ទងទៅថ្នាក់លើ ពិចារណាពីលទ្ធភាពដែលបំណែកចូលលាយក្នុងផលិតផល ហើយទាក់ទងទៅផ្នែកធានាគុណភាព"],["そのまま<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>をする","Just prepare for the next day as usual","រៀបចំសម្រាប់ថ្ងៃបន្ទាប់ដូចធម្មតា"],["<ruby>破損<rt>はそん</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>せずに<ruby>捨<rt>す</rt></ruby>てる","Throw it away without recording the damage","បោះចោលដោយមិនកត់ត្រាការខូចខាត"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>だけに<ruby>口頭<rt>こうとう</rt></ruby>で<ruby>伝<rt>つた</rt></ruby>える","Only tell the workers verbally","ប្រាប់តែមាត់ទៅកម្មករប៉ុណ្ណោះ"]],"ans":0,"exp":"<ruby>破損<rt>はそん</rt></ruby>があったときは、ただちに<ruby>破損部分<rt>はそんぶぶん</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>い、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>します。<ruby>破片<rt>はへん</rt></ruby>が<ruby>発見<rt>はっけん</rt></ruby>されないときは、<ruby>製品<rt>せいひん</rt></ruby>への<ruby>混入<rt>こんにゅう</rt></ruby>の<ruby>可能性<rt>かのうせい</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>して<ruby>品質保証部門<rt>ひんしつほしょうぶもん</rt></ruby>に<ruby>連絡<rt>れんらく</rt></ruby>します。（テキスト p.92）","enExp":"When there is damage, the damaged part is checked immediately and the supervisor is contacted. If the fragment cannot be found, the possibility of contamination into products is considered and the quality assurance department is contacted. (Textbook p.92)","kmExp":"នៅពេលមានការខូចខាត ត្រូវពិនិត្យផ្នែកដែលខូចភ្លាម ហើយទាក់ទងទៅថ្នាក់លើ។ បើរកបំណែកមិនឃើញ ត្រូវពិចារណាពីលទ្ធភាពដែលវាចូលលាយក្នុងផលិតផល ហើយទាក់ទងទៅផ្នែកធានាគុណភាព។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"S708","q":"ライン<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>進捗管理<rt>しんちょくかんり</rt></ruby>で、<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>望<rt>のぞ</rt></ruby>まれる<ruby>行動<rt>こうどう</rt></ruby>はどれか。","en":"In progress management of line work, what behaviour is expected of the supervisor?","km":"ក្នុងការគ្រប់គ្រងដំណើរការនៃការងារតាមខ្សែផលិតកម្ម តើអាកប្បកិរិយាអ្វីដែលគេរំពឹងពីអ្នកគ្រប់គ្រងក្រុម?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>だけを<ruby>速<rt>はや</rt></ruby>く<ruby>進<rt>すす</rt></ruby>める","Make only their own process go faster","ធ្វើឲ្យតែដំណាក់កាលរបស់ខ្លួនដំណើរការលឿន"],["<ruby>前工程<rt>ぜんこうてい</rt></ruby>にすべて<ruby>任<rt>まか</rt></ruby>せる","Leave everything to the previous process","ទុកអ្វីៗទាំងអស់ឲ្យដំណាក់កាលមុន"],["<ruby>後工程<rt>こうこうてい</rt></ruby>だけを<ruby>見<rt>み</rt></ruby>る","Watch only the next process","មើលតែដំណាក់កាលបន្ទាប់ប៉ុណ្ណោះ"],["<ruby>前後<rt>ぜんご</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>と<ruby>協力<rt>きょうりょく</rt></ruby>し、ライン<ruby>全体<rt>ぜんたい</rt></ruby>が<ruby>最適<rt>さいてき</rt></ruby>な<ruby>進捗<rt>しんちょく</rt></ruby>になるように<ruby>行動<rt>こうどう</rt></ruby>する","Cooperate with the supervisors of the processes before and after, and act so that the whole line's progress becomes optimal","សហការជាមួយអ្នកគ្រប់គ្រងក្រុមនៃដំណាក់កាលមុន និងដំណាក់កាលបន្ទាប់ ហើយប្រព្រឹត្តដើម្បីឲ្យដំណើរការនៃខ្សែផលិតកម្មទាំងមូលល្អបំផុត"]],"ans":3,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、<ruby>自工程<rt>じこうてい</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>したうえで、ライン<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>進捗<rt>しんちょく</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>し、<ruby>前後<rt>ぜんご</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>と<ruby>協力<rt>きょうりょく</rt></ruby>して、ラインスピードを<ruby>調整<rt>ちょうせい</rt></ruby>したり、<ruby>要員<rt>よういん</rt></ruby>を<ruby>応援<rt>おうえん</rt></ruby>に<ruby>出<rt>だ</rt></ruby>したりして、<ruby>全体<rt>ぜんたい</rt></ruby>が<ruby>最適<rt>さいてき</rt></ruby>な<ruby>進捗<rt>しんちょく</rt></ruby>になるように<ruby>行動<rt>こうどう</rt></ruby>することが<ruby>望<rt>のぞ</rt></ruby>まれます。（テキスト p.92）","enExp":"As well as managing the progress of their own process, the supervisor grasps the progress of the whole line, cooperates with the supervisors of the processes before and after, adjusts the line speed and sends personnel to help where needed, acting so that the whole line's progress becomes optimal. (Textbook p.92)","kmExp":"ក្រៅពីគ្រប់គ្រងដំណើរការនៃដំណាក់កាលរបស់ខ្លួន អ្នកគ្រប់គ្រងក្រុមត្រូវយល់ពីដំណើរការនៃខ្សែផលិតកម្មទាំងមូល សហការជាមួយអ្នកគ្រប់គ្រងក្រុមនៃដំណាក់កាលមុន និងបន្ទាប់ កែសម្រួលល្បឿនខ្សែ និងបញ្ជូនបុគ្គលិកទៅជួយកន្លែងដែលត្រូវការ ដើម្បីឲ្យដំណើរការទាំងមូលល្អបំផុត។ (សៀវភៅ ទំព័រ ៩២)"},{"id":"S709","q":"「<ruby>歩留<rt>ぶどま</rt></ruby>り」は、<ruby>原料<rt>げんりょう</rt></ruby>と<ruby>製品<rt>せいひん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>何<rt>なに</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>か。","en":"What does 'yield' (budomari) indicate between raw materials and products?","km":"តើ «អត្រាទិន្នផល» ជាសន្ទស្សន៍បង្ហាញពីអ្វី រវាងវត្ថុធាតុដើម និងផលិតផល?","options":[["<ruby>品質<rt>ひんしつ</rt></ruby>","Quality","គុណភាព"],["<ruby>生産性<rt>せいさんせい</rt></ruby>","Productivity","ផលិតភាព"],["<ruby>原価<rt>げんか</rt></ruby>","Cost","ថ្លៃដើម"],["<ruby>納期<rt>のうき</rt></ruby>","Delivery date","កាលកំណត់ប្រគល់ទំនិញ"]],"ans":1,"exp":"「<ruby>歩留<rt>ぶどま</rt></ruby>り」は、<ruby>原料<rt>げんりょう</rt></ruby>と<ruby>製品<rt>せいひん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>生産性<rt>せいさんせい</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>です。<ruby>一般<rt>いっぱん</rt></ruby>に<ruby>食品製造<rt>しょくひんせいぞう</rt></ruby>では、<ruby>投入<rt>とうにゅう</rt></ruby>した<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>出来高重量<rt>できだかじゅうりょう</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>します。（テキスト p.93）","enExp":"Yield is an indicator of the productivity between raw materials and products. In food manufacturing it is generally expressed as the ratio of the output weight to the weight of the raw materials put in. (Textbook p.93)","kmExp":"«អត្រាទិន្នផល» ជាសន្ទស្សន៍បង្ហាញពីផលិតភាពរវាងវត្ថុធាតុដើម និងផលិតផល។ ក្នុងការផលិតអាហារ ជាទូទៅគេបង្ហាញវាជាសមាមាត្រនៃទម្ងន់ផលិតផលសម្រេច ធៀបនឹងទម្ងន់វត្ថុធាតុដើមដែលបានដាក់ចូល។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"S710","q":"<ruby>投入<rt>とうにゅう</rt></ruby>した<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>合計重量<rt>ごうけいじゅうりょう</rt></ruby>が 200 ㎏、<ruby>出来高重量<rt>できだかじゅうりょう</rt></ruby>が 170 ㎏のとき、<ruby>歩留<rt>ぶどま</rt></ruby>りはどれか。","en":"The total weight of raw materials put in is 200 kg and the output weight is 170 kg. What is the yield?","km":"ទម្ងន់សរុបនៃវត្ថុធាតុដើមដែលបានដាក់ចូលគឺ ២០០ គីឡូក្រាម ហើយទម្ងន់ផលិតផលសម្រេចគឺ ១៧០ គីឡូក្រាម។ តើអត្រាទិន្នផលជាអ្វី?","options":[["75％","75%","៧៥ ភាគរយ"],["80％","80%","៨០ ភាគរយ"],["85％","85%","៨៥ ភាគរយ"],["90％","90%","៩០ ភាគរយ"]],"ans":2,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>り＝<ruby>出来高重量<rt>できだかじゅうりょう</rt></ruby>÷<ruby>投入原料<rt>とうにゅうげんりょう</rt></ruby>の<ruby>合計重量<rt>ごうけいじゅうりょう</rt></ruby>です。170 ㎏÷200 ㎏＝85％になります。（テキスト p.93）","enExp":"Yield = output weight ÷ total weight of raw materials put in. 170 kg ÷ 200 kg = 85%. (Textbook p.93)","kmExp":"អត្រាទិន្នផល = ទម្ងន់ផលិតផលសម្រេច ÷ ទម្ងន់សរុបនៃវត្ថុធាតុដើមដែលបានដាក់ចូល។ ១៧០ គីឡូក្រាម ÷ ២០០ គីឡូក្រាម = ៨៥ ភាគរយ។ (សៀវភៅ ទំព័រ ៩៣)"},{"id":"S711","q":"<ruby>良質<rt>りょうしつ</rt></ruby>な<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>不可食部位<rt>ふかしょくぶい</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないので、<ruby>原料処理<rt>げんりょうしょり</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りはどうなるか。","en":"Good-quality raw materials have few inedible parts. What happens to the raw-material processing yield?","km":"វត្ថុធាតុដើមដែលមានគុណភាពល្អ មានផ្នែកដែលបរិភោគមិនបានតិច។ តើអត្រាទិន្នផលនៃការកែច្នៃវត្ថុធាតុដើមនឹងទៅជាយ៉ាងណា?","options":[["<ruby>低<rt>ひく</rt></ruby>くなる","It becomes lower","វានឹងថយចុះ"],["かならず 100％になる","It always becomes 100%","វានឹងក្លាយជា ១០០ ភាគរយជានិច្ច"],["<ruby>変<rt>か</rt></ruby>わらない","It does not change","វាមិនផ្លាស់ប្ដូរ"],["<ruby>高<rt>たか</rt></ruby>くなるが、100％にはならない","It becomes higher, but never reaches 100%","វានឹងកើនឡើង ប៉ុន្តែមិនដល់ ១០០ ភាគរយទេ"]],"ans":3,"exp":"<ruby>良質<rt>りょうしつ</rt></ruby>な<ruby>原料<rt>げんりょう</rt></ruby>は<ruby>不可食部位<rt>ふかしょくぶい</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないので、<ruby>原料処理<rt>げんりょうしょり</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りは<ruby>高<rt>たか</rt></ruby>くなりますが、それでも 100％にはなりません。（テキスト p.94）","enExp":"Good-quality raw materials have few inedible parts, so the raw-material processing yield becomes higher, but it still never reaches 100%. (Textbook p.94)","kmExp":"វត្ថុធាតុដើមដែលមានគុណភាពល្អ មានផ្នែកដែលបរិភោគមិនបានតិច ដូច្នេះអត្រាទិន្នផលនៃការកែច្នៃវត្ថុធាតុដើមនឹងកើនឡើង ប៉ុន្តែទោះជាយ៉ាងណាក៏មិនដល់ ១០០ ភាគរយដែរ។ (សៀវភៅ ទំព័រ ៩៤)"},{"id":"S712","q":"<ruby>原料処理<rt>げんりょうしょり</rt></ruby>の<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が、<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>上<rt>あ</rt></ruby>げようとして<ruby>無理<rt>むり</rt></ruby>に<ruby>処理<rt>しょり</rt></ruby>をしている。<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>理解<rt>りかい</rt></ruby>はどれか。","en":"A worker in raw-material processing is forcing the work to try to raise the yield. What is the correct understanding for the supervisor?","km":"កម្មករនៅផ្នែកកែច្នៃវត្ថុធាតុដើម កំពុងបង្ខំធ្វើការ ដើម្បីព្យាយាមបង្កើនអត្រាទិន្នផល។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើការយល់ដឹងត្រឹមត្រូវជាអ្វី?","options":[["<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>上<rt>あ</rt></ruby>がるので<ruby>良<rt>よ</rt></ruby>いことだ","It is a good thing because the yield rises","វាជារឿងល្អ ព្រោះអត្រាទិន្នផលកើនឡើង"],["<ruby>会社<rt>かいしゃ</rt></ruby>のために<ruby>必要<rt>ひつよう</rt></ruby>なことだ","It is necessary for the company","វាជារឿងចាំបាច់សម្រាប់ក្រុមហ៊ុន"],["<ruby>皮<rt>かわ</rt></ruby>や<ruby>骨<rt>ほね</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>って<ruby>異物<rt>いぶつ</rt></ruby>クレームの<ruby>原因<rt>げんいん</rt></ruby>となることがある","Skin and bones may remain and cause foreign-matter complaints","ស្បែក និងឆ្អឹងអាចនៅសល់ ហើយក្លាយជាមូលហេតុនៃពាក្យបណ្ដឹងអំពីវត្ថុបរទេស"],["<ruby>処理<rt>しょり</rt></ruby>が<ruby>速<rt>はや</rt></ruby>く<ruby>終<rt>お</rt></ruby>わるので<ruby>問題<rt>もんだい</rt></ruby>ない","There is no problem because the work finishes faster","គ្មានបញ្ហាទេ ព្រោះការងារចប់លឿន"]],"ans":2,"exp":"<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>処理<rt>しょり</rt></ruby>するときに<ruby>無理<rt>むり</rt></ruby>して<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>上<rt>あ</rt></ruby>げようとすると、<ruby>皮<rt>かわ</rt></ruby>や<ruby>骨<rt>ほね</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>って<ruby>異物<rt>いぶつ</rt></ruby>クレームの<ruby>原因<rt>げんいん</rt></ruby>となることがあります。（テキスト p.94）","enExp":"If the work is forced to try to raise the yield when processing raw materials, skin and bones may remain and become a cause of foreign-matter complaints. (Textbook p.94)","kmExp":"នៅពេលកែច្នៃវត្ថុធាតុដើម បើបង្ខំដើម្បីព្យាយាមបង្កើនអត្រាទិន្នផល ស្បែក និងឆ្អឹងអាចនៅសល់ ហើយក្លាយជាមូលហេតុនៃពាក្យបណ្ដឹងអំពីវត្ថុបរទេស។ (សៀវភៅ ទំព័រ ៩៤)"},{"id":"S713","q":"<ruby>処理済<rt>しょりず</rt></ruby>み<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>して<ruby>使用<rt>しよう</rt></ruby>している<ruby>場合<rt>ばあい</rt></ruby>、<ruby>原料処理<rt>げんりょうしょり</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りの<ruby>管理<rt>かんり</rt></ruby>はどうするか。","en":"When pre-processed raw materials are purchased and used, what happens to the management of the raw-material processing yield?","km":"នៅពេលទិញវត្ថុធាតុដើមដែលបានកែច្នៃរួចមកប្រើ តើការគ្រប់គ្រងអត្រាទិន្នផលនៃការកែច្នៃវត្ថុធាតុដើមត្រូវធ្វើដូចម្តេច?","options":[["かならず<ruby>必要<rt>ひつよう</rt></ruby>だ","It is always necessary","វាចាំបាច់ជានិច្ច"],["<ruby>必要<rt>ひつよう</rt></ruby>ない","It is not necessary","វាមិនចាំបាច់ទេ"],["<ruby>毎日<rt>まいにち</rt></ruby><ruby>必要<rt>ひつよう</rt></ruby>だ","It is necessary every day","វាចាំបាច់រាល់ថ្ងៃ"],["<ruby>月<rt>つき</rt></ruby>に<ruby>一度<rt>いちど</rt></ruby><ruby>必要<rt>ひつよう</rt></ruby>だ","It is necessary once a month","វាចាំបាច់ម្ដងក្នុងមួយខែ"]],"ans":1,"exp":"<ruby>処理済<rt>しょりず</rt></ruby>み<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>購入<rt>こうにゅう</rt></ruby>して<ruby>使用<rt>しよう</rt></ruby>している<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>原料処理<rt>げんりょうしょり</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りの<ruby>管理<rt>かんり</rt></ruby>は<ruby>必要<rt>ひつよう</rt></ruby>ありません。（テキスト p.94）","enExp":"When pre-processed raw materials are purchased and used, management of the raw-material processing yield is not necessary. (Textbook p.94)","kmExp":"នៅពេលទិញវត្ថុធាតុដើមដែលបានកែច្នៃរួចមកប្រើ ការគ្រប់គ្រងអត្រាទិន្នផលនៃការកែច្នៃវត្ថុធាតុដើមមិនចាំបាច់ទេ។ (សៀវភៅ ទំព័រ ៩៤)"},{"id":"S714","q":"<ruby>加熱調理<rt>かねつちょうり</rt></ruby>で、<ruby>調理後<rt>ちょうりご</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>が<ruby>軽<rt>かる</rt></ruby>くなる<ruby>理由<rt>りゆう</rt></ruby>はどれか。","en":"In heat cooking, why does the weight become lighter after cooking?","km":"ក្នុងការចម្អិនដោយកំដៅ ហេតុអ្វីបានជាទម្ងន់ស្រាលជាងមុន ក្រោយពេលចម្អិន?","options":[["かならず<ruby>一定量<rt>いっていりょう</rt></ruby>の<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>蒸発<rt>じょうはつ</rt></ruby>するから","Because a fixed amount of water always evaporates","ព្រោះបរិមាណទឹកថេរមួយចំនួនហួតជានិច្ច"],["<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるから","Because the water increases","ព្រោះទឹកកើនឡើង"],["<ruby>油<rt>あぶら</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えるから","Because the oil increases","ព្រោះប្រេងកើនឡើង"],["<ruby>空気<rt>くうき</rt></ruby>が<ruby>入<rt>はい</rt></ruby>るから","Because air gets in","ព្រោះខ្យល់ចូល"]],"ans":0,"exp":"<ruby>加熱調理<rt>かねつちょうり</rt></ruby>ではかならず<ruby>一定量<rt>いっていりょう</rt></ruby>の<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>蒸発<rt>じょうはつ</rt></ruby>するので、<ruby>調理後<rt>ちょうりご</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>は<ruby>軽<rt>かる</rt></ruby>くなります。（テキスト p.94）","enExp":"In heat cooking, a fixed amount of water always evaporates, so the weight after cooking becomes lighter. (Textbook p.94)","kmExp":"ក្នុងការចម្អិនដោយកំដៅ បរិមាណទឹកថេរមួយចំនួនហួតជានិច្ច ដូច្នេះទម្ងន់ក្រោយពេលចម្អិននឹងស្រាលជាងមុន។ (សៀវភៅ ទំព័រ ៩៤)"},{"id":"S715","q":"<ruby>炊飯歩留<rt>すいはんぶどま</rt></ruby>りは 200％を<ruby>超<rt>こ</rt></ruby>えることが<ruby>普通<rt>ふつう</rt></ruby>なので、<ruby>何<rt>なに</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ぶことが<ruby>多<rt>おお</rt></ruby>いか。","en":"The cooked-rice yield normally exceeds 200%, so what is it often called instead?","km":"អត្រាទិន្នផលនៃការដាំបាយ ជាធម្មតាលើស ២០០ ភាគរយ ដូច្នេះគេច្រើនហៅវាថាអ្វី?","options":[["<ruby>炊飯率<rt>すいはんりつ</rt></ruby>","Rice-cooking rate","អត្រាដាំបាយ"],["<ruby>加水率<rt>かすいりつ</rt></ruby>","Water-addition rate","អត្រាបន្ថែមទឹក"],["<ruby>蒸発率<rt>じょうはつりつ</rt></ruby>","Evaporation rate","អត្រាហួត"],["<ruby>炊飯倍率<rt>すいはんばいりつ</rt></ruby>","Rice-cooking ratio (magnification)","មេគុណដាំបាយ"]],"ans":3,"exp":"<ruby>炊飯<rt>すいはん</rt></ruby>は、<ruby>米<rt>こめ</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えて<ruby>加熱調理<rt>かねつちょうり</rt></ruby>します。<ruby>炊飯歩留<rt>すいはんぶどま</rt></ruby>りは 200％を<ruby>超<rt>こ</rt></ruby>えることが<ruby>普通<rt>ふつう</rt></ruby>なので、<ruby>歩留<rt>ぶどま</rt></ruby>りではなく「<ruby>炊飯倍率<rt>すいはんばいりつ</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ぶことが<ruby>多<rt>おお</rt></ruby>いです。（テキスト p.95）","enExp":"Rice is cooked by adding water to raw rice and heating it. The cooked-rice yield normally exceeds 200%, so it is often called the 'rice-cooking ratio' rather than a yield. (Textbook p.95)","kmExp":"ការដាំបាយ គឺបន្ថែមទឹកទៅអង្ករ ហើយចម្អិនដោយកំដៅ។ អត្រាទិន្នផលនៃការដាំបាយជាធម្មតាលើស ២០០ ភាគរយ ដូច្នេះគេច្រើនហៅវាថា «មេគុណដាំបាយ» ជាជាងអត្រាទិន្នផល។ (សៀវភៅ ទំព័រ ៩៥)"},{"id":"S716","q":"<ruby>歩留<rt>ぶどま</rt></ruby>り 100％を<ruby>目指<rt>めざ</rt></ruby>す<ruby>管理<rt>かんり</rt></ruby>は、<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>低下<rt>ていか</rt></ruby>の<ruby>理由<rt>りゆう</rt></ruby>が<ruby>何<rt>なに</rt></ruby>である<ruby>場合<rt>ばあい</rt></ruby>か。","en":"Management that aims at a 100% yield applies when the reason for the yield decline is what?","km":"ការគ្រប់គ្រងដែលមានគោលដៅអត្រាទិន្នផល ១០០ ភាគរយ ប្រើនៅពេលមូលហេតុនៃការធ្លាក់ចុះនៃអត្រាទិន្នផលជាអ្វី?","options":[["<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>","Quality standards","ស្តង់ដារគុណភាព"],["<ruby>製造条件<rt>せいぞうじょうけん</rt></ruby>","Manufacturing conditions","លក្ខខណ្ឌផលិត"],["<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>発生<rt>はっせい</rt></ruby>","The occurrence of food loss","ការកើតឡើងនៃការបាត់បង់អាហារ"],["<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>","The price of raw materials","តម្លៃវត្ថុធាតុដើម"]],"ans":2,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>り 100％を<ruby>目指<rt>めざ</rt></ruby>す<ruby>管理<rt>かんり</rt></ruby>は、<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>低下<rt>ていか</rt></ruby>の<ruby>理由<rt>りゆう</rt></ruby>が「<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>発生<rt>はっせい</rt></ruby>」である<ruby>場合<rt>ばあい</rt></ruby>です。（テキスト p.95）","enExp":"Management aiming at a 100% yield applies when the reason for the yield decline is 'the occurrence of food loss'. (Textbook p.95)","kmExp":"ការគ្រប់គ្រងដែលមានគោលដៅអត្រាទិន្នផល ១០០ ភាគរយ ប្រើនៅពេលមូលហេតុនៃការធ្លាក់ចុះនៃអត្រាទិន្នផលគឺ «ការកើតឡើងនៃការបាត់បង់អាហារ»។ (សៀវភៅ ទំព័រ ៩៥)"},{"id":"S717","q":"<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>目標範囲内<rt>もくひょうはんいない</rt></ruby>に<ruby>維持<rt>いじ</rt></ruby>する<ruby>管理<rt>かんり</rt></ruby>は、<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>低下<rt>ていか</rt></ruby>の<ruby>理由<rt>りゆう</rt></ruby>が<ruby>何<rt>なに</rt></ruby>である<ruby>場合<rt>ばあい</rt></ruby>か。","en":"Management that keeps the yield within the target range applies when the reason for the yield decline is what?","km":"ការគ្រប់គ្រងដែលរក្សាអត្រាទិន្នផលឲ្យនៅក្នុងជួរគោលដៅ ប្រើនៅពេលមូលហេតុនៃការធ្លាក់ចុះនៃអត្រាទិន្នផលជាអ្វី?","options":[["<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>や<ruby>製造条件<rt>せいぞうじょうけん</rt></ruby>","Quality standards or manufacturing conditions","ស្តង់ដារគុណភាព ឬលក្ខខណ្ឌផលិត"],["<ruby>食品<rt>しょくひん</rt></ruby>ロスの<ruby>発生<rt>はっせい</rt></ruby>","The occurrence of food loss","ការកើតឡើងនៃការបាត់បង់អាហារ"],["<ruby>設備<rt>せつび</rt></ruby>トラブル","Equipment trouble","បញ្ហាឧបករណ៍"],["<ruby>重量管理<rt>じゅうりょうかんり</rt></ruby>の<ruby>失敗<rt>しっぱい</rt></ruby>","Failure of weight management","ការបរាជ័យនៃការគ្រប់គ្រងទម្ងន់"]],"ans":0,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>目標範囲内<rt>もくひょうはんいない</rt></ruby>に<ruby>維持<rt>いじ</rt></ruby>する<ruby>管理<rt>かんり</rt></ruby>は、<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>低下<rt>ていか</rt></ruby>の<ruby>理由<rt>りゆう</rt></ruby>が「<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>や<ruby>製造条件<rt>せいぞうじょうけん</rt></ruby>」である<ruby>場合<rt>ばあい</rt></ruby>です。<ruby>原料処理歩留<rt>げんりょうしょりぶどま</rt></ruby>りや<ruby>加熱調理歩留<rt>かねつちょうりぶどま</rt></ruby>りが<ruby>代表的<rt>だいひょうてき</rt></ruby>な<ruby>例<rt>れい</rt></ruby>です。（テキスト p.95）","enExp":"Management that keeps the yield within the target range applies when the reason for the decline is 'quality standards or manufacturing conditions'. Raw-material processing yield and heat-cooking yield are typical examples. (Textbook p.95)","kmExp":"ការគ្រប់គ្រងដែលរក្សាអត្រាទិន្នផលឲ្យនៅក្នុងជួរគោលដៅ ប្រើនៅពេលមូលហេតុនៃការធ្លាក់ចុះគឺ «ស្តង់ដារគុណភាព ឬលក្ខខណ្ឌផលិត»។ អត្រាទិន្នផលនៃការកែច្នៃវត្ថុធាតុដើម និងអត្រាទិន្នផលនៃការចម្អិនដោយកំដៅ ជាឧទាហរណ៍តំណាង។ (សៀវភៅ ទំព័រ ៩៥)"},{"id":"S718","q":"<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>目標範囲外<rt>もくひょうはんいがい</rt></ruby>になったとき、どうするか。","en":"When the yield goes outside the target range, what should be done?","km":"នៅពេលអត្រាទិន្នផលចេញក្រៅជួរគោលដៅ តើត្រូវធ្វើដូចម្តេច?","options":[["そのまま<ruby>製造<rt>せいぞう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>ける","Continue manufacturing as it is","បន្តផលិតដូចធម្មតា"],["<ruby>調査<rt>ちょうさ</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う","Carry out an investigation","ធ្វើការស៊ើបអង្កេត"],["<ruby>記録<rt>きろく</rt></ruby>しない","Not record it","មិនកត់ត្រា"],["<ruby>目標<rt>もくひょう</rt></ruby>をすぐに<ruby>変<rt>か</rt></ruby>える","Change the target immediately","ផ្លាស់ប្ដូរគោលដៅភ្លាម"]],"ans":1,"exp":"<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>目標範囲外<rt>もくひょうはんいがい</rt></ruby>にあるときには<ruby>調査<rt>ちょうさ</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>低<rt>ひく</rt></ruby>いときは<ruby>何<rt>なに</rt></ruby>らかのロスがあるか<ruby>製品品質<rt>せいひんひんしつ</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>があるかもしれず、<ruby>必要以上<rt>ひつよういじょう</rt></ruby>に<ruby>高<rt>たか</rt></ruby>い<ruby>歩留<rt>ぶどま</rt></ruby>りも<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>悪<rt>わる</rt></ruby>くしている<ruby>可能性<rt>かのうせい</rt></ruby>があります。（テキスト p.95）","enExp":"When the yield is outside the target range, an investigation is necessary. A low yield may mean there is some loss or a product-quality problem, and an unnecessarily high yield may also be making the quality worse. (Textbook p.95)","kmExp":"នៅពេលអត្រាទិន្នផលនៅក្រៅជួរគោលដៅ ការស៊ើបអង្កេតគឺចាំបាច់។ អត្រាទិន្នផលទាប អាចមានន័យថាមានការបាត់បង់ណាមួយ ឬបញ្ហាគុណភាពផលិតផល ហើយអត្រាទិន្នផលខ្ពស់ជ្រុលពេក ក៏អាចធ្វើឲ្យគុណភាពអន់ផងដែរ។ (សៀវភៅ ទំព័រ ៩៥)"},{"id":"S719","q":"<ruby>重量規格<rt>じゅうりょうきかく</rt></ruby> 50g の<ruby>製品<rt>せいひん</rt></ruby>Ａは、<ruby>連続<rt>れんぞく</rt></ruby>した<ruby>工程<rt>こうてい</rt></ruby>１と<ruby>工程<rt>こうてい</rt></ruby>２で<ruby>加工<rt>かこう</rt></ruby>される。<ruby>原料<rt>げんりょう</rt></ruby> 100 ㎏を<ruby>使用<rt>しよう</rt></ruby>して<ruby>製品<rt>せいひん</rt></ruby>を 1,700 <ruby>個<rt>こ</rt></ruby><ruby>製造<rt>せいぞう</rt></ruby>し、<ruby>工程<rt>こうてい</rt></ruby>１からは<ruby>不良品<rt>ふりょうひん</rt></ruby>が 6 ㎏<ruby>発生<rt>はっせい</rt></ruby>したが、<ruby>工程<rt>こうてい</rt></ruby>２での<ruby>不良品<rt>ふりょうひん</rt></ruby>はなかった。<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>改善<rt>かいぜん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、どちらの<ruby>工程<rt>こうてい</rt></ruby>を<ruby>優先<rt>ゆうせん</rt></ruby>するべきか。","en":"Product A (weight specification 50 g) is processed in the consecutive Processes 1 and 2. Using 100 kg of raw material, 1,700 products were made; 6 kg of defective products came from Process 1, and none from Process 2. To improve the yield, which process should be given priority?","km":"ផលិតផល A (ស្តង់ដារទម្ងន់ ៥០ ក្រាម) ត្រូវបានកែច្នៃនៅដំណាក់កាលទី ១ និងដំណាក់កាលទី ២ ជាបន្តបន្ទាប់។ ដោយប្រើវត្ថុធាតុដើម ១០០ គីឡូក្រាម បានផលិតផលិតផល ១.៧០០ គ្រឿង ដំណាក់កាលទី ១ មានផលិតផលខូច ៦ គីឡូក្រាម ហើយដំណាក់កាលទី ២ គ្មានផលិតផលខូចទេ។ ដើម្បីកែលម្អអត្រាទិន្នផល តើត្រូវផ្ដល់អាទិភាពដល់ដំណាក់កាលណា?","options":[["<ruby>工程<rt>こうてい</rt></ruby>１を<ruby>優先<rt>ゆうせん</rt></ruby>する","Give priority to Process 1","ផ្ដល់អាទិភាពដល់ដំណាក់កាលទី ១"],["どちらも<ruby>同<rt>おな</rt></ruby>じだ","Both are the same","ទាំងពីរដូចគ្នា"],["<ruby>両方<rt>りょうほう</rt></ruby>を<ruby>同時<rt>どうじ</rt></ruby>に<ruby>改善<rt>かいぜん</rt></ruby>する","Improve both at the same time","កែលម្អទាំងពីរក្នុងពេលតែមួយ"],["<ruby>工程<rt>こうてい</rt></ruby>２を<ruby>優先<rt>ゆうせん</rt></ruby>する","Give priority to Process 2","ផ្ដល់អាទិភាពដល់ដំណាក់កាលទី ២"]],"ans":3,"exp":"<ruby>工程<rt>こうてい</rt></ruby>１の<ruby>歩留<rt>ぶどま</rt></ruby>りは 94％、<ruby>工程<rt>こうてい</rt></ruby>２の<ruby>歩留<rt>ぶどま</rt></ruby>りは 90.4％です。<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>せず<ruby>良好<rt>りょうこう</rt></ruby>に<ruby>見<rt>み</rt></ruby>える<ruby>工程<rt>こうてい</rt></ruby>２に、<ruby>歩留<rt>ぶどま</rt></ruby>りの<ruby>点<rt>てん</rt></ruby>では<ruby>工程<rt>こうてい</rt></ruby>１より<ruby>大<rt>おお</rt></ruby>きな<ruby>問題<rt>もんだい</rt></ruby>があります。（テキスト p.97-98）","enExp":"The yield of Process 1 is 94% and that of Process 2 is 90.4%. Process 2, which looks good because no defective products occurred, actually has the bigger problem in terms of yield than Process 1. (Textbook pp.97-98)","kmExp":"អត្រាទិន្នផលនៃដំណាក់កាលទី ១ គឺ ៩៤ ភាគរយ ហើយនៃដំណាក់កាលទី ២ គឺ ៩០,៤ ភាគរយ។ ដំណាក់កាលទី ២ ដែលមើលទៅល្អ ព្រោះគ្មានផលិតផលខូច តាមពិតមានបញ្ហាធំជាងដំណាក់កាលទី ១ បើគិតពីអត្រាទិន្នផល។ (សៀវភៅ ទំព័រ ៩៧-៩៨)"},{"id":"S720","q":"<ruby>想定以上<rt>そうていいじょう</rt></ruby>に<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>高<rt>たか</rt></ruby>いとき、<ruby>確認<rt>かくにん</rt></ruby>することが<ruby>必要<rt>ひつよう</rt></ruby>なことはどれか。","en":"When the yield is higher than expected, what needs to be checked?","km":"នៅពេលអត្រាទិន្នផលខ្ពស់ជាងការរំពឹងទុក តើអ្វីដែលត្រូវពិនិត្យ?","options":[["<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>原料<rt>げんりょう</rt></ruby>が<ruby>使用<rt>しよう</rt></ruby>されているか","Whether the raw materials are being used appropriately","ថាតើវត្ថុធាតុដើមត្រូវបានប្រើប្រាស់យ៉ាងសមស្របឬអត់"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いか","Whether there are many workers","ថាតើមានកម្មករច្រើនឬអត់"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>","The colour of the equipment","ពណ៌របស់ឧបករណ៍"],["お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>注文<rt>ちゅうもん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>","The number of customer orders","ចំនួនការបញ្ជាទិញរបស់អតិថិជន"]],"ans":0,"exp":"<ruby>一般<rt>いっぱん</rt></ruby>に<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>高<rt>たか</rt></ruby>いことはいいことですが、<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>規定量<rt>きていりょう</rt></ruby><ruby>使用<rt>しよう</rt></ruby>していないときや、<ruby>加<rt>くわ</rt></ruby>えた<ruby>水<rt>みず</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いときも<ruby>歩留<rt>ぶどま</rt></ruby>りは<ruby>高<rt>たか</rt></ruby>くなります。<ruby>想定以上<rt>そうていいじょう</rt></ruby>に<ruby>歩留<rt>ぶどま</rt></ruby>りが<ruby>高<rt>たか</rt></ruby>いときは、<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>原料<rt>げんりょう</rt></ruby>が<ruby>使用<rt>しよう</rt></ruby>されているかを<ruby>確認<rt>かくにん</rt></ruby>することも<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.96）","enExp":"A high yield is generally a good thing, but the yield also rises when the prescribed amount of raw material is not used, or when too much water is added. When the yield is higher than expected, it is also necessary to check whether the raw materials are being used appropriately. (Textbook p.96)","kmExp":"ជាទូទៅ អត្រាទិន្នផលខ្ពស់ជារឿងល្អ ប៉ុន្តែអត្រាទិន្នផលក៏កើនឡើងផងដែរ នៅពេលមិនបានប្រើវត្ថុធាតុដើមតាមបរិមាណកំណត់ ឬនៅពេលបន្ថែមទឹកច្រើនពេក។ នៅពេលអត្រាទិន្នផលខ្ពស់ជាងការរំពឹងទុក ចាំបាច់ត្រូវពិនិត្យផងដែរថា តើវត្ថុធាតុដើមត្រូវបានប្រើប្រាស់យ៉ាងសមស្របឬអត់។ (សៀវភៅ ទំព័រ ៩៦)"},{"id":"S721","q":"<ruby>袋<rt>ふくろ</rt></ruby>に<ruby>詰<rt>つ</rt></ruby>めた<ruby>製品<rt>せいひん</rt></ruby>Ｂ（<ruby>重量規格<rt>じゅうりょうきかく</rt></ruby> 50g／<ruby>袋<rt>ふくろ</rt></ruby>）を、<ruby>原料<rt>げんりょう</rt></ruby> 100 ㎏を<ruby>使用<rt>しよう</rt></ruby>して<ruby>製造<rt>せいぞう</rt></ruby>した。<ruby>出来高<rt>できだか</rt></ruby>は<ruby>重量<rt>じゅうりょう</rt></ruby>で 95 ㎏、<ruby>数量<rt>すうりょう</rt></ruby>は 1,800 <ruby>袋<rt>ふくろ</rt></ruby>だった。<ruby>製品<rt>せいひん</rt></ruby>Ｂを<ruby>重量単位<rt>じゅうりょうたんい</rt></ruby>で<ruby>販売<rt>はんばい</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、<ruby>歩留<rt>ぶどま</rt></ruby>りはどれか。","en":"Product B, packed in bags (weight specification 50 g per bag), was manufactured using 100 kg of raw material. The output was 95 kg by weight and 1,800 bags by quantity. If Product B is sold by weight unit, what is the yield?","km":"ផលិតផល B ដែលខ្ចប់ក្នុងថង់ (ស្តង់ដារទម្ងន់ ៥០ ក្រាមក្នុងមួយថង់) ត្រូវបានផលិតដោយប្រើវត្ថុធាតុដើម ១០០ គីឡូក្រាម។ ផលិតផលសម្រេចមានទម្ងន់ ៩៥ គីឡូក្រាម និងចំនួន ១.៨០០ ថង់។ បើផលិតផល B លក់តាមឯកតាទម្ងន់ តើអត្រាទិន្នផលជាអ្វី?","options":[["90％","90%","៩០ ភាគរយ"],["95％","95%","៩៥ ភាគរយ"],["85％","85%","៨៥ ភាគរយ"],["100％","100%","១០០ ភាគរយ"]],"ans":1,"exp":"<ruby>製品<rt>せいひん</rt></ruby>Ｂを<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>にかかわらず<ruby>重量単位<rt>じゅうりょうたんい</rt></ruby>で<ruby>販売<rt>はんばい</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、<ruby>歩留<rt>ぶどま</rt></ruby>りは 95 ㎏÷100 ㎏＝95％になります。（テキスト p.96）","enExp":"If Product B is sold by weight unit regardless of the number of bags, the yield is 95 kg ÷ 100 kg = 95%. (Textbook p.96)","kmExp":"បើផលិតផល B លក់តាមឯកតាទម្ងន់ ដោយមិនគិតពីចំនួនថង់ អត្រាទិន្នផលគឺ ៩៥ គីឡូក្រាម ÷ ១០០ គីឡូក្រាម = ៩៥ ភាគរយ។ (សៀវភៅ ទំព័រ ៩៦)"},{"id":"S722","q":"<ruby>同<rt>おな</rt></ruby>じ<ruby>製品<rt>せいひん</rt></ruby>Ｂについて、<ruby>販売単位<rt>はんばいたんい</rt></ruby>が<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>である<ruby>場合<rt>ばあい</rt></ruby>、<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>から<ruby>求<rt>もと</rt></ruby>める<ruby>歩留<rt>ぶどま</rt></ruby>りはどれか。","en":"For the same Product B, if the sales unit is the number of bags, what is the yield calculated from the number of bags?","km":"សម្រាប់ផលិតផល B ដដែល បើឯកតានៃការលក់ជាចំនួនថង់ តើអត្រាទិន្នផលដែលគណនាពីចំនួនថង់ជាអ្វី?","options":[["90％","90%","៩០ ភាគរយ"],["95％","95%","៩៥ ភាគរយ"],["85％","85%","៨៥ ភាគរយ"],["80％","80%","៨០ ភាគរយ"]],"ans":0,"exp":"100 ㎏の<ruby>原料<rt>げんりょう</rt></ruby>から 50g（0.05 ㎏）の<ruby>製品<rt>せいひん</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るので、2,000 <ruby>袋<rt>ふくろ</rt></ruby>できるはずです。ところができた<ruby>袋<rt>ふくろ</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は 1,800 なので、<ruby>歩留<rt>ぶどま</rt></ruby>りは 1,800÷2,000＝90％になります。（テキスト p.96-97）","enExp":"From 100 kg of raw material, products of 50 g (0.05 kg) should give 2,000 bags. But the number of bags actually made was 1,800, so the yield is 1,800 ÷ 2,000 = 90%. (Textbook pp.96-97)","kmExp":"ពីវត្ថុធាតុដើម ១០០ គីឡូក្រាម បើផលិតផលមួយថង់មាន ៥០ ក្រាម (០,០៥ គីឡូក្រាម) គួរតែបាន ២.០០០ ថង់។ ប៉ុន្តែចំនួនថង់ដែលធ្វើបានពិតប្រាកដគឺ ១.៨០០ ដូច្នេះអត្រាទិន្នផលគឺ ១.៨០០ ÷ ២.០០០ = ៩០ ភាគរយ។ (សៀវភៅ ទំព័រ ៩៦-៩៧)"},{"id":"S723","q":"<ruby>製品<rt>せいひん</rt></ruby>Ａの<ruby>事例<rt>じれい</rt></ruby>で、<ruby>工程<rt>こうてい</rt></ruby>２は<ruby>工程<rt>こうてい</rt></ruby>１から 94 ㎏の<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>受<rt>う</rt></ruby>け<ruby>取<rt>と</rt></ruby>り、<ruby>出来高<rt>できだか</rt></ruby>は 1,700 <ruby>個<rt>こ</rt></ruby>×0.05 ㎏＝85 ㎏になった。<ruby>工程<rt>こうてい</rt></ruby>２の<ruby>歩留<rt>ぶどま</rt></ruby>りはどれか。","en":"In the Product A case, Process 2 received 94 kg of material from Process 1, and its output was 1,700 units × 0.05 kg = 85 kg. What is the yield of Process 2?","km":"ក្នុងឧទាហរណ៍ផលិតផល A ដំណាក់កាលទី ២ បានទទួលវត្ថុធាតុ ៩៤ គីឡូក្រាមពីដំណាក់កាលទី ១ ហើយផលិតផលសម្រេចរបស់វាគឺ ១.៧០០ គ្រឿង × ០,០៥ គីឡូក្រាម = ៨៥ គីឡូក្រាម។ តើអត្រាទិន្នផលនៃដំណាក់កាលទី ២ ជាអ្វី?","options":[["94％","94%","៩៤ ភាគរយ"],["85％","85%","៨៥ ភាគរយ"],["95％","95%","៩៥ ភាគរយ"],["90.4％","90.4%","៩០,៤ ភាគរយ"]],"ans":3,"exp":"<ruby>工程<rt>こうてい</rt></ruby>２の<ruby>歩留<rt>ぶどま</rt></ruby>りは、85 ㎏÷94 ㎏＝90.4％になります。なお、<ruby>連続<rt>れんぞく</rt></ruby>した<ruby>工程<rt>こうてい</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りは<ruby>個別<rt>こべつ</rt></ruby>の<ruby>工程<rt>こうてい</rt></ruby>の<ruby>歩留<rt>ぶどま</rt></ruby>りのかけ<ruby>算<rt>ざん</rt></ruby>になり、94％×90.4％＝85％です。（テキスト p.97-98）","enExp":"The yield of Process 2 is 85 kg ÷ 94 kg = 90.4%. Note that the yield of consecutive processes is the product of the individual process yields: 94% × 90.4% = 85%. (Textbook pp.97-98)","kmExp":"អត្រាទិន្នផលនៃដំណាក់កាលទី ២ គឺ ៨៥ គីឡូក្រាម ÷ ៩៤ គីឡូក្រាម = ៩០,៤ ភាគរយ។ សូមកត់សម្គាល់ថា អត្រាទិន្នផលនៃដំណាក់កាលជាបន្តបន្ទាប់ គឺជាផលគុណនៃអត្រាទិន្នផលនៃដំណាក់កាលនីមួយៗ គឺ ៩៤ ភាគរយ × ៩០,៤ ភាគរយ = ៨៥ ភាគរយ។ (សៀវភៅ ទំព័រ ៩៧-៩៨)"},{"id":"S724","q":"<ruby>炊飯<rt>すいはん</rt></ruby>の<ruby>事例<rt>じれい</rt></ruby>で、これまでは 1 <ruby>釜<rt>かま</rt></ruby>に<ruby>生米<rt>なまごめ</rt></ruby> 5 ㎏と<ruby>水<rt>みず</rt></ruby> 7 ㎏を<ruby>入<rt>い</rt></ruby>れて 11.5 ㎏の<ruby>炊飯米<rt>すいはんまい</rt></ruby>が<ruby>炊<rt>た</rt></ruby>けた。<ruby>新<rt>あたら</rt></ruby>しい<ruby>配合<rt>はいごう</rt></ruby>では<ruby>水<rt>みず</rt></ruby>を 6.5 ㎏に<ruby>減<rt>へ</rt></ruby>らし、11.25 ㎏になった。<ruby>生米<rt>なまごめ</rt></ruby>を<ruby>基準<rt>きじゅん</rt></ruby>にした<ruby>新<rt>あたら</rt></ruby>しい<ruby>配合<rt>はいごう</rt></ruby>の<ruby>炊飯歩留<rt>すいはんぶどま</rt></ruby>りはどれか。","en":"In the rice-cooking case, the old mix put 5 kg of raw rice and 7 kg of water in one pot and produced 11.5 kg of cooked rice. The new mix reduced the water to 6.5 kg and produced 11.25 kg. What is the cooked-rice yield of the new mix, calculated on the basis of the raw rice?","km":"ក្នុងឧទាហរណ៍ការដាំបាយ រូបមន្តចាស់ដាក់អង្ករឆៅ ៥ គីឡូក្រាម និងទឹក ៧ គីឡូក្រាមក្នុងមួយឆ្នាំង បានបាយ ១១,៥ គីឡូក្រាម។ រូបមន្តថ្មីបន្ថយទឹកមកត្រឹម ៦,៥ គីឡូក្រាម ហើយបាន ១១,២៥ គីឡូក្រាម។ តើអត្រាទិន្នផលនៃការដាំបាយរបស់រូបមន្តថ្មី ដែលគណនាដោយផ្អែកលើអង្ករឆៅ ជាអ្វី?","options":[["97.8％","97.8%","៩៧,៨ ភាគរយ"],["230％","230%","២៣០ ភាគរយ"],["225％","225%","២២៥ ភាគរយ"],["95.8％","95.8%","៩៥,៨ ភាគរយ"]],"ans":2,"exp":"<ruby>単純<rt>たんじゅん</rt></ruby>な<ruby>歩留<rt>ぶどま</rt></ruby>りでは<ruby>新<rt>あたら</rt></ruby>しい<ruby>配合<rt>はいごう</rt></ruby>が 97.8％と<ruby>高<rt>たか</rt></ruby>くなりますが、<ruby>水<rt>みず</rt></ruby>には<ruby>原価<rt>げんか</rt></ruby>がないと<ruby>仮定<rt>かてい</rt></ruby>し、<ruby>原価<rt>げんか</rt></ruby>がかかっている<ruby>生米<rt>なまごめ</rt></ruby>を<ruby>基準<rt>きじゅん</rt></ruby>に<ruby>炊飯歩留<rt>すいはんぶどま</rt></ruby>りを<ruby>算出<rt>さんしゅつ</rt></ruby>すると、<ruby>新<rt>あたら</rt></ruby>しい<ruby>配合<rt>はいごう</rt></ruby>は 11.25 ㎏÷5 ㎏＝225％で、これまでの 230％より<ruby>下<rt>さ</rt></ruby>がり、<ruby>原価<rt>げんか</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がったことになります。（テキスト p.98-99）","enExp":"By simple yield the new mix is higher at 97.8%, but assuming water has no cost and calculating the cooked-rice yield on the basis of the raw rice, which does carry cost, the new mix is 11.25 kg ÷ 5 kg = 225%, lower than the old 230% — meaning the cost has risen. (Textbook pp.98-99)","kmExp":"បើគិតអត្រាទិន្នផលសាមញ្ញ រូបមន្តថ្មីខ្ពស់ជាង គឺ ៩៧,៨ ភាគរយ ប៉ុន្តែបើសន្មតថាទឹកគ្មានថ្លៃដើម ហើយគណនាអត្រាទិន្នផលនៃការដាំបាយដោយផ្អែកលើអង្ករឆៅដែលមានថ្លៃដើម រូបមន្តថ្មីគឺ ១១,២៥ គីឡូក្រាម ÷ ៥ គីឡូក្រាម = ២២៥ ភាគរយ ទាបជាងរូបមន្តចាស់ ២៣០ ភាគរយ មានន័យថាថ្លៃដើមបានកើនឡើង។ (សៀវភៅ ទំព័រ ៩៨-៩៩)"},{"id":"S725","q":"<ruby>稼働率<rt>かどうりつ</rt></ruby>は、<ruby>何<rt>なに</rt></ruby>を<ruby>示<rt>しめ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>か。","en":"What does the operating rate indicate?","km":"តើអត្រាដំណើរការបង្ហាញពីអ្វី?","options":[["<ruby>働<rt>はたら</rt></ruby>くべき<ruby>時間内<rt>じかんない</rt></ruby>にどれだけの<ruby>時間働<rt>じかんはたら</rt></ruby>いたか","How much time was worked within the time that should be worked","ថាតើបានធ្វើការប៉ុន្មានម៉ោង ក្នុងចំណោមម៉ោងដែលត្រូវធ្វើការ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>品質<rt>ひんしつ</rt></ruby>がどれだけ<ruby>良<rt>よ</rt></ruby>いか","How good the product quality is","ថាតើគុណភាពផលិតផលល្អប៉ុណ្ណា"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>何人<rt>なんにん</rt></ruby><ruby>働<rt>はたら</rt></ruby>いたか","How many workers worked","ថាតើមានកម្មករប៉ុន្មាននាក់បានធ្វើការ"],["<ruby>原料<rt>げんりょう</rt></ruby>をどれだけ<ruby>使<rt>つか</rt></ruby>ったか","How much raw material was used","ថាតើបានប្រើវត្ថុធាតុដើមប៉ុន្មាន"]],"ans":0,"exp":"<ruby>稼働率<rt>かどうりつ</rt></ruby>は、「<ruby>働<rt>はたら</rt></ruby>くべき<ruby>時間内<rt>じかんない</rt></ruby>にどれだけの<ruby>時間働<rt>じかんはたら</rt></ruby>いたか」を<ruby>示<rt>しめ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>です。（テキスト p.99）","enExp":"The operating rate is an indicator showing how much time was worked within the time that should be worked. (Textbook p.99)","kmExp":"អត្រាដំណើរការ ជាសន្ទស្សន៍បង្ហាញថាតើបានធ្វើការប៉ុន្មានម៉ោង ក្នុងចំណោមម៉ោងដែលត្រូវធ្វើការ។ (សៀវភៅ ទំព័រ ៩៩)"},{"id":"S726","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>現場<rt>げんば</rt></ruby>で<ruby>管理<rt>かんり</rt></ruby>すべき<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>稼働率<rt>かどうりつ</rt></ruby>はどれか。","en":"Which operating rate is the important one for the supervisor to manage on site?","km":"តើអត្រាដំណើរការសំខាន់ដែលអ្នកគ្រប់គ្រងក្រុមត្រូវគ្រប់គ្រងនៅកន្លែងធ្វើការ ជាអ្វី?","options":[["<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>稼働可能時間<rt>かどうかのうじかん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>実際<rt>じっさい</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>","The ratio of actual time to the year's available operating time","សមាមាត្រនៃពេលជាក់ស្ដែង ធៀបនឹងពេលដំណើរការដែលអាចធ្វើបានក្នុងមួយឆ្នាំ"],["<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>","The ratio of break time","សមាមាត្រនៃពេលសម្រាក"],["「<ruby>稼働<rt>かどう</rt></ruby>すると<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」に<ruby>対<rt>たい</rt></ruby>する「<ruby>実際<rt>じっさい</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」の<ruby>比率<rt>ひりつ</rt></ruby>（<ruby>計画<rt>けいかく</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>稼働率<rt>かどうりつ</rt></ruby>）","The ratio of 'time actually operated' to 'time planned to operate' (the operating rate against the plan)","សមាមាត្រនៃ «ពេលដែលបានដំណើរការជាក់ស្ដែង» ធៀបនឹង «ពេលដែលបានគ្រោងទុកថានឹងដំណើរការ» (អត្រាដំណើរការធៀបនឹងផែនការ)"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>の<ruby>比率<rt>ひりつ</rt></ruby>","The ratio of the number of workers","សមាមាត្រនៃចំនួនកម្មករ"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>現場<rt>げんば</rt></ruby>で<ruby>管理<rt>かんり</rt></ruby>すべき<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>稼働率<rt>かどうりつ</rt></ruby>は、「<ruby>稼働<rt>かどう</rt></ruby>すると<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」に<ruby>対<rt>たい</rt></ruby>して、「<ruby>実際<rt>じっさい</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」の<ruby>比率<rt>ひりつ</rt></ruby>（<ruby>計画<rt>けいかく</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>稼働率<rt>かどうりつ</rt></ruby>）になります。（テキスト p.99-100）","enExp":"The important operating rate for the supervisor to manage on site is the ratio of 'time actually operated' to 'time planned to operate' — the operating rate against the plan. (Textbook pp.99-100)","kmExp":"អត្រាដំណើរការសំខាន់ដែលអ្នកគ្រប់គ្រងក្រុមត្រូវគ្រប់គ្រងនៅកន្លែងធ្វើការ គឺសមាមាត្រនៃ «ពេលដែលបានដំណើរការជាក់ស្ដែង» ធៀបនឹង «ពេលដែលបានគ្រោងទុកថានឹងដំណើរការ» គឺអត្រាដំណើរការធៀបនឹងផែនការ។ (សៀវភៅ ទំព័រ ៩៩-១០០)"},{"id":"S727","q":"「<ruby>稼働<rt>かどう</rt></ruby>すると<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」とは、<ruby>何<rt>なに</rt></ruby>から<ruby>何<rt>なに</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>か。","en":"The 'time planned to operate' is what time minus what?","km":"តើ «ពេលដែលបានគ្រោងទុកថានឹងដំណើរការ» ជាពេលអ្វី ដកពេលអ្វី?","options":[["<ruby>定時<rt>ていじ</rt></ruby>から<ruby>残業時間<rt>ざんぎょうじかん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>","Regular hours minus overtime hours","ម៉ោងការងារធម្មតា ដកម៉ោងធ្វើការលើស"],["<ruby>定時<rt>ていじ</rt></ruby>から<ruby>準備清掃<rt>じゅんびせいそう</rt></ruby>と<ruby>休憩<rt>きゅうけい</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>","Regular hours minus preparation/cleaning time and break time","ម៉ោងការងារធម្មតា ដកពេលរៀបចំ សម្អាត និងពេលសម្រាក"],["<ruby>年間<rt>ねんかん</rt></ruby>の<ruby>休日<rt>きゅうじつ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>","The year minus holidays","មួយឆ្នាំ ដកថ្ងៃឈប់សម្រាក"],["<ruby>実際<rt>じっさい</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>から<ruby>停止時間<rt>ていしじかん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>","Actual operating time minus stop time","ពេលដំណើរការជាក់ស្ដែង ដកពេលឈប់"]],"ans":1,"exp":"<ruby>定時<rt>ていじ</rt></ruby>（<ruby>決<rt>き</rt></ruby>まった<ruby>就業時間<rt>しゅうぎょうじかん</rt></ruby>）から<ruby>準備清掃<rt>じゅんびせいそう</rt></ruby>と<ruby>休憩<rt>きゅうけい</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いた<ruby>時間<rt>じかん</rt></ruby>が、「<ruby>稼働<rt>かどう</rt></ruby>すると<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>」になります。（テキスト p.100）","enExp":"The 'time planned to operate' is the regular working hours (the set working time) minus the preparation/cleaning time and the break time. (Textbook p.100)","kmExp":"«ពេលដែលបានគ្រោងទុកថានឹងដំណើរការ» គឺម៉ោងការងារធម្មតា (ម៉ោងធ្វើការដែលបានកំណត់) ដកពេលរៀបចំ សម្អាត និងពេលសម្រាក។ (សៀវភៅ ទំព័រ ១០០)"},{"id":"S728","q":"「チョコ<ruby>停<rt>てい</rt></ruby>」とはどのような<ruby>停止<rt>ていし</rt></ruby>か。","en":"What kind of stop is a 'choko-tei' (brief stop)?","km":"តើ «ការឈប់មួយភ្លែត» ជាការឈប់បែបណា?","options":[["<ruby>計画的<rt>けいかくてき</rt></ruby>な<ruby>一日<rt>いちにち</rt></ruby>の<ruby>停止<rt>ていし</rt></ruby>","A planned stop of one day","ការឈប់មួយថ្ងៃដែលបានគ្រោងទុក"],["<ruby>休憩<rt>きゅうけい</rt></ruby>のための<ruby>停止<rt>ていし</rt></ruby>","A stop for a break","ការឈប់ដើម្បីសម្រាក"],["<ruby>点検<rt>てんけん</rt></ruby>のための<ruby>長時間<rt>ちょうじかん</rt></ruby>の<ruby>停止<rt>ていし</rt></ruby>","A long stop for inspection","ការឈប់រយៈពេលយូរដើម្បីត្រួតពិនិត្យ"],["<ruby>数分単位<rt>すうふんたんい</rt></ruby>の<ruby>停止<rt>ていし</rt></ruby>で、<ruby>隠<rt>かく</rt></ruby>れた<ruby>稼働率低下<rt>かどうりつていか</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になる","A stop of a few minutes at a time, which is a hidden cause of operating-rate decline","ការឈប់ម្ដងៗប៉ុន្មាននាទី ដែលជាមូលហេតុលាក់កំបាំងនៃការធ្លាក់ចុះនៃអត្រាដំណើរការ"]],"ans":3,"exp":"「チョコ<ruby>停<rt>てい</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ばれる<ruby>数分単位<rt>すうふんたんい</rt></ruby>の<ruby>停止<rt>ていし</rt></ruby>も、<ruby>隠<rt>かく</rt></ruby>れた<ruby>稼働率低下<rt>かどうりつていか</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になります。（テキスト p.100）","enExp":"Brief stops of a few minutes at a time, called 'choko-tei', are also a hidden cause of operating-rate decline. (Textbook p.100)","kmExp":"ការឈប់ម្ដងៗប៉ុន្មាននាទី ដែលហៅថា «ការឈប់មួយភ្លែត» ក៏ជាមូលហេតុលាក់កំបាំងនៃការធ្លាក់ចុះនៃអត្រាដំណើរការផងដែរ។ (សៀវភៅ ទំព័រ ១០០)"},{"id":"S729","q":"ラインの<ruby>停止中<rt>ていしちゅう</rt></ruby>、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>もやることがなくなる<ruby>時間<rt>じかん</rt></ruby>を「アイドルタイム」と<ruby>呼<rt>よ</rt></ruby>ぶが、<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は<ruby>特<rt>とく</rt></ruby>に<ruby>何<rt>なに</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ぶか。","en":"While the line is stopped, the time when workers also have nothing to do is called 'idle time'; what is it called in particular in the case of workers?","km":"ក្នុងពេលខ្សែផលិតកម្មឈប់ ពេលដែលកម្មករក៏គ្មានអ្វីធ្វើដែរ ហៅថា «ពេលទំនេររង់ចាំ» ប៉ុន្តែក្នុងករណីកម្មករ គេហៅជាពិសេសថាអ្វី?","options":[["アイドルタイム","Idle time","ពេលទំនេររង់ចាំ"],["<ruby>残業時間<rt>ざんぎょうじかん</rt></ruby>","Overtime hours","ម៉ោងធ្វើការលើស"],["<ruby>手待<rt>てま</rt></ruby>ち<ruby>時間<rt>じかん</rt></ruby>","Waiting time (temachi-jikan)","ពេលរង់ចាំការងារ"],["<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>","Break time","ពេលសម្រាក"]],"ans":2,"exp":"ラインの<ruby>停止中<rt>ていしちゅう</rt></ruby>は<ruby>作業者<rt>さぎょうしゃ</rt></ruby>もやることがなくなるので、このような<ruby>時間<rt>じかん</rt></ruby>を「アイドルタイム（Idle Time）」と<ruby>呼<rt>よ</rt></ruby>びます。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は「<ruby>手待<rt>てま</rt></ruby>ち<ruby>時間<rt>じかん</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>びます。（テキスト p.100）","enExp":"While the line is stopped, workers also have nothing to do, so such time is called 'idle time'. In the case of workers, it is called 'temachi-jikan' (waiting time). (Textbook p.100)","kmExp":"ក្នុងពេលខ្សែផលិតកម្មឈប់ កម្មករក៏គ្មានអ្វីធ្វើដែរ ដូច្នេះពេលបែបនេះហៅថា «ពេលទំនេររង់ចាំ»។ ក្នុងករណីកម្មករ គេហៅវាថា «ពេលរង់ចាំការងារ»។ (សៀវភៅ ទំព័រ ១០០)"},{"id":"S730","q":"<ruby>午前<rt>ごぜん</rt></ruby> 8 <ruby>時<rt>じ</rt></ruby> 45 <ruby>分<rt>ふん</rt></ruby>に<ruby>稼働開始<rt>かどうかいし</rt></ruby>、<ruby>昼<rt>ひる</rt></ruby> 1 <ruby>時間停止<rt>じかんていし</rt></ruby>して 16 <ruby>時<rt>じ</rt></ruby> 20 <ruby>分<rt>ふん</rt></ruby>まで<ruby>稼働<rt>かどう</rt></ruby>する<ruby>計画<rt>けいかく</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>がある。<ruby>計画<rt>けいかく</rt></ruby>した<ruby>稼働時間<rt>かどうじかん</rt></ruby>は 395 <ruby>分<rt>ふん</rt></ruby>だったが、<ruby>原料待<rt>げんりょうま</rt></ruby>ちと<ruby>設備<rt>せつび</rt></ruby>トラブルで<ruby>実際<rt>じっさい</rt></ruby>の<ruby>稼働<rt>かどう</rt></ruby>は 350 <ruby>分<rt>ふん</rt></ruby>になった。<ruby>稼働率<rt>かどうりつ</rt></ruby>はどれか。","en":"A machine is planned to start at 8:45 a.m., stop for 1 hour at midday, and operate until 16:20. The planned operating time was 395 minutes, but because of waiting for materials and equipment trouble the actual operation was 350 minutes. What is the operating rate?","km":"មានម៉ាស៊ីនមួយដែលគ្រោងចាប់ផ្ដើមដំណើរការនៅម៉ោង ៨:៤៥ ព្រឹក ឈប់ ១ ម៉ោងនៅថ្ងៃត្រង់ ហើយដំណើរការដល់ម៉ោង ១៦:២០។ ពេលដំណើរការដែលបានគ្រោងទុកគឺ ៣៩៥ នាទី ប៉ុន្តែដោយសាររង់ចាំវត្ថុធាតុដើម និងបញ្ហាម៉ាស៊ីន ដំណើរការជាក់ស្ដែងបានត្រឹម ៣៥០ នាទី។ តើអត្រាដំណើរការជាអ្វី?","options":[["76.9％","76.9%","៧៦,៩ ភាគរយ"],["88.7％","88.7%","៨៨,៧ ភាគរយ"],["90.4％","90.4%","៩០,៤ ភាគរយ"],["95.8％","95.8%","៩៥,៨ ភាគរយ"]],"ans":1,"exp":"<ruby>計画<rt>けいかく</rt></ruby>した<ruby>稼働時間<rt>かどうじかん</rt></ruby>は 395 <ruby>分<rt>ふん</rt></ruby>、<ruby>実際<rt>じっさい</rt></ruby>の<ruby>稼働<rt>かどう</rt></ruby>は 350 <ruby>分<rt>ふん</rt></ruby>ですから、<ruby>稼働率<rt>かどうりつ</rt></ruby>は 350÷395＝88.7％になります。（テキスト p.100-101）","enExp":"The planned operating time is 395 minutes and the actual operation is 350 minutes, so the operating rate is 350 ÷ 395 = 88.7%. (Textbook pp.100-101)","kmExp":"ពេលដំណើរការដែលបានគ្រោងទុកគឺ ៣៩៥ នាទី ហើយដំណើរការជាក់ស្ដែងគឺ ៣៥០ នាទី ដូច្នេះអត្រាដំណើរការគឺ ៣៥០ ÷ ៣៩៥ = ៨៨,៧ ភាគរយ។ (សៀវភៅ ទំព័រ ១០០-១០១)"},{"id":"S731","q":"<ruby>計画<rt>けいかく</rt></ruby>した<ruby>稼働時間<rt>かどうじかん</rt></ruby>が 480 <ruby>分<rt>ふん</rt></ruby>のラインで、<ruby>設備<rt>せつび</rt></ruby>トラブルと<ruby>原料切<rt>げんりょうぎ</rt></ruby>れで<ruby>合計<rt>ごうけい</rt></ruby> 60 <ruby>分停止<rt>ふんていし</rt></ruby>した。<ruby>稼働率<rt>かどうりつ</rt></ruby>はどれか。","en":"On a line whose planned operating time is 480 minutes, the line stopped for a total of 60 minutes due to equipment trouble and running out of materials. What is the operating rate?","km":"នៅខ្សែផលិតកម្មមួយដែលពេលដំណើរការគ្រោងទុកគឺ ៤៨០ នាទី ខ្សែបានឈប់សរុប ៦០ នាទី ដោយសារបញ្ហាម៉ាស៊ីន និងអស់វត្ថុធាតុដើម។ តើអត្រាដំណើរការជាអ្វី?","options":[["87.5％","87.5%","៨៧,៥ ភាគរយ"],["85％","85%","៨៥ ភាគរយ"],["90％","90%","៩០ ភាគរយ"],["92.5％","92.5%","៩២,៥ ភាគរយ"]],"ans":0,"exp":"<ruby>実際<rt>じっさい</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>は 480－60＝420 <ruby>分<rt>ふん</rt></ruby>です。<ruby>稼働率<rt>かどうりつ</rt></ruby>は 420÷480＝87.5％になります。（テキスト p.100）","enExp":"The time actually operated is 480 − 60 = 420 minutes. The operating rate is 420 ÷ 480 = 87.5%. (Textbook p.100)","kmExp":"ពេលដែលបានដំណើរការជាក់ស្ដែងគឺ ៤៨០ − ៦០ = ៤២០ នាទី។ អត្រាដំណើរការគឺ ៤២០ ÷ ៤៨០ = ៨៧,៥ ភាគរយ។ (សៀវភៅ ទំព័រ ១០០)"},{"id":"S732","q":"<ruby>稼働率<rt>かどうりつ</rt></ruby>を<ruby>測定<rt>そくてい</rt></ruby>して<ruby>分析<rt>ぶんせき</rt></ruby>する<ruby>目的<rt>もくてき</rt></ruby>はどれか。","en":"What is the purpose of measuring and analysing the operating rate?","km":"តើគោលបំណងនៃការវាស់ និងវិភាគអត្រាដំណើរការជាអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>給料<rt>きゅうりょう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるため","To decide the workers' wages","ដើម្បីកំណត់ប្រាក់ខែរបស់កម្មករ"],["<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げるため","To lower the price of raw materials","ដើម្បីបន្ថយតម្លៃវត្ថុធាតុដើម"],["お<ruby>客様<rt>きゃくさま</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすため","To increase customers","ដើម្បីបង្កើនអតិថិជន"],["<ruby>停止頻度<rt>ていしひんど</rt></ruby>と<ruby>停止理由<rt>ていしりゆう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>して<ruby>設備<rt>せつび</rt></ruby>を<ruby>効率的<rt>こうりつてき</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>させるため","To grasp the stop frequency and stop reasons, and operate the equipment efficiently","ដើម្បីយល់ពីភាពញឹកញាប់ និងមូលហេតុនៃការឈប់ ហើយដំណើរការឧបករណ៍ឲ្យមានប្រសិទ្ធភាព"]],"ans":3,"exp":"<ruby>稼働率<rt>かどうりつ</rt></ruby>を<ruby>測定<rt>そくてい</rt></ruby>して<ruby>分析<rt>ぶんせき</rt></ruby>する<ruby>目的<rt>もくてき</rt></ruby>は、<ruby>停止頻度<rt>ていしひんど</rt></ruby>と<ruby>停止理由<rt>ていしりゆう</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>して<ruby>設備<rt>せつび</rt></ruby>を<ruby>効率的<rt>こうりつてき</rt></ruby>に<ruby>稼働<rt>かどう</rt></ruby>させることです。<ruby>停止時間<rt>ていしじかん</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>するときには、チェックリスト<ruby>様式<rt>ようしき</rt></ruby>に<ruby>理由<rt>りゆう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>することを<ruby>推奨<rt>すいしょう</rt></ruby>します。（テキスト p.101）","enExp":"The purpose of measuring and analysing the operating rate is to grasp the stop frequency and stop reasons, and to operate the equipment efficiently. When recording stop times, it is recommended to record the reasons on a checklist form. (Textbook p.101)","kmExp":"គោលបំណងនៃការវាស់ និងវិភាគអត្រាដំណើរការ គឺដើម្បីយល់ពីភាពញឹកញាប់ និងមូលហេតុនៃការឈប់ ហើយដំណើរការឧបករណ៍ឲ្យមានប្រសិទ្ធភាព។ នៅពេលកត់ត្រាពេលឈប់ គេណែនាំឲ្យកត់ត្រាមូលហេតុក្នុងទម្រង់បញ្ជីពិនិត្យ។ (សៀវភៅ ទំព័រ ១០១)"},{"id":"S733","q":"<ruby>職長<rt>しょくちょう</rt></ruby>が「<ruby>稼働率<rt>かどうりつ</rt></ruby>には<ruby>余裕<rt>よゆう</rt></ruby>があったほうがいい」と<ruby>考<rt>かんが</rt></ruby>えて、<ruby>計画<rt>けいかく</rt></ruby>より<ruby>早<rt>はや</rt></ruby>めにラインを<ruby>止<rt>と</rt></ruby>めた。<ruby>正<rt>ただ</rt></ruby>しい<ruby>理解<rt>りかい</rt></ruby>はどれか。","en":"A supervisor thought 'it is better for the operating rate to have some leeway' and stopped the line earlier than planned. What is the correct understanding?","km":"អ្នកគ្រប់គ្រងក្រុមម្នាក់គិតថា «អត្រាដំណើរការគួរមានទំនេរខ្លះទើបល្អ» ហើយបានឈប់ខ្សែផលិតកម្មមុនផែនការ។ តើការយល់ដឹងត្រឹមត្រូវជាអ្វី?","options":[["<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>目指<rt>めざ</rt></ruby>すべき<ruby>稼働率<rt>かどうりつ</rt></ruby>は 100％で、<ruby>計画的<rt>けいかくてき</rt></ruby>な<ruby>余裕<rt>よゆう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>は<ruby>経営者<rt>けいえいしゃ</rt></ruby>や<ruby>管理者<rt>かんりしゃ</rt></ruby>が<ruby>判断<rt>はんだん</rt></ruby>する","The operating rate the site supervisor should aim for is 100%; setting a planned leeway is judged by executives and managers","អត្រាដំណើរការដែលអ្នកគ្រប់គ្រងក្រុមនៅកន្លែងផលិតត្រូវមានគោលដៅគឺ ១០០ ភាគរយ ហើយការកំណត់ទំនេរតាមផែនការ គឺថ្នាក់ដឹកនាំ និងអ្នកគ្រប់គ្រងជាអ្នកសម្រេច"],["<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>自由<rt>じゆう</rt></ruby>に<ruby>余裕<rt>よゆう</rt></ruby>を<ruby>決<rt>き</rt></ruby>めていい","The supervisor may decide the leeway freely","អ្នកគ្រប់គ្រងក្រុមអាចសម្រេចទំនេរដោយសេរី"],["<ruby>余裕<rt>よゆう</rt></ruby>があれば<ruby>稼働率<rt>かどうりつ</rt></ruby>は<ruby>低<rt>ひく</rt></ruby>くていい","If there is leeway, a low operating rate is fine","បើមានទំនេរ អត្រាដំណើរការទាបក៏បាន"],["<ruby>計画<rt>けいかく</rt></ruby>した<ruby>時間<rt>じかん</rt></ruby>は<ruby>守<rt>まも</rt></ruby>らなくていい","The planned time does not have to be kept","មិនចាំបាច់គោរពពេលដែលបានគ្រោងទុកទេ"]],"ans":0,"exp":"<ruby>工場全体<rt>こうじょうぜんたい</rt></ruby>の<ruby>稼働率<rt>かどうりつ</rt></ruby>に<ruby>余裕<rt>よゆう</rt></ruby>がなければ、<ruby>新<rt>あたら</rt></ruby>しい<ruby>注文<rt>ちゅうもん</rt></ruby>も<ruby>取<rt>と</rt></ruby>れず、<ruby>急<rt>きゅう</rt></ruby>な<ruby>需要増<rt>じゅようぞう</rt></ruby>にも<ruby>対応<rt>たいおう</rt></ruby>できません。<ruby>計画的<rt>けいかくてき</rt></ruby>な<ruby>稼働率<rt>かどうりつ</rt></ruby>の<ruby>余裕<rt>よゆう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>は、<ruby>経営者<rt>けいえいしゃ</rt></ruby>や<ruby>管理者<rt>かんりしゃ</rt></ruby>が<ruby>判断<rt>はんだん</rt></ruby>します。<ruby>製造現場<rt>せいぞうげんば</rt></ruby>の<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>目指<rt>めざ</rt></ruby>すべき<ruby>稼働率<rt>かどうりつ</rt></ruby>は 100％で、<ruby>計画<rt>けいかく</rt></ruby>した<ruby>稼働時間<rt>かどうじかん</rt></ruby>をロスなく<ruby>稼働<rt>かどう</rt></ruby>させることが<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>責任<rt>せきにん</rt></ruby>です。（テキスト p.101）","enExp":"If the whole factory's operating rate has no leeway, new orders cannot be taken and sudden demand increases cannot be handled. Setting a planned leeway in the operating rate is judged by executives and managers. The rate the site supervisor should aim for is 100%, and it is the supervisor's responsibility to operate the planned time without loss. (Textbook p.101)","kmExp":"បើអត្រាដំណើរការរបស់រោងចក្រទាំងមូលគ្មានទំនេរ នឹងមិនអាចទទួលការបញ្ជាទិញថ្មី និងមិនអាចឆ្លើយតបនឹងការកើនឡើងនៃតម្រូវការភ្លាមៗបានទេ។ ការកំណត់ទំនេរតាមផែនការក្នុងអត្រាដំណើរការ គឺថ្នាក់ដឹកនាំ និងអ្នកគ្រប់គ្រងជាអ្នកសម្រេច។ អត្រាដែលអ្នកគ្រប់គ្រងក្រុមនៅកន្លែងផលិតត្រូវមានគោលដៅគឺ ១០០ ភាគរយ ហើយការដំណើរការពេលដែលបានគ្រោងទុកដោយគ្មានការបាត់បង់ ជាទំនួលខុសត្រូវរបស់គាត់។ (សៀវភៅ ទំព័រ ១០១)"},{"id":"S734","q":"<ruby>設備<rt>せつび</rt></ruby>の<ruby>標準<rt>ひょうじゅん</rt></ruby>ショット<ruby>数<rt>すう</rt></ruby>は 50 <ruby>個<rt>こ</rt></ruby>／<ruby>分<rt>ふん</rt></ruby>だが、<ruby>午前中<rt>ごぜんちゅう</rt></ruby>は<ruby>設備<rt>せつび</rt></ruby>の<ruby>調子<rt>ちょうし</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>く、45 <ruby>個<rt>こ</rt></ruby>／<ruby>分<rt>ふん</rt></ruby>で<ruby>運転<rt>うんてん</rt></ruby>した。<ruby>午前中<rt>ごぜんちゅう</rt></ruby>のパフォーマンスはどれか。","en":"The machine's standard shot count is 50 per minute, but in the morning the machine was in poor condition and ran at 45 per minute. What is the morning performance?","km":"ចំនួនបាញ់ស្តង់ដាររបស់ម៉ាស៊ីនគឺ ៥០ គ្រឿងក្នុងមួយនាទី ប៉ុន្តែនៅពេលព្រឹក ម៉ាស៊ីនមានសភាពមិនល្អ ហើយដំណើរការត្រឹម ៤៥ គ្រឿងក្នុងមួយនាទី។ តើប្រសិទ្ធភាពនៃពេលព្រឹកជាអ្វី?","options":[["85％","85%","៨៥ ភាគរយ"],["90％","90%","៩០ ភាគរយ"],["95％","95%","៩៥ ភាគរយ"],["110％","110%","១១០ ភាគរយ"]],"ans":1,"exp":"パフォーマンスは 45 <ruby>個<rt>こ</rt></ruby>／<ruby>分<rt>ふん</rt></ruby>÷50 <ruby>個<rt>こ</rt></ruby>／<ruby>分<rt>ふん</rt></ruby>＝90％です。なお、<ruby>午前中<rt>ごぜんちゅう</rt></ruby>の<ruby>稼働率<rt>かどうりつ</rt></ruby> 76.9％とパフォーマンス 90％のかけ<ruby>算<rt>ざん</rt></ruby>が<ruby>設備<rt>せつび</rt></ruby>の<ruby>効率<rt>こうりつ</rt></ruby> 69.2％になります。（テキスト p.102）","enExp":"The performance is 45 per minute ÷ 50 per minute = 90%. Note that the morning operating rate of 76.9% multiplied by the performance of 90% gives the equipment efficiency of 69.2%. (Textbook p.102)","kmExp":"ប្រសិទ្ធភាពគឺ ៤៥ គ្រឿងក្នុងមួយនាទី ÷ ៥០ គ្រឿងក្នុងមួយនាទី = ៩០ ភាគរយ។ សូមកត់សម្គាល់ថា អត្រាដំណើរការពេលព្រឹក ៧៦,៩ ភាគរយ គុណនឹងប្រសិទ្ធភាព ៩០ ភាគរយ ទទួលបានប្រសិទ្ធភាពម៉ាស៊ីន ៦៩,២ ភាគរយ។ (សៀវភៅ ទំព័រ ១០២)"},{"id":"S735","q":"<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>を<ruby>求<rt>もと</rt></ruby>める。<ruby>製品<rt>せいひん</rt></ruby> 1,200 ㎏を 30 <ruby>人時<rt>にんじ</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>したとき、<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>はどれか。","en":"Calculate the man-hour productivity. When 1,200 kg of product is manufactured with 30 man-hours, what is the man-hour productivity?","km":"គណនាផលិតភាពក្នុងមួយមនុស្ស-ម៉ោង។ នៅពេលផលិតផលិតផល ១.២០០ គីឡូក្រាម ដោយប្រើ ៣០ មនុស្ស-ម៉ោង តើផលិតភាពក្នុងមួយមនុស្ស-ម៉ោងជាអ្វី?","options":[["40 ㎏／<ruby>人時<rt>にんじ</rt></ruby>","40 kg per man-hour","៤០ គីឡូក្រាមក្នុងមួយមនុស្ស-ម៉ោង"],["30 ㎏／<ruby>人時<rt>にんじ</rt></ruby>","30 kg per man-hour","៣០ គីឡូក្រាមក្នុងមួយមនុស្ស-ម៉ោង"],["36 ㎏／<ruby>人時<rt>にんじ</rt></ruby>","36 kg per man-hour","៣៦ គីឡូក្រាមក្នុងមួយមនុស្ស-ម៉ោង"],["45 ㎏／<ruby>人時<rt>にんじ</rt></ruby>","45 kg per man-hour","៤៥ គីឡូក្រាមក្នុងមួយមនុស្ស-ម៉ោង"]],"ans":0,"exp":"<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は、<ruby>単位工数当<rt>たんいこうすうあ</rt></ruby>たりの<ruby>生産量<rt>せいさんりょう</rt></ruby>です。1,200 ㎏÷30 <ruby>人時<rt>にんじ</rt></ruby>＝40 ㎏／<ruby>人時<rt>にんじ</rt></ruby>になります。<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>評価<rt>ひょうか</rt></ruby>は、<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>を<ruby>実績<rt>じっせき</rt></ruby>と<ruby>標準<rt>ひょうじゅん</rt></ruby>で<ruby>比<rt>くら</rt></ruby>べます。（テキスト p.103）","enExp":"Man-hour productivity is the production volume per unit man-hour: 1,200 kg ÷ 30 man-hours = 40 kg per man-hour. Productivity is evaluated by comparing man-hour productivity between actual results and the standard. (Textbook p.103)","kmExp":"ផលិតភាពក្នុងមួយមនុស្ស-ម៉ោង គឺបរិមាណផលិតក្នុងមួយឯកតាមនុស្ស-ម៉ោង គឺ ១.២០០ គីឡូក្រាម ÷ ៣០ មនុស្ស-ម៉ោង = ៤០ គីឡូក្រាមក្នុងមួយមនុស្ស-ម៉ោង។ ការវាយតម្លៃផលិតភាព គឺប្រៀបធៀបផលិតភាពក្នុងមួយមនុស្ស-ម៉ោងរវាងលទ្ធផលជាក់ស្ដែង និងស្តង់ដារ។ (សៀវភៅ ទំព័រ ១០៣)"},{"id":"S736","q":"「<ruby>予防保全<rt>よぼうほぜん</rt></ruby>（ＰＭ）」とはどのような<ruby>活動<rt>かつどう</rt></ruby>か。","en":"What kind of activity is 'preventive maintenance (PM)'?","km":"តើ «ការថែទាំបង្ការ» ជាសកម្មភាពបែបណា?","options":[["<ruby>故障<rt>こしょう</rt></ruby>してから<ruby>設備<rt>せつび</rt></ruby>を<ruby>修理<rt>しゅうり</rt></ruby>する<ruby>活動<rt>かつどう</rt></ruby>","Repairing equipment after it breaks down","សកម្មភាពជួសជុលឧបករណ៍ក្រោយពេលវាខូច"],["<ruby>設備<rt>せつび</rt></ruby>を<ruby>新<rt>あたら</rt></ruby>しく<ruby>買<rt>か</rt></ruby>い<ruby>替<rt>か</rt></ruby>える<ruby>活動<rt>かつどう</rt></ruby>","Buying new equipment to replace the old","សកម្មភាពទិញឧបករណ៍ថ្មីមកជំនួស"],["<ruby>故障<rt>こしょう</rt></ruby>や<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>にきちんと<ruby>設備<rt>せつび</rt></ruby>を<ruby>保全<rt>ほぜん</rt></ruby>する<ruby>活動<rt>かつどう</rt></ruby>","Properly maintaining the equipment before failures and defects occur","សកម្មភាពថែទាំឧបករណ៍ឲ្យបានត្រឹមត្រូវ មុនពេលកើតមានការខូច ឬផលិតផលខូច"],["<ruby>専門要員<rt>せんもんよういん</rt></ruby>だけが<ruby>行<rt>おこな</rt></ruby>う<ruby>点検<rt>てんけん</rt></ruby>","Inspections done only by specialist staff","ការត្រួតពិនិត្យដែលធ្វើតែដោយបុគ្គលិកជំនាញប៉ុណ្ណោះ"]],"ans":2,"exp":"<ruby>設備<rt>せつび</rt></ruby>の<ruby>故障<rt>こしょう</rt></ruby>や<ruby>不良<rt>ふりょう</rt></ruby>は<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きな<ruby>低下<rt>ていか</rt></ruby>につながります。<ruby>故障<rt>こしょう</rt></ruby>してから<ruby>設備<rt>せつび</rt></ruby>を<ruby>修理<rt>しゅうり</rt></ruby>するのではなく、<ruby>故障<rt>こしょう</rt></ruby>や<ruby>不良<rt>ふりょう</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>にきちんと<ruby>設備<rt>せつび</rt></ruby>を<ruby>保全<rt>ほぜん</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>で、この<ruby>活動<rt>かつどう</rt></ruby>を「<ruby>予防保全<rt>よぼうほぜん</rt></ruby>（ＰＭ：Preventive Maintenance）」といいます。（テキスト p.104）","enExp":"Equipment failures and defects lead to a large drop in productivity. Rather than repairing equipment after it breaks down, it is important to maintain it properly before failures and defects occur; this activity is called 'preventive maintenance (PM)'. (Textbook p.104)","kmExp":"ការខូចឧបករណ៍ និងផលិតផលខូច នាំឲ្យផលិតភាពធ្លាក់ចុះខ្លាំង។ ជាជាងជួសជុលឧបករណ៍ក្រោយពេលខូច ការថែទាំវាឲ្យបានត្រឹមត្រូវមុនពេលកើតការខូច ឬផលិតផលខូច ជារឿងសំខាន់ ហើយសកម្មភាពនេះហៅថា «ការថែទាំបង្ការ»។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"S737","q":"<ruby>始業時<rt>しぎょうじ</rt></ruby>、<ruby>設備<rt>せつび</rt></ruby>と<ruby>周辺<rt>しゅうへん</rt></ruby>に<ruby>前日<rt>ぜんじつ</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>の<ruby>残渣<rt>ざんさ</rt></ruby>が<ruby>付着<rt>ふちゃく</rt></ruby>していることに<ruby>気<rt>き</rt></ruby>がついた。<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"At the start of work, you notice residue from the previous day's cleaning stuck to the equipment and its surroundings. What is the correct response?","km":"នៅពេលចាប់ផ្ដើមការងារ អ្នកសម្គាល់ឃើញសំណល់ពីការសម្អាតថ្ងៃមុនជាប់នៅឧបករណ៍ និងជុំវិញវា។ តើការដោះស្រាយត្រឹមត្រូវជាអ្វី?","options":[["そのまま<ruby>高速<rt>こうそく</rt></ruby>で<ruby>稼働<rt>かどう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>する","Start operating at high speed as it is","ចាប់ផ្ដើមដំណើរការដោយល្បឿនលឿនដូចធម្មតា"],["<ruby>汚<rt>よご</rt></ruby>れがないことを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>遅<rt>おそ</rt></ruby>いスピードで<ruby>運転<rt>うんてん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って<ruby>異音<rt>いおん</rt></ruby>や<ruby>振動<rt>しんどう</rt></ruby>などの<ruby>異常<rt>いじょう</rt></ruby>がないことを<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>稼働<rt>かどう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>する","Confirm there is no dirt, run the equipment at a slow speed, confirm there is no abnormality such as strange sounds or vibration, and then start operating","ពិនិត្យបញ្ជាក់ថាគ្មានភាពកខ្វក់ ដំណើរការឧបករណ៍ដោយល្បឿនយឺត ពិនិត្យបញ្ជាក់ថាគ្មានភាពមិនប្រក្រតីដូចជាសំឡេងចម្លែក ឬរំញ័រ រួចទើបចាប់ផ្ដើមដំណើរការ"],["<ruby>終業<rt>しゅうぎょう</rt></ruby>まで<ruby>何<rt>なに</rt></ruby>もせずに<ruby>待<rt>ま</rt></ruby>つ","Wait without doing anything until the end of work","រង់ចាំដោយមិនធ្វើអ្វីរហូតដល់បញ្ចប់ការងារ"],["<ruby>上司<rt>じょうし</rt></ruby>にだけ<ruby>連絡<rt>れんらく</rt></ruby>して<ruby>自分<rt>じぶん</rt></ruby>は<ruby>何<rt>なに</rt></ruby>もしない","Only contact the supervisor and do nothing yourself","ទាក់ទងតែទៅថ្នាក់លើ ហើយខ្លួនឯងមិនធ្វើអ្វី"]],"ans":1,"exp":"<ruby>始業時<rt>しぎょうじ</rt></ruby>には、<ruby>設備<rt>せつび</rt></ruby>と<ruby>周辺<rt>しゅうへん</rt></ruby>が<ruby>汚<rt>よご</rt></ruby>れていないか<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>汚<rt>よご</rt></ruby>れがないことを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>遅<rt>おそ</rt></ruby>いスピードで<ruby>運転<rt>うんてん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って<ruby>異音<rt>いおん</rt></ruby>や<ruby>振動<rt>しんどう</rt></ruby>、<ruby>動作不良<rt>どうさふりょう</rt></ruby>などの<ruby>異常<rt>いじょう</rt></ruby>がないことを<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>問題<rt>もんだい</rt></ruby>がなければ<ruby>稼働<rt>かどう</rt></ruby>を<ruby>開始<rt>かいし</rt></ruby>します。（テキスト p.104）","enExp":"At the start of work, check whether the equipment and its surroundings are dirty. Confirm there is no dirt, run the equipment at a slow speed, and confirm there is no abnormality such as strange sounds, vibration or faulty movement. If there is no problem, start operating. (Textbook p.104)","kmExp":"នៅពេលចាប់ផ្ដើមការងារ ត្រូវពិនិត្យថាតើឧបករណ៍ និងជុំវិញវាកខ្វក់ឬអត់។ ពិនិត្យបញ្ជាក់ថាគ្មានភាពកខ្វក់ ដំណើរការដោយល្បឿនយឺត ហើយពិនិត្យបញ្ជាក់ថាគ្មានភាពមិនប្រក្រតីដូចជាសំឡេងចម្លែក រំញ័រ ឬចលនាមិនប្រក្រតី។ បើគ្មានបញ្ហា ទើបចាប់ផ្ដើមដំណើរការ។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"S738","q":"<ruby>充填機<rt>じゅうてんき</rt></ruby>や<ruby>成型機<rt>せいけいき</rt></ruby>の<ruby>精度測定<rt>せいどそくてい</rt></ruby>の<ruby>頻度<rt>ひんど</rt></ruby>は、<ruby>多<rt>おお</rt></ruby>くはどのくらいとすることが<ruby>多<rt>おお</rt></ruby>いか。","en":"How often is precision measurement of filling machines and forming machines commonly carried out?","km":"តើការវាស់ភាពជាក់លាក់របស់ម៉ាស៊ីនបំពេញ និងម៉ាស៊ីនធ្វើទម្រង់ ជាទូទៅធ្វើញឹកញាប់ប៉ុណ្ណា?","options":[["<ruby>一日<rt>いちにち</rt></ruby>に 1 <ruby>回<rt>かい</rt></ruby>","Once a day","ម្ដងក្នុងមួយថ្ងៃ"],["1 <ruby>週間<rt>しゅうかん</rt></ruby>に 1 <ruby>回<rt>かい</rt></ruby>","Once a week","ម្ដងក្នុងមួយសប្ដាហ៍"],["<ruby>決<rt>き</rt></ruby>まっていない","It is not decided","មិនបានកំណត់"],["30 <ruby>分<rt>ふん</rt></ruby>から 1 <ruby>時間<rt>じかん</rt></ruby>とすることが<ruby>多<rt>おお</rt></ruby>い","Often every 30 minutes to 1 hour","ច្រើនតែរៀងរាល់ ៣០ នាទី ទៅ ១ ម៉ោង"]],"ans":3,"exp":"<ruby>精度測定<rt>せいどそくてい</rt></ruby>の<ruby>頻度<rt>ひんど</rt></ruby>は、<ruby>設備特性<rt>せつびとくせい</rt></ruby>から<ruby>判断<rt>はんだん</rt></ruby>しますが、30 <ruby>分<rt>ふん</rt></ruby>から 1 <ruby>時間<rt>じかん</rt></ruby>とすることが<ruby>多<rt>おお</rt></ruby>いようです。<ruby>精度測定<rt>せいどそくてい</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>は<ruby>記録<rt>きろく</rt></ruby>します。（テキスト p.104）","enExp":"The frequency of precision measurement is judged from the equipment's characteristics, but it is often every 30 minutes to 1 hour. The results of precision measurement are recorded. (Textbook p.104)","kmExp":"ភាពញឹកញាប់នៃការវាស់ភាពជាក់លាក់ ត្រូវសម្រេចតាមលក្ខណៈរបស់ឧបករណ៍ ប៉ុន្តែច្រើនតែរៀងរាល់ ៣០ នាទី ទៅ ១ ម៉ោង។ លទ្ធផលនៃការវាស់ភាពជាក់លាក់ត្រូវកត់ត្រាទុក។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"S739","q":"ラインでチョコ<ruby>停<rt>てい</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い。<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>対応<rt>たいおう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Brief stops (choko-tei) occur frequently on the line. What is the correct response for the supervisor?","km":"នៅលើខ្សែផលិតកម្ម ការឈប់មួយភ្លែតៗកើតឡើងញឹកញាប់។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើការដោះស្រាយត្រឹមត្រូវជាអ្វី?","options":[["<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調査<rt>ちょうさ</rt></ruby>して<ruby>対策<rt>たいさく</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>い、<ruby>設備<rt>せつび</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がありそうなときは<ruby>上司<rt>じょうし</rt></ruby>と<ruby>設備専門要員<rt>せつびせんもんよういん</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>する","Investigate the cause and take countermeasures, and if the equipment seems to have a problem, consult the supervisor and the equipment specialist staff","ស៊ើបអង្កេតមូលហេតុ ហើយអនុវត្តវិធានការដោះស្រាយ ហើយបើហាក់ដូចជាឧបករណ៍មានបញ្ហា ត្រូវពិគ្រោះជាមួយថ្នាក់លើ និងបុគ្គលិកជំនាញឧបករណ៍"],["<ruby>短<rt>みじか</rt></ruby>い<ruby>停止<rt>ていし</rt></ruby>なので<ruby>記録<rt>きろく</rt></ruby>しない","Not record them because the stops are short","មិនកត់ត្រា ព្រោះការឈប់មានរយៈពេលខ្លី"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>るだけにする","Only scold the workers","គ្រាន់តែស្ដីបន្ទោសកម្មករ"],["<ruby>稼働時間<rt>かどうじかん</rt></ruby>を<ruby>長<rt>なが</rt></ruby>くする","Make the operating time longer","ពន្យារពេលដំណើរការ"]],"ans":0,"exp":"チョコ<ruby>停<rt>てい</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調査<rt>ちょうさ</rt></ruby>して<ruby>対策<rt>たいさく</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。<ruby>設備<rt>せつび</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がありそうなときは、<ruby>上司<rt>じょうし</rt></ruby>と<ruby>設備専門要員<rt>せつびせんもんよういん</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>します。<ruby>稼働時間<rt>かどうじかん</rt></ruby>は<ruby>正確<rt>せいかく</rt></ruby>に<ruby>記録<rt>きろく</rt></ruby>して、1 <ruby>週間<rt>しゅうかん</rt></ruby>や 1 か<ruby>月単位<rt>げつたんい</rt></ruby>で<ruby>評価<rt>ひょうか</rt></ruby>します。（テキスト p.104）","enExp":"If brief stops occur frequently, investigate the cause and take countermeasures. If the equipment seems to have a problem, consult the supervisor and the equipment specialist staff. Operating time is recorded accurately and evaluated in units of one week or one month. (Textbook p.104)","kmExp":"បើការឈប់មួយភ្លែតៗកើតឡើងញឹកញាប់ ត្រូវស៊ើបអង្កេតមូលហេតុ ហើយអនុវត្តវិធានការដោះស្រាយ។ បើហាក់ដូចជាឧបករណ៍មានបញ្ហា ត្រូវពិគ្រោះជាមួយថ្នាក់លើ និងបុគ្គលិកជំនាញឧបករណ៍។ ពេលដំណើរការត្រូវកត់ត្រាឲ្យបានត្រឹមត្រូវ ហើយវាយតម្លៃជាឯកតាមួយសប្ដាហ៍ ឬមួយខែ។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"S740","q":"<ruby>消耗部品<rt>しょうもうぶひん</rt></ruby>の<ruby>交換記録<rt>こうかんきろく</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けることで、どのようなことが<ruby>可能<rt>かのう</rt></ruby>になるか。","en":"What becomes possible by keeping replacement records for consumable parts?","km":"ដោយរក្សាកំណត់ត្រាការផ្លាស់ប្ដូរគ្រឿងបន្លាស់ដែលឆាប់ខូច តើអាចធ្វើអ្វីបាន?","options":[["<ruby>部品<rt>ぶひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がる","The price of parts falls","តម្លៃគ្រឿងបន្លាស់ធ្លាក់ចុះ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>人数<rt>にんずう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らせる","The number of workers can be reduced","អាចបន្ថយចំនួនកម្មករ"],["<ruby>部品<rt>ぶひん</rt></ruby>の<ruby>寿命<rt>じゅみょう</rt></ruby>を<ruby>想定<rt>そうてい</rt></ruby>でき、<ruby>故障<rt>こしょう</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に<ruby>部品交換<rt>ぶひんこうかん</rt></ruby>してライン<ruby>停止<rt>ていし</rt></ruby>を<ruby>未然<rt>みぜん</rt></ruby>に<ruby>防止<rt>ぼうし</rt></ruby>できる","The life of parts can be estimated, and parts can be replaced before failure to prevent line stops in advance","អាចប៉ាន់ស្មានអាយុកាលរបស់គ្រឿងបន្លាស់ ហើយផ្លាស់ប្ដូរគ្រឿងមុនពេលខូច ដើម្បីបង្ការការឈប់នៃខ្សែផលិតកម្មជាមុន"],["<ruby>設備<rt>せつび</rt></ruby>のスピードが<ruby>上<rt>あ</rt></ruby>がる","The equipment speed rises","ល្បឿនឧបករណ៍កើនឡើង"]],"ans":2,"exp":"<ruby>交換記録<rt>こうかんきろく</rt></ruby>から<ruby>部品<rt>ぶひん</rt></ruby>の<ruby>寿命<rt>じゅみょう</rt></ruby>を<ruby>想定<rt>そうてい</rt></ruby>することで、<ruby>故障<rt>こしょう</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に<ruby>部品交換<rt>ぶひんこうかん</rt></ruby>してライン<ruby>停止<rt>ていし</rt></ruby>を<ruby>未然<rt>みぜん</rt></ruby>に<ruby>防止<rt>ぼうし</rt></ruby>できるかもしれません。（テキスト p.104）","enExp":"By estimating the life of parts from the replacement records, parts can be replaced before they fail, which may prevent line stops in advance. (Textbook p.104)","kmExp":"ដោយប៉ាន់ស្មានអាយុកាលរបស់គ្រឿងបន្លាស់ពីកំណត់ត្រាការផ្លាស់ប្ដូរ អាចផ្លាស់ប្ដូរគ្រឿងមុនពេលវាខូច ដែលអាចបង្ការការឈប់នៃខ្សែផលិតកម្មជាមុនបាន។ (សៀវភៅ ទំព័រ ១០៤)"},{"id":"S741","q":"<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>で、<ruby>一般<rt>いっぱん</rt></ruby>に<ruby>最<rt>もっと</rt></ruby>も<ruby>使用<rt>しよう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>水<rt>みず</rt></ruby>はどれか。","en":"In a food factory, which water is generally used the most?","km":"ក្នុងរោងចក្រអាហារ ជាទូទៅទឹកណាដែលប្រើច្រើនជាងគេ?","options":[["<ruby>製品<rt>せいひん</rt></ruby>に<ruby>添加<rt>てんか</rt></ruby>する<ruby>製造水<rt>せいぞうすい</rt></ruby>","Manufacturing water added to products","ទឹកផលិតដែលបន្ថែមទៅក្នុងផលិតផល"],["<ruby>洗浄水<rt>せんじょうすい</rt></ruby>","Washing water","ទឹកលាង"],["<ruby>飲料水<rt>いんりょうすい</rt></ruby>","Drinking water","ទឹកបរិភោគ"],["お<ruby>客様<rt>きゃくさま</rt></ruby>のための<ruby>水<rt>みず</rt></ruby>","Water for customers","ទឹកសម្រាប់អតិថិជន"]],"ans":1,"exp":"<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>では、<ruby>製品<rt>せいひん</rt></ruby>に<ruby>添加<rt>てんか</rt></ruby>する<ruby>製造水<rt>せいぞうすい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>ですが、<ruby>一般<rt>いっぱん</rt></ruby>に<ruby>最<rt>もっと</rt></ruby>も<ruby>使用<rt>しよう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いのは<ruby>洗浄水<rt>せんじょうすい</rt></ruby>です。<ruby>洗浄水<rt>せんじょうすい</rt></ruby>は、<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>や<ruby>冷却<rt>れいきゃく</rt></ruby>、<ruby>清掃作業<rt>せいそうさぎょう</rt></ruby>のときに<ruby>大量<rt>たいりょう</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>されます。（テキスト p.105）","enExp":"A food factory needs manufacturing water to add to products, but the water used the most in general is washing water. Washing water is used in large amounts for washing raw materials, cooling, and cleaning work. (Textbook p.105)","kmExp":"រោងចក្រអាហារត្រូវការទឹកផលិតសម្រាប់បន្ថែមទៅក្នុងផលិតផល ប៉ុន្តែទឹកដែលប្រើច្រើនជាងគេជាទូទៅគឺទឹកលាង។ ទឹកលាងត្រូវបានប្រើក្នុងបរិមាណច្រើន សម្រាប់លាងវត្ថុធាតុដើម ធ្វើឲ្យត្រជាក់ និងការងារសម្អាត។ (សៀវភៅ ទំព័រ ១០៥)"},{"id":"S742","q":"<ruby>清掃時<rt>せいそうじ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>の<ruby>使用量<rt>しようりょう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>いため、<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>役割<rt>やくわり</rt></ruby>はどれか。","en":"Because the amount of water used at cleaning time is the largest, what is the supervisor's role?","km":"ដោយសារបរិមាណទឹកដែលប្រើក្នុងពេលសម្អាតមានច្រើនជាងគេ តើតួនាទីរបស់អ្នកគ្រប់គ្រងក្រុមជាអ្វី?","options":[["<ruby>清掃<rt>せいそう</rt></ruby>を<ruby>効率的<rt>こうりつてき</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>して、<ruby>不要<rt>ふよう</rt></ruby>な<ruby>水散布<rt>みずさんぷ</rt></ruby>をしないよう<ruby>指導監督<rt>しどうかんとく</rt></ruby>すること","Carry out cleaning efficiently, and instruct and supervise so that unnecessary water is not sprayed","អនុវត្តការសម្អាតឲ្យមានប្រសិទ្ធភាព ហើយណែនាំ និងត្រួតពិនិត្យកុំឲ្យបាញ់ទឹកដោយមិនចាំបាច់"],["<ruby>清掃<rt>せいそう</rt></ruby>に<ruby>水<rt>みず</rt></ruby>を<ruby>大量<rt>たいりょう</rt></ruby>に<ruby>使<rt>つか</rt></ruby>うこと","Use a large amount of water for cleaning","ប្រើទឹកក្នុងបរិមាណច្រើនសម្រាប់ការសម្អាត"],["<ruby>清掃<rt>せいそう</rt></ruby>をしないこと","Not do cleaning","មិនធ្វើការសម្អាត"],["<ruby>水<rt>みず</rt></ruby>の<ruby>使用<rt>しよう</rt></ruby>をすべて<ruby>止<rt>と</rt></ruby>めること","Stop all use of water","បញ្ឈប់ការប្រើទឹកទាំងអស់"]],"ans":0,"exp":"<ruby>清掃時<rt>せいそうじ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>の<ruby>使用量<rt>しようりょう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>いため、<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>役割<rt>やくわり</rt></ruby>は、<ruby>清掃<rt>せいそう</rt></ruby>を<ruby>効率的<rt>こうりつてき</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>して、<ruby>不要<rt>ふよう</rt></ruby>な<ruby>水散布<rt>みずさんぷ</rt></ruby>をしないよう<ruby>指導監督<rt>しどうかんとく</rt></ruby>することです。（テキスト p.105）","enExp":"Because the amount of water used at cleaning time is the largest, the supervisor's role is to carry out cleaning efficiently and to instruct and supervise so that unnecessary water is not sprayed. (Textbook p.105)","kmExp":"ដោយសារបរិមាណទឹកដែលប្រើក្នុងពេលសម្អាតមានច្រើនជាងគេ តួនាទីរបស់អ្នកគ្រប់គ្រងក្រុម គឺអនុវត្តការសម្អាតឲ្យមានប្រសិទ្ធភាព ហើយណែនាំ និងត្រួតពិនិត្យកុំឲ្យបាញ់ទឹកដោយមិនចាំបាច់។ (សៀវភៅ ទំព័រ ១០៥)"},{"id":"S743","q":"<ruby>二酸化炭素排出量<rt>にさんかたんそはいしゅつりょう</rt></ruby>の<ruby>削減<rt>さくげん</rt></ruby>について、<ruby>製造現場<rt>せいぞうげんば</rt></ruby>では<ruby>直接<rt>ちょくせつ</rt></ruby>の<ruby>削減<rt>さくげん</rt></ruby>ではなく、<ruby>何<rt>なに</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>すか。","en":"Regarding reducing carbon dioxide emissions, what does the manufacturing site aim for instead of direct reduction?","km":"ទាក់ទងនឹងការកាត់បន្ថយការបញ្ចេញឧស្ម័នកាបូនិក នៅកន្លែងផលិត គេមានគោលដៅអ្វី ជំនួសឲ្យការកាត់បន្ថយដោយផ្ទាល់?","options":[["<ruby>電気<rt>でんき</rt></ruby>の<ruby>使用<rt>しよう</rt></ruby>をすべて<ruby>止<rt>と</rt></ruby>めること","Stopping all use of electricity","បញ្ឈប់ការប្រើអគ្គិសនីទាំងអស់"],["<ruby>生産量<rt>せいさんりょう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすこと","Reducing the production volume","បន្ថយបរិមាណផលិត"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすこと","Reducing the workers","បន្ថយកម្មករ"],["<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上<rt>こうじょう</rt></ruby>","Improving productivity","បង្កើនផលិតភាព"]],"ans":3,"exp":"<ruby>二酸化炭素排出量<rt>にさんかたんそはいしゅつりょう</rt></ruby>は、<ruby>電気<rt>でんき</rt></ruby>、<ruby>石油<rt>せきゆ</rt></ruby>、ガスなどのエネルギーの<ruby>使用量<rt>しようりょう</rt></ruby>から<ruby>算出<rt>さんしゅつ</rt></ruby>します。これらはすべて<ruby>製造<rt>せいぞう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>資源<rt>しげん</rt></ruby>のため<ruby>単純<rt>たんじゅん</rt></ruby>な<ruby>削減<rt>さくげん</rt></ruby>はできません。そのため、<ruby>製造現場<rt>せいぞうげんば</rt></ruby>では<ruby>直接<rt>ちょくせつ</rt></ruby>に<ruby>削減<rt>さくげん</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>すのではなく、<ruby>生産性<rt>せいさんせい</rt></ruby>の<ruby>向上<rt>こうじょう</rt></ruby>を<ruby>目指<rt>めざ</rt></ruby>します。（テキスト p.106）","enExp":"Carbon dioxide emissions are calculated from the amounts of energy used, such as electricity, oil and gas. All of these are resources necessary for manufacturing, so they cannot be reduced simply. Therefore the manufacturing site aims not at direct reduction, but at improving productivity. (Textbook p.106)","kmExp":"ការបញ្ចេញឧស្ម័នកាបូនិក ត្រូវបានគណនាពីបរិមាណថាមពលដែលប្រើ ដូចជាអគ្គិសនី ប្រេង និងហ្គាស។ ទាំងអស់នេះជាធនធានចាំបាច់សម្រាប់ការផលិត ដូច្នេះមិនអាចកាត់បន្ថយដោយសាមញ្ញបានទេ។ ដូច្នេះ នៅកន្លែងផលិត គេមិនមានគោលដៅកាត់បន្ថយដោយផ្ទាល់ទេ ប៉ុន្តែមានគោលដៅបង្កើនផលិតភាព។ (សៀវភៅ ទំព័រ ១០៦)"},{"id":"S744","q":"<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>ロスは、<ruby>発生原因<rt>はっせいげんいん</rt></ruby>により 2 つに<ruby>分<rt>わ</rt></ruby>けられる。その 2 つはどれか。","en":"Food loss occurring in a food factory is divided into two types by cause. What are the two types?","km":"ការបាត់បង់អាហារដែលកើតឡើងក្នុងរោងចក្រអាហារ ត្រូវបានបែងចែកជាពីរប្រភេទតាមមូលហេតុ។ តើពីរប្រភេទនោះជាអ្វី?","options":[["<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>によるロスと、<ruby>電気代<rt>でんきだい</rt></ruby>によるロス","Loss from raw-material prices and loss from electricity bills","ការបាត់បង់ដោយសារតម្លៃវត្ថុធាតុដើម និងការបាត់បង់ដោយសារថ្លៃអគ្គិសនី"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>のロスと、<ruby>設備<rt>せつび</rt></ruby>のロス","Loss of workers and loss of equipment","ការបាត់បង់កម្មករ និងការបាត់បង់ឧបករណ៍"],["<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>処理<rt>しょり</rt></ruby>するときに<ruby>発生<rt>はっせい</rt></ruby>するロスと、<ruby>製造工程内<rt>せいぞうこうていない</rt></ruby>に<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>残渣<rt>ざんさ</rt></ruby>や<ruby>不良品<rt>ふりょうひん</rt></ruby>によるロス","Loss occurring when processing raw materials, and loss from residue stuck inside the manufacturing process and defective products","ការបាត់បង់ដែលកើតឡើងពេលកែច្នៃវត្ថុធាតុដើម និងការបាត់បង់ដោយសារសំណល់ជាប់ក្នុងដំណាក់កាលផលិត និងផលិតផលខូច"],["お<ruby>客様<rt>きゃくさま</rt></ruby>のロスと、<ruby>会社<rt>かいしゃ</rt></ruby>のロス","Loss of customers and loss of the company","ការបាត់បង់អតិថិជន និងការបាត់បង់ក្រុមហ៊ុន"]],"ans":2,"exp":"<ruby>食品工場<rt>しょくひんこうじょう</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>ロスは、<ruby>発生原因<rt>はっせいげんいん</rt></ruby>により 2 つに<ruby>分<rt>わ</rt></ruby>けられます。1 つは、<ruby>原料<rt>げんりょう</rt></ruby>を<ruby>処理<rt>しょり</rt></ruby>するときに<ruby>発生<rt>はっせい</rt></ruby>するロスです。もう 1 つは、<ruby>製造工程内<rt>せいぞうこうていない</rt></ruby>に<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>残渣<rt>ざんさ</rt></ruby>や<ruby>不良品<rt>ふりょうひん</rt></ruby>によるロスです。（テキスト p.106）","enExp":"Food loss in a food factory is divided into two types by cause: loss occurring when processing raw materials, and loss from residue stuck inside the manufacturing process and defective products. (Textbook p.106)","kmExp":"ការបាត់បង់អាហារក្នុងរោងចក្រអាហារ ត្រូវបានបែងចែកជាពីរប្រភេទតាមមូលហេតុ គឺការបាត់បង់ដែលកើតឡើងពេលកែច្នៃវត្ថុធាតុដើម និងការបាត់បង់ដោយសារសំណល់ជាប់ក្នុងដំណាក់កាលផលិត និងផលិតផលខូច។ (សៀវភៅ ទំព័រ ១០៦)"},{"id":"S745","q":"<ruby>排水<rt>はいすい</rt></ruby>の<ruby>水質<rt>すいしつ</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>なことはどれか。","en":"What is necessary for improving the water quality of wastewater?","km":"តើអ្វីដែលចាំបាច់សម្រាប់ការកែលម្អគុណភាពទឹកសំណល់?","options":[["<ruby>食品廃棄物<rt>しょくひんはいきぶつ</rt></ruby>を<ruby>多<rt>おお</rt></ruby>く<ruby>排水<rt>はいすい</rt></ruby>に<ruby>流<rt>なが</rt></ruby>すこと","Letting a lot of food waste flow into the wastewater","ឲ្យកាកសំណល់អាហារហូរចូលទឹកសំណល់ច្រើន"],["<ruby>食品廃棄物<rt>しょくひんはいきぶつ</rt></ruby>を<ruby>排水<rt>はいすい</rt></ruby>に<ruby>流<rt>なが</rt></ruby>さないこと","Not letting food waste flow into the wastewater","មិនឲ្យកាកសំណល់អាហារហូរចូលទឹកសំណល់"],["<ruby>排水<rt>はいすい</rt></ruby>の<ruby>量<rt>りょう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと","Increasing the amount of wastewater","បង្កើនបរិមាណទឹកសំណល់"],["<ruby>清掃<rt>せいそう</rt></ruby>をしないこと","Not doing cleaning","មិនធ្វើការសម្អាត"]],"ans":1,"exp":"<ruby>排水<rt>はいすい</rt></ruby>の<ruby>水質<rt>すいしつ</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>なことは、<ruby>食品廃棄物<rt>しょくひんはいきぶつ</rt></ruby>を<ruby>排水<rt>はいすい</rt></ruby>に<ruby>流<rt>なが</rt></ruby>さないことです。<ruby>特<rt>とく</rt></ruby>に、<ruby>清掃<rt>せいそう</rt></ruby>のときに<ruby>機器<rt>きき</rt></ruby>に<ruby>付着<rt>ふちゃく</rt></ruby>した<ruby>残渣<rt>ざんさ</rt></ruby>を<ruby>徹底的<rt>てっていてき</rt></ruby>に<ruby>除去<rt>じょきょ</rt></ruby>してから<ruby>清掃<rt>せいそう</rt></ruby>することが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.106-107）","enExp":"For improving wastewater quality, it is necessary not to let food waste flow into the wastewater. In particular, when cleaning, residue stuck to equipment must be thoroughly removed before cleaning. (Textbook pp.106-107)","kmExp":"សម្រាប់ការកែលម្អគុណភាពទឹកសំណល់ ចាំបាច់មិនឲ្យកាកសំណល់អាហារហូរចូលទឹកសំណល់។ ជាពិសេស នៅពេលសម្អាត ត្រូវយកសំណល់ដែលជាប់នៅឧបករណ៍ចេញឲ្យបានហ្មត់ចត់សិន ទើបសម្អាត។ (សៀវភៅ ទំព័រ ១០៦-១០៧)"},{"id":"S746","q":"<ruby>製品<rt>せいひん</rt></ruby> 10 トンを<ruby>製造<rt>せいぞう</rt></ruby>するのに<ruby>水<rt>みず</rt></ruby>を 30 トン<ruby>使<rt>つか</rt></ruby>った。<ruby>製品<rt>せいひん</rt></ruby> 1 トン<ruby>当<rt>あ</rt></ruby>たりの<ruby>水<rt>みず</rt></ruby>の<ruby>原単位<rt>げんたんい</rt></ruby>はどれか。","en":"30 tons of water were used to manufacture 10 tons of product. What is the per-unit water consumption per 1 ton of product?","km":"ដើម្បីផលិតផលិតផល ១០ តោន បានប្រើទឹក ៣០ តោន។ តើការប្រើប្រាស់ទឹកក្នុងមួយឯកតា សម្រាប់ផលិតផល ១ តោន ជាអ្វី?","options":[["0.3 トン","0.3 tons","០,៣ តោន"],["1 トン","1 ton","១ តោន"],["2 トン","2 tons","២ តោន"],["3 トン","3 tons","៣ តោន"]],"ans":3,"exp":"<ruby>原単位<rt>げんたんい</rt></ruby>は、<ruby>製品<rt>せいひん</rt></ruby> 1 トンを<ruby>製造<rt>せいぞう</rt></ruby>するのに<ruby>水<rt>みず</rt></ruby>を<ruby>何<rt>なん</rt></ruby>トン<ruby>使<rt>つか</rt></ruby>ったかなどを<ruby>示<rt>しめ</rt></ruby>す<ruby>指標<rt>しひょう</rt></ruby>です。30 トン÷10 トン＝3 トンになります。（テキスト p.107）","enExp":"The per-unit consumption is an indicator showing, for example, how many tons of water were used to manufacture 1 ton of product: 30 tons ÷ 10 tons = 3 tons. (Textbook p.107)","kmExp":"ការប្រើប្រាស់ក្នុងមួយឯកតា ជាសន្ទស្សន៍បង្ហាញឧទាហរណ៍ថា ដើម្បីផលិតផលិតផល ១ តោន បានប្រើទឹកប៉ុន្មានតោន គឺ ៣០ តោន ÷ ១០ តោន = ៣ តោន។ (សៀវភៅ ទំព័រ ១០៧)"},{"id":"S747","q":"3 つの<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>（Ａ、Ｂ、Ｃ）が<ruby>連続<rt>れんぞく</rt></ruby>したラインがある。<ruby>工程<rt>こうてい</rt></ruby>Ａの<ruby>標準能力<rt>ひょうじゅんのうりょく</rt></ruby>は 200 ㎏／<ruby>時<rt>じ</rt></ruby>、<ruby>工程<rt>こうてい</rt></ruby>Ｂは 160 ㎏／<ruby>時<rt>じ</rt></ruby>、<ruby>工程<rt>こうてい</rt></ruby>Ｃは 240 ㎏／<ruby>時<rt>じ</rt></ruby>である。このラインの<ruby>生産能力<rt>せいさんのうりょく</rt></ruby>はどれか。","en":"A line has three consecutive manufacturing processes (A, B, C). The standard capacity of Process A is 200 kg/h, Process B is 160 kg/h, and Process C is 240 kg/h. What is the production capacity of this line?","km":"ខ្សែផលិតកម្មមួយមានដំណាក់កាលផលិតបីជាបន្តបន្ទាប់ (A, B, C)។ សមត្ថភាពស្តង់ដារនៃដំណាក់កាល A គឺ ២០០ គីឡូក្រាមក្នុងមួយម៉ោង B គឺ ១៦០ គីឡូក្រាមក្នុងមួយម៉ោង និង C គឺ ២៤០ គីឡូក្រាមក្នុងមួយម៉ោង។ តើសមត្ថភាពផលិតនៃខ្សែនេះជាអ្វី?","options":[["240 ㎏／<ruby>時<rt>じ</rt></ruby>","240 kg/h","២៤០ គីឡូក្រាមក្នុងមួយម៉ោង"],["200 ㎏／<ruby>時<rt>じ</rt></ruby>","200 kg/h","២០០ គីឡូក្រាមក្នុងមួយម៉ោង"],["160 ㎏／<ruby>時<rt>じ</rt></ruby>","160 kg/h","១៦០ គីឡូក្រាមក្នុងមួយម៉ោង"],["180 ㎏／<ruby>時<rt>じ</rt></ruby>","180 kg/h","១៨០ គីឡូក្រាមក្នុងមួយម៉ោង"]],"ans":2,"exp":"<ruby>工程<rt>こうてい</rt></ruby>Ｂの<ruby>能力<rt>のうりょく</rt></ruby>が<ruby>一番低<rt>いちばんひく</rt></ruby>いため、ラインの<ruby>生産能力<rt>せいさんのうりょく</rt></ruby>は 160 ㎏／<ruby>時<rt>じ</rt></ruby>になります。<ruby>工程<rt>こうてい</rt></ruby>Ｂのようにライン<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>制限<rt>せいげん</rt></ruby>している<ruby>工程<rt>こうてい</rt></ruby>を「ボトルネック<ruby>工程<rt>こうてい</rt></ruby>（<ruby>律速工程<rt>りっそくこうてい</rt></ruby>）」といいます。（テキスト p.108）","enExp":"Because Process B has the lowest capacity, the line's production capacity is 160 kg/h. A process like B, which limits the capacity of the whole line, is called a 'bottleneck process'. (Textbook p.108)","kmExp":"ដោយសារដំណាក់កាល B មានសមត្ថភាពទាបជាងគេ សមត្ថភាពផលិតនៃខ្សែគឺ ១៦០ គីឡូក្រាមក្នុងមួយម៉ោង។ ដំណាក់កាលដូច B ដែលកំណត់សមត្ថភាពនៃខ្សែទាំងមូល ហៅថា «ដំណាក់កាលកកស្ទះ»។ (សៀវភៅ ទំព័រ ១០៨)"},{"id":"S748","q":"<ruby>連続工程<rt>れんぞくこうてい</rt></ruby>では、<ruby>一般<rt>いっぱん</rt></ruby>にどのような<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>で<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>拡大<rt>かくだい</rt></ruby>するほうが<ruby>効率的<rt>こうりつてき</rt></ruby>か。","en":"In continuous processes, in what way is it generally considered more efficient to expand capacity?","km":"ក្នុងដំណាក់កាលជាបន្តបន្ទាប់ ជាទូទៅគេយល់ថា ការពង្រីកសមត្ថភាពតាមរបៀបណាមានប្រសិទ្ធភាពជាង?","options":[["<ruby>初<rt>はじ</rt></ruby>めのほうから<ruby>終<rt>おわ</rt></ruby>りのほうに<ruby>向<rt>む</rt></ruby>けて<ruby>徐々<rt>じょじょ</rt></ruby>に<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>拡大<rt>かくだい</rt></ruby>する","Gradually expand capacity from the first processes toward the last ones","ពង្រីកសមត្ថភាពបន្តិចម្ដងៗ ពីដំណាក់កាលដំបូងទៅដំណាក់កាលចុងក្រោយ"],["<ruby>終<rt>おわ</rt></ruby>りのほうだけを<ruby>大<rt>おお</rt></ruby>きく<ruby>拡大<rt>かくだい</rt></ruby>する","Greatly expand only the last processes","ពង្រីកតែដំណាក់កាលចុងក្រោយឲ្យធំ"],["すべての<ruby>工程<rt>こうてい</rt></ruby>を<ruby>同<rt>おな</rt></ruby>じ<ruby>能力<rt>のうりょく</rt></ruby>にする","Make all processes exactly the same capacity","ធ្វើឲ្យគ្រប់ដំណាក់កាលមានសមត្ថភាពដូចគ្នា"],["<ruby>初<rt>はじ</rt></ruby>めのほうの<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる","Lower the capacity of the first processes","បន្ថយសមត្ថភាពនៃដំណាក់កាលដំបូង"]],"ans":0,"exp":"<ruby>一般<rt>いっぱん</rt></ruby>に<ruby>連続工程<rt>れんぞくこうてい</rt></ruby>では、<ruby>初<rt>はじ</rt></ruby>めのほうから<ruby>終<rt>おわ</rt></ruby>りのほうに<ruby>向<rt>む</rt></ruby>けて<ruby>徐々<rt>じょじょ</rt></ruby>に<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>拡大<rt>かくだい</rt></ruby>するほうが<ruby>効率的<rt>こうりつてき</rt></ruby>であると<ruby>考<rt>かんが</rt></ruby>えられています。<ruby>初<rt>はじ</rt></ruby>めのほうの<ruby>工程<rt>こうてい</rt></ruby>をすべて<ruby>稼働<rt>かどう</rt></ruby>させ、<ruby>終<rt>おわ</rt></ruby>りのほうではトラブルなどの<ruby>予測<rt>よそく</rt></ruby>できない<ruby>事態<rt>じたい</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>できる<ruby>余裕<rt>よゆう</rt></ruby>ができるからです。（テキスト p.108）","enExp":"In continuous processes, it is generally considered more efficient to gradually expand capacity from the first processes toward the last ones, because the first processes can all be kept operating while the last ones have leeway to respond to unpredictable situations such as trouble. (Textbook p.108)","kmExp":"ជាទូទៅ ក្នុងដំណាក់កាលជាបន្តបន្ទាប់ គេយល់ថា ការពង្រីកសមត្ថភាពបន្តិចម្ដងៗពីដំណាក់កាលដំបូងទៅដំណាក់កាលចុងក្រោយ មានប្រសិទ្ធភាពជាង ព្រោះដំណាក់កាលដំបូងអាចដំណើរការទាំងអស់ ហើយដំណាក់កាលចុងក្រោយមានទំនេរសម្រាប់ឆ្លើយតបនឹងស្ថានភាពមិនអាចទាយទុក ដូចជាបញ្ហាផ្សេងៗ។ (សៀវភៅ ទំព័រ ១០៨)"},{"id":"S749","q":"<ruby>生産性指標<rt>せいさんせいしひょう</rt></ruby>で、<ruby>分子<rt>ぶんし</rt></ruby>を<ruby>付加価値<rt>ふかかち</rt></ruby>としたものを<ruby>何<rt>なに</rt></ruby>と<ruby>呼<rt>よ</rt></ruby>ぶか。","en":"In productivity indicators, what is the one whose numerator is added value called?","km":"ក្នុងសន្ទស្សន៍ផលិតភាព តើសន្ទស្សន៍ដែលមានភាគយកជាតម្លៃបន្ថែម ហៅថាអ្វី?","options":[["<ruby>物的生産性<rt>ぶってきせいさんせい</rt></ruby>","Physical productivity","ផលិតភាពរូបវន្ត"],["<ruby>付加価値生産性<rt>ふかかちせいさんせい</rt></ruby>","Added-value productivity","ផលិតភាពតម្លៃបន្ថែម"],["<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>","Labour productivity","ផលិតភាពពលកម្ម"],["<ruby>稼働率<rt>かどうりつ</rt></ruby>","Operating rate","អត្រាដំណើរការ"]],"ans":1,"exp":"<ruby>分子<rt>ぶんし</rt></ruby>を<ruby>生産量<rt>せいさんりょう</rt></ruby>としたものを「<ruby>物的生産性<rt>ぶってきせいさんせい</rt></ruby>」、<ruby>分子<rt>ぶんし</rt></ruby>を<ruby>付加価値<rt>ふかかち</rt></ruby>としたものを「<ruby>付加価値生産性<rt>ふかかちせいさんせい</rt></ruby>」、<ruby>分母<rt>ぶんぼ</rt></ruby>を<ruby>工数<rt>こうすう</rt></ruby>としたものを「<ruby>労働生産性<rt>ろうどうせいさんせい</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>ぶことがあります。（テキスト p.109）","enExp":"An indicator whose numerator is production volume is called 'physical productivity', one whose numerator is added value is called 'added-value productivity', and one whose denominator is man-hours is called 'labour productivity'. (Textbook p.109)","kmExp":"សន្ទស្សន៍ដែលមានភាគយកជាបរិមាណផលិត ហៅថា «ផលិតភាពរូបវន្ត» សន្ទស្សន៍ដែលមានភាគយកជាតម្លៃបន្ថែម ហៅថា «ផលិតភាពតម្លៃបន្ថែម» ហើយសន្ទស្សន៍ដែលមានភាគបែងជាបរិមាណការងារ ហៅថា «ផលិតភាពពលកម្ម»។ (សៀវភៅ ទំព័រ ១០៩)"},{"id":"S750","q":"<ruby>工場<rt>こうじょう</rt></ruby>での<ruby>付加価値<rt>ふかかち</rt></ruby>とは、どのようなものか。","en":"What is added value in a factory?","km":"តើតម្លៃបន្ថែមក្នុងរោងចក្រ ជាអ្វី?","options":[["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>販売<rt>はんばい</rt></ruby>した<ruby>値段<rt>ねだん</rt></ruby>そのもの","The price the products were sold for itself","តម្លៃដែលបានលក់ផលិតផលនោះតែម្ដង"],["<ruby>原料<rt>げんりょう</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>","The total price of the raw materials","តម្លៃសរុបនៃវត្ថុធាតុដើម"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>売上<rt>うりあげ</rt></ruby>すべて","All of the company's sales","ការលក់ទាំងអស់របស់ក្រុមហ៊ុន"],["<ruby>製品<rt>せいひん</rt></ruby>を<ruby>販売<rt>はんばい</rt></ruby>した<ruby>値段<rt>ねだん</rt></ruby>から、<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>や<ruby>労務費<rt>ろうむひ</rt></ruby>、<ruby>電気<rt>でんき</rt></ruby>・ガスなどの<ruby>動燃費<rt>どうねんぴ</rt></ruby>などの<ruby>製造<rt>せいぞう</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby>かかった<ruby>経費<rt>けいひ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いたもの","The product sales price minus the costs directly incurred in manufacturing, such as raw-material costs, labour costs, and utility costs for electricity and gas","តម្លៃលក់ផលិតផល ដកថ្លៃចំណាយដែលកើតឡើងដោយផ្ទាល់ក្នុងការផលិត ដូចជាថ្លៃវត្ថុធាតុដើម ថ្លៃពលកម្ម និងថ្លៃអគ្គិសនី ហ្គាសជាដើម"]],"ans":3,"exp":"<ruby>工場<rt>こうじょう</rt></ruby>での<ruby>付加価値<rt>ふかかち</rt></ruby>は、<ruby>製品<rt>せいひん</rt></ruby>を<ruby>販売<rt>はんばい</rt></ruby>した<ruby>値段<rt>ねだん</rt></ruby>から<ruby>原材料費<rt>げんざいりょうひ</rt></ruby>や<ruby>現場<rt>げんば</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>く<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>労務費<rt>ろうむひ</rt></ruby>、<ruby>電気<rt>でんき</rt></ruby>・ガスなどの<ruby>動燃費<rt>どうねんぴ</rt></ruby>などの<ruby>製造<rt>せいぞう</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby>かかった<ruby>経費<rt>けいひ</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いたものになります。（テキスト p.109-110）","enExp":"Added value in a factory is the product sales price minus the costs directly incurred in manufacturing, such as raw-material costs, the labour costs of the workers on site, and utility costs for electricity and gas. (Textbook pp.109-110)","kmExp":"តម្លៃបន្ថែមក្នុងរោងចក្រ គឺតម្លៃលក់ផលិតផល ដកថ្លៃចំណាយដែលកើតឡើងដោយផ្ទាល់ក្នុងការផលិត ដូចជាថ្លៃវត្ថុធាតុដើម ថ្លៃពលកម្មរបស់កម្មករនៅកន្លែងផលិត និងថ្លៃអគ្គិសនី ហ្គាសជាដើម។ (សៀវភៅ ទំព័រ ១០៩-១១០)"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set07_ch4b_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៧',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

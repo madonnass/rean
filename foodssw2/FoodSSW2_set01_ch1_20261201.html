@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ១ — ជំពូកទី ១ មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ១ ជំពូកទី ១ មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S101","q":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>の<ruby>資格<rt>しかく</rt></ruby>を<ruby>得<rt>え</rt></ruby>ると、できるようになることはどれか。","en":"What becomes possible once you obtain the Specified Skilled Worker No. 2 status?","km":"ពេលទទួលបានសិទ្ធិជំនាញជាក់លាក់លេខ ២ តើអាចធ្វើអ្វីបាន?","options":[["<ruby>配偶者<rt>はいぐうしゃ</rt></ruby>（<ruby>妻<rt>つま</rt></ruby>または<ruby>夫<rt>おっと</rt></ruby>）と<ruby>子供<rt>こども</rt></ruby>を<ruby>日本<rt>にほん</rt></ruby>に<ruby>連<rt>つ</rt></ruby>れてくることができる","You can bring your spouse and children to Japan","អាចនាំប្តីប្រពន្ធ និងកូនមកប្រទេសជប៉ុនបាន"],["すぐに<ruby>永住権<rt>えいじゅうけん</rt></ruby>がもらえる","You receive permanent residence immediately","ទទួលបានសិទ្ធិរស់នៅអចិន្ត្រៃយ៍ភ្លាម"],["<ruby>日本<rt>にほん</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>くためのすべての<ruby>試験<rt>しけん</rt></ruby>が<ruby>免除<rt>めんじょ</rt></ruby>される","All tests for working in Japan are waived","ត្រូវបានលើកលែងការប្រឡងទាំងអស់សម្រាប់ធ្វើការនៅជប៉ុន"],["<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>許可<rt>きょか</rt></ruby>なしで<ruby>自由<rt>じゆう</rt></ruby>に<ruby>転職<rt>てんしょく</rt></ruby>できる","You can change jobs freely without company permission","អាចដូរការងារដោយសេរី ដោយមិនបាច់សុំក្រុមហ៊ុន"]],"ans":0,"exp":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>の<ruby>資格<rt>しかく</rt></ruby>を<ruby>得<rt>え</rt></ruby>ると、<ruby>配偶者<rt>はいぐうしゃ</rt></ruby>と<ruby>子供<rt>こども</rt></ruby>を<ruby>日本<rt>にほん</rt></ruby>に<ruby>連<rt>つ</rt></ruby>れてくることができます。（テキスト p.2）","enExp":"With Specified Skilled Worker No. 2 status, you can bring your spouse and children to Japan. (Textbook p.2)","kmExp":"ពេលមានសិទ្ធិជំនាញជាក់លាក់លេខ ២ អាចនាំប្តីប្រពន្ធ និងកូនមករស់នៅប្រទេសជប៉ុនបាន (សៀវភៅ ទំព័រ ២)។"},{"id":"S102","q":"<ruby>永住権<rt>えいじゅうけん</rt></ruby>を<ruby>得<rt>え</rt></ruby>る<ruby>手続<rt>てつづ</rt></ruby>きができるようになる<ruby>条件<rt>じょうけん</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which condition lets you start the procedures for permanent residence?","km":"លក្ខខណ្ឌណាដែលធ្វើឲ្យអាចចាប់ផ្តើមនីតិវិធីសុំសិទ្ធិរស់នៅអចិន្ត្រៃយ៍បាន?","options":[["<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>で3<ruby>年以上就労<rt>ねんいじょうしゅうろう</rt></ruby>して、5<ruby>年<rt>ねん</rt></ruby>の<ruby>在留期間<rt>ざいりゅうきかん</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎること","Work 3+ years under No. 2 and pass 5 years of residence","ធ្វើការលេខ ២ បាន ៣ ឆ្នាំឡើង និងរស់នៅបាន ៥ ឆ្នាំ"],["<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>で10<ruby>年以上就労<rt>ねんいじょうしゅうろう</rt></ruby>して、20<ruby>年<rt>ねん</rt></ruby>の<ruby>在留期間<rt>ざいりゅうきかん</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎること","Work 10+ years under No. 2 and pass 20 years of residence","ធ្វើការលេខ ២ បាន ១០ ឆ្នាំឡើង និងរស់នៅបាន ២០ ឆ្នាំ"],["<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>で1<ruby>年以上就労<rt>ねんいじょうしゅうろう</rt></ruby>して、3<ruby>年<rt>ねん</rt></ruby>の<ruby>在留期間<rt>ざいりゅうきかん</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎること","Work 1+ year under No. 2 and pass 3 years of residence","ធ្វើការលេខ ២ បាន ១ ឆ្នាំឡើង និងរស់នៅបាន ៣ ឆ្នាំ"],["<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>で5<ruby>年以上就労<rt>ねんいじょうしゅうろう</rt></ruby>して、10<ruby>年<rt>ねん</rt></ruby>の<ruby>在留期間<rt>ざいりゅうきかん</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎること","Work 5+ years under No. 2 and pass 10 years of residence","ធ្វើការលេខ ២ បាន ៥ ឆ្នាំឡើង និងរស់នៅបាន ១០ ឆ្នាំ"]],"ans":3,"exp":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>で5<ruby>年以上就労<rt>ねんいじょうしゅうろう</rt></ruby>して、10<ruby>年<rt>ねん</rt></ruby>の<ruby>在留期間<rt>ざいりゅうきかん</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎると、<ruby>永住権<rt>えいじゅうけん</rt></ruby>を<ruby>得<rt>え</rt></ruby>る<ruby>手続<rt>てつづ</rt></ruby>きができるようになります。（テキスト p.2）","enExp":"After working 5 or more years under Specified Skilled Worker No. 2 and passing 10 years of residence, you can begin the procedures to obtain permanent residence. (Textbook p.2)","kmExp":"ធ្វើការជំនាញជាក់លាក់លេខ ២ បាន ៥ ឆ្នាំឡើងទៅ និងរស់នៅបាន ១០ ឆ្នាំ ទើបអាចចាប់ផ្តើមនីតិវិធីសុំសិទ្ធិរស់នៅអចិន្ត្រៃយ៍បាន (សៀវភៅ ទំព័រ ២)។"},{"id":"S103","q":"<ruby>永住権<rt>えいじゅうけん</rt></ruby>を<ruby>得<rt>え</rt></ruby>るための<ruby>要件<rt>ようけん</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which of the following is NOT one of the requirements for permanent residence?","km":"ចំណុចណាខាងក្រោម មិនមែនជាលក្ខខណ្ឌសម្រាប់សិទ្ធិរស់នៅអចិន្ត្រៃយ៍?","options":[["<ruby>素行<rt>そこう</rt></ruby>が<ruby>善良<rt>ぜんりょう</rt></ruby>であること","Having good conduct","មានអាកប្បកិរិយាល្អ"],["<ruby>独立<rt>どくりつ</rt></ruby>した<ruby>生計<rt>せいけい</rt></ruby>を<ruby>営<rt>いとな</rt></ruby>む<ruby>資産<rt>しさん</rt></ruby>または<ruby>技能<rt>ぎのう</rt></ruby>があること","Having assets or skills to make an independent living","មានទ្រព្យ ឬជំនាញសម្រាប់ចិញ្ចឹមជីវិតដោយឯករាជ្យ"],["あなたの<ruby>永住<rt>えいじゅう</rt></ruby>が<ruby>日本<rt>にほん</rt></ruby>の<ruby>利益<rt>りえき</rt></ruby>になること","Your permanent residence being in Japan's interest","ការរស់នៅអចិន្ត្រៃយ៍របស់អ្នកផ្តល់ប្រយោជន៍ដល់ប្រទេសជប៉ុន"],["<ruby>日本語能力試験<rt>にほんごのうりょくしけん</rt></ruby>N1に<ruby>合格<rt>ごうかく</rt></ruby>すること","Passing JLPT N1","ប្រឡងជាប់ភាសាជប៉ុនកម្រិត N1"]],"ans":3,"exp":"<ruby>永住権<rt>えいじゅうけん</rt></ruby>の<ruby>要件<rt>ようけん</rt></ruby>は、<ruby>素行<rt>そこう</rt></ruby>が<ruby>善良<rt>ぜんりょう</rt></ruby>であること、<ruby>独立<rt>どくりつ</rt></ruby>した<ruby>生計<rt>せいけい</rt></ruby>を<ruby>営<rt>いとな</rt></ruby>む<ruby>資産<rt>しさん</rt></ruby>または<ruby>技能<rt>ぎのう</rt></ruby>があること、<ruby>永住<rt>えいじゅう</rt></ruby>が<ruby>日本<rt>にほん</rt></ruby>の<ruby>利益<rt>りえき</rt></ruby>になることなどです。（テキスト p.2）","enExp":"The requirements include good conduct, having assets or skills for an independent living, and the residence being in Japan's interest. Passing JLPT N1 is not listed as a requirement. (Textbook p.2)","kmExp":"លក្ខខណ្ឌរួមមាន អាកប្បកិរិយាល្អ មានទ្រព្យ ឬជំនាញចិញ្ចឹមជីវិតឯករាជ្យ និងការរស់នៅនោះផ្តល់ប្រយោជន៍ដល់ជប៉ុន។ ការប្រឡងជាប់ N1 មិននៅក្នុងលក្ខខណ្ឌទេ (សៀវភៅ ទំព័រ ២)។"},{"id":"S104","q":"<ruby>日本<rt>にほん</rt></ruby>の<ruby>風呂<rt>ふろ</rt></ruby>の<ruby>入<rt>はい</rt></ruby>り<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct way to take a bath in Japan?","km":"វិធីងូតទឹកនៅប្រទេសជប៉ុន តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ってから、シャワーで<ruby>体<rt>からだ</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>う","Enter the bathtub first, then wash your body with the shower","ចូលអាងទឹកក្តៅមុន រួចទើបដុសខ្លួននឹងផ្កាឈូក"],["<ruby>体<rt>からだ</rt></ruby>の<ruby>汚<rt>よご</rt></ruby>れを<ruby>流<rt>なが</rt></ruby>さないで<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>る","Enter the bathtub without washing off the dirt","ចូលអាងទឹកក្តៅដោយមិនដុសខ្លួន"],["<ruby>最初<rt>さいしょ</rt></ruby>にシャワーなどで<ruby>体全体<rt>からだぜんたい</rt></ruby>の<ruby>汚<rt>よご</rt></ruby>れや<ruby>汗<rt>あせ</rt></ruby>を<ruby>流<rt>なが</rt></ruby>して、その<ruby>後<rt>あと</rt></ruby>で<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>る","First wash off all dirt and sweat with the shower, then enter the bathtub","ដុសខ្លួនឲ្យស្អាតពីកខ្វក់ និងញើសនឹងផ្កាឈូកជាមុន រួចទើបចូលអាងទឹកក្តៅ"],["<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>飛<rt>と</rt></ruby>び<ruby>込<rt>こ</rt></ruby>んで<ruby>入<rt>はい</rt></ruby>る","Jump into the bathtub","លោតចូលអាងទឹកក្តៅ"]],"ans":2,"exp":"<ruby>最初<rt>さいしょ</rt></ruby>にシャワーなどのお<ruby>湯<rt>ゆ</rt></ruby>で<ruby>体全体<rt>からだぜんたい</rt></ruby>の<ruby>汚<rt>よご</rt></ruby>れや<ruby>汗<rt>あせ</rt></ruby>を<ruby>流<rt>なが</rt></ruby>します。その<ruby>後<rt>あと</rt></ruby>で<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ります。<ruby>体<rt>からだ</rt></ruby>の<ruby>汚<rt>よご</rt></ruby>れを<ruby>流<rt>なが</rt></ruby>さないで<ruby>湯船<rt>ゆぶね</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ってはいけません。（テキスト p.7）","enExp":"First wash off the dirt and sweat from your whole body with the shower, and only then enter the bathtub. Never enter the tub while still dirty. (Textbook p.7)","kmExp":"ត្រូវដុសខ្លួនឲ្យស្អាតពីកខ្វក់ និងញើសនឹងផ្កាឈូកជាមុនសិន រួចទើបចូលអាងទឹកក្តៅ។ ហាមចូលអាងទាំងខ្លួននៅកខ្វក់ (សៀវភៅ ទំព័រ ៧)។"},{"id":"S105","q":"<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>び<ruby>続<rt>つづ</rt></ruby>けることが<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>理由<rt>りゆう</rt></ruby>の1つ「<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>生<rt>い</rt></ruby>きていく」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"About one reason to keep learning Japanese, 'living through Japanese,' which statement is correct?","km":"អំពីហេតុផលមួយដែលត្រូវបន្តរៀនភាសាជប៉ុន គឺ «រស់នៅដោយភាសាជប៉ុន» តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>正<rt>ただ</rt></ruby>しい<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>話<rt>はな</rt></ruby>せて、<ruby>書<rt>か</rt></ruby>けることは、<ruby>仕事<rt>しごと</rt></ruby>でも<ruby>普段<rt>ふだん</rt></ruby>の<ruby>生活<rt>せいかつ</rt></ruby>でもとても<ruby>大切<rt>たいせつ</rt></ruby>なことである","Being able to speak and write correct Japanese is very important both at work and in daily life","ការចេះនិយាយ និងសរសេរភាសាជប៉ុនឲ្យត្រឹមត្រូវ គឺសំខាន់ណាស់ទាំងក្នុងការងារ និងជីវិតប្រចាំថ្ងៃ"],["<ruby>日本語<rt>にほんご</rt></ruby>は<ruby>仕事<rt>しごと</rt></ruby>のときだけ<ruby>必要<rt>ひつよう</rt></ruby>で、<ruby>生活<rt>せいかつ</rt></ruby>では<ruby>必要<rt>ひつよう</rt></ruby>ない","Japanese is needed only at work, not in daily life","ភាសាជប៉ុនត្រូវការតែពេលធ្វើការ មិនត្រូវការក្នុងជីវិតរស់នៅទេ"],["<ruby>難<rt>むずか</rt></ruby>しい<ruby>言葉<rt>ことば</rt></ruby>だけを<ruby>覚<rt>おぼ</rt></ruby>えれば<ruby>十分<rt>じゅうぶん</rt></ruby>である","Memorizing only difficult words is enough","គ្រាន់តែចាំពាក្យពិបាកៗ គឺគ្រប់គ្រាន់ហើយ"],["<ruby>日本語<rt>にほんご</rt></ruby>ができなくても、<ruby>生活<rt>せいかつ</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>はない","There is no problem in daily life even without Japanese","ទោះមិនចេះភាសាជប៉ុន ក៏គ្មានបញ្ហាក្នុងការរស់នៅដែរ"]],"ans":0,"exp":"これからも<ruby>日本<rt>にほん</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>いて<ruby>生活<rt>せいかつ</rt></ruby>するためには、<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>正<rt>ただ</rt></ruby>しく<ruby>使<rt>つか</rt></ruby>える<ruby>人<rt>ひと</rt></ruby>になることが<ruby>大切<rt>たいせつ</rt></ruby>です。<ruby>正<rt>ただ</rt></ruby>しい<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>話<rt>はな</rt></ruby>せて、<ruby>書<rt>か</rt></ruby>けることは、<ruby>仕事<rt>しごと</rt></ruby>でも<ruby>普段<rt>ふだん</rt></ruby>の<ruby>生活<rt>せいかつ</rt></ruby>でもとても<ruby>大切<rt>たいせつ</rt></ruby>なことです。（テキスト p.2）","enExp":"To keep working and living in Japan, it is important to become someone who can use Japanese correctly. Speaking and writing correct Japanese matters greatly both at work and in everyday life. (Textbook p.2)","kmExp":"ដើម្បីបន្តធ្វើការ និងរស់នៅនៅជប៉ុន ត្រូវចេះប្រើភាសាជប៉ុនឲ្យត្រឹមត្រូវ។ ការនិយាយ និងសរសេរភាសាជប៉ុនបានត្រឹមត្រូវ គឺសំខាន់ណាស់ទាំងក្នុងការងារ និងជីវិតប្រចាំថ្ងៃ (សៀវភៅ ទំព័រ ២)។"},{"id":"S106","q":"「<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>話<rt>はな</rt></ruby>し、わかり<ruby>合<rt>あ</rt></ruby>える」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"About 'talking in Japanese and understanding each other,' which statement is correct?","km":"អំពី «និយាយភាសាជប៉ុន និងយល់ចិត្តគ្នា» តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>日本人<rt>にほんじん</rt></ruby>とは<ruby>自分<rt>じぶん</rt></ruby>の<ruby>国<rt>くに</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>で<ruby>話<rt>はな</rt></ruby>すのがよい","It is better to speak to Japanese people in your own language","គួរនិយាយជាមួយជនជាតិជប៉ុនដោយភាសារបស់ខ្លួន ទើបល្អ"],["<ruby>日本人<rt>にほんじん</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>はない","There is no need to understand how Japanese people think","មិនចាំបាច់យល់ពីរបៀបគិតរបស់ជនជាតិជប៉ុនទេ"],["わかり<ruby>合<rt>あ</rt></ruby>うためには、<ruby>話<rt>はな</rt></ruby>さないことが<ruby>大切<rt>たいせつ</rt></ruby>である","Not speaking is important for mutual understanding","ដើម្បីយល់គ្នា ការមិននិយាយ គឺសំខាន់"],["<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>話<rt>はな</rt></ruby>すことによって、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>気持<rt>きも</rt></ruby>ちや<ruby>考<rt>かんが</rt></ruby>えを<ruby>伝<rt>つた</rt></ruby>えることができ、<ruby>日本人<rt>にほんじん</rt></ruby>の<ruby>気持<rt>きも</rt></ruby>ちや<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>も<ruby>理解<rt>りかい</rt></ruby>できるようになる","By speaking in Japanese, you can convey your feelings and thoughts, and also understand Japanese people's feelings and way of thinking","ការនិយាយភាសាជប៉ុន ធ្វើឲ្យអាចប្រាប់អារម្មណ៍ និងគំនិតរបស់ខ្លួនបាន ហើយក៏យល់ពីអារម្មណ៍ និងរបៀបគិតរបស់ជនជាតិជប៉ុនដែរ"]],"ans":3,"exp":"<ruby>日本人<rt>にほんじん</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>働<rt>はたら</rt></ruby>き、お<ruby>互<rt>たが</rt></ruby>いに<ruby>理解<rt>りかい</rt></ruby>し<ruby>合<rt>あ</rt></ruby>えるためにも、<ruby>日本人<rt>にほんじん</rt></ruby>とは<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>話<rt>はな</rt></ruby>しましょう。<ruby>日本語<rt>にほんご</rt></ruby>で<ruby>話<rt>はな</rt></ruby>すことによって、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>気持<rt>きも</rt></ruby>ちや<ruby>考<rt>かんが</rt></ruby>えを<ruby>伝<rt>つた</rt></ruby>えることができるようになります。（テキスト p.3）","enExp":"To work together and understand each other, speak to Japanese people in Japanese. Doing so lets you convey your own feelings and thoughts, and understand theirs as well. (Textbook p.3)","kmExp":"ដើម្បីធ្វើការជាមួយគ្នា និងយល់ចិត្តគ្នា ត្រូវនិយាយជាមួយជនជាតិជប៉ុនជាភាសាជប៉ុន។ ការនិយាយភាសាជប៉ុន ធ្វើឲ្យអាចប្រាប់អារម្មណ៍ និងគំនិតរបស់ខ្លួនបាន (សៀវភៅ ទំព័រ ៣)។"},{"id":"S107","q":"<ruby>日本<rt>にほん</rt></ruby>の<ruby>生活習慣<rt>せいかつしゅうかん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about Japanese customs of daily life is correct?","km":"អំពីទំនៀមទម្លាប់រស់នៅរបស់ជប៉ុន តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>日本<rt>にほん</rt></ruby>の<ruby>文化<rt>ぶんか</rt></ruby>や<ruby>習慣<rt>しゅうかん</rt></ruby>は<ruby>理解<rt>りかい</rt></ruby>しなくてもよい","You do not need to understand Japanese culture or customs","មិនចាំបាច់យល់ពីវប្បធម៌ និងទំនៀមទម្លាប់ជប៉ុនទេ"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>国<rt>くに</rt></ruby>の<ruby>習慣<rt>しゅうかん</rt></ruby>だけを<ruby>守<rt>まも</rt></ruby>れば、<ruby>日本<rt>にほん</rt></ruby>でも<ruby>問題<rt>もんだい</rt></ruby>はない","Following only your own country's customs causes no problem in Japan","គ្រាន់តែរក្សាទំនៀមទម្លាប់ប្រទេសខ្លួន គឺគ្មានបញ្ហានៅជប៉ុនទេ"],["<ruby>日本人<rt>にほんじん</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは、<ruby>文化<rt>ぶんか</rt></ruby>や<ruby>習慣<rt>しゅうかん</rt></ruby>を<ruby>子供<rt>こども</rt></ruby>の<ruby>頃<rt>ころ</rt></ruby>から<ruby>教<rt>おし</rt></ruby>えられ、<ruby>身<rt>み</rt></ruby>につけている","Most Japanese people are taught their culture and customs from childhood and acquire them naturally","ជនជាតិជប៉ុនភាគច្រើន ត្រូវបានបង្រៀនវប្បធម៌ និងទំនៀមទម្លាប់តាំងពីក្មេង ហើយចេះដោយធម្មជាតិ"],["<ruby>習慣<rt>しゅうかん</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いは、<ruby>生活<rt>せいかつ</rt></ruby>に<ruby>影響<rt>えいきょう</rt></ruby>しない","Differences in customs do not affect daily life","ភាពខុសគ្នានៃទំនៀមទម្លាប់ មិនប៉ះពាល់ដល់ការរស់នៅទេ"]],"ans":2,"exp":"<ruby>日本<rt>にほん</rt></ruby>には<ruby>長<rt>なが</rt></ruby>い<ruby>歴史<rt>れきし</rt></ruby>の<ruby>中<rt>なか</rt></ruby>でつくられた<ruby>文化<rt>ぶんか</rt></ruby>や<ruby>習慣<rt>しゅうかん</rt></ruby>があります。<ruby>日本人<rt>にほんじん</rt></ruby>はその<ruby>多<rt>おお</rt></ruby>くを、<ruby>子供<rt>こども</rt></ruby>の<ruby>頃<rt>ころ</rt></ruby>から<ruby>教<rt>おし</rt></ruby>えられ、<ruby>身<rt>み</rt></ruby>につけています。（テキスト p.3）","enExp":"Japan has culture and customs formed over a long history. Most Japanese people are taught them from childhood and acquire them as second nature. (Textbook p.3)","kmExp":"ជប៉ុនមានវប្បធម៌ និងទំនៀមទម្លាប់ដែលកើតឡើងក្នុងប្រវត្តិសាស្ត្រយូរអង្វែង។ ជនជាតិជប៉ុនភាគច្រើន ត្រូវបានបង្រៀនតាំងពីក្មេង ហើយចេះដោយធម្មជាតិ (សៀវភៅ ទំព័រ ៣)។"},{"id":"S108","q":"<ruby>日本<rt>にほん</rt></ruby>での<ruby>生活<rt>せいかつ</rt></ruby>のルールの<ruby>基本<rt>きほん</rt></ruby>にある<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which idea lies at the basis of the rules of daily life in Japan?","km":"គំនិតណាជាមូលដ្ឋាននៃវិន័យរស់នៅនៅប្រទេសជប៉ុន?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>好<rt>す</rt></ruby>きなように<ruby>行動<rt>こうどう</rt></ruby>する","To act as you like","ធ្វើអ្វីតាមចិត្តខ្លួន"],["<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>のことは<ruby>考<rt>かんが</rt></ruby>えなくてよい","You do not need to think about the people around you","មិនចាំបាច់គិតពីអ្នកនៅជុំវិញទេ"],["ルールは<ruby>外国人<rt>がいこくじん</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>ない","Rules do not apply to foreigners","វិន័យមិនទាក់ទងនឹងជនបរទេសទេ"],["<ruby>人<rt>ひと</rt></ruby>に<ruby>迷惑<rt>めいわく</rt></ruby>をかけたくないという<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>く、<ruby>行動<rt>こうどう</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>になっている","The strong wish not to trouble others is the basis of behavior","គំនិតមិនចង់រំខានអ្នកដទៃ គឺខ្លាំង ហើយជាមូលដ្ឋាននៃអាកប្បកិរិយា"]],"ans":3,"exp":"<ruby>日本人<rt>にほんじん</rt></ruby>は、<ruby>人<rt>ひと</rt></ruby>に<ruby>迷惑<rt>めいわく</rt></ruby>をかけると<ruby>思<rt>おも</rt></ruby>うことはやりません。「<ruby>人<rt>ひと</rt></ruby>に<ruby>迷惑<rt>めいわく</rt></ruby>をかけたくない」という<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>が<ruby>強<rt>つよ</rt></ruby>く、<ruby>行動<rt>こうどう</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>になっています。（テキスト p.4）","enExp":"Japanese people avoid doing things that would trouble others. The feeling of 'not wanting to cause trouble for others' is strong and forms the basis of their behavior. (Textbook p.4)","kmExp":"ជនជាតិជប៉ុនមិនធ្វើអ្វីដែលរំខានអ្នកដទៃទេ។ គំនិត «មិនចង់រំខានអ្នកដទៃ» គឺខ្លាំង ហើយជាមូលដ្ឋាននៃអាកប្បកិរិយា (សៀវភៅ ទំព័រ ៤)។"},{"id":"S109","q":"<ruby>電車<rt>でんしゃ</rt></ruby>が<ruby>遅<rt>おく</rt></ruby>れて、<ruby>約束<rt>やくそく</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れそうなとき、どうするのがよいか。","en":"Your train is delayed and you are likely to be late for an appointment. What should you do?","km":"រថភ្លើងយឺត ហើយអ្នកទំនងជាយឺតពេលណាត់ជួប។ តើគួរធ្វើដូចម្តេច?","options":[["<ruby>何<rt>なに</rt></ruby>も<ruby>言<rt>い</rt></ruby>わずに、できるだけ<ruby>急<rt>いそ</rt></ruby>ぐ","Say nothing and just hurry as much as possible","មិននិយាយអ្វី គ្រាន់តែប្រញាប់ឲ្យអស់ពីលទ្ធភាព"],["<ruby>遅<rt>おく</rt></ruby>れた<ruby>理由<rt>りゆう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えて、<ruby>着<rt>つ</rt></ruby>いてから<ruby>言<rt>い</rt></ruby>い<ruby>訳<rt>わけ</rt></ruby>する","Think of a reason and make an excuse after arriving","គិតហេតុផល ហើយដោះសាពេលទៅដល់"],["<ruby>約束<rt>やくそく</rt></ruby>をやめて、<ruby>家<rt>いえ</rt></ruby>に<ruby>帰<rt>かえ</rt></ruby>る","Cancel the appointment and go home","បោះបង់ការណាត់ ហើយត្រឡប់ទៅផ្ទះ"],["<ruby>必<rt>かなら</rt></ruby>ず<ruby>相手<rt>あいて</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れることを<ruby>連絡<rt>れんらく</rt></ruby>する","Always contact the other person to tell them you will be late","ត្រូវទាក់ទងប្រាប់ភាគីម្ខាងទៀតថា ខ្លួននឹងយឺត"]],"ans":3,"exp":"もし、<ruby>決<rt>き</rt></ruby>められた<ruby>時間<rt>じかん</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れるような<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>必<rt>かなら</rt></ruby>ず<ruby>相手<rt>あいて</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れることを<ruby>連絡<rt>れんらく</rt></ruby>することを<ruby>忘<rt>わす</rt></ruby>れてはいけません。<ruby>約束<rt>やくそく</rt></ruby>の<ruby>時間<rt>じかん</rt></ruby>に<ruby>遅<rt>おく</rt></ruby>れることは、<ruby>自分自身<rt>じぶんじしん</rt></ruby>が<ruby>信用<rt>しんよう</rt></ruby>してもらえないことにもなります。（テキスト p.4）","enExp":"If you are going to be late for an appointed time, never forget to contact the other person. Being late not only troubles others but also makes you lose their trust. (Textbook p.4)","kmExp":"បើនឹងយឺតពេលដែលបានកំណត់ មិនត្រូវភ្លេចទាក់ទងប្រាប់ភាគីម្ខាងទៀតជាដាច់ខាត។ ការយឺតពេលណាត់ ធ្វើឲ្យគេលែងទុកចិត្តខ្លួនផងដែរ (សៀវភៅ ទំព័រ ៤)។"},{"id":"S110","q":"ゴミの<ruby>出<rt>だ</rt></ruby>し<ruby>方<rt>かた</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about taking out garbage is correct?","km":"អំពីវិធីចោលសំរាម តើឃ្លាណាត្រឹមត្រូវ?","options":[["ゴミは<ruby>種類別<rt>しゅるいべつ</rt></ruby>に<ruby>分<rt>わ</rt></ruby>けなくてもよい","Garbage does not need to be sorted by type","សំរាមមិនបាច់ចែកតាមប្រភេទទេ"],["ゴミは<ruby>夜中<rt>よなか</rt></ruby>に<ruby>出<rt>だ</rt></ruby>してもよい","Garbage may be put out in the middle of the night","អាចយកសំរាមចេញនៅពាក់កណ្តាលយប់បាន"],["<ruby>住<rt>す</rt></ruby>んでいる<ruby>地域<rt>ちいき</rt></ruby>ごとに、ゴミの<ruby>種類別<rt>しゅるいべつ</rt></ruby>に、<ruby>出<rt>だ</rt></ruby>す<ruby>場所<rt>ばしょ</rt></ruby>と<ruby>曜日<rt>ようび</rt></ruby>が<ruby>決<rt>き</rt></ruby>まっている","For each area, the place and day of the week for putting out each type of garbage are decided","តាមតំបន់នីមួយៗ គេកំណត់កន្លែង និងថ្ងៃចោលសំរាមតាមប្រភេទនីមួយៗ"],["ゴミはアパートの<ruby>廊下<rt>ろうか</rt></ruby>に<ruby>捨<rt>す</rt></ruby>ててもよい","Garbage may be left in the apartment corridor","អាចទុកសំរាមនៅច្រកដើរក្នុងអាផាតមិនបាន"]],"ans":2,"exp":"<ruby>住<rt>す</rt></ruby>んでいる<ruby>地域<rt>ちいき</rt></ruby>ごとに、ゴミの<ruby>種類別<rt>しゅるいべつ</rt></ruby>に、ゴミを<ruby>出<rt>だ</rt></ruby>す<ruby>場所<rt>ばしょ</rt></ruby>と<ruby>曜日<rt>ようび</rt></ruby>が<ruby>決<rt>き</rt></ruby>まっています。ゴミを<ruby>種類別<rt>しゅるいべつ</rt></ruby>に<ruby>分<rt>わ</rt></ruby>けて<ruby>袋<rt>ふくろ</rt></ruby>に<ruby>入<rt>い</rt></ruby>れること、<ruby>決<rt>き</rt></ruby>められた<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>正<rt>ただ</rt></ruby>しく<ruby>出<rt>だ</rt></ruby>すこと、<ruby>決<rt>き</rt></ruby>められた<ruby>曜日<rt>ようび</rt></ruby>に<ruby>出<rt>だ</rt></ruby>すことを<ruby>守<rt>まも</rt></ruby>ってください。（テキスト p.4）","enExp":"Each area sets the place and day of the week for each type of garbage. Sort garbage by type into bags, put it out at the designated place, and only on the designated day. (Textbook p.4)","kmExp":"តាមតំបន់នីមួយៗ គេកំណត់កន្លែង និងថ្ងៃចោលសំរាមតាមប្រភេទ។ ត្រូវចែកសំរាមតាមប្រភេទដាក់ក្នុងថង់ យកទៅកន្លែងដែលកំណត់ និងនៅថ្ងៃដែលកំណត់ (សៀវភៅ ទំព័រ ៤)។"},{"id":"S111","q":"<ruby>道路<rt>どうろ</rt></ruby>や<ruby>公共<rt>こうきょう</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>で、してはいけない<ruby>行動<rt>こうどう</rt></ruby>はどれか。","en":"Which behavior must you NOT do on roads or in public places?","km":"អាកប្បកិរិយាណាដែលហាមធ្វើនៅលើផ្លូវ ឬទីសាធារណៈ?","options":[["<ruby>決<rt>き</rt></ruby>められた<ruby>場所<rt>ばしょ</rt></ruby>でたばこを<ruby>吸<rt>す</rt></ruby>う","Smoking in a designated place","ជក់បារីនៅកន្លែងដែលគេកំណត់"],["<ruby>列<rt>れつ</rt></ruby>に<ruby>並<rt>なら</rt></ruby>んで<ruby>待<rt>ま</rt></ruby>つ","Waiting in line","ឈរតម្រង់ជួររង់ចាំ"],["<ruby>表示<rt>ひょうじ</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>して<ruby>電車<rt>でんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>る","Reading the signs and riding the train","អានផ្លាកសញ្ញា ហើយជិះរថភ្លើង"],["<ruby>歩<rt>ある</rt></ruby>きながらたばこを<ruby>吸<rt>す</rt></ruby>ったり、たばこの<ruby>吸<rt>す</rt></ruby>い<ruby>殻<rt>がら</rt></ruby>を<ruby>投<rt>な</rt></ruby>げ<ruby>捨<rt>す</rt></ruby>てたりする","Smoking while walking and throwing cigarette butts away","ជក់បារីពេលដើរ និងបោះកន្ទុយបារីចោល"]],"ans":3,"exp":"<ruby>道路<rt>どうろ</rt></ruby>でつばや<ruby>痰<rt>たん</rt></ruby>をはくことや、<ruby>歩<rt>ある</rt></ruby>きながらたばこを<ruby>吸<rt>す</rt></ruby>ったり、たばこの<ruby>吸<rt>す</rt></ruby>い<ruby>殻<rt>がら</rt></ruby>を<ruby>投<rt>な</rt></ruby>げ<ruby>捨<rt>す</rt></ruby>てることなどをしてはいけません。たばこを<ruby>吸<rt>す</rt></ruby>うときは、<ruby>決<rt>き</rt></ruby>められた<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>吸<rt>す</rt></ruby>います。（テキスト p.5）","enExp":"You must not spit, smoke while walking, or throw cigarette butts on the road. When you smoke, use a designated place. (Textbook p.5)","kmExp":"ហាមស្តោះទឹកមាត់ ជក់បារីពេលដើរ ឬបោះកន្ទុយបារីនៅលើផ្លូវ។ ពេលជក់បារី ត្រូវជក់នៅកន្លែងដែលគេកំណត់ (សៀវភៅ ទំព័រ ៥)។"},{"id":"S112","q":"アパートでの<ruby>騒音<rt>そうおん</rt></ruby>について、<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct point to be careful about regarding noise in an apartment?","km":"អំពីសំឡេងរំខានក្នុងអាផាតមិន តើចំណុចណាត្រូវប្រុងប្រយ័ត្ន?","options":[["<ruby>夜遅<rt>よるおそ</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>に、<ruby>大<rt>おお</rt></ruby>きな<ruby>音<rt>おと</rt></ruby>で<ruby>音楽<rt>おんがく</rt></ruby>をきく","Listening to loud music late at night","ស្តាប់តន្ត្រីឮខ្លាំងនៅយប់ជ្រៅ"],["<ruby>友人<rt>ゆうじん</rt></ruby>と<ruby>大<rt>おお</rt></ruby>きな<ruby>声<rt>こえ</rt></ruby>で<ruby>話<rt>はな</rt></ruby>す","Talking loudly with friends","និយាយឮខ្លាំងជាមួយមិត្ត"],["<ruby>特<rt>とく</rt></ruby>に<ruby>夜<rt>よる</rt></ruby>は<ruby>静<rt>しず</rt></ruby>かなので、<ruby>音<rt>おと</rt></ruby>が<ruby>周<rt>まわ</rt></ruby>りに<ruby>響<rt>ひび</rt></ruby>かないようにする","Especially at night it is quiet, so keep sounds from carrying to others","ជាពិសេសនៅពេលយប់មានភាពស្ងាត់ ត្រូវកុំឲ្យសំឡេងរាលដាលដល់អ្នកជុំវិញ"],["<ruby>洗濯機<rt>せんたくき</rt></ruby>など<ruby>大<rt>おお</rt></ruby>きな<ruby>音<rt>おと</rt></ruby>の<ruby>出<rt>で</rt></ruby>る<ruby>機械<rt>きかい</rt></ruby>を<ruby>夜<rt>よる</rt></ruby>に<ruby>使<rt>つか</rt></ruby>う","Using noisy machines such as a washing machine at night","ប្រើម៉ាស៊ីនដែលឮខ្លាំង ដូចជាម៉ាស៊ីនបោកគក់ នៅពេលយប់"]],"ans":2,"exp":"アパートの<ruby>中<rt>なか</rt></ruby>で<ruby>大<rt>おお</rt></ruby>きな<ruby>声<rt>こえ</rt></ruby>や<ruby>音<rt>おと</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すと、<ruby>他<rt>ほか</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>に<ruby>音<rt>おと</rt></ruby>が<ruby>響<rt>ひび</rt></ruby>きます。<ruby>特<rt>とく</rt></ruby>に<ruby>夜<rt>よる</rt></ruby>は<ruby>静<rt>しず</rt></ruby>かなので、<ruby>音<rt>おと</rt></ruby>が<ruby>周<rt>まわ</rt></ruby>りに<ruby>響<rt>ひび</rt></ruby>きます。<ruby>夜遅<rt>よるおそ</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きな<ruby>音<rt>おと</rt></ruby>や、<ruby>洗濯機<rt>せんたくき</rt></ruby>を<ruby>夜<rt>よる</rt></ruby>に<ruby>使<rt>つか</rt></ruby>うことなどに<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けてください。（テキスト p.5）","enExp":"Loud voices and sounds in an apartment carry into other people's rooms, and at night, when it is quiet, sounds travel even more. Avoid loud music late at night and using a washing machine at night. (Textbook p.5)","kmExp":"សំឡេងឮខ្លាំងក្នុងអាផាតមិន នឹងរាលទៅបន្ទប់អ្នកដទៃ ហើយនៅពេលយប់ស្ងាត់ សំឡេងកាន់តែរាលឆ្ងាយ។ ត្រូវចៀសស្តាប់តន្ត្រីឮខ្លាំងយប់ជ្រៅ និងប្រើម៉ាស៊ីនបោកគក់នៅពេលយប់ (សៀវភៅ ទំព័រ ៥)។"},{"id":"S113","q":"<ruby>自転車<rt>じてんしゃ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about bicycles is correct?","km":"អំពីកង់ តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>自転車<rt>じてんしゃ</rt></ruby>は<ruby>法律<rt>ほうりつ</rt></ruby>では<ruby>軽車両<rt>けいしゃりょう</rt></ruby>として<ruby>分類<rt>ぶんるい</rt></ruby>され、<ruby>自動車<rt>じどうしゃ</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じように<ruby>交通<rt>こうつう</rt></ruby>ルールを<ruby>守<rt>まも</rt></ruby>らなければならない","Bicycles are classified as light vehicles under the law and must follow traffic rules just like cars","កង់ត្រូវបានចាត់ថ្នាក់ជាយានយន្តធុនស្រាលតាមច្បាប់ ហើយត្រូវគោរពច្បាប់ចរាចរណ៍ដូចរថយន្ត"],["<ruby>自転車<rt>じてんしゃ</rt></ruby>には<ruby>交通<rt>こうつう</rt></ruby>ルールは<ruby>関係<rt>かんけい</rt></ruby>ない","Traffic rules do not apply to bicycles","ច្បាប់ចរាចរណ៍មិនទាក់ទងនឹងកង់ទេ"],["<ruby>自転車<rt>じてんしゃ</rt></ruby>は<ruby>歩道<rt>ほどう</rt></ruby>だけを<ruby>走<rt>はし</rt></ruby>るものである","Bicycles are only for sidewalks","កង់សម្រាប់ជិះតែនៅលើចិញ្ចើមផ្លូវ"],["<ruby>交通<rt>こうつう</rt></ruby>ルールを<ruby>守<rt>まも</rt></ruby>らなくても、<ruby>罰金<rt>ばっきん</rt></ruby>はない","There is no fine for breaking traffic rules on a bicycle","ទោះមិនគោរពច្បាប់ចរាចរណ៍នឹងកង់ ក៏គ្មានការផាកពិន័យដែរ"]],"ans":0,"exp":"<ruby>自転車<rt>じてんしゃ</rt></ruby>は、<ruby>日本<rt>にほん</rt></ruby>の<ruby>法律<rt>ほうりつ</rt></ruby>では<ruby>軽車両<rt>けいしゃりょう</rt></ruby>として<ruby>分類<rt>ぶんるい</rt></ruby>されています。<ruby>自転車<rt>じてんしゃ</rt></ruby>も<ruby>自動車<rt>じどうしゃ</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じように<ruby>交通<rt>こうつう</rt></ruby>ルールを<ruby>守<rt>まも</rt></ruby>って<ruby>走<rt>はし</rt></ruby>らなければなりません。ルールを<ruby>守<rt>まも</rt></ruby>らないと、<ruby>反則金<rt>はんそくきん</rt></ruby>を<ruby>払<rt>はら</rt></ruby>うことにもなります。（テキスト p.5）","enExp":"Under Japanese law, a bicycle is classified as a light vehicle and must follow traffic rules just like a car. Breaking the rules can lead to a fine. (Textbook p.5)","kmExp":"តាមច្បាប់ជប៉ុន កង់ជាផ្នែកនៃយានយន្តធុនស្រាល ហើយត្រូវគោរពច្បាប់ចរាចរណ៍ដូចរថយន្ត។ បើមិនគោរព អាចត្រូវបង់ប្រាក់ផាកពិន័យ (សៀវភៅ ទំព័រ ៥)។"},{"id":"S114","q":"<ruby>自転車<rt>じてんしゃ</rt></ruby>のルールとして、<ruby>間違<rt>まちが</rt></ruby>っているものはどれか。","en":"Which of the following is WRONG as a bicycle rule?","km":"ចំណុចណាខាងក្រោម ខុស ក្នុងនាមជាវិន័យជិះកង់?","options":[["<ruby>車道<rt>しゃどう</rt></ruby>は<ruby>左側<rt>ひだりがわ</rt></ruby>を<ruby>走<rt>はし</rt></ruby>る","Ride on the left side of the roadway","ជិះនៅខាងឆ្វេងនៃផ្លូវរថយន្ត"],["<ruby>歩道<rt>ほどう</rt></ruby>では<ruby>歩<rt>ある</rt></ruby>いている<ruby>人<rt>ひと</rt></ruby>が<ruby>優先<rt>ゆうせん</rt></ruby>である","Pedestrians have priority on sidewalks","នៅលើចិញ្ចើមផ្លូវ អ្នកដើរថ្មើរជើងមានអាទិភាព"],["お<ruby>酒<rt>さけ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>んでから<ruby>自転車<rt>じてんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ってもよい","You may ride a bicycle after drinking alcohol","អាចជិះកង់បាន ក្រោយពីផឹកស្រា"],["<ruby>夜<rt>よる</rt></ruby>には<ruby>必<rt>かなら</rt></ruby>ずライトをつけて<ruby>走<rt>はし</rt></ruby>る","Always turn on the light when riding at night","នៅពេលយប់ ត្រូវបើកភ្លើងកង់ជានិច្ច"]],"ans":2,"exp":"お<ruby>酒<rt>さけ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>んでから<ruby>自転車<rt>じてんしゃ</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ることは<ruby>禁止<rt>きんし</rt></ruby>です。また、<ruby>車道<rt>しゃどう</rt></ruby>は<ruby>左側<rt>ひだりがわ</rt></ruby>を<ruby>走<rt>はし</rt></ruby>ること、<ruby>歩道<rt>ほどう</rt></ruby>では<ruby>歩<rt>ある</rt></ruby>いている<ruby>人<rt>ひと</rt></ruby>が<ruby>優先<rt>ゆうせん</rt></ruby>であること、<ruby>夜<rt>よる</rt></ruby>にはライトをつけることもルールです。（テキスト pp.5-6）","enExp":"Riding a bicycle after drinking alcohol is prohibited. Riding on the left side of the road, giving pedestrians priority on sidewalks, and using a light at night are the rules. (Textbook pp.5-6)","kmExp":"ការជិះកង់ក្រោយពីផឹកស្រា គឺហាមឃាត់។ ត្រូវជិះខាងឆ្វេង ឲ្យអ្នកដើរថ្មើរជើងមានអាទិភាពលើចិញ្ចើមផ្លូវ និងបើកភ្លើងនៅពេលយប់ (សៀវភៅ ទំព័រ ៥-៦)។"},{"id":"S115","q":"<ruby>電車<rt>でんしゃ</rt></ruby>やバスの<ruby>優先席<rt>ゆうせんせき</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about priority seats on trains and buses is correct?","km":"អំពីកៅអីអាទិភាពនៅលើរថភ្លើង និងឡានក្រុង តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>優先席<rt>ゆうせんせき</rt></ruby>は、だれが<ruby>座<rt>すわ</rt></ruby>ってもよい<ruby>普通<rt>ふつう</rt></ruby>の<ruby>席<rt>せき</rt></ruby>である","Priority seats are ordinary seats anyone may use freely","កៅអីអាទិភាព គឺជាកៅអីធម្មតា អ្នកណាក៏អង្គុយបាន"],["<ruby>優先席<rt>ゆうせんせき</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くに<ruby>立<rt>た</rt></ruby>ってはいけない","You must not stand near priority seats","ហាមឈរនៅជិតកៅអីអាទិភាព"],["<ruby>優先席<rt>ゆうせんせき</rt></ruby>は、<ruby>若<rt>わか</rt></ruby>い<ruby>人<rt>ひと</rt></ruby>のための<ruby>席<rt>せき</rt></ruby>である","Priority seats are seats for young people","កៅអីអាទិភាព គឺជាកៅអីសម្រាប់យុវជន"],["お<ruby>年寄<rt>としよ</rt></ruby>りや<ruby>妊娠<rt>にんしん</rt></ruby>している<ruby>女性<rt>じょせい</rt></ruby>、<ruby>身体<rt>しんたい</rt></ruby>が<ruby>不自由<rt>ふじゆう</rt></ruby>な<ruby>人<rt>ひと</rt></ruby>がいたら、<ruby>優先席<rt>ゆうせんせき</rt></ruby>に<ruby>座<rt>すわ</rt></ruby>らせてあげる","If there are elderly people, pregnant women, or people with physical disabilities, let them sit in the priority seats","បើមានមនុស្សចាស់ ស្ត្រីមានផ្ទៃពោះ ឬជនពិការ ត្រូវឲ្យពួកគាត់អង្គុយកៅអីអាទិភាព"]],"ans":3,"exp":"<ruby>多<rt>おお</rt></ruby>くの<ruby>電車<rt>でんしゃ</rt></ruby>やバスには「<ruby>優先席<rt>ゆうせんせき</rt></ruby>」があります。お<ruby>年寄<rt>としよ</rt></ruby>りや<ruby>妊娠<rt>にんしん</rt></ruby>している<ruby>女性<rt>じょせい</rt></ruby>、<ruby>身体<rt>しんたい</rt></ruby>が<ruby>不自由<rt>ふじゆう</rt></ruby>な<ruby>人<rt>ひと</rt></ruby>がいたら、<ruby>優先席<rt>ゆうせんせき</rt></ruby>に<ruby>座<rt>すわ</rt></ruby>らせてあげます。（テキスト p.6）","enExp":"Many trains and buses have priority seats. If elderly people, pregnant women, or people with physical disabilities are present, let them use the priority seats. (Textbook p.6)","kmExp":"រថភ្លើង និងឡានក្រុងភាគច្រើនមានកៅអីអាទិភាព។ បើមានមនុស្សចាស់ ស្ត្រីមានផ្ទៃពោះ ឬជនពិការ ត្រូវឲ្យពួកគាត់អង្គុយកៅអីអាទិភាព (សៀវភៅ ទំព័រ ៦)។"},{"id":"S116","q":"<ruby>日本<rt>にほん</rt></ruby>での<ruby>食事<rt>しょくじ</rt></ruby>のマナーとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is correct as a Japanese meal manner?","km":"អាកប្បកិរិយាពេលញ៉ាំអាហារនៅជប៉ុន តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>箸<rt>はし</rt></ruby>で<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>刺<rt>さ</rt></ruby>す","Stabbing food with chopsticks","យកចង្កឹះចាក់អាហារ"],["<ruby>箸<rt>はし</rt></ruby>で<ruby>皿<rt>さら</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くに<ruby>寄<rt>よ</rt></ruby>せる","Pulling a dish toward yourself with chopsticks","យកចង្កឹះទាញចានមកជិតខ្លួន"],["<ruby>米<rt>こめ</rt></ruby>の<ruby>茶碗<rt>ちゃわん</rt></ruby>やみそ<ruby>汁<rt>しる</rt></ruby>の<ruby>椀<rt>わん</rt></ruby>は、<ruby>箸<rt>はし</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>手<rt>て</rt></ruby>と<ruby>反対<rt>はんたい</rt></ruby>の<ruby>手<rt>て</rt></ruby>で<ruby>持<rt>も</rt></ruby>って<ruby>食<rt>た</rt></ruby>べる","Hold the rice bowl or miso soup bowl with the hand opposite to the one holding the chopsticks","ចានបាយ និងចានស៊ុប ត្រូវកាន់នឹងដៃផ្ទុយពីដៃកាន់ចង្កឹះ"],["テーブルの<ruby>上<rt>うえ</rt></ruby>の<ruby>茶碗<rt>ちゃわん</rt></ruby>に<ruby>直接口<rt>ちょくせつくち</rt></ruby>をつけて<ruby>食<rt>た</rt></ruby>べる","Put your mouth directly on a bowl sitting on the table","ដាក់មាត់ផ្ទាល់លើចានដែលនៅលើតុ"]],"ans":2,"exp":"<ruby>米<rt>こめ</rt></ruby>を<ruby>食<rt>た</rt></ruby>べる<ruby>茶碗<rt>ちゃわん</rt></ruby>や、みそ<ruby>汁<rt>しる</rt></ruby>を<ruby>食<rt>た</rt></ruby>べるお<ruby>椀<rt>わん</rt></ruby>などは、<ruby>箸<rt>はし</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ<ruby>手<rt>て</rt></ruby>と<ruby>反対<rt>はんたい</rt></ruby>の<ruby>手<rt>て</rt></ruby>で<ruby>持<rt>も</rt></ruby>って<ruby>食<rt>た</rt></ruby>べます。<ruby>箸<rt>はし</rt></ruby>で<ruby>皿<rt>さら</rt></ruby>を<ruby>寄<rt>よ</rt></ruby>せる、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>を<ruby>突<rt>つ</rt></ruby>き<ruby>刺<rt>さ</rt></ruby>すなどは<ruby>良<rt>よ</rt></ruby>くないマナーです。（テキスト pp.6-7）","enExp":"Hold rice bowls and miso soup bowls with the hand opposite to the chopstick hand. Pulling dishes with chopsticks or stabbing food is bad manners. (Textbook pp.6-7)","kmExp":"ចានបាយ និងចានស៊ុបមីសុ ត្រូវកាន់នឹងដៃផ្ទុយពីដៃកាន់ចង្កឹះ។ ការទាញចាននឹងចង្កឹះ ឬចាក់អាហារ គឺជាអាកប្បកិរិយាមិនល្អ (សៀវភៅ ទំព័រ ៦-៧)។"},{"id":"S117","q":"<ruby>手洗<rt>てあら</rt></ruby>いの<ruby>後<rt>あと</rt></ruby>に、してはいけないことはどれか。","en":"After washing your hands, which must you NOT do?","km":"ក្រោយពីលាងដៃរួច តើអ្វីដែលហាមធ្វើ?","options":[["ペーパーやタオルでしっかり<ruby>手<rt>て</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>いて、<ruby>手<rt>て</rt></ruby>を<ruby>乾<rt>かわ</rt></ruby>かす","Wipe your hands well with paper or a towel and dry them","ជូតដៃនឹងក្រដាស ឬកន្សែងឲ្យស្ងួតល្អ"],["ハンカチを<ruby>使<rt>つか</rt></ruby>って<ruby>手<rt>て</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>く","Use a handkerchief to wipe your hands","ប្រើកន្សែងដៃជូតដៃ"],["<ruby>洗<rt>あら</rt></ruby>った<ruby>手<rt>て</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>の<ruby>服<rt>ふく</rt></ruby>で<ruby>拭<rt>ふ</rt></ruby>く","Wipe your washed hands on your own clothes","ជូតដៃដែលបានលាង នឹងសម្លៀកបំពាក់របស់ខ្លួន"],["ぬれた<ruby>手<rt>て</rt></ruby>をそのままにしない","Not leaving your hands wet","មិនទុកដៃឲ្យសើមចោល"]],"ans":2,"exp":"<ruby>手洗<rt>てあら</rt></ruby>いの<ruby>後<rt>あと</rt></ruby>は、ペーパーやタオルでしっかり<ruby>手<rt>て</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>いて<ruby>手<rt>て</rt></ruby>を<ruby>乾<rt>かわ</rt></ruby>かします。ぬれたままの<ruby>手<rt>て</rt></ruby>を<ruby>勢<rt>いきお</rt></ruby>いよく<ruby>振<rt>ふ</rt></ruby>ったり、<ruby>洗<rt>あら</rt></ruby>った<ruby>手<rt>て</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>の<ruby>服<rt>ふく</rt></ruby>で<ruby>拭<rt>ふ</rt></ruby>いたりしてはいけません。（テキスト p.7）","enExp":"After washing, wipe your hands thoroughly with paper or a towel and dry them. Never shake wet hands around or wipe washed hands on your own clothes. (Textbook p.7)","kmExp":"ក្រោយលាងដៃ ត្រូវជូតនឹងក្រដាស ឬកន្សែងឲ្យស្ងួតល្អ។ ហាមគ្រវីដៃសើម ឬជូតដៃដែលបានលាង នឹងសម្លៀកបំពាក់របស់ខ្លួន (សៀវភៅ ទំព័រ ៧)។"},{"id":"S118","q":"<ruby>咳<rt>せき</rt></ruby>エチケットについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about cough etiquette is correct?","km":"អំពីសីលធម៌ពេលក្អក តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>咳<rt>せき</rt></ruby>がよく<ruby>出<rt>で</rt></ruby>るときは、<ruby>必<rt>かなら</rt></ruby>ずマスクをする","When you cough a lot, always wear a mask","ពេលក្អកច្រើន ត្រូវពាក់ម៉ាសជានិច្ច"],["<ruby>急<rt>きゅう</rt></ruby>に<ruby>咳<rt>せき</rt></ruby>が<ruby>出<rt>で</rt></ruby>るときは、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>を<ruby>向<rt>む</rt></ruby>く","Face the people around you when a cough suddenly comes","ពេលក្អកភ្លាមៗ ត្រូវបែរមុខទៅរកអ្នកជុំវិញ"],["くしゃみのときは、<ruby>手<rt>て</rt></ruby>で<ruby>口<rt>くち</rt></ruby>を<ruby>押<rt>おさ</rt></ruby>えなくてよい","You do not need to cover your mouth when sneezing","ពេលកណ្តាស់ មិនបាច់ខ្ទប់មាត់ទេ"],["マスクは<ruby>風邪<rt>かぜ</rt></ruby>のときも<ruby>必要<rt>ひつよう</rt></ruby>ない","A mask is never needed, even with a cold","ម៉ាសមិនចាំបាច់ទេ ទោះផ្តាសាយក៏ដោយ"]],"ans":0,"exp":"<ruby>咳<rt>せき</rt></ruby>がよく<ruby>出<rt>で</rt></ruby>るときは、<ruby>必<rt>かなら</rt></ruby>ずマスクをします。<ruby>急<rt>きゅう</rt></ruby>に<ruby>咳<rt>せき</rt></ruby>やくしゃみが<ruby>出<rt>で</rt></ruby>るときは、タオル、ハンカチ、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>腕<rt>うで</rt></ruby>のひじを<ruby>曲<rt>ま</rt></ruby>げて<ruby>口<rt>くち</rt></ruby>にあてます。（テキスト p.8）","enExp":"If you cough frequently, always wear a mask. When a cough or sneeze comes suddenly, cover your mouth with a towel, a handkerchief, or your bent elbow. (Textbook p.8)","kmExp":"បើក្អកច្រើន ត្រូវពាក់ម៉ាសជានិច្ច។ ពេលក្អក ឬកណ្តាស់ភ្លាមៗ ត្រូវខ្ទប់មាត់នឹងកន្សែង ឬកែងដៃដែលបត់ (សៀវភៅ ទំព័រ ៨)។"},{"id":"S119","q":"<ruby>職長<rt>しょくちょう</rt></ruby>になった<ruby>後<rt>あと</rt></ruby>も、<ruby>自分自身<rt>じぶんじしん</rt></ruby>が<ruby>成長<rt>せいちょう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けることについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"About continuing to grow even after becoming a supervisor, which statement is correct?","km":"អំពីការបន្តរីកចម្រើន ទោះក្រោយពីក្លាយជាអ្នកគ្រប់គ្រងក្រុមហើយក្តី តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>になれば、もう<ruby>成長<rt>せいちょう</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>はない","Once you become a supervisor, you no longer need to grow","ពេលក្លាយជាអ្នកគ្រប់គ្រងក្រុម មិនបាច់រីកចម្រើនទៀតទេ"],["<ruby>成長<rt>せいちょう</rt></ruby>しても、<ruby>職場<rt>しょくば</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>がない","Growing has nothing to do with the workplace","ទោះរីកចម្រើន ក៏មិនទាក់ទងនឹងកន្លែងការងារដែរ"],["<ruby>成長<rt>せいちょう</rt></ruby>は<ruby>部下<rt>ぶか</rt></ruby>だけに<ruby>必要<rt>ひつよう</rt></ruby>なものである","Growth is something only subordinates need","ការរីកចម្រើន គឺត្រូវការតែសម្រាប់អ្នកក្រោមបង្គាប់"],["<ruby>自分自身<rt>じぶんじしん</rt></ruby>の<ruby>成長<rt>せいちょう</rt></ruby>によって、<ruby>周<rt>まわ</rt></ruby>りから<ruby>頼<rt>たよ</rt></ruby>られ、<ruby>職場全体<rt>しょくばぜんたい</rt></ruby>の<ruby>働<rt>はたら</rt></ruby>き<ruby>方<rt>かた</rt></ruby>が<ruby>良<rt>よ</rt></ruby>くなり、<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すことにもつながる","Your own growth makes others rely on you, improves how the whole workplace works, and leads to results","ការរីកចម្រើនរបស់ខ្លួន ធ្វើឲ្យអ្នកដទៃពឹងពាក់បាន ធ្វើឲ្យរបៀបធ្វើការទាំងកន្លែងការងារល្អឡើង និងនាំមកនូវលទ្ធផល"]],"ans":3,"exp":"<ruby>特定技能<rt>とくていぎのう</rt></ruby>2<ruby>号<rt>ごう</rt></ruby>の<ruby>在留資格<rt>ざいりゅうしかく</rt></ruby>を<ruby>持<rt>も</rt></ruby>って<ruby>職場<rt>しょくば</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>くようになった<ruby>後<rt>あと</rt></ruby>でも、あなた<ruby>自身<rt>じしん</rt></ruby>が<ruby>成長<rt>せいちょう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けることがとても<ruby>重要<rt>じゅうよう</rt></ruby>です。あなた<ruby>自身<rt>じしん</rt></ruby>の<ruby>成長<rt>せいちょう</rt></ruby>によって、<ruby>周<rt>まわ</rt></ruby>りから<ruby>頼<rt>たよ</rt></ruby>られ、<ruby>職場全体<rt>しょくばぜんたい</rt></ruby>の<ruby>働<rt>はたら</rt></ruby>き<ruby>方<rt>かた</rt></ruby>が<ruby>良<rt>よ</rt></ruby>くなり、<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すことにもつながります。（テキスト p.8）","enExp":"Even after you start working with the No. 2 status, it is very important to keep growing yourself. Your growth makes colleagues rely on you, improves the whole workplace, and leads to results. (Textbook p.8)","kmExp":"ទោះក្រោយពីចាប់ផ្តើមធ្វើការដោយសិទ្ធិលេខ ២ ហើយក្តី ការបន្តរីកចម្រើនខ្លួនឯង គឺសំខាន់ណាស់។ ការរីកចម្រើនរបស់ខ្លួន ធ្វើឲ្យអ្នកដទៃពឹងពាក់បាន ធ្វើឲ្យកន្លែងការងារទាំងមូលល្អឡើង និងនាំមកនូវលទ្ធផល (សៀវភៅ ទំព័រ ៨)។"},{"id":"S120","q":"<ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>職長<rt>しょくちょう</rt></ruby>に<ruby>期待<rt>きたい</rt></ruby>していることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which correctly describes what the company expects of a supervisor?","km":"អ្វីដែលក្រុមហ៊ុនរំពឹងពីអ្នកគ្រប់គ្រងក្រុម តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>自分<rt>じぶん</rt></ruby>1<ruby>人<rt>にん</rt></ruby>でたくさんの<ruby>仕事<rt>しごと</rt></ruby>をすること","Doing a lot of work all by yourself","ធ្វើការងារច្រើនដោយខ្លួនឯងតែម្នាក់"],["ルールを<ruby>厳<rt>きび</rt></ruby>しくするだけであること","Only making the rules stricter","គ្រាន់តែធ្វើឲ្យវិន័យកាន់តែតឹងរ៉ឹង"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>をすべて<ruby>自分<rt>じぶん</rt></ruby>でやること","Doing all of your subordinates' work yourself","ធ្វើការងាររបស់អ្នកក្រោមបង្គាប់ទាំងអស់ដោយខ្លួនឯង"],["<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>をまとめ、その<ruby>人<rt>ひと</rt></ruby>たちが<ruby>気持<rt>きも</rt></ruby>ちよく<ruby>仕事<rt>しごと</rt></ruby>をすることを<ruby>通<rt>つう</rt></ruby>じて、チームとして<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すこと","Uniting the people around you and, through their working comfortably, producing results as a team","បង្រួបបង្រួមអ្នកនៅជុំវិញ ហើយតាមរយៈការដែលពួកគាត់ធ្វើការដោយសប្បាយចិត្ត បង្កើតលទ្ធផលជាក្រុម"]],"ans":3,"exp":"<ruby>会社<rt>かいしゃ</rt></ruby>は、あなたに<ruby>職長<rt>しょくちょう</rt></ruby>という<ruby>立場<rt>たちば</rt></ruby>になってもらうことで、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>をまとめ、その<ruby>人<rt>ひと</rt></ruby>たちが<ruby>気持<rt>きも</rt></ruby>ちよく<ruby>仕事<rt>しごと</rt></ruby>をすることを<ruby>通<rt>つう</rt></ruby>じて、チームとして<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すことを<ruby>期待<rt>きたい</rt></ruby>しています。（テキスト p.8）","enExp":"The company expects that, as a supervisor, you will unite the people around you and produce results as a team through their working in good spirits. (Textbook p.8)","kmExp":"ក្រុមហ៊ុនរំពឹងថា ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម អ្នកនឹងបង្រួបបង្រួមអ្នកនៅជុំវិញ ហើយតាមរយៈការដែលពួកគាត់ធ្វើការដោយសប្បាយចិត្ត បង្កើតលទ្ធផលជាក្រុម (សៀវភៅ ទំព័រ ៨)។"},{"id":"S121","q":"<ruby>部下<rt>ぶか</rt></ruby>に<ruby>会社<rt>かいしゃ</rt></ruby>のルールを<ruby>守<rt>まも</rt></ruby>らせるために、<ruby>職長<rt>しょくちょう</rt></ruby>がすることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"What should a supervisor do so that subordinates follow the company rules?","km":"ដើម្បីឲ្យអ្នកក្រោមបង្គាប់គោរពវិន័យក្រុមហ៊ុន តើអ្នកគ្រប់គ្រងក្រុមត្រូវធ្វើអ្វី?","options":[["ルールの<ruby>目的<rt>もくてき</rt></ruby>と、ルール<ruby>通<rt>どお</rt></ruby>りに<ruby>作業<rt>さぎょう</rt></ruby>する<ruby>意味<rt>いみ</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>させる","Make them understand the purpose of the rules and the meaning of working according to them","ធ្វើឲ្យពួកគាត់យល់ពីគោលបំណងនៃវិន័យ និងអត្ថន័យនៃការធ្វើការតាមវិន័យ"],["ルールを<ruby>守<rt>まも</rt></ruby>らない<ruby>人<rt>ひと</rt></ruby>をすぐに<ruby>叱<rt>しか</rt></ruby>る","Scold anyone who breaks a rule right away","ស្តីបន្ទោសអ្នកមិនគោរពវិន័យភ្លាម"],["ルールの<ruby>内容<rt>ないよう</rt></ruby>だけを<ruby>暗記<rt>あんき</rt></ruby>させる","Make them only memorize the content of the rules","ឲ្យទន្ទេញតែខ្លឹមសារវិន័យ"],["ルールの<ruby>目的<rt>もくてき</rt></ruby>は<ruby>教<rt>おし</rt></ruby>えなくてよい","There is no need to teach the purpose of the rules","មិនបាច់បង្រៀនពីគោលបំណងនៃវិន័យទេ"]],"ans":0,"exp":"<ruby>職場<rt>しょくば</rt></ruby>の<ruby>部下<rt>ぶか</rt></ruby>に<ruby>対<rt>たい</rt></ruby>しては、ルールの<ruby>目的<rt>もくてき</rt></ruby>、ルール<ruby>通<rt>どお</rt></ruby>りに<ruby>作業<rt>さぎょう</rt></ruby>する<ruby>意味<rt>いみ</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>させる<ruby>必要<rt>ひつよう</rt></ruby>があります。1つ1つのルールには、それを<ruby>行<rt>おこな</rt></ruby>う<ruby>目的<rt>もくてき</rt></ruby>があります。（テキスト p.9）","enExp":"For subordinates, you must make them understand the purpose of each rule and the meaning of working according to it. Every single rule has a purpose. (Textbook p.9)","kmExp":"ចំពោះអ្នកក្រោមបង្គាប់ ត្រូវធ្វើឲ្យពួកគាត់យល់ពីគោលបំណងនៃវិន័យ និងអត្ថន័យនៃការធ្វើការតាមវិន័យ។ វិន័យនីមួយៗ សុទ្ធតែមានគោលបំណងរបស់វា (សៀវភៅ ទំព័រ ៩)។"},{"id":"S122","q":"「<ruby>率先垂範<rt>そっせんすいはん</rt></ruby>」の<ruby>意味<rt>いみ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"What is the correct meaning of 'sossen-suihan' (leading by example)?","km":"អត្ថន័យនៃពាក្យ «ដឹកនាំជាគំរូ» តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>命令<rt>めいれい</rt></ruby>だけをすること","Only giving orders to subordinates","គ្រាន់តែចេញបញ្ជាឲ្យអ្នកក្រោមបង្គាប់"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>真似<rt>まね</rt></ruby>だけをすること","Only imitating your boss","គ្រាន់តែធ្វើតាមថ្នាក់លើ"],["<ruby>仕事<rt>しごと</rt></ruby>をしないで<ruby>見<rt>み</rt></ruby>ていること","Watching without doing any work","មើលគេធ្វើ ដោយមិនធ្វើការខ្លួនឯង"],["<ruby>自分<rt>じぶん</rt></ruby>が<ruby>先頭<rt>せんとう</rt></ruby>に<ruby>立<rt>た</rt></ruby>って<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>み、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にその<ruby>姿勢<rt>しせい</rt></ruby>を<ruby>見<rt>み</rt></ruby>せて、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>のモデルになること","Standing at the front, tackling work positively, showing that attitude to the people around you, and becoming their model","ឈរនៅមុខគេ ខិតខំធ្វើការយ៉ាងសកម្ម បង្ហាញឥរិយាបថនោះឲ្យអ្នកជុំវិញឃើញ និងក្លាយជាគំរូរបស់ពួកគាត់"]],"ans":3,"exp":"<ruby>日本<rt>にほん</rt></ruby>には、「<ruby>率先垂範<rt>そっせんすいはん</rt></ruby>」という<ruby>言葉<rt>ことば</rt></ruby>があります。<ruby>自分<rt>じぶん</rt></ruby>が<ruby>先頭<rt>せんとう</rt></ruby>に<ruby>立<rt>た</rt></ruby>って<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>組<rt>く</rt></ruby>み、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にその<ruby>姿勢<rt>しせい</rt></ruby>を<ruby>見<rt>み</rt></ruby>せて、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>のモデルになることをあらわしています。（テキスト p.9）","enExp":"'Sossen-suihan' means standing at the front yourself, engaging in work positively, showing that attitude to those around you, and becoming their model. (Textbook p.9)","kmExp":"«ដឹកនាំជាគំរូ» មានន័យថា ខ្លួនឯងឈរនៅមុខគេ ខិតខំធ្វើការយ៉ាងសកម្ម បង្ហាញឥរិយាបថនោះឲ្យអ្នកជុំវិញឃើញ ហើយក្លាយជាគំរូរបស់ពួកគាត់ (សៀវភៅ ទំព័រ ៩)។"},{"id":"S123","q":"<ruby>職長<rt>しょくちょう</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の「<ruby>中間<rt>ちゅうかん</rt></ruby>のリーダー」であることについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"About the supervisor being a 'middle leader' in the company, which statement is correct?","km":"អំពីការដែលអ្នកគ្រប់គ្រងក្រុមជា «អ្នកដឹកនាំកម្រិតកណ្តាល» ក្នុងក្រុមហ៊ុន តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>は1<ruby>人<rt>にん</rt></ruby>で<ruby>仕事<rt>しごと</rt></ruby>をして<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>立場<rt>たちば</rt></ruby>である","A supervisor is in a position to work alone and produce results alone","អ្នកគ្រប់គ្រងក្រុម គឺជាអ្នកធ្វើការតែម្នាក់ឯង និងបង្កើតលទ្ធផលតែម្នាក់ឯង"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えや<ruby>指示<rt>しじ</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>して<ruby>行動<rt>こうどう</rt></ruby>し、<ruby>仲間<rt>なかま</rt></ruby>が<ruby>安全<rt>あんぜん</rt></ruby>で<ruby>気持<rt>きも</rt></ruby>ちよく<ruby>働<rt>はたら</rt></ruby>ける<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り、<ruby>保<rt>たも</rt></ruby>つことが<ruby>大切<rt>たいせつ</rt></ruby>である","It is important to understand the boss's thinking and instructions and act on them, and to create and maintain a state where colleagues can work safely and comfortably","សំខាន់គឺត្រូវយល់ពីគំនិត និងការណែនាំរបស់ថ្នាក់លើ ហើយធ្វើតាម ព្រមទាំងបង្កើត និងរក្សាស្ថានភាពឲ្យក្រុមការងារធ្វើការបានដោយសុវត្ថិភាព និងសប្បាយចិត្ត"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>は<ruby>聞<rt>き</rt></ruby>かなくてよい","You do not need to listen to your boss's instructions","មិនបាច់ស្តាប់ការណែនាំរបស់ថ្នាក់លើទេ"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>は<ruby>職長<rt>しょくちょう</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>ない","Subordinates' safety has nothing to do with the supervisor","សុវត្ថិភាពរបស់អ្នកក្រោមបង្គាប់ មិនទាក់ទងនឹងអ្នកគ្រប់គ្រងក្រុមទេ"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、1<ruby>人<rt>にん</rt></ruby>で<ruby>仕事<rt>しごと</rt></ruby>をして<ruby>成果<rt>せいか</rt></ruby>を<ruby>出<rt>だ</rt></ruby>す<ruby>立場<rt>たちば</rt></ruby>ではありません。<ruby>上司<rt>じょうし</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えや<ruby>指示<rt>しじ</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>して、<ruby>行動<rt>こうどう</rt></ruby>することが<ruby>大切<rt>たいせつ</rt></ruby>です。また、<ruby>仲間<rt>なかま</rt></ruby>が<ruby>安全<rt>あんぜん</rt></ruby>で<ruby>気持<rt>きも</rt></ruby>ちよく<ruby>働<rt>はたら</rt></ruby>ける<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り、<ruby>保<rt>たも</rt></ruby>つことが<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.9）","enExp":"A supervisor is not someone who works alone to produce results. Understanding the boss's thinking and instructions and acting on them matters, as does creating and keeping an environment where colleagues can work safely and comfortably. (Textbook p.9)","kmExp":"អ្នកគ្រប់គ្រងក្រុម មិនមែនជាអ្នកធ្វើការតែម្នាក់ឯងដើម្បីលទ្ធផលទេ។ ត្រូវយល់ពីគំនិត និងការណែនាំរបស់ថ្នាក់លើ ហើយធ្វើតាម ព្រមទាំងបង្កើត និងរក្សាបរិយាកាសឲ្យក្រុមការងារធ្វើការបានដោយសុវត្ថិភាព និងសប្បាយចិត្ត (សៀវភៅ ទំព័រ ៩)។"},{"id":"S124","q":"「<ruby>報連相<rt>ほうれんそう</rt></ruby>」とは、どのような<ruby>言葉<rt>ことば</rt></ruby>か。","en":"What does the word 'horenso' stand for?","km":"ពាក្យ «ហូរ៉េនសូ» មានន័យដូចម្តេច?","options":[["<ruby>安全<rt>あんぜん</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>の<ruby>道具<rt>どうぐ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>","The name of a safety-checking tool","ឈ្មោះឧបករណ៍ត្រួតពិនិត្យសុវត្ថិភាព"],["<ruby>野菜<rt>やさい</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>","The name of a vegetable","ឈ្មោះបន្លែមួយប្រភេទ"],["<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>進<rt>すす</rt></ruby>め<ruby>方<rt>かた</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>","The name of a way to run meetings","ឈ្មោះវិធីដំណើរការកិច្ចប្រជុំ"],["<ruby>報告<rt>ほうこく</rt></ruby>・<ruby>連絡<rt>れんらく</rt></ruby>・<ruby>相談<rt>そうだん</rt></ruby>の<ruby>頭文字<rt>かしらもじ</rt></ruby>をとった<ruby>言葉<rt>ことば</rt></ruby>","A word made from the first characters of report, inform, and consult","ពាក្យដែលយកអក្សរដំបូងនៃ រាយការណ៍ ទាក់ទង និងពិគ្រោះ"]],"ans":3,"exp":"<ruby>日本<rt>にほん</rt></ruby>の<ruby>職場<rt>しょくば</rt></ruby>では、<ruby>上司<rt>じょうし</rt></ruby>と<ruby>部下<rt>ぶか</rt></ruby>のコミュニケーションの<ruby>方法<rt>ほうほう</rt></ruby>を、<ruby>報告<rt>ほうこく</rt></ruby>・<ruby>連絡<rt>れんらく</rt></ruby>・<ruby>相談<rt>そうだん</rt></ruby>の<ruby>頭文字<rt>かしらもじ</rt></ruby>をとって「<ruby>報連相<rt>ほうれんそう</rt></ruby>」と<ruby>呼<rt>よ</rt></ruby>んでいます。（テキスト p.10）","enExp":"In Japanese workplaces, the communication method between bosses and subordinates is called 'horenso,' from the first characters of report, inform, and consult. (Textbook p.10)","kmExp":"នៅកន្លែងការងារជប៉ុន វិធីទំនាក់ទំនងរវាងថ្នាក់លើ និងអ្នកក្រោមបង្គាប់ ត្រូវបានហៅថា «ហូរ៉េនសូ» ដែលយកអក្សរដំបូងនៃ រាយការណ៍ ទាក់ទង និងពិគ្រោះ (សៀវភៅ ទំព័រ ១០)។"},{"id":"S125","q":"あなたが<ruby>経験<rt>けいけん</rt></ruby>していない<ruby>仕事<rt>しごと</rt></ruby>をすることになった。<ruby>職長<rt>しょくちょう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しい<ruby>行動<rt>こうどう</rt></ruby>はどれか。","en":"You are assigned work you have never done before. As a supervisor, what is the correct action?","km":"អ្នកត្រូវធ្វើការងារដែលខ្លួនមិនធ្លាប់មានបទពិសោធន៍។ ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើអាកប្បកិរិយាណាត្រឹមត្រូវ?","options":[["<ruby>自分<rt>じぶん</rt></ruby>だけで<ruby>判断<rt>はんだん</rt></ruby>して<ruby>進<rt>すす</rt></ruby>める","Judge by yourself and proceed","សម្រេចដោយខ្លួនឯង ហើយធ្វើបន្ត"],["<ruby>上司<rt>じょうし</rt></ruby>に<ruby>詳<rt>くわ</rt></ruby>しい<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えて、どのようにすべきかを<ruby>相談<rt>そうだん</rt></ruby>する","Report the detailed situation to your boss and consult about what to do","ប្រាប់ថ្នាក់លើពីស្ថានភាពលម្អិត ហើយពិគ្រោះថាត្រូវធ្វើដូចម្តេច"],["<ruby>経験<rt>けいけん</rt></ruby>があるふりをして<ruby>仕事<rt>しごと</rt></ruby>をする","Pretend you have experience and do the work","ធ្វើពុតជាធ្លាប់មានបទពិសោធន៍ ហើយធ្វើការងារនោះ"],["その<ruby>仕事<rt>しごと</rt></ruby>を<ruby>後回<rt>あとまわ</rt></ruby>しにする","Put the work off until later","ទុកការងារនោះធ្វើពេលក្រោយ"]],"ans":1,"exp":"あなたが<ruby>経験<rt>けいけん</rt></ruby>していない<ruby>仕事<rt>しごと</rt></ruby>のときは、<ruby>自分<rt>じぶん</rt></ruby>だけで<ruby>判断<rt>はんだん</rt></ruby>してはいけません。そのときは、<ruby>上司<rt>じょうし</rt></ruby>に<ruby>詳<rt>くわ</rt></ruby>しい<ruby>状態<rt>じょうたい</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えて（<ruby>報告<rt>ほうこく</rt></ruby>・<ruby>連絡<rt>れんらく</rt></ruby>）、どのようにすべきかを<ruby>相談<rt>そうだん</rt></ruby>します。（テキスト p.10）","enExp":"For work you have not experienced, never decide alone. Report the details to your boss and consult about how to proceed. (Textbook p.10)","kmExp":"ចំពោះការងារដែលខ្លួនមិនធ្លាប់មានបទពិសោធន៍ មិនត្រូវសម្រេចតែម្នាក់ឯងទេ។ ត្រូវប្រាប់ថ្នាក់លើពីស្ថានភាពលម្អិត (រាយការណ៍/ទាក់ទង) ហើយពិគ្រោះថាត្រូវធ្វើដូចម្តេច (សៀវភៅ ទំព័រ ១០)។"},{"id":"S126","q":"<ruby>上司<rt>じょうし</rt></ruby>への「<ruby>相談<rt>そうだん</rt></ruby>」のしかたとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct way to 'consult' your boss?","km":"វិធី «ពិគ្រោះ» ជាមួយថ្នាក់លើ តើណាមួយត្រឹមត្រូវ?","options":[["「わからないから、どうしたらよいですか」と<ruby>聞<rt>き</rt></ruby>くだけでよい","Just asking 'I don't know, what should I do?' is enough","គ្រាន់តែសួរថា «ខ្ញុំមិនដឹង តើត្រូវធ្វើដូចម្តេច?» គឺគ្រប់គ្រាន់ហើយ"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えは<ruby>持<rt>も</rt></ruby>たないで<ruby>相談<rt>そうだん</rt></ruby>する","Consult without having any idea of your own","ពិគ្រោះដោយមិនមានគំនិតផ្ទាល់ខ្លួន"],["<ruby>自分<rt>じぶん</rt></ruby>がどのように<ruby>判断<rt>はんだん</rt></ruby>するかを<ruby>考<rt>かんが</rt></ruby>えて、その<ruby>判断<rt>はんだん</rt></ruby>で<ruby>進<rt>すす</rt></ruby>めてよいかという<ruby>内容<rt>ないよう</rt></ruby>を<ruby>相談<rt>そうだん</rt></ruby>する","Think about how you would judge the matter, and consult on whether it is all right to proceed with that judgment","គិតថាខ្លួននឹងសម្រេចបែបណា ហើយពិគ្រោះថាតើអាចធ្វើតាមការសម្រេចនោះបានឬទេ"],["<ruby>相談<rt>そうだん</rt></ruby>はしないで、<ruby>結果<rt>けっか</rt></ruby>だけを<ruby>報告<rt>ほうこく</rt></ruby>する","Do not consult; only report the result","មិនបាច់ពិគ្រោះ គ្រាន់តែរាយការណ៍លទ្ធផល"]],"ans":2,"exp":"<ruby>相談<rt>そうだん</rt></ruby>するときには、あなた<ruby>自身<rt>じしん</rt></ruby>がどのように<ruby>判断<rt>はんだん</rt></ruby>するかを<ruby>考<rt>かんが</rt></ruby>えて、その<ruby>判断<rt>はんだん</rt></ruby>で<ruby>進<rt>すす</rt></ruby>めてよいかという<ruby>内容<rt>ないよう</rt></ruby>を<ruby>相談<rt>そうだん</rt></ruby>します。<ruby>上司<rt>じょうし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>をして、わからないからどうしたらよいかを<ruby>聞<rt>き</rt></ruby>くことは、<ruby>相談<rt>そうだん</rt></ruby>ではありません。（テキスト p.10）","enExp":"When consulting, think through your own judgment first and ask whether you may proceed with it. Merely reporting and asking what to do because you don't know is not consultation. (Textbook p.10)","kmExp":"ពេលពិគ្រោះ ត្រូវគិតថាខ្លួននឹងសម្រេចបែបណាជាមុន ហើយសួរថាតើអាចធ្វើតាមការសម្រេចនោះបានឬទេ។ គ្រាន់តែរាយការណ៍ ហើយសួរព្រោះមិនដឹង មិនហៅថាពិគ្រោះទេ (សៀវភៅ ទំព័រ ១០)។"},{"id":"S127","q":"<ruby>職場<rt>しょくば</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>との<ruby>報連相<rt>ほうれんそう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"About horenso with workplace colleagues, which statement is correct?","km":"អំពីហូរ៉េនសូជាមួយក្រុមការងារ តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>職長<rt>しょくちょう</rt></ruby>だから、<ruby>報連相<rt>ほうれんそう</rt></ruby>は<ruby>仲間<rt>なかま</rt></ruby>から<ruby>自分<rt>じぶん</rt></ruby>に<ruby>向<rt>む</rt></ruby>かってされるものと<ruby>思<rt>おも</rt></ruby>う","As supervisor, think of horenso as something colleagues direct only toward you","ក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម ត្រូវគិតថាហូរ៉េនសូ គឺជារឿងដែលក្រុមការងារធ្វើមករកខ្លួនតែម្ខាង"],["<ruby>自分<rt>じぶん</rt></ruby>からも<ruby>声<rt>こえ</rt></ruby>をかけて、お<ruby>互<rt>たが</rt></ruby>いに<ruby>報連相<rt>ほうれんそう</rt></ruby>をする","Initiate contact yourself as well, and do horenso mutually","ខ្លួនឯងក៏ត្រូវចាប់ផ្តើមនិយាយទៅរកគេ ហើយធ្វើហូរ៉េនសូទៅវិញទៅមក"],["<ruby>仲間<rt>なかま</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>は<ruby>確認<rt>かくにん</rt></ruby>しなくてよい","You do not need to check how colleagues are doing","មិនបាច់ពិនិត្យស្ថានភាពការងាររបស់ក្រុមការងារទេ"],["<ruby>報連相<rt>ほうれんそう</rt></ruby>は<ruby>上司<rt>じょうし</rt></ruby>にだけすればよい","Horenso is only for your boss","ហូរ៉េនសូធ្វើតែជាមួយថ្នាក់លើបានហើយ"]],"ans":1,"exp":"<ruby>自分<rt>じぶん</rt></ruby>は<ruby>職長<rt>しょくちょう</rt></ruby>だから、「<ruby>報連相<rt>ほうれんそう</rt></ruby>は<ruby>職場<rt>しょくば</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>から<ruby>自分<rt>じぶん</rt></ruby>に<ruby>向<rt>む</rt></ruby>かってされるもの」と<ruby>思<rt>おも</rt></ruby>ってはいけません。<ruby>自分<rt>じぶん</rt></ruby>からも<ruby>声<rt>こえ</rt></ruby>をかけて、お<ruby>互<rt>たが</rt></ruby>いに<ruby>報連相<rt>ほうれんそう</rt></ruby>をします。（テキスト p.10）","enExp":"Do not think that, as supervisor, horenso is something that only comes to you from colleagues. Speak up yourself too, and exchange horenso with each other. (Textbook p.10)","kmExp":"មិនត្រូវគិតថា ព្រោះខ្លួនជាអ្នកគ្រប់គ្រងក្រុម ទើបហូរ៉េនសូជារឿងដែលក្រុមការងារធ្វើមករកខ្លួនតែម្ខាងទេ។ ខ្លួនឯងក៏ត្រូវចាប់ផ្តើមនិយាយ ហើយធ្វើហូរ៉េនសូទៅវិញទៅមក (សៀវភៅ ទំព័រ ១០)។"},{"id":"S128","q":"<ruby>職場<rt>しょくば</rt></ruby>の<ruby>改善<rt>かいぜん</rt></ruby>のきっかけを<ruby>作<rt>つく</rt></ruby>るために、<ruby>職長<rt>しょくちょう</rt></ruby>がすることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"What should a supervisor do to create opportunities for workplace improvement?","km":"ដើម្បីបង្កើតឱកាសកែលម្អកន្លែងការងារ តើអ្នកគ្រប់គ្រងក្រុមត្រូវធ្វើអ្វី?","options":[["<ruby>仲間<rt>なかま</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>て、<ruby>進<rt>すす</rt></ruby>まない<ruby>原因<rt>げんいん</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけ、より<ruby>良<rt>よ</rt></ruby>い<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>え、<ruby>仲間<rt>なかま</rt></ruby>や<ruby>上司<rt>じょうし</rt></ruby>と<ruby>相談<rt>そうだん</rt></ruby>する","Watch colleagues' work closely, find the causes of delays, think of better methods, and discuss them with colleagues and your boss","សង្កេតការងាររបស់ក្រុមឲ្យបានល្អ រកមូលហេតុដែលការងារមិនដំណើរការ គិតវិធីល្អជាង ហើយពិគ្រោះជាមួយក្រុមការងារ និងថ្នាក់លើ"],["<ruby>進<rt>すす</rt></ruby>まない<ruby>仕事<rt>しごと</rt></ruby>は、そのままにしておく","Leave stalled work as it is","ទុកការងារដែលមិនដំណើរការចោល"],["<ruby>改善<rt>かいぜん</rt></ruby>は<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>で、<ruby>職長<rt>しょくちょう</rt></ruby>には<ruby>関係<rt>かんけい</rt></ruby>ない","Improvement is the company's job, not the supervisor's","ការកែលម្អជាការងាររបស់ក្រុមហ៊ុន មិនទាក់ទងនឹងអ្នកគ្រប់គ្រងក្រុមទេ"],["<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べないで、<ruby>仲間<rt>なかま</rt></ruby>を<ruby>叱<rt>しか</rt></ruby>る","Scold colleagues without investigating the cause","ស្តីបន្ទោសក្រុមការងារ ដោយមិនស៊ើបរកមូលហេតុ"]],"ans":0,"exp":"<ruby>職場<rt>しょくば</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>をよく<ruby>見<rt>み</rt></ruby>て、<ruby>進<rt>すす</rt></ruby>まない<ruby>原因<rt>げんいん</rt></ruby>をみつけ、より<ruby>良<rt>よ</rt></ruby>い<ruby>作業<rt>さぎょう</rt></ruby>や<ruby>仕事<rt>しごと</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えたり、<ruby>見<rt>み</rt></ruby>つけたりします。<ruby>職場<rt>しょくば</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>と<ruby>話<rt>はな</rt></ruby>して、<ruby>改善<rt>かいぜん</rt></ruby>ができそうなことを<ruby>相談<rt>そうだん</rt></ruby>します。<ruby>上司<rt>じょうし</rt></ruby>とも<ruby>改善<rt>かいぜん</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えを<ruby>相談<rt>そうだん</rt></ruby>します。（テキスト p.10）","enExp":"Watch how colleagues work, find why work is not progressing, and think of better methods. Discuss possible improvements with colleagues and with your boss. (Textbook p.10)","kmExp":"ត្រូវសង្កេតការងាររបស់ក្រុមឲ្យបានល្អ រកមូលហេតុដែលការងារមិនដំណើរការ ហើយគិតវិធីធ្វើការឲ្យល្អជាង។ ពិគ្រោះរឿងដែលអាចកែលម្អបានជាមួយក្រុមការងារ និងជាមួយថ្នាក់លើ (សៀវភៅ ទំព័រ ១០)។"},{"id":"S129","q":"<ruby>職長<rt>しょくちょう</rt></ruby>の「マネジメント<ruby>能力<rt>のうりょく</rt></ruby>」とは、どのようなことか。","en":"What does a supervisor's 'management ability' mean?","km":"«សមត្ថភាពគ្រប់គ្រង» របស់អ្នកគ្រប់គ្រងក្រុម មានន័យដូចម្តេច?","options":[["<ruby>機械<rt>きかい</rt></ruby>を<ruby>速<rt>はや</rt></ruby>く<ruby>操作<rt>そうさ</rt></ruby>できること","Being able to operate machines quickly","ចេះបញ្ជាម៉ាស៊ីនបានលឿន"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>を<ruby>確保<rt>かくほ</rt></ruby>して、<ruby>定<rt>さだ</rt></ruby>められた<ruby>期限内<rt>きげんない</rt></ruby>に、<ruby>定<rt>さだ</rt></ruby>められた<ruby>品質<rt>ひんしつ</rt></ruby>のものを、<ruby>定<rt>さだ</rt></ruby>められたコストで<ruby>生産<rt>せいさん</rt></ruby>すること","Ensuring workers' safety and producing goods of the set quality, within the set deadline, at the set cost","ធានាសុវត្ថិភាពកម្មករ ហើយផលិតទំនិញមានគុណភាពតាមកំណត់ ក្នុងពេលកំណត់ និងថ្លៃដើមតាមកំណត់"],["<ruby>部下<rt>ぶか</rt></ruby>をたくさん<ruby>集<rt>あつ</rt></ruby>めること","Gathering many subordinates","ប្រមូលអ្នកក្រោមបង្គាប់ឲ្យបានច្រើន"],["<ruby>書類<rt>しょるい</rt></ruby>をたくさん<ruby>作<rt>つく</rt></ruby>ること","Making many documents","ធ្វើឯកសារឲ្យបានច្រើន"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>役割<rt>やくわり</rt></ruby>は、「<ruby>人<rt>ひと</rt></ruby>」「<ruby>物<rt>もの</rt></ruby>」「<ruby>作業<rt>さぎょう</rt></ruby>」を<ruby>適切<rt>てきせつ</rt></ruby>に<ruby>管理<rt>かんり</rt></ruby>することです。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>を<ruby>確保<rt>かくほ</rt></ruby>して、<ruby>定<rt>さだ</rt></ruby>められた<ruby>期限内<rt>きげんない</rt></ruby>に、<ruby>定<rt>さだ</rt></ruby>められた<ruby>品質<rt>ひんしつ</rt></ruby>のものを、<ruby>定<rt>さだ</rt></ruby>められたコストで<ruby>生産<rt>せいさん</rt></ruby>することが<ruby>求<rt>もと</rt></ruby>められます。これを「マネジメント<ruby>能力<rt>のうりょく</rt></ruby>」ということがあります。（テキスト p.11）","enExp":"The supervisor's role is to manage people, things, and work appropriately. Producing the set quality within the set deadline at the set cost while ensuring worker safety is called management ability. (Textbook p.11)","kmExp":"តួនាទីរបស់អ្នកគ្រប់គ្រងក្រុម គឺគ្រប់គ្រង «មនុស្ស» «វត្ថុ» និង «ការងារ» ឲ្យបានសមរម្យ។ ការធានាសុវត្ថិភាពកម្មករ ផលិតតាមគុណភាពកំណត់ ក្នុងពេលកំណត់ និងថ្លៃដើមកំណត់ ហៅថា សមត្ថភាពគ្រប់គ្រង (សៀវភៅ ទំព័រ ១១)។"},{"id":"S130","q":"「<ruby>技能力<rt>ぎのうりょく</rt></ruby>」とは、どのような<ruby>能力<rt>のうりょく</rt></ruby>か。","en":"What kind of ability is 'technical skill' (ginoryoku)?","km":"«សមត្ថភាពជំនាញ» ជាសមត្ថភាពបែបណា?","options":[["<ruby>現場<rt>げんば</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>う<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>熟練<rt>じゅくれん</rt></ruby>していること","Being skilled and proficient at the work performed on site","មានជំនាញស្ទាត់ក្នុងការងារដែលធ្វើនៅទីតាំងផលិត"],["<ruby>専門的<rt>せんもんてき</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>を<ruby>多<rt>おお</rt></ruby>く<ruby>知<rt>し</rt></ruby>っていること","Knowing a lot of specialized knowledge","ចេះចំណេះដឹងឯកទេសច្រើន"],["チームをまとめる<ruby>能力<rt>のうりょく</rt></ruby>","The ability to unite a team","សមត្ថភាពបង្រួបបង្រួមក្រុម"],["<ruby>問題<rt>もんだい</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>をはっきりさせる<ruby>能力<rt>のうりょく</rt></ruby>","The ability to clarify the causes of problems","សមត្ថភាពរកមូលហេតុនៃបញ្ហាឲ្យច្បាស់"]],"ans":0,"exp":"<ruby>現場<rt>げんば</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>う<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>熟練<rt>じゅくれん</rt></ruby>していることを「<ruby>技能力<rt>ぎのうりょく</rt></ruby>」と<ruby>言<rt>い</rt></ruby>います。また、<ruby>作業場<rt>さぎょうば</rt></ruby>で<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>専門的<rt>せんもんてき</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>を<ruby>持<rt>も</rt></ruby>ち、その<ruby>知識<rt>ちしき</rt></ruby>を<ruby>応用<rt>おうよう</rt></ruby>できる<ruby>能力<rt>のうりょく</rt></ruby>を「<ruby>技術的能力<rt>ぎじゅつてきのうりょく</rt></ruby>」と<ruby>言<rt>い</rt></ruby>います。（テキスト p.11）","enExp":"Being proficient at the work done on site is called technical skill (ginoryoku). Having the specialized knowledge needed in the workplace and being able to apply it is called technical knowledge ability. (Textbook p.11)","kmExp":"ការមានជំនាញស្ទាត់ក្នុងការងារនៅទីតាំងផលិត ហៅថា សមត្ថភាពជំនាញ។ ឯការមានចំណេះដឹងឯកទេសដែលត្រូវការនៅកន្លែងធ្វើការ និងចេះយកមកអនុវត្ត ហៅថា សមត្ថភាពបច្ចេកទេស (សៀវភៅ ទំព័រ ១១)។"},{"id":"S131","q":"「コーチング<ruby>能力<rt>のうりょく</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about 'coaching ability' is correct?","km":"អំពី «សមត្ថភាពបង្វឹក» តើឃ្លាណាត្រឹមត្រូវ?","options":[["<ruby>相手<rt>あいて</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えや<ruby>気持<rt>きも</rt></ruby>ち、<ruby>状況<rt>じょうきょう</rt></ruby>をよく<ruby>理解<rt>りかい</rt></ruby>したうえで、<ruby>仲間<rt>なかま</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>し、<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>達成<rt>たっせい</rt></ruby>や<ruby>問題解決<rt>もんだいかいけつ</rt></ruby>を<ruby>支援<rt>しえん</rt></ruby>する<ruby>能力<rt>のうりょく</rt></ruby>","The ability to draw out colleagues' abilities and support their goal achievement and problem solving, after well understanding their thoughts, feelings, and situation","សមត្ថភាពទាញយកសមត្ថភាពរបស់ក្រុមការងារ និងគាំទ្រការសម្រេចគោលដៅ និងដោះស្រាយបញ្ហា ក្រោយពីយល់ច្បាស់ពីគំនិត អារម្មណ៍ និងស្ថានភាពរបស់គេ"],["チームをまとめて<ruby>仕事<rt>しごと</rt></ruby>を<ruby>進<rt>すす</rt></ruby>める<ruby>能力<rt>のうりょく</rt></ruby>","The ability to unite the team and advance the work","សមត្ថភាពបង្រួបបង្រួមក្រុម និងជំរុញការងារ"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えを<ruby>相手<rt>あいて</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えるだけの<ruby>能力<rt>のうりょく</rt></ruby>","The ability only to convey your own ideas","សមត្ថភាពគ្រាន់តែប្រាប់គំនិតរបស់ខ្លួន"],["<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>熟練<rt>じゅくれん</rt></ruby>している<ruby>能力<rt>のうりょく</rt></ruby>","The ability of being skilled at the work","សមត្ថភាពស្ទាត់ក្នុងការងារ"]],"ans":0,"exp":"コーチング<ruby>能力<rt>のうりょく</rt></ruby>は、<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>し、それぞれの<ruby>人<rt>ひと</rt></ruby>の<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>達成<rt>たっせい</rt></ruby>や<ruby>問題解決<rt>もんだいかいけつ</rt></ruby>を<ruby>支援<rt>しえん</rt></ruby>する<ruby>能力<rt>のうりょく</rt></ruby>です。コーチングを<ruby>行<rt>おこな</rt></ruby>うときは、<ruby>相手<rt>あいて</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>えや<ruby>気持<rt>きも</rt></ruby>ちの<ruby>状況<rt>じょうきょう</rt></ruby>をよく<ruby>理解<rt>りかい</rt></ruby>したうえで<ruby>支援<rt>しえん</rt></ruby>します。（テキスト p.11）","enExp":"Coaching ability means drawing out colleagues' abilities and supporting each person's goal achievement and problem solving, based on a good understanding of their thoughts, feelings, and situation. (Textbook p.11)","kmExp":"សមត្ថភាពបង្វឹក គឺការទាញយកសមត្ថភាពរបស់ក្រុមការងារ និងគាំទ្រការសម្រេចគោលដៅ និងដោះស្រាយបញ្ហារបស់ម្នាក់ៗ ដោយផ្អែកលើការយល់ច្បាស់ពីគំនិត អារម្មណ៍ និងស្ថានភាពរបស់គេ (សៀវភៅ ទំព័រ ១១)។"},{"id":"S132","q":"<ruby>作業前<rt>さぎょうまえ</rt></ruby>の<ruby>安全確認<rt>あんぜんかくにん</rt></ruby>として<ruby>行<rt>おこな</rt></ruby>うものはどれか。","en":"What is carried out as a safety check before work?","km":"អ្វីដែលត្រូវធ្វើជាការត្រួតពិនិត្យសុវត្ថិភាពមុនពេលធ្វើការ?","options":[["<ruby>危険予知<rt>きけんよち</rt></ruby>トレーニング（KYT）","Kiken Yochi Training (KYT) — hazard prediction training","ការហ្វឹកហាត់ព្យាករណ៍គ្រោះថ្នាក់ (ខេវ៉ាយធី)"],["<ruby>作業後<rt>さぎょうご</rt></ruby>の<ruby>整理整頓<rt>せいりせいとん</rt></ruby>","Tidying up after work","ការរៀបចំទុកដាក់ក្រោយធ្វើការ"],["<ruby>現場<rt>げんば</rt></ruby>のパトロール","Patrolling the site","ការដើរត្រួតពិនិត្យទីតាំង"],["<ruby>部下<rt>ぶか</rt></ruby>へのアンケート","A questionnaire for subordinates","កម្រងសំណួរសម្រាប់អ្នកក្រោមបង្គាប់"]],"ans":0,"exp":"<ruby>作業前<rt>さぎょうまえ</rt></ruby>の<ruby>安全確認<rt>あんぜんかくにん</rt></ruby>として、<ruby>危険予知<rt>きけんよち</rt></ruby>トレーニング（KYT）を<ruby>行<rt>おこな</rt></ruby>います。<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>安全<rt>あんぜん</rt></ruby>への<ruby>意識<rt>いしき</rt></ruby>を<ruby>高<rt>たか</rt></ruby>めることができ、より<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>繋<rt>つな</rt></ruby>がります。（テキスト p.12）","enExp":"KYT (hazard prediction training) is carried out as the pre-work safety check. It raises workers' safety awareness and leads to safer work. (Textbook p.12)","kmExp":"ការហ្វឹកហាត់ព្យាករណ៍គ្រោះថ្នាក់ (ខេវ៉ាយធី) ត្រូវបានធ្វើជាការត្រួតពិនិត្យសុវត្ថិភាពមុនធ្វើការ។ វាជួយលើកកម្ពស់ស្មារតីសុវត្ថិភាពរបស់កម្មករ និងនាំឲ្យការងារមានសុវត្ថិភាពជាងមុន (សៀវភៅ ទំព័រ ១២)។"},{"id":"S133","q":"<ruby>作業中<rt>さぎょうちゅう</rt></ruby>、<ruby>職長<rt>しょくちょう</rt></ruby>がすることとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"During work, what should a supervisor do?","km":"ក្នុងពេលធ្វើការ តើអ្នកគ្រប់គ្រងក្រុមត្រូវធ្វើអ្វី?","options":[["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>だけに<ruby>集中<rt>しゅうちゅう</rt></ruby>する","Concentrate only on your own work","ផ្តោតតែលើការងាររបស់ខ្លួន"],["<ruby>時間<rt>じかん</rt></ruby>があれば<ruby>現場<rt>げんば</rt></ruby>をパトロールして、<ruby>予定通<rt>よていどお</rt></ruby>りに<ruby>安全<rt>あんぜん</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>が<ruby>進<rt>すす</rt></ruby>んでいるか、<ruby>作業<rt>さぎょう</rt></ruby>や<ruby>設備<rt>せつび</rt></ruby>に<ruby>不安全<rt>ふあんぜん</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>がないかを<ruby>確認<rt>かくにん</rt></ruby>する","When you have time, patrol the site and check that work is proceeding on schedule and safely, and that there are no unsafe conditions in the work or equipment","បើមានពេល ត្រូវដើរត្រួតពិនិត្យទីតាំង ថាតើការងារដំណើរការតាមផែនការ និងមានសុវត្ថិភាពឬទេ ហើយមានស្ថានភាពមិនមានសុវត្ថិភាពក្នុងការងារ ឬឧបករណ៍ឬទេ"],["<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>終<rt>お</rt></ruby>わるまで<ruby>休憩<rt>きゅうけい</rt></ruby>する","Rest until the work is finished","សម្រាករហូតដល់ការងារចប់"],["<ruby>部下<rt>ぶか</rt></ruby>に<ruby>任<rt>まか</rt></ruby>せて<ruby>現場<rt>げんば</rt></ruby>を<ruby>離<rt>はな</rt></ruby>れる","Leave everything to subordinates and leave the site","ទុកឲ្យអ្នកក្រោមបង្គាប់ ហើយចាកចេញពីទីតាំង"]],"ans":1,"exp":"<ruby>自分<rt>じぶん</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>を<ruby>進<rt>すす</rt></ruby>めることに<ruby>加<rt>くわ</rt></ruby>えて、<ruby>時間<rt>じかん</rt></ruby>があれば<ruby>現場<rt>げんば</rt></ruby>をパトロールします。<ruby>予定通<rt>よていどお</rt></ruby>りに、<ruby>安全<rt>あんぜん</rt></ruby>に<ruby>仕事<rt>しごと</rt></ruby>が<ruby>進<rt>すす</rt></ruby>んでいるか、<ruby>作業<rt>さぎょう</rt></ruby>や<ruby>設備<rt>せつび</rt></ruby>に<ruby>不安全<rt>ふあんぜん</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>がないかを<ruby>確認<rt>かくにん</rt></ruby>します。（テキスト p.12）","enExp":"Besides your own work, patrol the site when you have time. Check that work is progressing on schedule and safely, and that neither the work nor the equipment is in an unsafe state. (Textbook p.12)","kmExp":"ក្រៅពីការងារខ្លួនឯង បើមានពេលត្រូវដើរត្រួតពិនិត្យទីតាំង។ ពិនិត្យថាការងារដំណើរការតាមផែនការ និងមានសុវត្ថិភាពឬទេ ហើយគ្មានស្ថានភាពមិនមានសុវត្ថិភាពក្នុងការងារ ឬឧបករណ៍ (សៀវភៅ ទំព័រ ១២)។"},{"id":"S134","q":"<ruby>作業後<rt>さぎょうご</rt></ruby>に<ruby>職長<rt>しょくちょう</rt></ruby>が<ruby>確認<rt>かくにん</rt></ruby>することとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"After work, what should a supervisor check?","km":"ក្រោយធ្វើការ តើអ្នកគ្រប់គ្រងក្រុមត្រូវពិនិត្យអ្វី?","options":[["<ruby>部下<rt>ぶか</rt></ruby>に、<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>や<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がなかったかを<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>整理整頓<rt>せいりせいとん</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>をみて、<ruby>次<rt>つぎ</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がないかを<ruby>確認<rt>かくにん</rt></ruby>する","Ask subordinates whether there were any problems with the equipment or work, check the state of tidiness, and confirm there will be no problems for the next work","សួរអ្នកក្រោមបង្គាប់ថាមានបញ្ហាជាមួយឧបករណ៍ ឬការងារឬទេ ពិនិត្យស្ថានភាពរៀបចំទុកដាក់ និងបញ្ជាក់ថាគ្មានបញ្ហាសម្រាប់ការងារបន្ទាប់"],["すぐに<ruby>帰宅<rt>きたく</rt></ruby>する","Go home immediately","ត្រឡប់ទៅផ្ទះភ្លាម"],["<ruby>次<rt>つぎ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>の<ruby>計画<rt>けいかく</rt></ruby>だけを<ruby>作<rt>つく</rt></ruby>る","Only make the next day's plan","គ្រាន់តែរៀបផែនការថ្ងៃបន្ទាប់"],["<ruby>部下<rt>ぶか</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>をすべてやり<ruby>直<rt>なお</rt></ruby>す","Redo all of the subordinates' work","ធ្វើការងាររបស់អ្នកក្រោមបង្គាប់ឡើងវិញទាំងអស់"]],"ans":0,"exp":"<ruby>部下<rt>ぶか</rt></ruby>に、<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>や<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がなかったかを<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>整理整頓<rt>せいりせいとん</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>をみて、<ruby>次<rt>つぎ</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>・<ruby>作業<rt>さぎょう</rt></ruby>に<ruby>問題<rt>もんだい</rt></ruby>がないかを<ruby>確認<rt>かくにん</rt></ruby>します。（テキスト p.12）","enExp":"Ask subordinates if there were problems with the workplace equipment or the work. Check the tidiness of the workplace and confirm nothing will hinder the next work. (Textbook p.12)","kmExp":"ត្រូវសួរអ្នកក្រោមបង្គាប់ថាមានបញ្ហាជាមួយឧបករណ៍ ឬការងារនៅកន្លែងធ្វើការឬទេ។ ពិនិត្យស្ថានភាពរៀបចំទុកដាក់ ហើយបញ្ជាក់ថាគ្មានបញ្ហាសម្រាប់ការងារបន្ទាប់ (សៀវភៅ ទំព័រ ១២)។"},{"id":"S135","q":"<ruby>部下<rt>ぶか</rt></ruby>が<ruby>機械<rt>きかい</rt></ruby>の<ruby>構造<rt>こうぞう</rt></ruby>や<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>特徴<rt>とくちょう</rt></ruby>を<ruby>知<rt>し</rt></ruby>らなかったために、<ruby>正<rt>ただ</rt></ruby>しい<ruby>作業<rt>さぎょう</rt></ruby>ができなかった。どの<ruby>教育<rt>きょういく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>か。","en":"A subordinate could not work correctly because they did not know the machine structure or the characteristics of the raw materials. Which education is needed?","km":"អ្នកក្រោមបង្គាប់មិនអាចធ្វើការបានត្រឹមត្រូវ ព្រោះមិនដឹងពីរចនាសម្ព័ន្ធម៉ាស៊ីន ឬលក្ខណៈវត្ថុធាតុដើម។ តើត្រូវការការអប់រំបែបណា?","options":[["<ruby>技能教育<rt>ぎのうきょういく</rt></ruby>","Skills education","ការអប់រំជំនាញ"],["<ruby>態度教育<rt>たいどきょういく</rt></ruby>","Attitude education","ការអប់រំឥរិយាបថ"],["<ruby>知識教育<rt>ちしききょういく</rt></ruby>","Knowledge education","ការអប់រំចំណេះដឹង"],["<ruby>安全教育<rt>あんぜんきょういく</rt></ruby>","Safety education","ការអប់រំសុវត្ថិភាព"]],"ans":2,"exp":"「<ruby>知<rt>し</rt></ruby>らなかった」<ruby>場合<rt>ばあい</rt></ruby>は<ruby>知識教育<rt>ちしききょういく</rt></ruby>です。<ruby>機械<rt>きかい</rt></ruby>の<ruby>構造<rt>こうぞう</rt></ruby>や<ruby>性能<rt>せいのう</rt></ruby>、<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>特徴<rt>とくちょう</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えて、<ruby>正<rt>ただ</rt></ruby>しい<ruby>作業<rt>さぎょう</rt></ruby>をさせます。（テキスト p.13）","enExp":"The 'did not know' case calls for knowledge education: teach the structure and performance of machines and the characteristics of raw materials so the person can work correctly. (Textbook p.13)","kmExp":"ករណី «មិនដឹង» ត្រូវការការអប់រំចំណេះដឹង គឺបង្រៀនរចនាសម្ព័ន្ធ និងសមត្ថភាពម៉ាស៊ីន ព្រមទាំងលក្ខណៈវត្ថុធាតុដើម ដើម្បីឲ្យធ្វើការបានត្រឹមត្រូវ (សៀវភៅ ទំព័រ ១៣)។"},{"id":"S136","q":"<ruby>部下<rt>ぶか</rt></ruby>はルールを<ruby>知<rt>し</rt></ruby>っていて、やり<ruby>方<rt>かた</rt></ruby>もできるのに、<ruby>決<rt>き</rt></ruby>められた<ruby>作業<rt>さぎょう</rt></ruby>をやらなかった。どの<ruby>教育<rt>きょういく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>か。","en":"A subordinate knew the rules and could do the work, but did not do the assigned work. Which education is needed?","km":"អ្នកក្រោមបង្គាប់ដឹងវិន័យ និងចេះធ្វើដែរ តែមិនបានធ្វើការងារដែលបានកំណត់។ តើត្រូវការការអប់រំបែបណា?","options":[["<ruby>知識教育<rt>ちしききょういく</rt></ruby>","Knowledge education","ការអប់រំចំណេះដឹង"],["<ruby>態度教育<rt>たいどきょういく</rt></ruby>","Attitude education","ការអប់រំឥរិយាបថ"],["<ruby>技能教育<rt>ぎのうきょういく</rt></ruby>","Skills education","ការអប់រំជំនាញ"],["<ruby>教育<rt>きょういく</rt></ruby>は<ruby>必要<rt>ひつよう</rt></ruby>ない","No education is needed","មិនបាច់អប់រំទេ"]],"ans":1,"exp":"「やらなかった」<ruby>場合<rt>ばあい</rt></ruby>は<ruby>態度教育<rt>たいどきょういく</rt></ruby>です。<ruby>職場<rt>しょくば</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>の<ruby>重要性<rt>じゅうようせい</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えて、<ruby>作業<rt>さぎょう</rt></ruby>への<ruby>意欲<rt>いよく</rt></ruby>や<ruby>心<rt>こころ</rt></ruby>の<ruby>準備<rt>じゅんび</rt></ruby>をさせます。（テキスト p.13）","enExp":"The 'did not do it' case calls for attitude education: teach the importance of the workplace's work so the person develops motivation and the right mindset. (Textbook p.13)","kmExp":"ករណី «មិនបានធ្វើ» ត្រូវការការអប់រំឥរិយាបថ គឺបង្រៀនពីសារៈសំខាន់នៃការងារនៅកន្លែងធ្វើការ ដើម្បីឲ្យមានចំណង់ និងការត្រៀមចិត្ត (សៀវភៅ ទំព័រ ១៣)។"},{"id":"S137","q":"<ruby>効果的<rt>こうかてき</rt></ruby>な<ruby>指導<rt>しどう</rt></ruby>・<ruby>教育<rt>きょういく</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>で、「<ruby>計画立案<rt>けいかくりつあん</rt></ruby>」の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"In the steps for effective guidance and education, which correctly describes 'planning'?","km":"ក្នុងជំហាននៃការណែនាំ និងអប់រំឲ្យមានប្រសិទ្ធភាព ការពិពណ៌នាអំពី «ការរៀបផែនការ» តើណាមួយត្រឹមត្រូវ?","options":[["5W1Hに<ruby>沿<rt>そ</rt></ruby>った<ruby>内容<rt>ないよう</rt></ruby>で<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てる","Build the plan following 5W1H","រៀបផែនការតាមគោលការណ៍ 5W1H"],["<ruby>目的<rt>もくてき</rt></ruby>や<ruby>目標<rt>もくひょう</rt></ruby>は<ruby>決<rt>き</rt></ruby>めないで<ruby>立<rt>た</rt></ruby>てる","Make the plan without deciding purpose or goals","រៀបផែនការដោយមិនកំណត់គោលបំណង ឬគោលដៅ"],["アンケートで<ruby>確認<rt>かくにん</rt></ruby>する","Confirm with a questionnaire","បញ្ជាក់ដោយកម្រងសំណួរ"],["どのレベルまで<ruby>育<rt>そだ</rt></ruby>てるかを<ruby>明確<rt>めいかく</rt></ruby>にする","Clarify up to what level to develop the person","កំណត់ឲ្យច្បាស់ថាត្រូវបណ្តុះដល់កម្រិតណា"]],"ans":0,"exp":"<ruby>指導<rt>しどう</rt></ruby>・<ruby>教育<rt>きょういく</rt></ruby>の<ruby>手順<rt>てじゅん</rt></ruby>は、<ruby>必要性<rt>ひつようせい</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>、<ruby>目的<rt>もくてき</rt></ruby>・<ruby>目標<rt>もくひょう</rt></ruby>の<ruby>明確化<rt>めいかくか</rt></ruby>、<ruby>計画立案<rt>けいかくりつあん</rt></ruby>、<ruby>準備<rt>じゅんび</rt></ruby>、<ruby>教育<rt>きょういく</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>、<ruby>評価<rt>ひょうか</rt></ruby>・<ruby>改善<rt>かいぜん</rt></ruby>です。<ruby>計画立案<rt>けいかくりつあん</rt></ruby>では、5W1Hに<ruby>沿<rt>そ</rt></ruby>った<ruby>内容<rt>ないよう</rt></ruby>で<ruby>組<rt>く</rt></ruby>み<ruby>立<rt>た</rt></ruby>てます。（テキスト p.13）","enExp":"The steps are: grasp the necessity, clarify purpose and goals, make the plan, prepare, carry out the education, then evaluate and improve. Planning is built following 5W1H. (Textbook p.13)","kmExp":"ជំហានរួមមាន ការយល់ពីភាពចាំបាច់ ការកំណត់គោលបំណង និងគោលដៅឲ្យច្បាស់ ការរៀបផែនការ ការត្រៀម ការអនុវត្តការអប់រំ និងការវាយតម្លៃ និងកែលម្អ។ ការរៀបផែនការ ត្រូវធ្វើតាម 5W1H (សៀវភៅ ទំព័រ ១៣)។"},{"id":"S138","q":"OJTの<ruby>特徴<rt>とくちょう</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct feature of OJT?","km":"លក្ខណៈនៃការបណ្តុះបណ្តាលក្នុងការងារ (អូជេធី) តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>教室<rt>きょうしつ</rt></ruby>で<ruby>全員<rt>ぜんいん</rt></ruby>に<ruby>同<rt>おな</rt></ruby>じ<ruby>講義<rt>こうぎ</rt></ruby>だけをする","Only giving the same lecture to everyone in a classroom","គ្រាន់តែបង្រៀនមេរៀនដូចគ្នាឲ្យគ្រប់គ្នាក្នុងថ្នាក់"],["<ruby>日常<rt>にちじょう</rt></ruby>のいろいろな<ruby>機会<rt>きかい</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>して<ruby>指導<rt>しどう</rt></ruby>でき、<ruby>個人<rt>こじん</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>指導<rt>しどう</rt></ruby>できる","You can teach using various daily opportunities, and teach according to each individual's ability","អាចបង្រៀនដោយប្រើឱកាសប្រចាំថ្ងៃផ្សេងៗ និងបង្រៀនតាមសមត្ថភាពរបស់ម្នាក់ៗ"],["<ruby>教育<rt>きょういく</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>は<ruby>把握<rt>はあく</rt></ruby>できない","The effect of the education cannot be grasped","មិនអាចដឹងពីប្រសិទ្ធភាពនៃការអប់រំបានទេ"],["<ruby>実際<rt>じっさい</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>とは<ruby>関係<rt>かんけい</rt></ruby>なく<ruby>行<rt>おこな</rt></ruby>う","It is done unrelated to actual work","ធ្វើដោយមិនទាក់ទងនឹងការងារជាក់ស្តែង"]],"ans":1,"exp":"OJTは、<ruby>現場<rt>げんば</rt></ruby>の<ruby>実際<rt>じっさい</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>個別<rt>こべつ</rt></ruby>に<ruby>指導<rt>しどう</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って、<ruby>技能<rt>ぎのう</rt></ruby>を<ruby>習得<rt>しゅうとく</rt></ruby>させます。その<ruby>特徴<rt>とくちょう</rt></ruby>は、<ruby>日常<rt>にちじょう</rt></ruby>のいろいろな<ruby>機会<rt>きかい</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>して<ruby>指導<rt>しどう</rt></ruby>できること、<ruby>個人<rt>こじん</rt></ruby>の<ruby>能力<rt>のうりょく</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>指導<rt>しどう</rt></ruby>できること、<ruby>教育効果<rt>きょういくこうか</rt></ruby>を<ruby>把握<rt>はあく</rt></ruby>できることです。（テキスト p.13）","enExp":"OJT gives individual guidance within actual on-site work so skills are acquired. Its features: teaching through everyday opportunities, adapting to individual ability, and being able to grasp the educational effect. (Textbook p.13)","kmExp":"អូជេធី គឺការណែនាំជាបុគ្គលក្នុងការងារជាក់ស្តែងនៅទីតាំង ដើម្បីឲ្យចេះជំនាញ។ លក្ខណៈរបស់វា គឺបង្រៀនតាមឱកាសប្រចាំថ្ងៃ បង្រៀនតាមសមត្ថភាពម្នាក់ៗ និងអាចដឹងពីប្រសិទ្ធភាពនៃការអប់រំ (សៀវភៅ ទំព័រ ១៣)។"},{"id":"S139","q":"<ruby>職長<rt>しょくちょう</rt></ruby>としてのコミュニケーションで、<ruby>大切<rt>たいせつ</rt></ruby>なことはどれか。","en":"What is important in communication as a supervisor?","km":"ក្នុងការទំនាក់ទំនងក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម តើអ្វីសំខាន់?","options":[["<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えることだけである","Only conveying information","គ្រាន់តែបញ្ជូនព័ត៌មាន"],["<ruby>早口<rt>はやくち</rt></ruby>で<ruby>話<rt>はな</rt></ruby>すこと","Speaking quickly","និយាយឲ្យលឿន"],["<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えるだけでなく、その<ruby>目的<rt>もくてき</rt></ruby>や<ruby>意味<rt>いみ</rt></ruby>を<ruby>説明<rt>せつめい</rt></ruby>して、お<ruby>互<rt>たが</rt></ruby>いが<ruby>理解<rt>りかい</rt></ruby>し<ruby>合<rt>あ</rt></ruby>えること","Not only conveying information, but also explaining its purpose and meaning so that both sides understand each other","មិនត្រឹមតែបញ្ជូនព័ត៌មានទេ ត្រូវពន្យល់ពីគោលបំណង និងអត្ថន័យផង ដើម្បីឲ្យយល់គ្នាទៅវិញទៅមក"],["<ruby>難<rt>むずか</rt></ruby>しい<ruby>言葉<rt>ことば</rt></ruby>をたくさん<ruby>使<rt>つか</rt></ruby>うこと","Using many difficult words","ប្រើពាក្យពិបាកៗច្រើន"]],"ans":2,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>としてのコミュニケーションでは、<ruby>情報<rt>じょうほう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えることだけではなく、その<ruby>目的<rt>もくてき</rt></ruby>や<ruby>意味<rt>いみ</rt></ruby>を<ruby>説明<rt>せつめい</rt></ruby>してお<ruby>互<rt>たが</rt></ruby>いが<ruby>理解<rt>りかい</rt></ruby>し<ruby>合<rt>あ</rt></ruby>えることが<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.14）","enExp":"Communication as a supervisor is not only about conveying information; explaining its purpose and meaning so both sides understand each other is essential. (Textbook p.14)","kmExp":"ការទំនាក់ទំនងក្នុងនាមជាអ្នកគ្រប់គ្រងក្រុម មិនមែនគ្រាន់តែបញ្ជូនព័ត៌មានទេ ត្រូវពន្យល់ពីគោលបំណង និងអត្ថន័យ ដើម្បីឲ្យយល់គ្នាទៅវិញទៅមក ទើបសំខាន់ (សៀវភៅ ទំព័រ ១៤)។"},{"id":"S140","q":"<ruby>皆<rt>みな</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で「わかりましたか」と<ruby>聞<rt>き</rt></ruby>いて、「はい」と<ruby>返事<rt>へんじ</rt></ruby>があったとき、<ruby>気<rt>き</rt></ruby>を<ruby>付<rt>つ</rt></ruby>けることはどれか。","en":"When you ask 'Did you understand?' in front of everyone and get a 'yes,' what should you be careful about?","km":"ពេលសួរនៅមុខគ្រប់គ្នាថា «យល់ទេ?» ហើយគេឆ្លើយ «បាទ» តើត្រូវប្រុងប្រយ័ត្នរឿងអ្វី?","options":[["「はい」と<ruby>返事<rt>へんじ</rt></ruby>があれば、<ruby>全員<rt>ぜんいん</rt></ruby>が<ruby>必<rt>かなら</rt></ruby>ず<ruby>理解<rt>りかい</rt></ruby>している","If they answer yes, everyone surely understands","បើគេឆ្លើយបាទ មានន័យថាគ្រប់គ្នាយល់ច្បាស់ហើយ"],["<ruby>本当<rt>ほんとう</rt></ruby>はわかっていないことがあるので、<ruby>理解<rt>りかい</rt></ruby>できているか<ruby>確認<rt>かくにん</rt></ruby>しながら<ruby>伝<rt>つた</rt></ruby>える","They may not actually understand, so convey information while checking their understanding","គេអាចមិនទាន់យល់ពិតប្រាកដ ដូច្នេះត្រូវបញ្ជូនព័ត៌មានដោយពិនិត្យការយល់របស់គេផង"],["<ruby>返事<rt>へんじ</rt></ruby>がない<ruby>人<rt>ひと</rt></ruby>だけを<ruby>叱<rt>しか</rt></ruby>る","Scold only those who do not answer","ស្តីបន្ទោសតែអ្នកដែលមិនឆ្លើយ"],["もう<ruby>説明<rt>せつめい</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>はない","No further explanation is needed","មិនបាច់ពន្យល់ទៀតទេ"]],"ans":1,"exp":"<ruby>皆<rt>みな</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で「わかりましたか」と<ruby>聞<rt>き</rt></ruby>いて「はい」と<ruby>返事<rt>へんじ</rt></ruby>があったとしても、<ruby>本当<rt>ほんとう</rt></ruby>はわかっていないことがあります。<ruby>気<rt>き</rt></ruby>をつけて、<ruby>正<rt>ただ</rt></ruby>しく<ruby>理解<rt>りかい</rt></ruby>できているか<ruby>確認<rt>かくにん</rt></ruby>しながら<ruby>伝<rt>つた</rt></ruby>えてください。（テキスト p.14）","enExp":"Even if everyone answers 'yes' when asked in front of the group, some may not truly understand. Take care and convey information while confirming that it is correctly understood. (Textbook p.14)","kmExp":"ទោះគេឆ្លើយ «បាទ» ពេលសួរនៅមុខគ្រប់គ្នាក៏ដោយ ក៏អាចមានអ្នកមិនទាន់យល់ពិតប្រាកដ។ ត្រូវប្រុងប្រយ័ត្ន ហើយបញ្ជូនព័ត៌មានដោយពិនិត្យថាគេយល់ត្រឹមត្រូវឬទេ (សៀវភៅ ទំព័រ ១៤)។"},{"id":"S141","q":"<ruby>部下<rt>ぶか</rt></ruby>が<ruby>危険<rt>きけん</rt></ruby>な<ruby>行動<rt>こうどう</rt></ruby>をしているのを<ruby>見<rt>み</rt></ruby>たとき、<ruby>職長<rt>しょくちょう</rt></ruby>がまずすることはどれか。","en":"You see a subordinate doing something dangerous. What should the supervisor do first?","km":"ពេលឃើញអ្នកក្រោមបង្គាប់ធ្វើអ្វីដែលគ្រោះថ្នាក់ តើអ្នកគ្រប់គ្រងក្រុមត្រូវធ្វើអ្វីមុនគេ?","options":[["<ruby>作業<rt>さぎょう</rt></ruby>が<ruby>終<rt>お</rt></ruby>わってから<ruby>注意<rt>ちゅうい</rt></ruby>する","Warn them after the work is finished","ព្រមានក្រោយពីការងារចប់"],["すぐその<ruby>場<rt>ば</rt></ruby>で<ruby>注意<rt>ちゅうい</rt></ruby>する","Warn them immediately on the spot","ព្រមានភ្លាមនៅនឹងកន្លែង"],["<ruby>見<rt>み</rt></ruby>なかったことにする","Pretend you did not see it","ធ្វើពុតជាមិនបានឃើញ"],["<ruby>上司<rt>じょうし</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>があるまで<ruby>待<rt>ま</rt></ruby>つ","Wait until your boss gives an instruction","រង់ចាំទាល់តែថ្នាក់លើណែនាំ"]],"ans":1,"exp":"<ruby>危険<rt>きけん</rt></ruby>な<ruby>行動<rt>こうどう</rt></ruby>はすぐその<ruby>場<rt>ば</rt></ruby>で<ruby>注意<rt>ちゅうい</rt></ruby>します。<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>でも<ruby>注意<rt>ちゅうい</rt></ruby>します。その<ruby>後<rt>あと</rt></ruby>、<ruby>別<rt>べつ</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>改<rt>あらた</rt></ruby>めて<ruby>説明<rt>せつめい</rt></ruby>します。（テキスト p.15）","enExp":"Dangerous behavior must be corrected immediately on the spot, even in front of others. Afterwards, explain it again in a separate place. (Textbook p.15)","kmExp":"អាកប្បកិរិយាគ្រោះថ្នាក់ ត្រូវព្រមានភ្លាមនៅនឹងកន្លែង ទោះនៅមុខអ្នកដទៃក៏ដោយ។ ក្រោយមក ត្រូវពន្យល់ម្តងទៀតនៅកន្លែងផ្សេង (សៀវភៅ ទំព័រ ១៥)។"},{"id":"S142","q":"<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>をするとき、<ruby>大切<rt>たいせつ</rt></ruby>なことはどれか。","en":"When giving work instructions, what is important?","km":"ពេលផ្តល់ការណែនាំការងារ តើអ្វីសំខាន់?","options":[["あいまいな<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby>で<ruby>伝<rt>つた</rt></ruby>える","Conveying it in vague wording","ប្រាប់ដោយពាក្យមិនច្បាស់លាស់"],["<ruby>普段<rt>ふだん</rt></ruby>の<ruby>話<rt>はな</rt></ruby>し<ruby>方<rt>かた</rt></ruby>と<ruby>区別<rt>くべつ</rt></ruby>して、はっきりとその<ruby>内容<rt>ないよう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>える","Distinguish it from everyday conversation and convey the content clearly","ញែកឲ្យដាច់ពីការនិយាយធម្មតា ហើយប្រាប់ខ្លឹមសារឲ្យច្បាស់លាស់"],["<ruby>相談<rt>そうだん</rt></ruby>のような<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby>で<ruby>伝<rt>つた</rt></ruby>える","Conveying it as if it were a consultation","ប្រាប់តាមរបៀបដូចជាការពិគ្រោះ"],["<ruby>指示<rt>しじ</rt></ruby>かどうかわからないようにする","Making it unclear whether it is an instruction","ធ្វើឲ្យមិនដឹងថាជាការណែនាំឬទេ"]],"ans":1,"exp":"<ruby>指示<rt>しじ</rt></ruby>するときは、<ruby>普段<rt>ふだん</rt></ruby>の<ruby>話<rt>はな</rt></ruby>している<ruby>言葉<rt>ことば</rt></ruby>や<ruby>話<rt>はな</rt></ruby>し<ruby>方<rt>かた</rt></ruby>と<ruby>区別<rt>くべつ</rt></ruby>して、はっきりとその<ruby>内容<rt>ないよう</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えることが<ruby>大切<rt>たいせつ</rt></ruby>です。あいまいな<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby>をすると、それが<ruby>指示<rt>しじ</rt></ruby>なのか、<ruby>相談<rt>そうだん</rt></ruby>なのかわからないからです。（テキスト p.15）","enExp":"When giving instructions, distinguish your words and tone from everyday conversation and convey the content clearly. Vague wording leaves people unsure whether it is an instruction or a consultation. (Textbook p.15)","kmExp":"ពេលណែនាំ ត្រូវញែកពាក្យ និងរបៀបនិយាយឲ្យដាច់ពីការនិយាយធម្មតា ហើយប្រាប់ខ្លឹមសារឲ្យច្បាស់។ បើនិយាយមិនច្បាស់ គេនឹងមិនដឹងថានោះជាការណែនាំ ឬជាការពិគ្រោះ (សៀវភៅ ទំព័រ ១៥)។"},{"id":"S143","q":"<ruby>仕事<rt>しごと</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>をほめることの<ruby>効果<rt>こうか</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct effect of praising work colleagues?","km":"ផលប្រយោជន៍នៃការសរសើរក្រុមការងារ តើណាមួយត្រឹមត្រូវ?","options":[["ほめられた<ruby>人<rt>ひと</rt></ruby>のモチベーションが<ruby>弱<rt>よわ</rt></ruby>くなる","The praised person's motivation becomes weaker","អ្នកដែលត្រូវសរសើរ បាត់បង់កម្លាំងចិត្ត"],["ほめることは、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>に<ruby>悪<rt>わる</rt></ruby>い<ruby>影響<rt>えいきょう</rt></ruby>がある","Praising has a bad influence on the people around","ការសរសើរ មានឥទ្ធិពលអាក្រក់ដល់អ្នកជុំវិញ"],["その<ruby>人<rt>ひと</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>へのモチベーションを<ruby>強<rt>つよ</rt></ruby>くさせ、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にも<ruby>同<rt>おな</rt></ruby>じような<ruby>仕事<rt>しごと</rt></ruby>をやりたい<ruby>気持<rt>きも</rt></ruby>ちにさせる<ruby>良<rt>よ</rt></ruby>い<ruby>影響<rt>えいきょう</rt></ruby>がある","It strengthens that person's motivation for work and gives the people around them the wish to do the same kind of work — a good influence","វាជួយពង្រឹងកម្លាំងចិត្តក្នុងការងាររបស់អ្នកនោះ និងធ្វើឲ្យអ្នកជុំវិញចង់ធ្វើការងារបែបនោះដែរ ជាឥទ្ធិពលល្អ"],["ほめることは、<ruby>職長<rt>しょくちょう</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>ではない","Praising is not a supervisor's job","ការសរសើរ មិនមែនជាការងាររបស់អ្នកគ្រប់គ្រងក្រុមទេ"]],"ans":2,"exp":"ほめることは、その<ruby>人<rt>ひと</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>へのモチベーションを<ruby>強<rt>つよ</rt></ruby>くさせて、<ruby>周<rt>まわ</rt></ruby>りの<ruby>人<rt>ひと</rt></ruby>にも<ruby>同<rt>おな</rt></ruby>じような<ruby>仕事<rt>しごと</rt></ruby>をやりたい<ruby>気持<rt>きも</rt></ruby>ちにさせるという<ruby>良<rt>よ</rt></ruby>い<ruby>影響<rt>えいきょう</rt></ruby>があります。その<ruby>人<rt>ひと</rt></ruby>の<ruby>努力<rt>どりょく</rt></ruby>や<ruby>工夫<rt>くふう</rt></ruby>をしっかりと<ruby>見<rt>み</rt></ruby>つけて、ほめてあげるようにしましょう。（テキスト p.15）","enExp":"Praising strengthens the person's motivation and makes those around them want to do the same kind of work. Notice people's efforts and ingenuity, and praise them. (Textbook p.15)","kmExp":"ការសរសើរ ជួយពង្រឹងកម្លាំងចិត្តក្នុងការងាររបស់អ្នកនោះ និងធ្វើឲ្យអ្នកជុំវិញចង់ធ្វើការងារបែបនោះដែរ។ ត្រូវសង្កេតការខិតខំ និងគំនិតច្នៃប្រឌិតរបស់គេ ហើយសរសើរគេ (សៀវភៅ ទំព័រ ១៥)។"},{"id":"S144","q":"「<ruby>悪<rt>わる</rt></ruby>いコミュニケーションの<ruby>例<rt>れい</rt></ruby>」はどれか。","en":"Which is an example of BAD communication?","km":"ណាមួយជាឧទាហរណ៍នៃ «ការទំនាក់ទំនងមិនល្អ»?","options":[["<ruby>部下<rt>ぶか</rt></ruby>がわからないことがあれば<ruby>早<rt>はや</rt></ruby>めに<ruby>説明<rt>せつめい</rt></ruby>する","Explaining early when a subordinate does not understand something","ពន្យល់ឲ្យបានឆាប់ ពេលអ្នកក្រោមបង្គាប់មិនយល់"],["<ruby>普段<rt>ふだん</rt></ruby>から<ruby>話<rt>はな</rt></ruby>しやすい<ruby>関係<rt>かんけい</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る","Building a relationship where people can talk easily","បង្កើតទំនាក់ទំនងដែលងាយនិយាយគ្នាតាំងពីធម្មតា"],["<ruby>多<rt>おお</rt></ruby>くの<ruby>人<rt>ひと</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>でしかる、<ruby>怒<rt>おこ</rt></ruby>りながら<ruby>話<rt>はな</rt></ruby>す","Scolding in front of many people and talking while angry","ស្តីបន្ទោសនៅមុខមនុស្សច្រើន និងនិយាយទាំងកំពុងខឹង"],["<ruby>事前<rt>じぜん</rt></ruby>に<ruby>注意<rt>ちゅうい</rt></ruby>する","Warning in advance","ព្រមានទុកជាមុន"]],"ans":2,"exp":"<ruby>悪<rt>わる</rt></ruby>いコミュニケーションの<ruby>例<rt>れい</rt></ruby>は、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>体<rt>からだ</rt></ruby>の<ruby>調子<rt>ちょうし</rt></ruby>や<ruby>気持<rt>きも</rt></ruby>ちで<ruby>話<rt>はな</rt></ruby>し<ruby>方<rt>かた</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うこと、<ruby>相手<rt>あいて</rt></ruby>によって<ruby>話<rt>はな</rt></ruby>し<ruby>方<rt>かた</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うこと、<ruby>多<rt>おお</rt></ruby>くの<ruby>人<rt>ひと</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>でしかること、<ruby>怒<rt>おこ</rt></ruby>りながら<ruby>話<rt>はな</rt></ruby>すことなどです。（テキスト p.16）","enExp":"Bad communication includes letting your physical condition or mood change how you talk, treating people differently, scolding in front of many people, and speaking while angry. (Textbook p.16)","kmExp":"ការទំនាក់ទំនងមិនល្អ រួមមាន ការនិយាយប្រែប្រួលតាមសុខភាព ឬអារម្មណ៍ខ្លួន ការនិយាយខុសគ្នាតាមមនុស្ស ការស្តីបន្ទោសនៅមុខមនុស្សច្រើន និងការនិយាយទាំងកំពុងខឹង (សៀវភៅ ទំព័រ ១៦)។"},{"id":"S145","q":"ハラスメントの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is the correct way to think about harassment?","km":"គំនិតអំពីការបៀតបៀន តើណាមួយត្រឹមត្រូវ?","options":[["わざと<ruby>行<rt>おこな</rt></ruby>ったときだけ、ハラスメントになる","It is harassment only when done on purpose","ទាល់តែធ្វើដោយចេតនា ទើបហៅថាបៀតបៀន"],["<ruby>行為<rt>こうい</rt></ruby>をした<ruby>人<rt>ひと</rt></ruby>がわざと<ruby>行<rt>おこな</rt></ruby>ったかどうかは<ruby>関係<rt>かんけい</rt></ruby>なく、<ruby>相手<rt>あいて</rt></ruby>が<ruby>不快<rt>ふかい</rt></ruby>と<ruby>感<rt>かん</rt></ruby>じ、<ruby>苦痛<rt>くつう</rt></ruby>だと<ruby>思<rt>おも</rt></ruby>えばハラスメントになる","Whether the person acted on purpose does not matter; if the other person feels discomfort and pain, it is harassment","មិនថាអ្នកធ្វើមានចេតនាឬទេ បើភាគីម្ខាងទៀតមានអារម្មណ៍មិនសប្បាយចិត្ត និងឈឺចាប់ នោះហៅថាបៀតបៀន"],["<ruby>相手<rt>あいて</rt></ruby>が<ruby>不快<rt>ふかい</rt></ruby>と<ruby>感<rt>かん</rt></ruby>じても、ハラスメントにはならない","Even if the other person feels discomfort, it is not harassment","ទោះភាគីម្ខាងទៀតមិនសប្បាយចិត្ត ក៏មិនហៅថាបៀតបៀនដែរ"],["ハラスメントは<ruby>体<rt>からだ</rt></ruby>にだけ<ruby>影響<rt>えいきょう</rt></ruby>する","Harassment affects only the body","ការបៀតបៀនប៉ះពាល់តែរាងកាយ"]],"ans":1,"exp":"ハラスメントとは、<ruby>相手<rt>あいて</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>精神的<rt>せいしんてき</rt></ruby>・<ruby>身体的<rt>しんたいてき</rt></ruby>な<ruby>苦痛<rt>くつう</rt></ruby>や<ruby>不快感<rt>ふかいかん</rt></ruby>を<ruby>与<rt>あた</rt></ruby>える<ruby>行為<rt>こうい</rt></ruby>のことを<ruby>言<rt>い</rt></ruby>います。<ruby>行為<rt>こうい</rt></ruby>をした<ruby>人<rt>ひと</rt></ruby>がわざと<ruby>行<rt>おこな</rt></ruby>ったかどうかは<ruby>関係<rt>かんけい</rt></ruby>なく、<ruby>相手<rt>あいて</rt></ruby>が<ruby>不快<rt>ふかい</rt></ruby>と<ruby>感<rt>かん</rt></ruby>じ、<ruby>苦痛<rt>くつう</rt></ruby>だと<ruby>思<rt>おも</rt></ruby>えばハラスメントになります。（テキスト p.16）","enExp":"Harassment is behavior that causes another person mental or physical pain or discomfort. Regardless of whether it was intentional, if the other person feels discomfort and pain, it is harassment. (Textbook p.16)","kmExp":"ការបៀតបៀន គឺជាអាកប្បកិរិយាដែលធ្វើឲ្យអ្នកដទៃឈឺចាប់ ឬមិនសប្បាយចិត្តទាំងផ្លូវចិត្ត និងរាងកាយ។ មិនថាអ្នកធ្វើមានចេតនាឬទេ បើភាគីម្ខាងទៀតមានអារម្មណ៍មិនសប្បាយចិត្ត និងឈឺចាប់ នោះគឺជាការបៀតបៀន (សៀវភៅ ទំព័រ ១៦)។"},{"id":"S146","q":"<ruby>次<rt>つぎ</rt></ruby>のうち、ハラスメントの<ruby>種類<rt>しゅるい</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれないものはどれか。","en":"Which of the following is NOT a type of harassment?","km":"ណាមួយខាងក្រោម មិនមែនជាប្រភេទនៃការបៀតបៀន?","options":[["パワーハラスメント","Power harassment","ការបៀតបៀនដោយអំណាច"],["セクシュアルハラスメント","Sexual harassment","ការបៀតបៀនផ្លូវភេទ"],["<ruby>顧客<rt>こきゃく</rt></ruby>などからの<ruby>著<rt>いちじる</rt></ruby>しい<ruby>迷惑行為<rt>めいわくこうい</rt></ruby>（カスハラ）","Severe abusive behavior from customers (customer harassment)","អាកប្បកិរិយារំខានធ្ងន់ធ្ងរពីអតិថិជន"],["<ruby>作業前<rt>さぎょうまえ</rt></ruby>の<ruby>安全確認<rt>あんぜんかくにん</rt></ruby>（KYT）","The pre-work safety check (KYT)","ការត្រួតពិនិត្យសុវត្ថិភាពមុនធ្វើការ (ខេវ៉ាយធី)"]],"ans":3,"exp":"ハラスメントには、パワーハラスメント（パワハラ）、セクシュアルハラスメント（セクハラ）、<ruby>妊娠<rt>にんしん</rt></ruby>・<ruby>出産<rt>しゅっさん</rt></ruby>・<ruby>育児休業等<rt>いくじきゅうぎょうとう</rt></ruby>ハラスメント、<ruby>介護休業等<rt>かいごきゅうぎょうとう</rt></ruby>ハラスメント、<ruby>顧客<rt>こきゃく</rt></ruby>などからの<ruby>著<rt>いちじる</rt></ruby>しい<ruby>迷惑行為<rt>めいわくこうい</rt></ruby>（カスハラ）などの<ruby>種類<rt>しゅるい</rt></ruby>があります。（テキスト pp.16, 19-20）","enExp":"Harassment types include power harassment, sexual harassment, pregnancy/childcare-leave harassment, care-leave harassment, and customer harassment. KYT is a safety activity, not harassment. (Textbook pp.16, 19-20)","kmExp":"ប្រភេទនៃការបៀតបៀន រួមមាន ការបៀតបៀនដោយអំណាច ការបៀតបៀនផ្លូវភេទ ការបៀតបៀនពេលមានផ្ទៃពោះ ឬសម្រាកថែទាំកូន ការបៀតបៀនពេលសម្រាកថែទាំគ្រួសារ និងការបៀតបៀនពីអតិថិជន។ ខេវ៉ាយធី ជាសកម្មភាពសុវត្ថិភាព មិនមែនជាការបៀតបៀនទេ (សៀវភៅ ទំព័រ ១៦, ១៩-២០)។"},{"id":"S147","q":"<ruby>職場<rt>しょくば</rt></ruby>のハラスメントが<ruby>問題<rt>もんだい</rt></ruby>になりにくい<ruby>理由<rt>りゆう</rt></ruby>の1つはどれか。","en":"Which is one reason harassment is hard to surface as a problem in the workplace?","km":"ហេតុផលមួយដែលធ្វើឲ្យការបៀតបៀននៅកន្លែងការងារ ពិបាកក្លាយជាបញ្ហាជាក់ស្តែង គឺអ្វី?","options":[["ハラスメントをしている<ruby>人<rt>ひと</rt></ruby>は、その<ruby>言動<rt>げんどう</rt></ruby>がハラスメントになると<ruby>思<rt>おも</rt></ruby>っていない","The person doing it does not think their words and actions amount to harassment","អ្នកដែលកំពុងបៀតបៀន មិនគិតថាពាក្យសម្ដី និងទង្វើរបស់ខ្លួនជាការបៀតបៀនទេ"],["ハラスメントは<ruby>会社<rt>かいしゃ</rt></ruby>ですぐにわかる","Harassment is always immediately obvious to the company","ក្រុមហ៊ុនតែងតែដឹងពីការបៀតបៀនភ្លាម"],["<ruby>被害者<rt>ひがいしゃ</rt></ruby>はすぐに<ruby>相談<rt>そうだん</rt></ruby>できる","Victims can always consult right away","ជនរងគ្រោះអាចពិគ្រោះបានភ្លាមជានិច្ច"],["ハラスメントかどうかの<ruby>判断<rt>はんだん</rt></ruby>は<ruby>簡単<rt>かんたん</rt></ruby>である","Judging whether something is harassment is easy","ការវិនិច្ឆ័យថាជាការបៀតបៀនឬទេ គឺងាយស្រួល"]],"ans":0,"exp":"ハラスメントが<ruby>問題<rt>もんだい</rt></ruby>として<ruby>明<rt>あき</rt></ruby>らかになるのが<ruby>難<rt>むずか</rt></ruby>しい<ruby>理由<rt>りゆう</rt></ruby>の1つは、ハラスメントをしている<ruby>人<rt>ひと</rt></ruby>が、その<ruby>言動<rt>げんどう</rt></ruby>（<ruby>行動<rt>こうどう</rt></ruby>と<ruby>話<rt>はな</rt></ruby>し<ruby>方<rt>かた</rt></ruby>）がハラスメントになると<ruby>思<rt>おも</rt></ruby>っていないことです。また、<ruby>被害者<rt>ひがいしゃ</rt></ruby>が<ruby>他<rt>ほか</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>に<ruby>話<rt>はな</rt></ruby>しにくいことや、ハラスメントかどうかの<ruby>判断<rt>はんだん</rt></ruby>が<ruby>難<rt>むずか</rt></ruby>しいことも<ruby>理由<rt>りゆう</rt></ruby>です。（テキスト p.17）","enExp":"One reason is that the person doing it does not realize their words and actions are harassment. Victims also find it hard to tell others, and judging whether something is harassment is difficult. (Textbook p.17)","kmExp":"ហេតុផលមួយ គឺអ្នកដែលកំពុងបៀតបៀន មិនគិតថាពាក្យសម្ដី និងទង្វើរបស់ខ្លួនជាការបៀតបៀន។ ជនរងគ្រោះក៏ពិបាកប្រាប់អ្នកដទៃ ហើយការវិនិច្ឆ័យថាជាការបៀតបៀនឬទេ ក៏ពិបាកដែរ (សៀវភៅ ទំព័រ ១៧)។"},{"id":"S148","q":"パワーハラスメント<ruby>防止対策<rt>ぼうしたいさく</rt></ruby>の<ruby>明確化<rt>めいかくか</rt></ruby>・<ruby>周知<rt>しゅうち</rt></ruby>・<ruby>啓発<rt>けいはつ</rt></ruby>が、<ruby>中小事業主<rt>ちゅうしょうじぎょうぬし</rt></ruby>にも<ruby>義務化<rt>ぎむか</rt></ruby>されたのはいつからか。","en":"From when did clarifying and publicizing power-harassment prevention measures become obligatory for small and medium-sized employers too?","km":"ចាប់ពីពេលណា ដែលការកំណត់ឲ្យច្បាស់ និងផ្សព្វផ្សាយវិធានការបង្ការការបៀតបៀនដោយអំណាច ក្លាយជាកាតព្វកិច្ចសម្រាប់ម្ចាស់អាជីវកម្មតូច និងមធ្យមដែរ?","options":[["2019<ruby>年<rt>ねん</rt></ruby>4<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>にち</rt></ruby>","April 1, 2019","ថ្ងៃទី ១ ខែមេសា ឆ្នាំ ២០១៩"],["2022<ruby>年<rt>ねん</rt></ruby>4<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>にち</rt></ruby>","April 1, 2022","ថ្ងៃទី ១ ខែមេសា ឆ្នាំ ២០២២"],["2025<ruby>年<rt>ねん</rt></ruby>4<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>にち</rt></ruby>","April 1, 2025","ថ្ងៃទី ១ ខែមេសា ឆ្នាំ ២០២៥"],["まだ<ruby>義務化<rt>ぎむか</rt></ruby>されていない","It is not yet obligatory","មិនទាន់ក្លាយជាកាតព្វកិច្ចទេ"]],"ans":1,"exp":"2022<ruby>年<rt>ねん</rt></ruby>4<ruby>月<rt>がつ</rt></ruby>1<ruby>日<rt>にち</rt></ruby>から、<ruby>事業主<rt>じぎょうぬし</rt></ruby>がパワーハラスメント<ruby>防止対策<rt>ぼうしたいさく</rt></ruby>を<ruby>明確化<rt>めいかくか</rt></ruby>し、これを<ruby>周知<rt>しゅうち</rt></ruby>、<ruby>啓発<rt>けいはつ</rt></ruby>することが、<ruby>中小事業主<rt>ちゅうしょうじぎょうぬし</rt></ruby>にも<ruby>義務化<rt>ぎむか</rt></ruby>されました。（テキスト p.18）","enExp":"From April 1, 2022, clarifying power-harassment prevention measures and publicizing/enlightening them became obligatory for small and medium-sized employers as well. (Textbook p.18)","kmExp":"ចាប់ពីថ្ងៃទី ១ ខែមេសា ឆ្នាំ ២០២២ ការកំណត់វិធានការបង្ការការបៀតបៀនដោយអំណាចឲ្យច្បាស់ ព្រមទាំងផ្សព្វផ្សាយ បានក្លាយជាកាតព្វកិច្ចសម្រាប់ម្ចាស់អាជីវកម្មតូច និងមធ្យមផងដែរ (សៀវភៅ ទំព័រ ១៨)។"},{"id":"S149","q":"ハラスメントに<ruby>対<rt>たい</rt></ruby>する<ruby>日常<rt>にちじょう</rt></ruby>の<ruby>配慮<rt>はいりょ</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is correct as an everyday consideration against harassment?","km":"ការយកចិត្តទុកដាក់ប្រចាំថ្ងៃដើម្បីប្រឆាំងការបៀតបៀន តើណាមួយត្រឹមត្រូវ?","options":[["<ruby>相談<rt>そうだん</rt></ruby>しやすい<ruby>職場<rt>しょくば</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>（<ruby>雰囲気<rt>ふんいき</rt></ruby>、<ruby>文化<rt>ぶんか</rt></ruby>）を<ruby>作<rt>つく</rt></ruby>り、<ruby>保<rt>たも</rt></ruby>つこと","Creating and maintaining a workplace situation (atmosphere, culture) where people can easily consult","បង្កើត និងរក្សាស្ថានភាពកន្លែងការងារ (បរិយាកាស វប្បធម៌) ដែលងាយស្រួលក្នុងការពិគ្រោះ"],["<ruby>仲間<rt>なかま</rt></ruby>とあまり<ruby>話<rt>はな</rt></ruby>さないこと","Not talking much with colleagues","មិនសូវនិយាយជាមួយក្រុមការងារ"],["1<ruby>人<rt>にん</rt></ruby>1<ruby>人<rt>にん</rt></ruby>のことは<ruby>気<rt>き</rt></ruby>にしないこと","Not caring about each individual","មិនខ្វល់ពីម្នាក់ៗ"],["コミュニケーションは<ruby>必要<rt>ひつよう</rt></ruby>ないこと","Communication is unnecessary","ការទំនាក់ទំនងមិនចាំបាច់ទេ"]],"ans":0,"exp":"ハラスメントに<ruby>対<rt>たい</rt></ruby>する<ruby>日常<rt>にちじょう</rt></ruby>の<ruby>配慮<rt>はいりょ</rt></ruby>として、<ruby>毎日<rt>まいにち</rt></ruby>のていねいなコミュニケーション、1<ruby>人<rt>にん</rt></ruby>1<ruby>人<rt>にん</rt></ruby>に<ruby>気<rt>き</rt></ruby>を<ruby>配<rt>くば</rt></ruby>る<ruby>気持<rt>きも</rt></ruby>ち、<ruby>相談<rt>そうだん</rt></ruby>しやすい<ruby>職場<rt>しょくば</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>（<ruby>雰囲気<rt>ふんいき</rt></ruby>、<ruby>文化<rt>ぶんか</rt></ruby>）を<ruby>作<rt>つく</rt></ruby>る、<ruby>保<rt>たも</rt></ruby>つことが<ruby>大切<rt>たいせつ</rt></ruby>です。（テキスト p.18）","enExp":"Everyday considerations include careful daily communication, caring about each person, and creating and maintaining a workplace atmosphere and culture where consultation is easy. (Textbook p.18)","kmExp":"ការយកចិត្តទុកដាក់ប្រចាំថ្ងៃ រួមមាន ការទំនាក់ទំនងដោយប្រុងប្រយ័ត្នរាល់ថ្ងៃ ការយកចិត្តទុកដាក់ចំពោះម្នាក់ៗ និងការបង្កើត និងរក្សាបរិយាកាសកន្លែងការងារដែលងាយពិគ្រោះ (សៀវភៅ ទំព័រ ១៨)។"},{"id":"S150","q":"<ruby>部下<rt>ぶか</rt></ruby>からハラスメントについて<ruby>相談<rt>そうだん</rt></ruby>を<ruby>受<rt>う</rt></ruby>けたとき、<ruby>職長<rt>しょくちょう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しい<ruby>対応<rt>たいおう</rt></ruby>はどれか。","en":"A subordinate consults you about harassment. What is the correct response as a supervisor?","km":"ពេលអ្នកក្រោមបង្គាប់មកពិគ្រោះអំពីការបៀតបៀន តើអ្នកគ្រប់គ្រងក្រុមត្រូវឆ្លើយតបដូចម្តេចទើបត្រឹមត្រូវ?","options":[["<ruby>自分<rt>じぶん</rt></ruby>だけで<ruby>解決<rt>かいけつ</rt></ruby>しようとする","Try to solve it by yourself","ព្យាយាមដោះស្រាយដោយខ្លួនឯង"],["<ruby>必<rt>かなら</rt></ruby>ず<ruby>上司<rt>じょうし</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>え、<ruby>相談<rt>そうだん</rt></ruby>している<ruby>人<rt>ひと</rt></ruby>のプライバシーもよく<ruby>考<rt>かんが</rt></ruby>えて<ruby>行動<rt>こうどう</rt></ruby>する","Always pass it on to your boss, and act while carefully considering the privacy of the person consulting you","ត្រូវប្រាប់ថ្នាក់លើជាដាច់ខាត ហើយប្រព្រឹត្តដោយគិតគូរដល់ភាពឯកជនរបស់អ្នកមកពិគ្រោះ"],["<ruby>他<rt>ほか</rt></ruby>の<ruby>仲間<rt>なかま</rt></ruby>に<ruby>話<rt>はな</rt></ruby>して<ruby>広<rt>ひろ</rt></ruby>める","Tell other colleagues and spread the story","ប្រាប់ក្រុមការងារផ្សេង ហើយផ្សព្វផ្សាយ"],["<ruby>相談<rt>そうだん</rt></ruby>を<ruby>聞<rt>き</rt></ruby>かないことにする","Decide not to listen to the consultation","សម្រេចមិនស្តាប់ការពិគ្រោះ"]],"ans":1,"exp":"<ruby>職長<rt>しょくちょう</rt></ruby>は、ハラスメントに<ruby>関<rt>かん</rt></ruby>する<ruby>情報<rt>じょうほう</rt></ruby>や<ruby>相談<rt>そうだん</rt></ruby>を<ruby>受<rt>う</rt></ruby>けたときに、<ruby>必<rt>かなら</rt></ruby>ず<ruby>上司<rt>じょうし</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えてください。<ruby>個人的<rt>こじんてき</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>を<ruby>受<rt>う</rt></ruby>けるときは、<ruby>相談<rt>そうだん</rt></ruby>している<ruby>人<rt>ひと</rt></ruby>のプライバシーもよく<ruby>考<rt>かんが</rt></ruby>えて<ruby>行動<rt>こうどう</rt></ruby>します。ハラスメントへの<ruby>対応<rt>たいおう</rt></ruby>は、<ruby>会社<rt>かいしゃ</rt></ruby>・<ruby>組織<rt>そしき</rt></ruby>が<ruby>責任<rt>せきにん</rt></ruby>をもって<ruby>行<rt>おこな</rt></ruby>う<ruby>必要<rt>ひつよう</rt></ruby>があります。（テキスト p.19）","enExp":"When you receive information or a consultation about harassment, always pass it to your boss. When consulted personally, act with careful regard for the person's privacy. Responding to harassment is the responsibility of the company/organization. (Textbook p.19)","kmExp":"ពេលទទួលបានព័ត៌មាន ឬការពិគ្រោះអំពីការបៀតបៀន ត្រូវប្រាប់ថ្នាក់លើជាដាច់ខាត។ ពេលទទួលការពិគ្រោះផ្ទាល់ខ្លួន ត្រូវប្រព្រឹត្តដោយគិតគូរដល់ភាពឯកជនរបស់អ្នកនោះ។ ការឆ្លើយតបនឹងការបៀតបៀន ជាទំនួលខុសត្រូវរបស់ក្រុមហ៊ុន/អង្គភាព (សៀវភៅ ទំព័រ ១៩)។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set01_ch1_20261201.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ១',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>

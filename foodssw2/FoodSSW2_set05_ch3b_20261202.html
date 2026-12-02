@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៥ — ជំពូកទី ៣ ការគ្រប់គ្រងគុណភាព ផ្នែកទី ២ ស្ថិតិ និងឧបករណ៍គុណភាព (៥០ សំណួរ)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #fff7ed;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #431407;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.3); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #c2410c; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #16a34a; color: #fff; border-color: #22c55e; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #ea580c;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(234,88,12,0.06);
+            color: #c2410c;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #ea580c; color: #fff; }
+        .actions-bar .mode-btn { border-color: #2563eb; color: #1d4ed8; background: rgba(37,99,235,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #2563eb; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d97706; color: #b45309; background: rgba(217,119,6,0.06); }
+        .actions-bar .read-all-btn:hover { background: #d97706; color: #fff; }
+        .actions-bar .stop-btn { border-color: #dc2626; color: #b91c1c; background: rgba(220,38,38,0.06); }
+        .actions-bar .stop-btn:hover { background: #dc2626; color: #fff; }
+        .actions-bar .loop-on { background: #ea580c; color: #fff; border-color: #ea580c; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #fb923c, #ea580c);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #ea580c; }
+
+        .qen {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #9a3412;
+            font-weight: 600;
+            background: #fff7ed;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #fff7ed; border-color: #fed7aa; }
+        .choice .en { font-size: 11.5px; color: #64748b; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #9a3412; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .choice.wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fef9c3 !important;
+            border-color: #eab308 !important;
+        }
+
+        .feedback {
+            background: #fff7ed;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #ea580c;
+        }
+        .feedback strong { color: #c2410c; }
+        .feedback .exp { color: #1e293b; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #64748b; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #7c2d12; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+            padding: 6px 0;
+            background: #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #ea580c; font-weight: 700; }
+        .status-bar .highlight { color: #d97706; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #431407; }
+        .result .score { font-size: 42px; font-weight: 800; color: #ea580c; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #64748b; }
+        .result .pass { color: #16a34a; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #dc2626; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #ea580c;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #c2410c; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #475569; }
+        .btn-next { background: #ea580c; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔ខ្មែរ</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 50</span>
+        <span id="qscore">✅ ពិន្ទុ: 0 / 200</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ឈុតទី ៥ ជំពូកទី ៣ ការគ្រប់គ្រងគុណភាព ផ្នែកទី ២ ស្ថិតិ និងឧបករណ៍គុណភាព ៥០ សំណួរ ជំនាញជាក់លាក់លេខ ២ ផលិតចំណីអាហារ (សៀវភៅ OTAFF)
+        // ============================================================
+        const currentQuestions = [{"id":"S501","q":"<ruby>統計的品質管理<rt>とうけいてきひんしつかんり</rt></ruby>とは、どのような<ruby>品質管理<rt>ひんしつかんり</rt></ruby>のことか。","en":"What is statistical quality control?","km":"តើការគ្រប់គ្រងគុណភាពបែបស្ថិតិជាអ្វី?","options":[["<ruby>統計<rt>とうけい</rt></ruby>の<ruby>手法<rt>しゅほう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って、<ruby>科学的<rt>かがくてき</rt></ruby>な<ruby>数値分析<rt>すうちぶんせき</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う<ruby>品質管理<rt>ひんしつかんり</rt></ruby>","Quality control that uses statistical methods to carry out scientific numerical analysis","ការគ្រប់គ្រងគុណភាពដែលប្រើវិធីស្ថិតិ ដើម្បីវិភាគតួលេខបែបវិទ្យាសាស្ត្រ"],["<ruby>経験<rt>けいけん</rt></ruby>と<ruby>勘<rt>かん</rt></ruby>だけで<ruby>判断<rt>はんだん</rt></ruby>する<ruby>品質管理<rt>ひんしつかんり</rt></ruby>","Quality control judged only by experience and intuition","ការគ្រប់គ្រងគុណភាពដែលវិនិច្ឆ័យតែតាមបទពិសោធន៍ និងអារម្មណ៍"],["<ruby>最後<rt>さいご</rt></ruby>に<ruby>検査<rt>けんさ</rt></ruby>だけを<ruby>行<rt>おこな</rt></ruby>う<ruby>品質管理<rt>ひんしつかんり</rt></ruby>","Quality control that only inspects at the very end","ការគ្រប់គ្រងគុណភាពដែលត្រួតពិនិត្យតែនៅចុងក្រោយ"],["<ruby>書類<rt>しょるい</rt></ruby>をそろえることだけを<ruby>目的<rt>もくてき</rt></ruby>とする<ruby>品質管理<rt>ひんしつかんり</rt></ruby>","Quality control whose only aim is to complete paperwork","ការគ្រប់គ្រងគុណភាពដែលមានគោលដៅតែបំពេញឯកសារ"]],"ans":0,"exp":"<ruby>統計<rt>とうけい</rt></ruby>の<ruby>手法<rt>しゅほう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って、<ruby>科学的<rt>かがくてき</rt></ruby>な<ruby>数値分析<rt>すうちぶんせき</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う<ruby>品質管理<rt>ひんしつかんり</rt></ruby>を<ruby>統計的品質管理<rt>とうけいてきひんしつかんり</rt></ruby>といいます。<ruby>正<rt>ただ</rt></ruby>しい<ruby>解析処理<rt>かいせきしょり</rt></ruby>のためには、<ruby>基本的<rt>きほんてき</rt></ruby>な<ruby>統計<rt>とうけい</rt></ruby>の<ruby>知識<rt>ちしき</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.68）","enExp":"Quality control that uses statistical methods for scientific numerical analysis is called statistical quality control. Basic statistical knowledge is needed for correct analysis. (Textbook p.68)","kmExp":"ការគ្រប់គ្រងគុណភាពដែលប្រើវិធីស្ថិតិដើម្បីវិភាគតួលេខបែបវិទ្យាសាស្ត្រ ហៅថាការគ្រប់គ្រងគុណភាពបែបស្ថិតិ។ ការវិភាគឲ្យត្រឹមត្រូវត្រូវការចំណេះដឹងស្ថិតិជាមូលដ្ឋាន (សៀវភៅ ទំព័រ ៦៨)។"},{"id":"S502","q":"<ruby>統計<rt>とうけい</rt></ruby>の<ruby>用語<rt>ようご</rt></ruby>で「<ruby>母集団<rt>ぼしゅうだん</rt></ruby>」とは、どのようなものか。","en":"In statistical terms, what is a 'population'?","km":"ក្នុងពាក្យស្ថិតិ តើ «ប្រជាចំនួនមេ» មានន័យដូចម្តេច?","options":[["<ruby>工場<rt>こうじょう</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>く<ruby>人<rt>ひと</rt></ruby>の<ruby>集<rt>あつ</rt></ruby>まり","The group of people working at the factory","ក្រុមមនុស្សដែលធ្វើការនៅរោងចក្រ"],["<ruby>調査対象<rt>ちょうさたいしょう</rt></ruby>となる<ruby>集団<rt>しゅうだん</rt></ruby>","The group that is the object of the survey","ក្រុមដែលជាគោលដៅនៃការស្ទង់មតិ/ការត្រួតពិនិត្យ"],["<ruby>測定<rt>そくてい</rt></ruby>したデータのうち<ruby>最大<rt>さいだい</rt></ruby>のもの","The largest of the measured data","ទិន្នន័យធំបំផុតក្នុងចំណោមទិន្នន័យដែលបានវាស់"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>だけを<ruby>集<rt>あつ</rt></ruby>めたもの","A collection of defective products only","ការប្រមូលតែផលិតផលខូចគុណភាព"]],"ans":1,"exp":"<ruby>母集団<rt>ぼしゅうだん</rt></ruby>とは、<ruby>調査対象<rt>ちょうさたいしょう</rt></ruby>となる<ruby>集団<rt>しゅうだん</rt></ruby>のことです。<ruby>母集団<rt>ぼしゅうだん</rt></ruby>を<ruby>層別<rt>そうべつ</rt></ruby>することで、さらに<ruby>小<rt>ちい</rt></ruby>さな<ruby>母集団<rt>ぼしゅうだん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>けて<ruby>分析<rt>ぶんせき</rt></ruby>できます。（テキスト p.69）","enExp":"A population is the group that is the object of the survey. By stratifying the population, it can be divided into smaller populations for analysis. (Textbook p.69)","kmExp":"ប្រជាចំនួនមេ គឺជាក្រុមដែលជាគោលដៅនៃការស្ទង់មតិ។ ការបែងចែកប្រជាចំនួនមេជាស្រទាប់ៗ ធ្វើឲ្យអាចបែងចែកជាក្រុមតូចៗដើម្បីវិភាគបាន (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S503","q":"データを「<ruby>層別<rt>そうべつ</rt></ruby>する」とは、どのようなことか。","en":"What does it mean to 'stratify' data?","km":"តើការ«បែងចែកជាស្រទាប់» នៃទិន្នន័យ មានន័យដូចម្តេច?","options":[["<ruby>古<rt>ふる</rt></ruby>いデータから<ruby>順<rt>じゅん</rt></ruby>に<ruby>捨<rt>す</rt></ruby>てること","Discarding data starting from the oldest","ការបោះចោលទិន្នន័យចាប់ពីចាស់បំផុត"],["<ruby>大<rt>おお</rt></ruby>きい<ruby>順<rt>じゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べ<ruby>替<rt>か</rt></ruby>えること","Reordering the data from largest to smallest","ការរៀបទិន្នន័យឡើងវិញពីធំទៅតូច"],["<ruby>集団<rt>しゅうだん</rt></ruby>のデータを<ruby>属性<rt>ぞくせい</rt></ruby>で<ruby>分類<rt>ぶんるい</rt></ruby>したグループに<ruby>分<rt>わ</rt></ruby>けて<ruby>分析<rt>ぶんせき</rt></ruby>すること","Classifying the group's data by attributes, dividing it into groups, and analysing it","ការចាត់ថ្នាក់ទិន្នន័យរបស់ក្រុមតាមលក្ខណៈ បែងចែកជាក្រុមៗ រួចវិភាគ"],["<ruby>平均<rt>へいきん</rt></ruby>だけを<ruby>計算<rt>けいさん</rt></ruby>すること","Calculating only the average","ការគណនាតែតម្លៃមធ្យម"]],"ans":2,"exp":"「<ruby>層別<rt>そうべつ</rt></ruby>する」とは、<ruby>集団<rt>しゅうだん</rt></ruby>のデータを<ruby>属性<rt>ぞくせい</rt></ruby>（<ruby>例<rt>たと</rt></ruby>えば<ruby>男性<rt>だんせい</rt></ruby>と<ruby>女性<rt>じょせい</rt></ruby>）で<ruby>分類<rt>ぶんるい</rt></ruby>したグループに<ruby>分<rt>わ</rt></ruby>けて<ruby>分析<rt>ぶんせき</rt></ruby>することです。（テキスト p.69）","enExp":"To stratify means to classify the group's data by attributes (for example, men and women), divide it into groups, and analyse it. (Textbook p.69)","kmExp":"ការបែងចែកជាស្រទាប់ គឺការចាត់ថ្នាក់ទិន្នន័យរបស់ក្រុមតាមលក្ខណៈ (ឧទាហរណ៍ ប្រុស និងស្រី) បែងចែកជាក្រុមៗ រួចវិភាគ (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S504","q":"<ruby>統計<rt>とうけい</rt></ruby>の<ruby>用語<rt>ようご</rt></ruby>「サンプリング」とは、どのようなことか。","en":"What is 'sampling'?","km":"តើ «ការយកសំណាក» ជាអ្វី?","options":[["<ruby>母集団<rt>ぼしゅうだん</rt></ruby>のすべてを<ruby>検査<rt>けんさ</rt></ruby>すること","Inspecting the whole population","ការត្រួតពិនិត្យប្រជាចំនួនមេទាំងអស់"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>選<rt>えら</rt></ruby>んで<ruby>集<rt>あつ</rt></ruby>めること","Selecting and collecting defective products","ការជ្រើស និងប្រមូលផលិតផលខូច"],["<ruby>毎日<rt>まいにち</rt></ruby>、<ruby>同<rt>おな</rt></ruby>じものを<ruby>測定<rt>そくてい</rt></ruby>すること","Measuring the same thing every day","ការវាស់វត្ថុដដែលជារៀងរាល់ថ្ងៃ"],["<ruby>母集団<rt>ぼしゅうだん</rt></ruby>をすべて<ruby>調査<rt>ちょうさ</rt></ruby>する<ruby>代<rt>か</rt></ruby>わりに、<ruby>一部<rt>いちぶ</rt></ruby>のデータを<ruby>取<rt>と</rt></ruby>ること","Taking part of the data instead of surveying the whole population","ការយកទិន្នន័យមួយផ្នែក ជំនួសឲ្យការស្ទង់មតិប្រជាចំនួនមេទាំងអស់"]],"ans":3,"exp":"サンプリングとは、<ruby>母集団<rt>ぼしゅうだん</rt></ruby>をすべて<ruby>調査<rt>ちょうさ</rt></ruby>する<ruby>代<rt>か</rt></ruby>わりに<ruby>一部<rt>いちぶ</rt></ruby>のデータを<ruby>取<rt>と</rt></ruby>ることです。<ruby>分布<rt>ぶんぷ</rt></ruby>のばらつきを<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>するため、<ruby>乱数表<rt>らんすうひょう</rt></ruby>などを<ruby>用<rt>もち</rt></ruby>いたランダムサンプリングが<ruby>用<rt>もち</rt></ruby>いられます。（テキスト p.69）","enExp":"Sampling is taking part of the data instead of surveying the whole population. Random sampling using a random-number table is used to grasp the spread of the distribution accurately. (Textbook p.69)","kmExp":"ការយកសំណាក គឺការយកទិន្នន័យមួយផ្នែក ជំនួសឲ្យការស្ទង់មតិប្រជាចំនួនមេទាំងអស់។ ការយកសំណាកដោយចៃដន្យដោយប្រើតារាងលេខចៃដន្យ ត្រូវបានប្រើដើម្បីយល់ពីការរាលដាលនៃការបែងចែកឲ្យបានត្រឹមត្រូវ (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S505","q":"<ruby>分布<rt>ぶんぷ</rt></ruby>のばらつきを<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>するために<ruby>用<rt>もち</rt></ruby>いられるサンプリングの<ruby>手法<rt>しゅほう</rt></ruby>はどれか。","en":"Which sampling method is used to grasp the spread of a distribution accurately?","km":"តើវិធីយកសំណាកមួយណាត្រូវបានប្រើ ដើម្បីយល់ពីការរាលដាលនៃការបែងចែកឲ្យបានត្រឹមត្រូវ?","options":[["<ruby>手近<rt>てぢか</rt></ruby>なものだけを<ruby>取<rt>と</rt></ruby>るサンプリング","Sampling that takes only what is close at hand","ការយកសំណាកតែវត្ថុនៅជិតដៃ"],["<ruby>乱数表<rt>らんすうひょう</rt></ruby>などを<ruby>用<rt>もち</rt></ruby>いたランダムサンプリング","Random sampling using a random-number table or similar","ការយកសំណាកដោយចៃដន្យ ដោយប្រើតារាងលេខចៃដន្យ ឬរបស់ស្រដៀងគ្នា"],["<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>多<rt>おお</rt></ruby>そうなものだけを<ruby>取<rt>と</rt></ruby>るサンプリング","Sampling that takes only items that look defective","ការយកសំណាកតែវត្ថុដែលមើលទៅទំនងជាខូច"],["<ruby>最初<rt>さいしょ</rt></ruby>の１０<ruby>個<rt>こ</rt></ruby>だけを<ruby>取<rt>と</rt></ruby>るサンプリング","Sampling that takes only the first 10 items","ការយកសំណាកតែ ១០ មុខដំបូង"]],"ans":1,"exp":"<ruby>分布<rt>ぶんぷ</rt></ruby>のばらつきを<ruby>正確<rt>せいかく</rt></ruby>に<ruby>把握<rt>はあく</rt></ruby>するため、<ruby>乱数表<rt>らんすうひょう</rt></ruby>などを<ruby>用<rt>もち</rt></ruby>いた「ランダムサンプリング」という<ruby>手法<rt>しゅほう</rt></ruby>が<ruby>用<rt>もち</rt></ruby>いられます。（テキスト p.69）","enExp":"To grasp the spread of the distribution accurately, the method called random sampling, using a random-number table or similar, is used. (Textbook p.69)","kmExp":"ដើម្បីយល់ពីការរាលដាលនៃការបែងចែកឲ្យបានត្រឹមត្រូវ គេប្រើវិធីហៅថា «ការយកសំណាកដោយចៃដន្យ» ដោយប្រើតារាងលេខចៃដន្យ ឬរបស់ស្រដៀងគ្នា (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S506","q":"<ruby>用語<rt>ようご</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which explanation of a term is correct?","km":"តើការពន្យល់ពាក្យមួយណាត្រឹមត្រូវ?","options":[["「<ruby>範囲<rt>はんい</rt></ruby>」は、データの<ruby>平均値<rt>へいきんち</rt></ruby>のことである","'Range' means the average of the data","«ចន្លោះ» មានន័យថា តម្លៃមធ្យមនៃទិន្នន័យ"],["「<ruby>分布<rt>ぶんぷ</rt></ruby>」は、<ruby>不良品<rt>ふりょうひん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>のことである","'Distribution' means the number of defective products","«ការបែងចែក» មានន័យថា ចំនួនផលិតផលខូច"],["「<ruby>分布<rt>ぶんぷ</rt></ruby>」は、データの「ばらつき」の<ruby>状態<rt>じょうたい</rt></ruby>である","'Distribution' is the state of the 'variation' of the data","«ការបែងចែក» គឺជាសភាពនៃ «ភាពប្រែប្រួល» នៃទិន្នន័យ"],["「<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>」は、<ruby>最大値<rt>さいだいち</rt></ruby>と<ruby>最小値<rt>さいしょうち</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>である","'Standard deviation' is the sum of the maximum and minimum values","«គម្លាតស្តង់ដារ» គឺជាផលបូកនៃតម្លៃអតិបរមា និងអប្បបរមា"]],"ans":2,"exp":"<ruby>分布<rt>ぶんぷ</rt></ruby>とは、データの「ばらつき」の<ruby>状態<rt>じょうたい</rt></ruby>です。<ruby>重量<rt>じゅうりょう</rt></ruby>や<ruby>長<rt>なが</rt></ruby>さなどの<ruby>測定値<rt>そくていち</rt></ruby>は<ruby>自然<rt>しぜん</rt></ruby>にばらつきますが、「ばらつきの<ruby>姿<rt>すがた</rt></ruby>」はデータの<ruby>特性<rt>とくせい</rt></ruby>によって<ruby>異<rt>こと</rt></ruby>なります。（テキスト p.69）","enExp":"A distribution is the state of the data's variation. Measured values such as weight and length vary naturally, but the form of the variation differs with the characteristics of the data. (Textbook p.69)","kmExp":"ការបែងចែក គឺជាសភាពនៃភាពប្រែប្រួលនៃទិន្នន័យ។ តម្លៃដែលវាស់បានដូចជាទម្ងន់ និងប្រវែង ប្រែប្រួលដោយធម្មជាតិ ប៉ុន្តែរូបរាងនៃភាពប្រែប្រួលខុសគ្នាទៅតាមលក្ខណៈរបស់ទិន្នន័យ (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S507","q":"<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>最大値<rt>さいだいち</rt></ruby>が２７．０ｇ、<ruby>最小値<rt>さいしょうち</rt></ruby>が２１．５ｇでした。ばらつきの<ruby>大<rt>おお</rt></ruby>きさ（<ruby>範囲<rt>はんい</rt></ruby>：Ｒ）は<ruby>何<rt>なん</rt></ruby>ｇか。","en":"The maximum product weight was 27.0 g and the minimum was 21.5 g. What is the size of the variation (range: R), in grams?","km":"ទម្ងន់អតិបរមានៃផលិតផលគឺ ២៧.០ ក្រាម និងអប្បបរមាគឺ ២១.៥ ក្រាម។ តើទំហំនៃភាពប្រែប្រួល (ចន្លោះ៖ R) មានប៉ុន្មានក្រាម?","options":[["４．０ｇ","4.0 g","៤.០ ក្រាម"],["４．５ｇ","4.5 g","៤.៥ ក្រាម"],["４８．５ｇ","48.5 g","៤៨.៥ ក្រាម"],["５．５ｇ","5.5 g","៥.៥ ក្រាម"]],"ans":3,"exp":"<ruby>範囲<rt>はんい</rt></ruby>は<ruby>最大値<rt>さいだいち</rt></ruby>と<ruby>最小値<rt>さいしょうち</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>で、「Ｒ」と<ruby>表<rt>あらわ</rt></ruby>します。２７．０－２１．５＝５．５ｇです。（テキスト p.69-70）","enExp":"The range is the width between the maximum and minimum values and is written as 'R'. 27.0 − 21.5 = 5.5 g. (Textbook pp.69-70)","kmExp":"ចន្លោះ គឺជាទទឹងរវាងតម្លៃអតិបរមា និងអប្បបរមា ហើយសរសេរថា «R»។ ២៧.០ − ២១.៥ = ៥.៥ ក្រាម (សៀវភៅ ទំព័រ ៦៩-៧០)។"},{"id":"S508","q":"<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>の<ruby>姿<rt>すがた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which correctly describes the shape of a normal distribution?","km":"តើចម្លើយមួយណាពិពណ៌នារូបរាងនៃការបែងចែកធម្មតាបានត្រឹមត្រូវ?","options":[["<ruby>中心<rt>ちゅうしん</rt></ruby>にデータが<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>く<ruby>集<rt>あつ</rt></ruby>まり、<ruby>中心<rt>ちゅうしん</rt></ruby>から<ruby>離<rt>はな</rt></ruby>れると<ruby>左右対称<rt>さゆうたいしょう</rt></ruby>に<ruby>減<rt>へ</rt></ruby>っていく","Data gather most at the centre, and decrease symmetrically to left and right as they move away from the centre","ទិន្នន័យប្រមូលផ្តុំច្រើនបំផុតនៅចំណុចកណ្តាល ហើយថយចុះស្មើគ្នាទាំងឆ្វេង និងស្តាំ ពេលឃ្លាតពីកណ្តាល"],["<ruby>左側<rt>ひだりがわ</rt></ruby>だけにデータが<ruby>集<rt>あつ</rt></ruby>まる","Data gather only on the left side","ទិន្នន័យប្រមូលផ្តុំតែនៅខាងឆ្វេង"],["<ruby>両端<rt>りょうたん</rt></ruby>にデータが<ruby>多<rt>おお</rt></ruby>く、<ruby>中心<rt>ちゅうしん</rt></ruby>は<ruby>空<rt>あ</rt></ruby>いている","Data are many at both ends and the centre is empty","ទិន្នន័យច្រើននៅចុងទាំងសងខាង ហើយកណ្តាលទទេ"],["データはすべて<ruby>同<rt>おな</rt></ruby>じ<ruby>値<rt>あたい</rt></ruby>になる","All data take the same value","ទិន្នន័យទាំងអស់មានតម្លៃដូចគ្នា"]],"ans":0,"exp":"<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>は、<ruby>中心<rt>ちゅうしん</rt></ruby>にデータが<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>く<ruby>集<rt>あつ</rt></ruby>まり、<ruby>中心<rt>ちゅうしん</rt></ruby>から<ruby>離<rt>はな</rt></ruby>れると<ruby>左右対称<rt>さゆうたいしょう</rt></ruby>に<ruby>減<rt>へ</rt></ruby>っていく<ruby>形<rt>かたち</rt></ruby>です。<ruby>平均値<rt>へいきんち</rt></ruby>（x̅）を<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>対称<rt>たいしょう</rt></ruby>な<ruby>形<rt>かたち</rt></ruby>になります。（テキスト p.69）","enExp":"A normal distribution has a shape in which data gather most at the centre and decrease symmetrically left and right away from the centre; it is symmetrical around the mean (x-bar). (Textbook p.69)","kmExp":"ការបែងចែកធម្មតាមានរូបរាងដែលទិន្នន័យប្រមូលផ្តុំច្រើនបំផុតនៅកណ្តាល ហើយថយចុះស្មើគ្នាទាំងឆ្វេង និងស្តាំ ពេលឃ្លាតពីកណ្តាល; វាស្មើគ្នាជុំវិញតម្លៃមធ្យម (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S509","q":"<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>で、<ruby>平均値<rt>へいきんち</rt></ruby>±３σの<ruby>範囲<rt>はんい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>含<rt>ふく</rt></ruby>まれるデータの<ruby>割合<rt>わりあい</rt></ruby>はどれか。","en":"In a normal distribution, what proportion of the data is included within the mean ± 3σ?","km":"ក្នុងការបែងចែកធម្មតា តើសមាមាត្រទិន្នន័យប៉ុន្មានភាគរយស្ថិតក្នុងចន្លោះ តម្លៃមធ្យម ± ៣σ?","options":[["６８．３％","68.3%","៦៨.៣ ភាគរយ"],["９５．４％","95.4%","៩៥.៤ ភាគរយ"],["９９．７％","99.7%","៩៩.៧ ភាគរយ"],["１００％","100%","១០០ ភាគរយ"]],"ans":2,"exp":"<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>では、x̅±σの<ruby>中<rt>なか</rt></ruby>にデータの６８．３％、±２σで９５．４％、±３σで９９．７％が<ruby>含<rt>ふく</rt></ruby>まれます。（テキスト p.69）","enExp":"In a normal distribution, 68.3% of the data lie within x-bar ± σ, 95.4% within ± 2σ, and 99.7% within ± 3σ. (Textbook p.69)","kmExp":"ក្នុងការបែងចែកធម្មតា ទិន្នន័យ ៦៨.៣ ភាគរយស្ថិតក្នុង ± σ, ៩៥.៤ ភាគរយក្នុង ± ២σ និង ៩៩.៧ ភាគរយក្នុង ± ៣σ (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S510","q":"<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>（σ）の<ruby>数値<rt>すうち</rt></ruby>が<ruby>小<rt>ちい</rt></ruby>さいことは、どのようなことを<ruby>意味<rt>いみ</rt></ruby>するか。","en":"What does a small value of the standard deviation (σ) mean?","km":"តើតម្លៃគម្លាតស្តង់ដារ (σ) តូច មានន័យដូចម្តេច?","options":[["<ruby>平均値<rt>へいきんち</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きいこと","That the mean is large","ថា តម្លៃមធ្យមធំ"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いこと","That there are many defective products","ថា ផលិតផលខូចមានច្រើន"],["<ruby>測定<rt>そくてい</rt></ruby>したデータの<ruby>数<rt>かず</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないこと","That the number of measured data is small","ថា ចំនួនទិន្នន័យដែលបានវាស់មានតិច"],["ばらつきが<ruby>小<rt>ちい</rt></ruby>さいこと","That the variation is small","ថា ភាពប្រែប្រួលតូច"]],"ans":3,"exp":"<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>は、データのばらつきを<ruby>統計的<rt>とうけいてき</rt></ruby>に<ruby>示<rt>しめ</rt></ruby>したもので、「σ」で<ruby>表<rt>あらわ</rt></ruby>します。この<ruby>数字<rt>すうじ</rt></ruby>が<ruby>小<rt>ちい</rt></ruby>さいほど、ばらつきが<ruby>小<rt>ちい</rt></ruby>さいことを<ruby>意味<rt>いみ</rt></ruby>します。（テキスト p.69）","enExp":"The standard deviation shows the variation of the data statistically and is written 'σ'. The smaller this number, the smaller the variation. (Textbook p.69)","kmExp":"គម្លាតស្តង់ដារ បង្ហាញភាពប្រែប្រួលនៃទិន្នន័យបែបស្ថិតិ ហើយសរសេរថា «σ»។ លេខនេះកាន់តែតូច ភាពប្រែប្រួលកាន់តែតូច (សៀវភៅ ទំព័រ ៦៩)។"},{"id":"S511","q":"<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>規格<rt>きかく</rt></ruby>は「２３．０ｇ<ruby>以上<rt>いじょう</rt></ruby>２７．０ｇ<ruby>以下<rt>いか</rt></ruby>」です。<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>と<ruby>規格<rt>きかく</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>の<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせで<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"The product weight specification is '23.0 g or more and 27.0 g or less'. Which combination of the centre value and the width of the specification is correct?","km":"ស្តង់ដារទម្ងន់ផលិតផលគឺ «ចាប់ពី ២៣.០ ក្រាម ដល់ ២៧.០ ក្រាម»។ តើការផ្សំនៃតម្លៃកណ្តាល និងទទឹងស្តង់ដារមួយណាត្រឹមត្រូវ?","options":[["<ruby>中心値<rt>ちゅうしんち</rt></ruby>２５．０ｇ、<ruby>幅<rt>はば</rt></ruby>４．０ｇ","Centre value 25.0 g, width 4.0 g","តម្លៃកណ្តាល ២៥.០ ក្រាម, ទទឹង ៤.០ ក្រាម"],["<ruby>中心値<rt>ちゅうしんち</rt></ruby>２３．０ｇ、<ruby>幅<rt>はば</rt></ruby>２７．០ｇ","Centre value 23.0 g, width 27.0 g","តម្លៃកណ្តាល ២៣.០ ក្រាម, ទទឹង ២៧.០ ក្រាម"],["<ruby>中心値<rt>ちゅうしんち</rt></ruby>２７．０ｇ、<ruby>幅<rt>はば</rt></ruby>４．０ｇ","Centre value 27.0 g, width 4.0 g","តម្លៃកណ្តាល ២៧.០ ក្រាម, ទទឹង ៤.០ ក្រាម"],["<ruby>中心値<rt>ちゅうしんち</rt></ruby>５０．０ｇ、<ruby>幅<rt>はば</rt></ruby>２．០ｇ","Centre value 50.0 g, width 2.0 g","តម្លៃកណ្តាល ៥០.០ ក្រាម, ទទឹង ២.០ ក្រាម"]],"ans":0,"exp":"<ruby>規格<rt>きかく</rt></ruby>の<ruby>下限値<rt>かげんち</rt></ruby>は２３．０ｇ、<ruby>上限値<rt>じょうげんち</rt></ruby>は２７．０ｇで、<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>は２５．０ｇ、<ruby>規格<rt>きかく</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>は４．０ｇです。「<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>規格<rt>きかく</rt></ruby>：２５．０±２．０ｇ」と<ruby>表<rt>あらわ</rt></ruby>す<ruby>場合<rt>ばあい</rt></ruby>もあります。（テキスト p.70）","enExp":"The lower limit of the specification is 23.0 g and the upper limit is 27.0 g, so the centre value is 25.0 g and the width is 4.0 g. It may also be written as 'weight specification: 25.0 ± 2.0 g'. (Textbook p.70)","kmExp":"តម្លៃទាបបំផុតនៃស្តង់ដារគឺ ២៣.០ ក្រាម និងខ្ពស់បំផុតគឺ ២៧.០ ក្រាម ដូច្នេះតម្លៃកណ្តាលគឺ ២៥.០ ក្រាម និងទទឹងគឺ ៤.០ ក្រាម។ គេក៏អាចសរសេរថា «ស្តង់ដារទម្ងន់៖ ២៥.០ ± ២.០ ក្រាម» ផងដែរ (សៀវភៅ ទំព័រ ៧០)។"},{"id":"S512","q":"<ruby>事例<rt>じれい</rt></ruby>３－１で、ライン<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>は<ruby>平均<rt>へいきん</rt></ruby>２３．８ｇ、<ruby>最小値<rt>さいしょうち</rt></ruby>２１．５ｇ、<ruby>最大値<rt>さいだいち</rt></ruby>２７．０ｇでした（<ruby>規格<rt>きかく</rt></ruby>は２３．０ｇ<ruby>以上<rt>いじょう</rt></ruby>２７．０ｇ<ruby>以下<rt>いか</rt></ruby>）。この<ruby>結果<rt>けっか</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"In Example 3-1, the weights of the products on the whole line averaged 23.8 g, with a minimum of 21.5 g and a maximum of 27.0 g (specification: 23.0 g to 27.0 g). Which explanation of this result is correct?","km":"ក្នុងឧទាហរណ៍ ៣-១ ទម្ងន់ផលិតផលនៃខ្សែផលិតទាំងមូលមានមធ្យម ២៣.៨ ក្រាម, អប្បបរមា ២១.៥ ក្រាម និងអតិបរមា ២៧.០ ក្រាម (ស្តង់ដារ៖ ២៣.០ ដល់ ២៧.០ ក្រាម)។ តើការពន្យល់លទ្ធផលនេះមួយណាត្រឹមត្រូវ?","options":[["<ruby>範囲<rt>はんい</rt></ruby>は４．０ｇで、<ruby>規格外<rt>きかくがい</rt></ruby>は<ruby>含<rt>ふく</rt></ruby>まれていない","The range is 4.0 g and no off-specification products are included","ចន្លោះគឺ ៤.០ ក្រាម ហើយគ្មានផលិតផលក្រៅស្តង់ដារទេ"],["<ruby>範囲<rt>はんい</rt></ruby>は５．５ｇで<ruby>規格<rt>きかく</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>より<ruby>大<rt>おお</rt></ruby>きく、<ruby>重量<rt>じゅうりょう</rt></ruby>２３．０ｇ<ruby>未満<rt>みまん</rt></ruby>の<ruby>規格外<rt>きかくがい</rt></ruby>の<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれている","The range is 5.5 g, larger than the specification width, and off-specification defective products under 23.0 g are included","ចន្លោះគឺ ៥.៥ ក្រាម ធំជាងទទឹងស្តង់ដារ ហើយមានផលិតផលខូចក្រៅស្តង់ដារដែលស្រាលជាង ២៣.០ ក្រាម"],["<ruby>平均<rt>へいきん</rt></ruby>が<ruby>中心値<rt>ちゅうしんち</rt></ruby>なので、すべて<ruby>良品<rt>りょうひん</rt></ruby>である","Because the average equals the centre value, all products are good","ដោយសារមធ្យមស្មើតម្លៃកណ្តាល ផលិតផលទាំងអស់ល្អ"],["<ruby>最大値<rt>さいだいち</rt></ruby>が<ruby>上限<rt>じょうげん</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じなので、<ruby>不良品<rt>ふりょうひん</rt></ruby>はない","Because the maximum equals the upper limit, there are no defective products","ដោយសារតម្លៃអតិបរមាស្មើតម្លៃខ្ពស់បំផុត គ្មានផលិតផលខូចទេ"]],"ans":1,"exp":"<ruby>重量<rt>じゅうりょう</rt></ruby>２３．０ｇ<ruby>未満<rt>みまん</rt></ruby>（<ruby>規格外<rt>きかくがい</rt></ruby>）の<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれています。ばらつきの<ruby>大<rt>おお</rt></ruby>きさ（<ruby>範囲<rt>はんい</rt></ruby>：Ｒ）は２７．０－２１．５＝５．５ｇで、<ruby>規格<rt>きかく</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>４．０ｇより<ruby>大<rt>おお</rt></ruby>きくなっていました。（テキスト p.70）","enExp":"Defective products below 23.0 g (off-specification) are included. The size of the variation (range R) is 27.0 − 21.5 = 5.5 g, larger than the specification width of 4.0 g. (Textbook p.70)","kmExp":"មានផលិតផលខូចដែលស្រាលជាង ២៣.០ ក្រាម (ក្រៅស្តង់ដារ)។ ទំហំនៃភាពប្រែប្រួល (ចន្លោះ R) គឺ ២៧.០ − ២១.៥ = ៥.៥ ក្រាម ធំជាងទទឹងស្តង់ដារ ៤.០ ក្រាម (សៀវភៅ ទំព័រ ៧០)។"},{"id":"S513","q":"<ruby>事例<rt>じれい</rt></ruby>３－２で、１８，０００<ruby>個<rt>こ</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>データを<ruby>成型機別<rt>せいけいきべつ</rt></ruby>に<ruby>分<rt>わ</rt></ruby>けて<ruby>調<rt>しら</rt></ruby>べました（<ruby>成型機<rt>せいけいき</rt></ruby>Ａ：１０，０００<ruby>個<rt>こ</rt></ruby>、<ruby>平均<rt>へいきん</rt></ruby>２５．５ｇ、<ruby>範囲<rt>はんい</rt></ruby>３．５ｇ／<ruby>成型機<rt>せいけいき</rt></ruby>Ｂ：８，０００<ruby>個<rt>こ</rt></ruby>、<ruby>平均<rt>へいきん</rt></ruby>２４．０ｇ、<ruby>範囲<rt>はんい</rt></ruby>５．０ｇ）。<ruby>層別<rt>そうべつ</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>わかったことはどれか。","en":"In Example 3-2, the weight data of 18,000 products were divided by forming machine (Machine A: 10,000 items, average 25.5 g, range 3.5 g / Machine B: 8,000 items, average 24.0 g, range 5.0 g). What did the stratification show?","km":"ក្នុងឧទាហរណ៍ ៣-២ ទិន្នន័យទម្ងន់ផលិតផល ១៨.០០០ មុខត្រូវបានបែងចែកតាមម៉ាស៊ីនផ្សិត (ម៉ាស៊ីន A៖ ១០.០០០ មុខ, មធ្យម ២៥.៥ ក្រាម, ចន្លោះ ៣.៥ ក្រាម / ម៉ាស៊ីន B៖ ៨.០០០ មុខ, មធ្យម ២៤.០ ក្រាម, ចន្លោះ ៥.០ ក្រាម)។ តើការបែងចែកជាស្រទាប់បង្ហាញអ្វី?","options":[["<ruby>成型機<rt>せいけいき</rt></ruby>Ａが<ruby>規格外<rt>きかくがい</rt></ruby>の<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>している","Machine A is making the off-specification defective products","ម៉ាស៊ីន A កំពុងផលិតផលិតផលខូចក្រៅស្តង់ដារ"],["<ruby>両方<rt>りょうほう</rt></ruby>の<ruby>成型機<rt>せいけいき</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じだけ<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>出<rt>だ</rt></ruby>している","Both machines produce the same amount of defective products","ម៉ាស៊ីនទាំងពីរផលិតផលិតផលខូចចំនួនដូចគ្នា"],["<ruby>成型機<rt>せいけいき</rt></ruby>ＡもＢも<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>していない","Neither machine A nor B is making defective products","ម៉ាស៊ីន A និង B ទាំងពីរមិនផលិតផលិតផលខូចទេ"],["<ruby>規格外<rt>きかくがい</rt></ruby>の<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>しているのは<ruby>成型機<rt>せいけいき</rt></ruby>Ｂで、<ruby>成型機<rt>せいけいき</rt></ruby>Ａは<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>していない","Machine B is making the off-specification defective products, and machine A is not making defective products","ម៉ាស៊ីន B ជាអ្នកផលិតផលិតផលខូចក្រៅស្តង់ដារ ហើយម៉ាស៊ីន A មិនផលិតផលិតផលខូចទេ"]],"ans":3,"exp":"<ruby>層別<rt>そうべつ</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>、<ruby>規格外<rt>きかくがい</rt></ruby>の<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>しているのは<ruby>成型機<rt>せいけいき</rt></ruby>Ｂで、<ruby>成型機<rt>せいけいき</rt></ruby>Ａは<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>製造<rt>せいぞう</rt></ruby>していないことが<ruby>分<rt>わ</rt></ruby>かりました。したがって、<ruby>成型機<rt>せいけいき</rt></ruby>Ｂに<ruby>何<rt>なに</rt></ruby>かの<ruby>対策<rt>たいさく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.71）","enExp":"The stratification showed that machine B makes the off-specification defective products and machine A makes none. Therefore, some countermeasure is needed for machine B. (Textbook p.71)","kmExp":"ការបែងចែកជាស្រទាប់បង្ហាញថា ម៉ាស៊ីន B ផលិតផលិតផលខូចក្រៅស្តង់ដារ ហើយម៉ាស៊ីន A មិនផលិតផលិតផលខូចទេ។ ដូច្នេះ ត្រូវមានវិធានការខ្លះសម្រាប់ម៉ាស៊ីន B (សៀវភៅ ទំព័រ ៧១)។"},{"id":"S514","q":"<ruby>成型機<rt>せいけいき</rt></ruby>Ｂの<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>平均<rt>へいきん</rt></ruby>が２４．０ｇだったので、<ruby>平均<rt>へいきん</rt></ruby>が<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>２５．０ｇになるよう、<ruby>重量<rt>じゅうりょう</rt></ruby>を１．０ｇ<ruby>多<rt>おお</rt></ruby>く<ruby>設定<rt>せってい</rt></ruby>し<ruby>直<rt>なお</rt></ruby>すことだけをしました。ばらつきがそのままの<ruby>場合<rt>ばあい</rt></ruby>、どのようなことが<ruby>起<rt>お</rt></ruby>きるか。","en":"Machine B's products averaged 24.0 g, so only the setting was changed to make the weight 1.0 g greater, bringing the average to the specification centre of 25.0 g. If the variation stays as it is, what will happen?","km":"ផលិតផលរបស់ម៉ាស៊ីន B មានមធ្យម ២៤.០ ក្រាម ដូច្នេះគេគ្រាន់តែកែការកំណត់ឲ្យទម្ងន់ច្រើនជាងមុន ១.០ ក្រាម ដើម្បីឲ្យមធ្យមដល់តម្លៃកណ្តាលនៃស្តង់ដារ ២៥.០ ក្រាម។ បើភាពប្រែប្រួលនៅដដែល តើនឹងមានអ្វីកើតឡើង?","options":[["<ruby>最小値<rt>さいしょうち</rt></ruby>と<ruby>最大値<rt>さいだいち</rt></ruby>も１．０ｇ<ruby>増<rt>ふ</rt></ruby>えて<ruby>最小値<rt>さいしょうち</rt></ruby>２２．５ｇ、<ruby>最大値<rt>さいだいち</rt></ruby>２７．５ｇになり、<ruby>今度<rt>こんど</rt></ruby>は<ruby>規格<rt>きかく</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>２７．０ｇを<ruby>上回<rt>うわまわ</rt></ruby>る<ruby>製品<rt>せいひん</rt></ruby>ができてしまう","The minimum and maximum also increase by 1.0 g, to 22.5 g and 27.5 g, and now products exceeding the specification upper limit of 27.0 g will be produced","តម្លៃអប្បបរមា និងអតិបរមាក៏កើន ១.០ ក្រាមដែរ ទៅជា ២២.៥ ក្រាម និង ២៧.៥ ក្រាម ហើយលើកនេះនឹងមានផលិតផលលើសពីតម្លៃខ្ពស់បំផុតនៃស្តង់ដារ ២៧.០ ក្រាម"],["ばらつきも<ruby>自動的<rt>じどうてき</rt></ruby>に<ruby>小<rt>ちい</rt></ruby>さくなる","The variation will also become smaller automatically","ភាពប្រែប្រួលនឹងតូចទៅដោយស្វ័យប្រវត្តិដែរ"],["<ruby>最小値<rt>さいしょうち</rt></ruby>と<ruby>最大値<rt>さいだいち</rt></ruby>は<ruby>変<rt>か</rt></ruby>わらない","The minimum and maximum values will not change","តម្លៃអប្បបរមា និងអតិបរមានឹងមិនផ្លាស់ប្តូរទេ"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ずゼロになる","Defective products will certainly become zero","ផលិតផលខូចនឹងក្លាយជាសូន្យជាប្រាកដ"]],"ans":0,"exp":"<ruby>平均<rt>へいきん</rt></ruby>だけを<ruby>直<rt>なお</rt></ruby>しても、ばらつきの<ruby>大<rt>おお</rt></ruby>きさがそのままの<ruby>場合<rt>ばあい</rt></ruby>、<ruby>最小値<rt>さいしょうち</rt></ruby>と<ruby>最大値<rt>さいだいち</rt></ruby>も１．０ｇ<ruby>増<rt>ふ</rt></ruby>えて<ruby>最小値<rt>さいしょうち</rt></ruby>２２．５ｇ、<ruby>最大値<rt>さいだいち</rt></ruby>２７．５ｇになり、<ruby>規格値<rt>きかくち</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>（２７．０ｇ）を<ruby>上回<rt>うわまわ</rt></ruby>る<ruby>製品<rt>せいひん</rt></ruby>ができてしまいます。（テキスト p.71）","enExp":"Even if only the average is corrected, if the size of the variation stays the same, the minimum and maximum also increase by 1.0 g to 22.5 g and 27.5 g, producing products above the specification upper limit (27.0 g). (Textbook p.71)","kmExp":"ទោះគ្រាន់តែកែមធ្យមក៏ដោយ បើទំហំនៃភាពប្រែប្រួលនៅដដែល តម្លៃអប្បបរមា និងអតិបរមាក៏កើន ១.០ ក្រាម ទៅជា ២២.៥ ក្រាម និង ២៧.៥ ក្រាម ហើយនឹងមានផលិតផលលើសពីតម្លៃខ្ពស់បំផុតនៃស្តង់ដារ (២៧.០ ក្រាម) (សៀវភៅ ទំព័រ ៧១)។"},{"id":"S515","q":"<ruby>事例<rt>じれい</rt></ruby>３－２で、<ruby>成型機<rt>せいけいき</rt></ruby>Ｂの<ruby>平均<rt>へいきん</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>した<ruby>後<rt>あと</rt></ruby>、さらにどのような<ruby>対策<rt>たいさく</rt></ruby>をして<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>出<rt>で</rt></ruby>ない<ruby>製造<rt>せいぞう</rt></ruby>ができるようになったか。","en":"In Example 3-2, after adjusting machine B's average, what further measure was taken so that production without defective products became possible?","km":"ក្នុងឧទាហរណ៍ ៣-២ បន្ទាប់ពីកែមធ្យមរបស់ម៉ាស៊ីន B តើគេបានធ្វើវិធានការបន្ថែមអ្វីទៀត ដើម្បីឲ្យអាចផលិតដោយគ្មានផលិតផលខូច?","options":[["<ruby>検査<rt>けんさ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やして、<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>いた","Inspection was increased and defective products were removed","គេបានបន្ថែមការត្រួតពិនិត្យ ហើយដកផលិតផលខូចចេញ"],["ばらつきの<ruby>大<rt>おお</rt></ruby>きさが５．０ｇではなく<ruby>成型機<rt>せいけいき</rt></ruby>Ａと<ruby>同<rt>おな</rt></ruby>じ３．５ｇになるよう、<ruby>成型機<rt>せいけいき</rt></ruby>のある<ruby>部品<rt>ぶひん</rt></ruby>を<ruby>成型機<rt>せいけいき</rt></ruby>Ａと<ruby>同<rt>おな</rt></ruby>じ<ruby>品番<rt>ひんばん</rt></ruby>のものに<ruby>交換<rt>こうかん</rt></ruby>した","A part of the machine was replaced with the same part number as machine A's, so that the variation became 3.5 g like machine A instead of 5.0 g","គេបានប្តូរគ្រឿងបន្លាស់មួយរបស់ម៉ាស៊ីន ឲ្យទៅជាលេខគ្រឿងដូចម៉ាស៊ីន A ដើម្បីឲ្យភាពប្រែប្រួលក្លាយជា ៣.៥ ក្រាម ដូចម៉ាស៊ីន A ជំនួស ៥.០ ក្រាម"],["<ruby>規格<rt>きかく</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げた","The width of the specification was widened","គេបានពង្រីកទទឹងស្តង់ដារ"],["<ruby>生産速度<rt>せいさんそくど</rt></ruby>を<ruby>半分<rt>はんぶん</rt></ruby>にした","The production speed was halved","គេបានបន្ថយល្បឿនផលិតមកត្រឹមពាក់កណ្តាល"]],"ans":1,"exp":"ばらつきの<ruby>大<rt>おお</rt></ruby>きさが５．０ｇではなく<ruby>成型機<rt>せいけいき</rt></ruby>Ａと<ruby>同<rt>おな</rt></ruby>じ３．５ｇになるよう、<ruby>成型機<rt>せいけいき</rt></ruby>のある<ruby>部品<rt>ぶひん</rt></ruby>を<ruby>成型機<rt>せいけいき</rt></ruby>Ａと<ruby>同<rt>おな</rt></ruby>じ<ruby>品番<rt>ひんばん</rt></ruby>のものに<ruby>交換<rt>こうかん</rt></ruby>しました。その<ruby>結果<rt>けっか</rt></ruby>、<ruby>成型機<rt>せいけいき</rt></ruby>Ｂも<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>出<rt>で</rt></ruby>ない<ruby>製造<rt>せいぞう</rt></ruby>ができるようになりました。（テキスト p.71）","enExp":"A part was replaced with the same part number as machine A's so the variation became 3.5 g like machine A instead of 5.0 g. As a result, machine B also became able to produce without defective products. (Textbook p.71)","kmExp":"គេបានប្តូរគ្រឿងបន្លាស់ឲ្យទៅជាលេខគ្រឿងដូចម៉ាស៊ីន A ដើម្បីឲ្យភាពប្រែប្រួលក្លាយជា ៣.៥ ក្រាម ដូចម៉ាស៊ីន A ជំនួស ៥.០ ក្រាម។ ជាលទ្ធផល ម៉ាស៊ីន B ក៏អាចផលិតដោយគ្មានផលិតផលខូចបានដែរ (សៀវភៅ ទំព័រ ៧១)។"},{"id":"S516","q":"<ruby>数値管理<rt>すうちかんり</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>として、<ruby>設備<rt>せつび</rt></ruby>で<ruby>製造<rt>せいぞう</rt></ruby>する<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>などを<ruby>規格<rt>きかく</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めるために<ruby>重要<rt>じゅうよう</rt></ruby>なことの<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせで<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"As the basics of numerical control, which combination of points is important for keeping the weight etc. of products made by equipment within the specification range?","km":"ជាមូលដ្ឋាននៃការគ្រប់គ្រងតួលេខ តើការផ្សំចំណុចសំខាន់មួយណាត្រឹមត្រូវ ដើម្បីរក្សាទម្ងន់ ជាដើម នៃផលិតផលដែលផលិតដោយបរិក្ខារ ឲ្យនៅក្នុងចន្លោះស្តង់ដារ?","options":[["<ruby>平均値<rt>へいきんち</rt></ruby>はどこでもよく、ばらつきだけを<ruby>大<rt>おお</rt></ruby>きくすること","The mean can be anywhere; only make the variation larger","តម្លៃមធ្យមនៅត្រង់ណាក៏បាន; គ្រាន់តែធ្វើឲ្យភាពប្រែប្រួលធំ"],["<ruby>平均値<rt>へいきんち</rt></ruby>だけを<ruby>規格<rt>きかく</rt></ruby>の<ruby>上限値<rt>じょうげんち</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせること","Match only the mean to the upper limit of the specification","កែតែតម្លៃមធ្យមឲ្យត្រូវនឹងតម្លៃខ្ពស់បំផុតនៃស្តង់ដារ"],["<ruby>製造<rt>せいぞう</rt></ruby>される<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>などの<ruby>平均値<rt>へいきんち</rt></ruby>（x̅）が<ruby>製品<rt>せいひん</rt></ruby>の<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>になるように<ruby>設備<rt>せつび</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>することと、<ruby>設備精度<rt>せつびせいど</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>を<ruby>原因<rt>げんいん</rt></ruby>とする「ばらつき」（Ｒ）が<ruby>最小<rt>さいしょう</rt></ruby>となるよう<ruby>設備<rt>せつび</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>・<ruby>修理<rt>しゅうり</rt></ruby>すること","Adjust the equipment settings so the mean (x-bar) of the products' weight etc. equals the centre value of the product specification, and adjust/repair each piece of equipment so the variation (R) caused by insufficient equipment precision is minimised","កែការកំណត់បរិក្ខារ ដើម្បីឲ្យតម្លៃមធ្យម (x-bar) នៃទម្ងន់ ជាដើម របស់ផលិតផល ស្មើតម្លៃកណ្តាលនៃស្តង់ដារផលិតផល និងកែ/ជួសជុលបរិក្ខារនីមួយៗ ដើម្បីឲ្យភាពប្រែប្រួល (R) ដែលបណ្តាលមកពីភាពមិនគ្រប់គ្រាន់នៃភាពត្រឹមត្រូវរបស់បរិក្ខារ តូចបំផុត"],["<ruby>検査<rt>けんさ</rt></ruby>の<ruby>回数<rt>かいすう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすことだけ","Only increasing the number of inspections","គ្រាន់តែបន្ថែមចំនួនដងនៃការត្រួតពិនិត្យ"]],"ans":2,"exp":"<ruby>規格<rt>きかく</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>に<ruby>収<rt>おさ</rt></ruby>めるためには、①<ruby>製造<rt>せいぞう</rt></ruby>される<ruby>製品<rt>せいひん</rt></ruby>の<ruby>重量<rt>じゅうりょう</rt></ruby>などの<ruby>平均値<rt>へいきんち</rt></ruby>（x̅）が<ruby>製品<rt>せいひん</rt></ruby>の<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>になるように<ruby>設備<rt>せつび</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>すること、②<ruby>設備精度<rt>せつびせいど</rt></ruby>の<ruby>不足<rt>ふそく</rt></ruby>を<ruby>原因<rt>げんいん</rt></ruby>とする「ばらつき」（Ｒ）が<ruby>最小<rt>さいしょう</rt></ruby>となるよう<ruby>設備<rt>せつび</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>・<ruby>修理<rt>しゅうり</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>です。（テキスト p.71-72）","enExp":"To keep values within the specification: (1) adjust equipment settings so the mean (x-bar) of the products' weight etc. equals the centre value of the product specification; (2) adjust and repair each piece of equipment so the variation (R) caused by insufficient equipment precision is minimised. (Textbook pp.71-72)","kmExp":"ដើម្បីរក្សាតម្លៃឲ្យនៅក្នុងស្តង់ដារ៖ (១) កែការកំណត់បរិក្ខារ ដើម្បីឲ្យតម្លៃមធ្យម (x-bar) នៃទម្ងន់ ជាដើម របស់ផលិតផល ស្មើតម្លៃកណ្តាលនៃស្តង់ដារផលិតផល; (២) កែ និងជួសជុលបរិក្ខារនីមួយៗ ដើម្បីឲ្យភាពប្រែប្រួល (R) ដែលបណ្តាលមកពីភាពមិនគ្រប់គ្រាន់នៃភាពត្រឹមត្រូវរបស់បរិក្ខារ តូចបំផុត (សៀវភៅ ទំព័រ ៧១-៧២)។"},{"id":"S517","q":"<ruby>通常<rt>つうじょう</rt></ruby>、ラインのその<ruby>日<rt>ひ</rt></ruby>の<ruby>平均値<rt>へいきんち</rt></ruby>やばらつきを<ruby>確認<rt>かくにん</rt></ruby>して<ruby>異常<rt>いじょう</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかりました。<ruby>是正措置<rt>ぜせいそち</rt></ruby>が<ruby>手順化<rt>てじゅんか</rt></ruby>されていない<ruby>場合<rt>ばあい</rt></ruby>の<ruby>対応<rt>たいおう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Normally, the line's daily mean and variation are checked, and an abnormality is found. If the corrective action is NOT covered by a written procedure, which response is correct?","km":"ជាធម្មតា គេពិនិត្យតម្លៃមធ្យម និងភាពប្រែប្រួលប្រចាំថ្ងៃរបស់ខ្សែផលិត ហើយបានរកឃើញភាពមិនប្រក្រតី។ បើវិធានការកែតម្រូវមិនមានក្នុងលំដាប់ជំហានដែលបានកំណត់ទេ តើការឆ្លើយតបមួយណាត្រឹមត្រូវ?","options":[["<ruby>品質管理<rt>ひんしつかんり</rt></ruby>や<ruby>生産管理<rt>せいさんかんり</rt></ruby>の<ruby>担当者<rt>たんとうしゃ</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>して、<ruby>調査解析<rt>ちょうさかいせき</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う","Consult the person in charge of quality control or production control and carry out investigation and analysis","ពិគ្រោះជាមួយអ្នកទទួលខុសត្រូវការគ្រប់គ្រងគុណភាព ឬការគ្រប់គ្រងផលិតកម្ម ហើយធ្វើការស៊ើបអង្កេត និងវិភាគ"],["<ruby>自分<rt>じぶん</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>で<ruby>設備<rt>せつび</rt></ruby>を<ruby>分解<rt>ぶんかい</rt></ruby>して<ruby>修理<rt>しゅうり</rt></ruby>する","Take the equipment apart and repair it on one's own judgment","រុះរើបរិក្ខារ និងជួសជុលតាមការវិនិច្ឆ័យផ្ទាល់ខ្លួន"],["<ruby>異常<rt>いじょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>せずに、そのまま<ruby>生産<rt>せいさん</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>ける","Continue production as it is without recording the abnormality","បន្តផលិតដូចដើម ដោយមិនកត់ត្រាភាពមិនប្រក្រតី"],["ラインを<ruby>止<rt>と</rt></ruby>めて、<ruby>何<rt>なに</rt></ruby>もしない","Stop the line and do nothing","បញ្ឈប់ខ្សែផលិត ហើយមិនធ្វើអ្វីទាំងអស់"]],"ans":0,"exp":"<ruby>異常<rt>いじょう</rt></ruby>があるときは、<ruby>是正措置<rt>ぜせいそち</rt></ruby>が<ruby>手順化<rt>てじゅんか</rt></ruby>されていればそれに<ruby>従<rt>したが</rt></ruby>って<ruby>是正<rt>ぜせい</rt></ruby>します。<ruby>手順外<rt>てじゅんがい</rt></ruby>のときは、<ruby>品質管理<rt>ひんしつかんり</rt></ruby>や<ruby>生産管理<rt>せいさんかんり</rt></ruby>の<ruby>担当者<rt>たんとうしゃ</rt></ruby>に<ruby>相談<rt>そうだん</rt></ruby>して、<ruby>調査解析<rt>ちょうさかいせき</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。（テキスト p.72）","enExp":"When there is an abnormality, if a corrective action is proceduralised, follow it. If it is outside the procedure, consult the person in charge of quality control or production control and carry out investigation and analysis. (Textbook p.72)","kmExp":"ពេលមានភាពមិនប្រក្រតី បើវិធានការកែតម្រូវមានក្នុងលំដាប់ជំហាន ត្រូវធ្វើតាមនោះ។ បើនៅក្រៅលំដាប់ជំហាន ត្រូវពិគ្រោះជាមួយអ្នកទទួលខុសត្រូវការគ្រប់គ្រងគុណភាព ឬការគ្រប់គ្រងផលិតកម្ម ហើយធ្វើការស៊ើបអង្កេត និងវិភាគ (សៀវភៅ ទំព័រ ៧២)។"},{"id":"S518","q":"３σ（スリーシグマ）の<ruby>管理<rt>かんり</rt></ruby>とは、どのような<ruby>管理<rt>かんり</rt></ruby>か。","en":"What kind of control is '3σ (three sigma) control'?","km":"តើការគ្រប់គ្រង ៣σ (ស៊ីហ្គម៉ាបី) ជាការគ្រប់គ្រងបែបណា?","options":[["<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>を３<ruby>回測<rt>かいそく</rt></ruby>る<ruby>管理<rt>かんり</rt></ruby>","Control in which the standard deviation is measured three times","ការគ្រប់គ្រងដែលវាស់គម្លាតស្តង់ដារបីដង"],["<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>管理限界<rt>かんりげんかい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に３σの<ruby>幅<rt>はば</rt></ruby>（<ruby>平均値<rt>へいきんち</rt></ruby>±<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>の３<ruby>倍<rt>ばい</rt></ruby>）が<ruby>収<rt>おさ</rt></ruby>まるような<ruby>管理<rt>かんり</rt></ruby>","Control such that a width of 3σ (the mean ± 3 times the standard deviation) fits within the upper and lower control limits","ការគ្រប់គ្រងដែលទទឹង ៣σ (តម្លៃមធ្យម ± បីដងនៃគម្លាតស្តង់ដារ) ស្ថិតនៅក្នុងដែនកំណត់គ្រប់គ្រងខាងលើ និងខាងក្រោម"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>を３％まで<ruby>認<rt>みと</rt></ruby>める<ruby>管理<rt>かんり</rt></ruby>","Control that allows up to 3% defective products","ការគ្រប់គ្រងដែលអនុញ្ញាតផលិតផលខូចដល់ ៣ ភាគរយ"],["３つの<ruby>規格<rt>きかく</rt></ruby>を<ruby>同時<rt>どうじ</rt></ruby>に<ruby>管理<rt>かんり</rt></ruby>すること","Controlling three specifications at the same time","ការគ្រប់គ្រងស្តង់ដារបីក្នុងពេលតែមួយ"]],"ans":1,"exp":"<ruby>平均値<rt>へいきんち</rt></ruby>（x̅）を<ruby>中心<rt>ちゅうしん</rt></ruby>に<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>（σ）の±３<ruby>倍<rt>ばい</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>の<ruby>中<rt>なか</rt></ruby>であれば、９９．７％のデータが<ruby>含<rt>ふく</rt></ruby>まれます。このことを<ruby>根拠<rt>こんきょ</rt></ruby>にして、<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>管理限界<rt>かんりげんかい</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に３σの<ruby>幅<rt>はば</rt></ruby>が<ruby>収<rt>おさ</rt></ruby>まるような<ruby>管理<rt>かんり</rt></ruby>をすることを３σの<ruby>管理<rt>かんり</rt></ruby>といいます。（テキスト p.72）","enExp":"Within the mean (x-bar) ± 3 times the standard deviation (σ), 99.7% of the data are included. Based on this, control such that the 3σ width fits within the upper and lower control limits is called 3σ control. (Textbook p.72)","kmExp":"ក្នុងចន្លោះតម្លៃមធ្យម (x-bar) ± បីដងនៃគម្លាតស្តង់ដារ (σ) មានទិន្នន័យ ៩៩.៧ ភាគរយ។ ផ្អែកលើនេះ ការគ្រប់គ្រងដែលទទឹង ៣σ ស្ថិតនៅក្នុងដែនកំណត់គ្រប់គ្រងខាងលើ និងខាងក្រោម ហៅថាការគ្រប់គ្រង ៣σ (សៀវភៅ ទំព័រ ៧២)។"},{"id":"S519","q":"３σの<ruby>管理<rt>かんり</rt></ruby>ができている<ruby>場合<rt>ばあい</rt></ruby>、<ruby>不良品<rt>ふりょうひん</rt></ruby>の<ruby>割合<rt>わりあい</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"When 3σ control is achieved, which statement about the proportion of defective products is correct?","km":"ពេលការគ្រប់គ្រង ៣σ សម្រេចបាន តើចម្លើយមួយណាត្រឹមត្រូវអំពីសមាមាត្រផលិតផលខូច?","options":[["<ruby>不良品<rt>ふりょうひん</rt></ruby>は３．０％ちょうどになる","Defective products are exactly 3.0%","ផលិតផលខូចមាន ៣.០ ភាគរយគត់"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>は０．３％より<ruby>多<rt>おお</rt></ruby>くなる","Defective products are more than 0.3%","ផលិតផលខូចមានច្រើនជាង ០.៣ ភាគរយ"],["９９．７％<ruby>以上<rt>いじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>が<ruby>良品<rt>りょうひん</rt></ruby>であり、<ruby>不良品<rt>ふりょうひん</rt></ruby>は０．３％よりさらに<ruby>少<rt>すく</rt></ruby>ない","More than 99.7% of products are good, and defective products are even less than 0.3%","ផលិតផលជាង ៩៩.៧ ភាគរយល្អ ហើយផលិតផលខូចមានតិចជាង ០.៣ ភាគរយទៅទៀត"],["<ruby>良品<rt>りょうひん</rt></ruby>は９５．４％だけになる","Good products are only 95.4%","ផលិតផលល្អមានតែ ៩៥.៤ ភាគរយ"]],"ans":2,"exp":"３σの<ruby>管理<rt>かんり</rt></ruby>では、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>規格幅<rt>きかくはば</rt></ruby>で<ruby>考<rt>かんが</rt></ruby>えると±３σより<ruby>大<rt>おお</rt></ruby>きくなり、さらに<ruby>余裕<rt>よゆう</rt></ruby>がある<ruby>管理<rt>かんり</rt></ruby>ができています。つまり９９．７％<ruby>以上<rt>いじょう</rt></ruby>の<ruby>製品<rt>せいひん</rt></ruby>が<ruby>良品<rt>りょうひん</rt></ruby>であり、<ruby>不良品<rt>ふりょうひん</rt></ruby>は０．３％よりさらに<ruby>少<rt>すく</rt></ruby>ないことになります。（テキスト p.72-73）","enExp":"With 3σ control, in terms of the product specification width there is even more margin than ±3σ, so more than 99.7% of products are good and defective products are even less than 0.3%. (Textbook pp.72-73)","kmExp":"ជាមួយការគ្រប់គ្រង ៣σ បើគិតតាមទទឹងស្តង់ដារផលិតផល វាមានរឹមច្រើនជាង ±៣σ ទៅទៀត ដូច្នេះផលិតផលជាង ៩៩.៧ ភាគរយល្អ ហើយផលិតផលខូចមានតិចជាង ០.៣ ភាគរយទៅទៀត (សៀវភៅ ទំព័រ ៧២-៧៣)។"},{"id":"S520","q":"<ruby>製品<rt>せいひん</rt></ruby>Ａは<ruby>平均重量<rt>へいきんじゅうりょう</rt></ruby>２８．０ｇ、<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>（σ）０．７ｇで、３σの<ruby>管理<rt>かんり</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>っています。<ruby>管理限界<rt>かんりげんかい</rt></ruby>（<ruby>平均値<rt>へいきんち</rt></ruby>±３σ）の<ruby>範囲<rt>はんい</rt></ruby>はどれか。","en":"Product A has a mean weight of 28.0 g and a standard deviation (σ) of 0.7 g, and 3σ control is applied. What is the range of the control limits (mean ± 3σ)?","km":"ផលិតផល A មានទម្ងន់មធ្យម ២៨.០ ក្រាម និងគម្លាតស្តង់ដារ (σ) ០.៧ ក្រាម ហើយគេអនុវត្តការគ្រប់គ្រង ៣σ។ តើចន្លោះនៃដែនកំណត់គ្រប់គ្រង (មធ្យម ± ៣σ) ជាអ្វី?","options":[["２７．３ｇから２８．７ｇ","From 27.3 g to 28.7 g","ពី ២៧.៣ ក្រាម ដល់ ២៨.៧ ក្រាម"],["２６．６ｇから２៩．４ｇ","From 26.6 g to 29.4 g","ពី ២៦.៦ ក្រាម ដល់ ២៩.៤ ក្រាម"],["២៥．០ｇから៣១．０ｇ","From 25.0 g to 31.0 g","ពី ២៥.០ ក្រាម ដល់ ៣១.០ ក្រាម"],["２៥．៩ｇから៣០．១ｇ","From 25.9 g to 30.1 g","ពី ២៥.៩ ក្រាម ដល់ ៣០.១ ក្រាម"]],"ans":3,"exp":"<ruby>管理限界<rt>かんりげんかい</rt></ruby>は<ruby>平均値<rt>へいきんち</rt></ruby>±３×０．７ｇ＝２８．０ｇ±２．１ｇです。したがって、<ruby>下限<rt>かげん</rt></ruby>は２５．៩ｇ、<ruby>上限<rt>じょうげん</rt></ruby>は៣０．１ｇです。（テキスト p.73）","enExp":"The control limits are the mean ± 3 × 0.7 g = 28.0 g ± 2.1 g. Therefore the lower limit is 25.9 g and the upper limit is 30.1 g. (Textbook p.73)","kmExp":"ដែនកំណត់គ្រប់គ្រងគឺ មធ្យម ± ៣ × ០.៧ ក្រាម = ២៨.០ ក្រាម ± ២.១ ក្រាម។ ដូច្នេះ តម្លៃទាបបំផុតគឺ ២៥.៩ ក្រាម និងខ្ពស់បំផុតគឺ ៣០.១ ក្រាម (សៀវភៅ ទំព័រ ៧៣)។"},{"id":"S521","q":"<ruby>事例<rt>じれい</rt></ruby>３－３で、<ruby>製品<rt>せいひん</rt></ruby>Ａの<ruby>規格<rt>きかく</rt></ruby>の<ruby>下限値<rt>かげんち</rt></ruby>は２៥．０ｇ、３σ<ruby>管理<rt>かんり</rt></ruby>の<ruby>管理下限値<rt>かんりかげんち</rt></ruby>は２៥．៩ｇでした。<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>下限規格<rt>かげんきかく</rt></ruby>に<ruby>比<rt>くら</rt></ruby>べた<ruby>余裕<rt>よゆう</rt></ruby>は<ruby>何<rt>なん</rt></ruby>ｇか。","en":"In Example 3-3, product A's specification lower limit was 25.0 g and the 3σ control lower limit was 25.9 g. How many grams of margin is there compared with the weight specification lower limit?","km":"ក្នុងឧទាហរណ៍ ៣-៣ តម្លៃទាបបំផុតនៃស្តង់ដារផលិតផល A គឺ ២៥.០ ក្រាម និងតម្លៃទាបបំផុតនៃការគ្រប់គ្រង ៣σ គឺ ២៥.៩ ក្រាម។ តើមានរឹមប៉ុន្មានក្រាម បើប្រៀបធៀបនឹងតម្លៃទាបបំផុតនៃស្តង់ដារទម្ងន់?","options":[["２．១ｇ","2.1 g","២.១ ក្រាម"],["０．５ｇ","0.5 g","០.៥ ក្រាម"],["３．０ｇ","3.0 g","៣.០ ក្រាម"],["０．៩ｇ","0.9 g","០.៩ ក្រាម"]],"ans":3,"exp":"３σ<ruby>管理<rt>かんり</rt></ruby>の<ruby>管理下限値<rt>かんりかげんち</rt></ruby>は２８ｇ－２．１ｇ＝２៥．៩ｇになるので、<ruby>重量<rt>じゅうりょう</rt></ruby>の<ruby>下限規格<rt>かげんきかく</rt></ruby>２៥．０ｇに<ruby>比<rt>くら</rt></ruby>べ０．៩ｇの<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>余裕<rt>よゆう</rt></ruby>があります。（テキスト p.73）","enExp":"The 3σ control lower limit is 28 g − 2.1 g = 25.9 g, so compared with the weight specification lower limit of 25.0 g there is a sufficient margin of 0.9 g. (Textbook p.73)","kmExp":"តម្លៃទាបបំផុតនៃការគ្រប់គ្រង ៣σ គឺ ២៨ ក្រាម − ២.១ ក្រាម = ២៥.៩ ក្រាម ដូច្នេះបើប្រៀបធៀបនឹងតម្លៃទាបបំផុតនៃស្តង់ដារទម្ងន់ ២៥.០ ក្រាម មានរឹមគ្រប់គ្រាន់ ០.៩ ក្រាម (សៀវភៅ ទំព័រ ៧៣)។"},{"id":"S522","q":"<ruby>事例<rt>じれい</rt></ruby>３－３で、<ruby>製品重量<rt>せいひんじゅうりょう</rt></ruby>の<ruby>管理中心値<rt>かんりちゅうしんち</rt></ruby>を２８．０ｇから０．៥ｇ<ruby>軽<rt>かる</rt></ruby>く<ruby>設定<rt>せってい</rt></ruby>して<ruby>歩留<rt>ぶどま</rt></ruby>りを<ruby>改善<rt>かいぜん</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、<ruby>新<rt>あたら</rt></ruby>しい<ruby>管理基準<rt>かんりきじゅん</rt></ruby>と３σの<ruby>下限<rt>かげん</rt></ruby>の<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせで<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"In Example 3-3, when the control centre value of the product weight is set 0.5 g lighter than 28.0 g to improve yield, which combination of the new control standard and the 3σ lower limit is correct?","km":"ក្នុងឧទាហរណ៍ ៣-៣ ពេលគេកំណត់តម្លៃកណ្តាលគ្រប់គ្រងនៃទម្ងន់ផលិតផលឲ្យស្រាលជាង ២៨.០ ក្រាម ចំនួន ០.៥ ក្រាម ដើម្បីកែលម្អអត្រាទិន្នផល តើការផ្សំនៃលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងថ្មី និងតម្លៃទាបបំផុត ៣σ មួយណាត្រឹមត្រូវ?","options":[["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>２８．０ｇ±２．１ｇ、３σの<ruby>下限<rt>かげん</rt></ruby>２៥．៩ｇ","Control standard 28.0 g ± 2.1 g, 3σ lower limit 25.9 g","លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ២៨.០ ក្រាម ± ២.១ ក្រាម, តម្លៃទាបបំផុត ៣σ ២៥.៩ ក្រាម"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>២៧．៥ｇ±０．៧ｇ、３σの<ruby>下限<rt>かげん</rt></ruby>២៦．៨ｇ","Control standard 27.5 g ± 0.7 g, 3σ lower limit 26.8 g","លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ២៧.៥ ក្រាម ± ០.៧ ក្រាម, តម្លៃទាបបំផុត ៣σ ២៦.៨ ក្រាម"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>២៧．៥ｇ±２．１ｇ、３σの<ruby>下限<rt>かげん</rt></ruby>２៥．៤ｇ","Control standard 27.5 g ± 2.1 g, 3σ lower limit 25.4 g","លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ២៧.៥ ក្រាម ± ២.១ ក្រាម, តម្លៃទាបបំផុត ៣σ ២៥.៤ ក្រាម"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>២៧．０ｇ±២．១ｇ、３σの<ruby>下限<rt>かげん</rt></ruby>２៤．៩ｇ","Control standard 27.0 g ± 2.1 g, 3σ lower limit 24.9 g","លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រង ២៧.០ ក្រាម ± ២.១ ក្រាម, តម្លៃទាបបំផុត ៣σ ២៤.៩ ក្រាម"]],"ans":2,"exp":"<ruby>量<rt>りょう</rt></ruby>を０．៥ｇ<ruby>軽<rt>かる</rt></ruby>く<ruby>設定<rt>せってい</rt></ruby>すると、３σの<ruby>範囲<rt>はんい</rt></ruby>は２៧．៥ｇ±３×０．７ｇで、３σの<ruby>下限<rt>かげん</rt></ruby>は２៥．៤ｇになります。<ruby>規格<rt>きかく</rt></ruby>の<ruby>下限値<rt>かげんち</rt></ruby><ruby>以上<rt>いじょう</rt></ruby>なので<ruby>良品<rt>りょうひん</rt></ruby>にできます。<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を２៧．៥ｇ±２．１ｇに<ruby>改<rt>あらた</rt></ruby>めて<ruby>管理<rt>かんり</rt></ruby>すれば、１<ruby>個当<rt>こあ</rt></ruby>たり０．៥ｇの<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>改善<rt>かいぜん</rt></ruby>ができます。（テキスト p.73）","enExp":"Setting the amount 0.5 g lighter makes the 3σ range 27.5 g ± 3 × 0.7 g, and the 3σ lower limit becomes 25.4 g. Since this is at or above the specification lower limit, the products can be good. Changing the control standard to 27.5 g ± 2.1 g gives a yield improvement of 0.5 g per item. (Textbook p.73)","kmExp":"ការកំណត់បរិមាណឲ្យស្រាលជាងមុន ០.៥ ក្រាម ធ្វើឲ្យចន្លោះ ៣σ ក្លាយជា ២៧.៥ ក្រាម ± ៣ × ០.៧ ក្រាម ហើយតម្លៃទាបបំផុត ៣σ ក្លាយជា ២៥.៤ ក្រាម។ ដោយសារវាស្ថិតនៅ ឬលើសពីតម្លៃទាបបំផុតនៃស្តង់ដារ ផលិតផលអាចល្អបាន។ ការប្តូរលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងទៅ ២៧.៥ ក្រាម ± ២.១ ក្រាម ធ្វើឲ្យអត្រាទិន្នផលប្រសើរឡើង ០.៥ ក្រាមក្នុងមួយមុខ (សៀវភៅ ទំព័រ ៧៣)។"},{"id":"S523","q":"３σの<ruby>管理<rt>かんり</rt></ruby>に<ruby>加<rt>くわ</rt></ruby>えて、<ruby>工程<rt>こうてい</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>などを<ruby>改善<rt>かいぜん</rt></ruby>して<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>をさらに<ruby>小<rt>ちい</rt></ruby>さくできれば、どのような<ruby>効果<rt>こうか</rt></ruby>があるか。","en":"In addition to 3σ control, if the process equipment etc. is improved so the standard deviation becomes even smaller, what effect is there?","km":"បន្ថែមលើការគ្រប់គ្រង ៣σ បើគេកែលម្អបរិក្ខារនៃដំណើរការ ជាដើម ដើម្បីឲ្យគម្លាតស្តង់ដារកាន់តែតូច តើមានប្រសិទ្ធភាពអ្វី?","options":[["<ruby>管理幅<rt>かんりはば</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きくなり、<ruby>歩留<rt>ぶどま</rt></ruby>り<ruby>改善<rt>かいぜん</rt></ruby>はできなくなる","The control width becomes larger and yield improvement becomes impossible","ទទឹងគ្រប់គ្រងកាន់តែធំ ហើយមិនអាចកែលម្អអត្រាទិន្នផលបាន"],["<ruby>改善後<rt>かいぜんご</rt></ruby>の３σ<ruby>管理<rt>かんり</rt></ruby>の<ruby>管理幅<rt>かんりはば</rt></ruby>は<ruby>一層小<rt>いっそうちい</rt></ruby>さくなり、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>管理中心値<rt>かんりちゅうしんち</rt></ruby>を<ruby>軽<rt>かる</rt></ruby>くする<ruby>重量調整<rt>じゅうりょうちょうせい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って、より<ruby>大<rt>おお</rt></ruby>きな<ruby>歩留<rt>ぶどま</rt></ruby>りの<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことができる","The control width of 3σ control after improvement becomes even smaller, and by adjusting the weight to make the product control centre value lighter, a larger yield improvement can be made","ទទឹងគ្រប់គ្រងនៃការគ្រប់គ្រង ៣σ បន្ទាប់ពីកែលម្អនឹងកាន់តែតូច ហើយដោយកែទម្ងន់ដើម្បីឲ្យតម្លៃកណ្តាលគ្រប់គ្រងផលិតផលស្រាលជាងមុន គេអាចកែលម្អអត្រាទិន្នផលបានច្រើនជាងមុន"],["<ruby>不良品<rt>ふりょうひん</rt></ruby>が<ruby>必<rt>かなら</rt></ruby>ず<ruby>増<rt>ふ</rt></ruby>える","Defective products will certainly increase","ផលិតផលខូចនឹងកើនឡើងជាប្រាកដ"],["<ruby>規格<rt>きかく</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>しなければならなくなる","The specification will have to be changed","នឹងត្រូវប្តូរស្តង់ដារ"]],"ans":1,"exp":"<ruby>工程<rt>こうてい</rt></ruby>の<ruby>設備<rt>せつび</rt></ruby>などを<ruby>改善<rt>かいぜん</rt></ruby>して<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>をさらに<ruby>小<rt>ちい</rt></ruby>さくできれば、<ruby>改善後<rt>かいぜんご</rt></ruby>の３σ<ruby>管理<rt>かんり</rt></ruby>の<ruby>管理幅<rt>かんりはば</rt></ruby>は<ruby>一層小<rt>いっそうちい</rt></ruby>さくなり、<ruby>製品<rt>せいひん</rt></ruby>の<ruby>管理中心値<rt>かんりちゅうしんち</rt></ruby>を<ruby>軽<rt>かる</rt></ruby>くする<ruby>重量調整<rt>じゅうりょうちょうせい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>って、より<ruby>大<rt>おお</rt></ruby>きな<ruby>歩留<rt>ぶどま</rt></ruby>りの<ruby>改善<rt>かいぜん</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うことができます。（テキスト p.73）","enExp":"If equipment etc. is improved and the standard deviation becomes even smaller, the 3σ control width after improvement becomes even smaller, and a larger yield improvement can be made by adjusting the weight so the product control centre value is lighter. (Textbook p.73)","kmExp":"បើគេកែលម្អបរិក្ខារ ជាដើម ហើយគម្លាតស្តង់ដារកាន់តែតូច ទទឹងគ្រប់គ្រង ៣σ បន្ទាប់ពីកែលម្អនឹងកាន់តែតូច ហើយគេអាចកែលម្អអត្រាទិន្នផលបានច្រើនជាងមុន ដោយកែទម្ងន់ដើម្បីឲ្យតម្លៃកណ្តាលគ្រប់គ្រងផលិតផលស្រាលជាងមុន (សៀវភៅ ទំព័រ ៧៣)។"},{"id":"S524","q":"ＱＣ７つ<ruby>道具<rt>どうぐ</rt></ruby>が<ruby>開発<rt>かいはつ</rt></ruby>されてきた<ruby>理由<rt>りゆう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct reason why the QC seven tools were developed?","km":"តើចម្លើយមួយណាត្រឹមត្រូវជាហេតុផលដែលឧបករណ៍គុណភាពទាំងប្រាំពីរត្រូវបានបង្កើតឡើង?","options":[["<ruby>統計的<rt>とうけいてき</rt></ruby>な<ruby>手法<rt>しゅほう</rt></ruby>は<ruby>工程改善<rt>こうていかいぜん</rt></ruby>や<ruby>問題<rt>もんだい</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>に<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>つが、<ruby>正<rt>ただ</rt></ruby>しく<ruby>使<rt>つか</rt></ruby>うには<ruby>専門的<rt>せんもんてき</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>と<ruby>手間<rt>てま</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>で、<ruby>日常的<rt>にちじょうてき</rt></ruby>な<ruby>現場<rt>げんば</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>には<ruby>適<rt>てき</rt></ruby>していないため、<ruby>現場<rt>げんば</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>できる<ruby>簡易的<rt>かんいてき</rt></ruby>な<ruby>手法<rt>しゅほう</rt></ruby>が<ruby>求<rt>もと</rt></ruby>められたから","Statistical methods help process improvement and problem grasping, but using them correctly needs specialist knowledge and effort and they do not suit daily workplace control, so simple methods usable in workplace control were sought","វិធីស្ថិតិជួយកែលម្អដំណើរការ និងយល់ពីបញ្ហា ប៉ុន្តែការប្រើឲ្យត្រឹមត្រូវត្រូវការចំណេះដឹងឯកទេស និងពេលវេលា ហើយមិនស័ក្តិសមនឹងការគ្រប់គ្រងកន្លែងធ្វើការប្រចាំថ្ងៃទេ ដូច្នេះគេត្រូវការវិធីសាមញ្ញដែលអាចប្រើក្នុងការគ្រប់គ្រងកន្លែងធ្វើការបាន"],["<ruby>統計<rt>とうけい</rt></ruby>の<ruby>知識<rt>ちしき</rt></ruby>がある<ruby>人<rt>ひと</rt></ruby>だけが<ruby>使<rt>つか</rt></ruby>える<ruby>難<rt>むずか</rt></ruby>しい<ruby>道具<rt>どうぐ</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>だったから","Because difficult tools usable only by people with statistical knowledge were needed","ដោយសារត្រូវការឧបករណ៍ពិបាកដែលមានតែអ្នកមានចំណេះដឹងស្ថិតិទើបប្រើបាន"],["<ruby>現場<rt>げんば</rt></ruby>のデータを<ruby>見<rt>み</rt></ruby>えなくするため","To make workplace data invisible","ដើម្បីធ្វើឲ្យទិន្នន័យកន្លែងធ្វើការមើលមិនឃើញ"],["<ruby>検査<rt>けんさ</rt></ruby>をすべてやめるため","To stop all inspection","ដើម្បីបញ្ឈប់ការត្រួតពិនិត្យទាំងអស់"]],"ans":0,"exp":"<ruby>統計的<rt>とうけいてき</rt></ruby>な<ruby>手法<rt>しゅほう</rt></ruby>は、<ruby>工程改善<rt>こうていかいぜん</rt></ruby>や<ruby>問題<rt>もんだい</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>に<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちます。しかし、<ruby>正<rt>ただ</rt></ruby>しくこの<ruby>手法<rt>しゅほう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>うには<ruby>専門的<rt>せんもんてき</rt></ruby>な<ruby>知識<rt>ちしき</rt></ruby>と<ruby>手間<rt>てま</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>となるので、<ruby>日常的<rt>にちじょうてき</rt></ruby>な<ruby>現場<rt>げんば</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>には<ruby>適<rt>てき</rt></ruby>していません。そのため、<ruby>現場<rt>げんば</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>できる<ruby>簡易的<rt>かんいてき</rt></ruby>な<ruby>手法<rt>しゅほう</rt></ruby>が<ruby>色々<rt>いろいろ</rt></ruby>と<ruby>開発<rt>かいはつ</rt></ruby>されてきました。（テキスト p.73）","enExp":"Statistical methods are very useful for process improvement and grasping problems, but using them correctly requires specialist knowledge and effort, so they do not suit daily workplace control. Therefore, various simple methods usable in workplace control were developed. (Textbook p.73)","kmExp":"វិធីស្ថិតិមានប្រយោជន៍ខ្លាំងសម្រាប់កែលម្អដំណើរការ និងយល់ពីបញ្ហា ប៉ុន្តែការប្រើឲ្យត្រឹមត្រូវត្រូវការចំណេះដឹងឯកទេស និងពេលវេលា ដូច្នេះមិនស័ក្តិសមនឹងការគ្រប់គ្រងកន្លែងធ្វើការប្រចាំថ្ងៃទេ។ ដូច្នេះ វិធីសាមញ្ញផ្សេងៗដែលអាចប្រើក្នុងការគ្រប់គ្រងកន្លែងធ្វើការបាន ត្រូវបានបង្កើតឡើង (សៀវភៅ ទំព័រ ៧៣)។"},{"id":"S525","q":"グラフは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>作成<rt>さくせい</rt></ruby>してデータを<ruby>分析<rt>ぶんせき</rt></ruby>することにも<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちますが、むしろどのようなことに<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>つか。","en":"Graphs also help when you make them yourself and analyse data, but what do they rather help with?","km":"ក្រាបក៏ជួយពេលអ្នកបង្កើតវាដោយខ្លួនឯង និងវិភាគទិន្នន័យដែរ ប៉ុន្តែតើវាជួយជាពិសេសលើអ្វី?","options":[["<ruby>不良品<rt>ふりょうひん</rt></ruby>を<ruby>隠<rt>かく</rt></ruby>すこと","Hiding defective products","ការលាក់ផលិតផលខូច"],["<ruby>自分以外<rt>じぶんいがい</rt></ruby>の<ruby>関係者<rt>かんけいしゃ</rt></ruby>に<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>説明<rt>せつめい</rt></ruby>して<ruby>理解<rt>りかい</rt></ruby>してもらうこと","Explaining the situation to people other than yourself and getting them to understand it","ការពន្យល់ស្ថានភាពឲ្យអ្នកពាក់ព័ន្ធផ្សេងទៀតក្រៅពីខ្លួនឯង និងធ្វើឲ្យពួកគេយល់"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>修理<rt>しゅうり</rt></ruby>をすること","Repairing equipment","ការជួសជុលបរិក្ខារ"],["<ruby>規格<rt>きかく</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>すること","Changing specifications","ការប្តូរស្តង់ដារ"]],"ans":1,"exp":"グラフは、<ruby>数量<rt>すうりょう</rt></ruby>との<ruby>関係<rt>かんけい</rt></ruby>を<ruby>図形<rt>ずけい</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>したものです。<ruby>自分<rt>じぶん</rt></ruby>で<ruby>作成<rt>さくせい</rt></ruby>してデータを<ruby>分析<rt>ぶんせき</rt></ruby>することにも<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちますが、むしろ<ruby>自分以外<rt>じぶんいがい</rt></ruby>の<ruby>関係者<rt>かんけいしゃ</rt></ruby>に<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>説明<rt>せつめい</rt></ruby>して<ruby>理解<rt>りかい</rt></ruby>してもらうのに<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちます。（テキスト p.74）","enExp":"A graph expresses relationships with quantities in figures. It helps you analyse data yourself, but rather helps you explain the situation to other people involved and get them to understand. (Textbook p.74)","kmExp":"ក្រាបបង្ហាញទំនាក់ទំនងជាមួយបរិមាណជាទម្រង់រូបភាព។ វាជួយអ្នកវិភាគទិន្នន័យដោយខ្លួនឯង ប៉ុន្តែជាពិសេសវាជួយពន្យល់ស្ថានភាពឲ្យអ្នកពាក់ព័ន្ធផ្សេងទៀត និងធ្វើឲ្យពួកគេយល់ (សៀវភៅ ទំព័រ ៧៤)។"},{"id":"S526","q":"<ruby>棒<rt>ぼう</rt></ruby>グラフの<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which description of a bar graph is correct?","km":"តើការពន្យល់អំពីក្រាបរបារមួយណាត្រឹមត្រូវ?","options":[["<ruby>横軸<rt>よこじく</rt></ruby>にデータの<ruby>項目<rt>こうもく</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>数値<rt>すうち</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べ、<ruby>棒<rt>ぼう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さでデータの<ruby>値<rt>あたい</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>し、データの<ruby>大小<rt>だいしょう</rt></ruby>を<ruby>単純<rt>たんじゅん</rt></ruby>に<ruby>比較<rt>ひかく</rt></ruby>できる","Items are placed on the horizontal axis and values on the vertical axis; the value is shown by the length of the bar, so the size of data can be compared simply","គេដាក់មុខទំនិញលើអ័ក្សផ្ដេក និងតម្លៃលើអ័ក្សបញ្ឈរ; តម្លៃត្រូវបានបង្ហាញដោយប្រវែងរបារ ដូច្នេះអាចប្រៀបធៀបទំហំទិន្នន័យបានយ៉ាងសាមញ្ញ"],["<ruby>横軸<rt>よこじく</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>時間<rt>じかん</rt></ruby>でなければならない","The horizontal axis must always be time","អ័ក្សផ្ដេកត្រូវតែជាពេលវេលាជានិច្ច"],["<ruby>円<rt>えん</rt></ruby>の<ruby>角度<rt>かくど</rt></ruby>で<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>す","It shows composition ratios by the angles of a circle","វាបង្ហាញសមាមាត្រសមាសភាគដោយមុំនៃរង្វង់"],["２つの<ruby>要素<rt>ようそ</rt></ruby>の<ruby>相関<rt>そうかん</rt></ruby>だけを<ruby>調<rt>しら</rt></ruby>べる","It only examines the correlation between two elements","វាពិនិត្យតែទំនាក់ទំនងរវាងធាតុពីរ"]],"ans":0,"exp":"<ruby>棒<rt>ぼう</rt></ruby>グラフは、<ruby>横軸<rt>よこじく</rt></ruby>にデータの<ruby>項目<rt>こうもく</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>数値<rt>すうち</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べ、<ruby>棒<rt>ぼう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さでデータの<ruby>値<rt>あたい</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>します。データの<ruby>並<rt>なら</rt></ruby>べ<ruby>方<rt>かた</rt></ruby>には<ruby>特<rt>とく</rt></ruby>にルールはないので、<ruby>作成者<rt>さくせいしゃ</rt></ruby>が<ruby>自由<rt>じゆう</rt></ruby>に<ruby>決<rt>き</rt></ruby>められます。データの<ruby>大小<rt>だいしょう</rt></ruby>を<ruby>棒<rt>ぼう</rt></ruby>の<ruby>長<rt>なが</rt></ruby>さで<ruby>単純<rt>たんじゅん</rt></ruby>に<ruby>比較<rt>ひかく</rt></ruby>することができます。（テキスト p.74）","enExp":"A bar graph places items on the horizontal axis and values on the vertical axis, showing values by bar length. There is no special rule for ordering, so the creator can decide freely. The size of data can be compared simply by bar length. (Textbook p.74)","kmExp":"ក្រាបរបារដាក់មុខទំនិញលើអ័ក្សផ្ដេក និងតម្លៃលើអ័ក្សបញ្ឈរ ដោយបង្ហាញតម្លៃតាមប្រវែងរបារ។ គ្មានច្បាប់ពិសេសសម្រាប់ការរៀបលំដាប់ទេ ដូច្នេះអ្នកបង្កើតអាចសម្រេចដោយសេរី។ ទំហំទិន្នន័យអាចប្រៀបធៀបបានយ៉ាងសាមញ្ញតាមប្រវែងរបារ (សៀវភៅ ទំព័រ ៧៤)។"},{"id":"S527","q":"<ruby>月別<rt>つきべつ</rt></ruby>の<ruby>不良品数<rt>ふりょうひんすう</rt></ruby>が<ruby>時間<rt>じかん</rt></ruby>とともにどう<ruby>変化<rt>へんか</rt></ruby>したかを<ruby>見<rt>み</rt></ruby>たいとき、<ruby>最<rt>もっと</rt></ruby>も<ruby>適<rt>てき</rt></ruby>したグラフはどれか。","en":"When you want to see how the monthly number of defective products changed over time, which graph is most suitable?","km":"ពេលចង់មើលថាតើចំនួនផលិតផលខូចប្រចាំខែបានផ្លាស់ប្តូរយ៉ាងដូចម្តេចតាមពេលវេលា តើក្រាបមួយណាស័ក្តិសមបំផុត?","options":[["<ruby>円<rt>えん</rt></ruby>グラフ","Pie chart","ក្រាបរង្វង់"],["<ruby>棒<rt>ぼう</rt></ruby>グラフ","Bar graph","ក្រាបរបារ"],["レーダーチャート","Radar chart","ក្រាបរ៉ាដា"],["<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフ","Line graph","ក្រាបបន្ទាត់"]],"ans":3,"exp":"<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフは、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>時系列等<rt>じけいれつとう</rt></ruby>の<ruby>連続的<rt>れんぞくてき</rt></ruby>な<ruby>指標<rt>しひょう</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>数値<rt>すうち</rt></ruby>を<ruby>並<rt>なら</rt></ruby>べ、データを<ruby>点<rt>てん</rt></ruby>で<ruby>示<rt>しめ</rt></ruby>し、<ruby>点<rt>てん</rt></ruby>を<ruby>繋<rt>つな</rt></ruby>いだグラフです。<ruby>時間<rt>じかん</rt></ruby>の<ruby>推移<rt>すいい</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じたデータの<ruby>変化<rt>へんか</rt></ruby>がわかります。（テキスト p.75）","enExp":"A line graph places a continuous indicator such as a time series on the horizontal axis and values on the vertical axis, shows data as points and connects the points. It shows how data change with the passage of time. (Textbook p.75)","kmExp":"ក្រាបបន្ទាត់ដាក់សូចនាករបន្តបន្ទាប់ដូចជាស៊េរីពេលវេលាលើអ័ក្សផ្ដេក និងតម្លៃលើអ័ក្សបញ្ឈរ បង្ហាញទិន្នន័យជាចំណុច រួចភ្ជាប់ចំណុចទាំងនោះ។ វាបង្ហាញថាទិន្នន័យផ្លាស់ប្តូរយ៉ាងដូចម្តេចតាមពេលវេលា (សៀវភៅ ទំព័រ ៧៥)។"},{"id":"S528","q":"<ruby>円<rt>えん</rt></ruby>グラフで、<ruby>構成比率<rt>こうせいひりつ</rt></ruby>が２５％の<ruby>項目<rt>こうもく</rt></ruby>は、<ruby>円<rt>えん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>何度<rt>なんど</rt></ruby>の<ruby>角度<rt>かくど</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>されるか。","en":"In a pie chart, an item with a composition ratio of 25% is shown with what angle in the circle?","km":"ក្នុងក្រាបរង្វង់ មុខទំនិញដែលមានសមាមាត្រសមាសភាគ ២៥ ភាគរយ ត្រូវបានបង្ហាញដោយមុំប៉ុន្មានដឺក្រេក្នុងរង្វង់?","options":[["２５°","25 degrees","២៥ ដឺក្រេ"],["４５°","45 degrees","៤៥ ដឺក្រេ"],["９０°","90 degrees","៩០ ដឺក្រេ"],["１８０°","180 degrees","១៨០ ដឺក្រេ"]],"ans":2,"exp":"<ruby>円<rt>えん</rt></ruby>グラフは、データの<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>円<rt>えん</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<ruby>扇形<rt>おうぎがた</rt></ruby>の<ruby>角度<rt>かくど</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>したグラフです。<ruby>構成比率<rt>こうせいひりつ</rt></ruby>が２５％であれば、３６０°×０．２５＝９０°の<ruby>角度<rt>かくど</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>します。（テキスト p.75）","enExp":"A pie chart shows composition ratios by the angles of sectors in a circle. If the composition ratio is 25%, it is shown with an angle of 360° × 0.25 = 90°. (Textbook p.75)","kmExp":"ក្រាបរង្វង់បង្ហាញសមាមាត្រសមាសភាគដោយមុំនៃបំណែករង្វង់។ បើសមាមាត្រសមាសភាគគឺ ២៥ ភាគរយ វាត្រូវបានបង្ហាញដោយមុំ ៣៦០° × ០.២៥ = ៩០° (សៀវភៅ ទំព័រ ៧៥)។"},{"id":"S529","q":"<ruby>帯<rt>おび</rt></ruby>グラフの<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is a correct use of a band graph?","km":"តើការប្រើក្រាបខ្សែមួយណាត្រឹមត្រូវ?","options":[["<ruby>時間<rt>じかん</rt></ruby>の<ruby>推移<rt>すいい</rt></ruby>だけを<ruby>点<rt>てん</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>すために<ruby>使<rt>つか</rt></ruby>う","Used only to show change over time with points","ប្រើតែដើម្បីបង្ហាញការផ្លាស់ប្តូរតាមពេលវេលាដោយចំណុច"],["２つの<ruby>要素<rt>ようそ</rt></ruby>の<ruby>相関<rt>そうかん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べるためにだけ<ruby>使<rt>つか</rt></ruby>う","Used only to examine the correlation between two elements","ប្រើតែដើម្បីពិនិត្យទំនាក់ទំនងរវាងធាតុពីរ"],["<ruby>円<rt>えん</rt></ruby>グラフを<ruby>帯<rt>おび</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>（<ruby>長方形<rt>ちょうほうけい</rt></ruby>）にしたもので、<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すときに<ruby>使<rt>つか</rt></ruby>い、<ruby>他<rt>ほか</rt></ruby>の<ruby>帯<rt>おび</rt></ruby>と<ruby>比較<rt>ひかく</rt></ruby>したり、<ruby>時系列<rt>じけいれつ</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べて<ruby>構成比率<rt>こうせいひりつ</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べたりするのに<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>つ","It is a pie chart made into a band (rectangle) shape, used to show composition ratios; it helps compare with other bands and line them up in time series to examine changes in composition ratios","វាគឺជាក្រាបរង្វង់ដែលធ្វើជាទម្រង់ខ្សែ (ចតុកោណកែង) ប្រើដើម្បីបង្ហាញសមាមាត្រសមាសភាគ; វាជួយប្រៀបធៀបជាមួយខ្សែផ្សេងទៀត និងរៀបតាមស៊េរីពេលវេលាដើម្បីពិនិត្យការផ្លាស់ប្តូរសមាមាត្រសមាសភាគ"],["<ruby>管理限界<rt>かんりげんかい</rt></ruby>を<ruby>決<rt>き</rt></ruby>めるためにだけ<ruby>使<rt>つか</rt></ruby>う","Used only to decide control limits","ប្រើតែដើម្បីសម្រេចដែនកំណត់គ្រប់គ្រង"]],"ans":2,"exp":"<ruby>帯<rt>おび</rt></ruby>グラフは、<ruby>円<rt>えん</rt></ruby>グラフを<ruby>帯<rt>おび</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>（<ruby>長方形<rt>ちょうほうけい</rt></ruby>）にしたもので、<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>表<rt>あらわ</rt></ruby>すときに<ruby>使<rt>つか</rt></ruby>います。<ruby>他<rt>ほか</rt></ruby>の<ruby>帯<rt>おび</rt></ruby>と<ruby>比較<rt>ひかく</rt></ruby>して<ruby>構成比率<rt>こうせいひりつ</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いを<ruby>調<rt>しら</rt></ruby>べたり、<ruby>時系列<rt>じけいれつ</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べて<ruby>構成比率<rt>こうせいひりつ</rt></ruby>の<ruby>変化<rt>へんか</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べるのに<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちます。（テキスト p.76）","enExp":"A band graph is a pie chart made into a band (rectangle) shape and is used to show composition ratios. It helps compare composition ratios with other bands and examine changes in composition ratios by lining them up in time series. (Textbook p.76)","kmExp":"ក្រាបខ្សែគឺជាក្រាបរង្វង់ដែលធ្វើជាទម្រង់ខ្សែ (ចតុកោណកែង) ហើយប្រើដើម្បីបង្ហាញសមាមាត្រសមាសភាគ។ វាជួយប្រៀបធៀបសមាមាត្រសមាសភាគជាមួយខ្សែផ្សេងទៀត និងពិនិត្យការផ្លាស់ប្តូរសមាមាត្រសមាសភាគដោយរៀបតាមស៊េរីពេលវេលា (សៀវភៅ ទំព័រ ៧៦)។"},{"id":"S530","q":"レーダーチャートで<ruby>分<rt>わ</rt></ruby>かることとして<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is something that can be understood from a radar chart?","km":"តើចម្លើយមួយណាត្រឹមត្រូវអំពីអ្វីដែលអាចយល់បានពីក្រាបរ៉ាដា?","options":[["<ruby>不良品<rt>ふりょうひん</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>が<ruby>自動的<rt>じどうてき</rt></ruby>に<ruby>決<rt>き</rt></ruby>まること","The causes of defective products are decided automatically","មូលហេតុនៃផលិតផលខូចត្រូវបានសម្រេចដោយស្វ័យប្រវត្តិ"],["<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>特性<rt>とくせい</rt></ruby>を<ruby>同時<rt>どうじ</rt></ruby>に<ruby>評価<rt>ひょうか</rt></ruby>でき、<ruby>評価対象<rt>ひょうかたいしょう</rt></ruby>の<ruby>苦手<rt>にがて</rt></ruby>・<ruby>得意<rt>とくい</rt></ruby>や、<ruby>異<rt>こと</rt></ruby>なった<ruby>対象<rt>たいしょう</rt></ruby>の<ruby>個性<rt>こせい</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いが<ruby>理解<rt>りかい</rt></ruby>できること","Several characteristics can be evaluated at the same time, and the strengths and weaknesses of the evaluated object and differences in character between different objects can be understood","លក្ខណៈច្រើនអាចវាយតម្លៃក្នុងពេលតែមួយ ហើយអាចយល់ពីចំណុចខ្លាំង និងចំណុចខ្សោយរបស់គោលដៅវាយតម្លៃ និងភាពខុសគ្នានៃលក្ខណៈរវាងគោលដៅផ្សេងៗ"],["<ruby>時間<rt>じかん</rt></ruby>ごとの<ruby>不良品数<rt>ふりょうひんすう</rt></ruby>だけがわかること","Only the number of defective products by time can be known","អាចដឹងតែចំនួនផលិតផលខូចតាមពេលវេលា"],["<ruby>規格<rt>きかく</rt></ruby>の<ruby>中心値<rt>ちゅうしんち</rt></ruby>がわかること","The centre value of the specification can be known","អាចដឹងតម្លៃកណ្តាលនៃស្តង់ដារ"]],"ans":1,"exp":"レーダーチャートは、<ruby>中心<rt>ちゅうしん</rt></ruby>から<ruby>外側<rt>そとがわ</rt></ruby>に<ruby>伸<rt>の</rt></ruby>びる<ruby>軸<rt>じく</rt></ruby>ごとに<ruby>特性<rt>とくせい</rt></ruby>（<ruby>指標<rt>しひょう</rt></ruby>）を<ruby>置<rt>お</rt></ruby>き、<ruby>各特性<rt>かくとくせい</rt></ruby>（<ruby>指標<rt>しひょう</rt></ruby>）の<ruby>値<rt>あたい</rt></ruby>をプロットして<ruby>線<rt>せん</rt></ruby>で<ruby>結<rt>むす</rt></ruby>んだものです。<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>特性<rt>とくせい</rt></ruby>を<ruby>同時<rt>どうじ</rt></ruby>に<ruby>評価<rt>ひょうか</rt></ruby>できるので、<ruby>評価対象<rt>ひょうかたいしょう</rt></ruby>の<ruby>苦手<rt>にがて</rt></ruby>・<ruby>得意<rt>とくい</rt></ruby>を<ruby>理解<rt>りかい</rt></ruby>したり、<ruby>異<rt>こと</rt></ruby>なった<ruby>対象<rt>たいしょう</rt></ruby>を<ruby>同<rt>おな</rt></ruby>じチャートに<ruby>載<rt>の</rt></ruby>せて<ruby>個性<rt>こせい</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>いを<ruby>理解<rt>りかい</rt></ruby>することができます。（テキスト p.76）","enExp":"A radar chart places a characteristic (indicator) on each axis extending outward from the centre, plots each value and connects them with lines. Because several characteristics can be evaluated at the same time, the strengths and weaknesses of the object and differences in character between different objects can be understood. (Textbook p.76)","kmExp":"ក្រាបរ៉ាដាដាក់លក្ខណៈ (សូចនាករ) លើអ័ក្សនីមួយៗដែលលាតចេញពីកណ្តាល គូសតម្លៃនីមួយៗ រួចភ្ជាប់ដោយបន្ទាត់។ ដោយសារលក្ខណៈច្រើនអាចវាយតម្លៃក្នុងពេលតែមួយ គេអាចយល់ពីចំណុចខ្លាំង និងចំណុចខ្សោយរបស់គោលដៅ និងភាពខុសគ្នានៃលក្ខណៈរវាងគោលដៅផ្សេងៗ (សៀវភៅ ទំព័រ ៧៦)។"},{"id":"S531","q":"パレート<ruby>図<rt>ず</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which description of a Pareto chart is correct?","km":"តើការពន្យល់អំពីក្រាបប៉ារ៉េតូមួយណាត្រឹមត្រូវ?","options":[["<ruby>棒<rt>ぼう</rt></ruby>グラフと<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせたもので、<ruby>棒<rt>ぼう</rt></ruby>グラフは<ruby>項目別<rt>こうもくべつ</rt></ruby>に<ruby>層別<rt>そうべつ</rt></ruby>して<ruby>大<rt>おお</rt></ruby>きさの<ruby>順<rt>じゅん</rt></ruby>に<ruby>左<rt>ひだり</rt></ruby>から<ruby>並<rt>なら</rt></ruby>べ、<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフは<ruby>項目別<rt>こうもくべつ</rt></ruby>の<ruby>構成比<rt>こうせいひ</rt></ruby>を<ruby>累計<rt>るいけい</rt></ruby>して<ruby>線<rt>せん</rt></ruby>で<ruby>結<rt>むす</rt></ruby>んでいく","It combines a bar graph and a line graph: the bars are stratified by item and arranged from the left in descending order of size, and the line connects the cumulative composition ratios by item","វាផ្សំក្រាបរបារ និងក្រាបបន្ទាត់៖ របារត្រូវបានបែងចែកជាស្រទាប់តាមមុខទំនិញ ហើយរៀបពីឆ្វេងតាមលំដាប់ធំទៅតូច ហើយបន្ទាត់ភ្ជាប់សមាមាត្រសមាសភាគបូកបន្តតាមមុខទំនិញ"],["<ruby>円<rt>えん</rt></ruby>グラフと<ruby>帯<rt>おび</rt></ruby>グラフを<ruby>重<rt>かさ</rt></ruby>ねたものである","It overlaps a pie chart and a band graph","វាត្រួតលើគ្នានូវក្រាបរង្វង់ និងក្រាបខ្សែ"],["２つの<ruby>要素<rt>ようそ</rt></ruby>を<ruby>点<rt>てん</rt></ruby>で<ruby>打<rt>う</rt></ruby>ったものである","It plots two elements as points","វាគូសធាតុពីរជាចំណុច"],["<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>だけを<ruby>描<rt>か</rt></ruby>いたものである","It draws only control limit lines","វាគូសតែបន្ទាត់ដែនកំណត់គ្រប់គ្រង"]],"ans":0,"exp":"パレート<ruby>図<rt>ず</rt></ruby>は、<ruby>棒<rt>ぼう</rt></ruby>グラフと<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフを<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせたものです。<ruby>棒<rt>ぼう</rt></ruby>グラフは、<ruby>項目別<rt>こうもくべつ</rt></ruby>に<ruby>層別<rt>そうべつ</rt></ruby>して、<ruby>大<rt>おお</rt></ruby>きさの<ruby>順<rt>じゅん</rt></ruby>に<ruby>左<rt>ひだり</rt></ruby>から<ruby>並<rt>なら</rt></ruby>べ、<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>グラフは、<ruby>棒<rt>ぼう</rt></ruby>グラフの<ruby>項目別<rt>こうもくべつ</rt></ruby>の<ruby>構成比<rt>こうせいひ</rt></ruby>を<ruby>累計<rt>るいけい</rt></ruby>して<ruby>線<rt>せん</rt></ruby>でこれを<ruby>結<rt>むす</rt></ruby>んでいきます。（テキスト p.77）","enExp":"A Pareto chart combines a bar graph and a line graph. The bars are stratified by item and arranged from the left in descending order of size, and the line connects the cumulative composition ratios of the items. (Textbook p.77)","kmExp":"ក្រាបប៉ារ៉េតូផ្សំក្រាបរបារ និងក្រាបបន្ទាត់។ របារត្រូវបានបែងចែកជាស្រទាប់តាមមុខទំនិញ ហើយរៀបពីឆ្វេងតាមលំដាប់ធំទៅតូច ហើយបន្ទាត់ភ្ជាប់សមាមាត្រសមាសភាគបូកបន្តនៃមុខទំនិញ (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S532","q":"<ruby>不良件数<rt>ふりょうけんすう</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>が１００<ruby>件<rt>けん</rt></ruby>で、パレート<ruby>図<rt>ず</rt></ruby>の<ruby>順<rt>じゅん</rt></ruby>に<ruby>第<rt>だい</rt></ruby>１<ruby>項目<rt>こうもく</rt></ruby>が４０<ruby>件<rt>けん</rt></ruby>、<ruby>第<rt>だい</rt></ruby>２<ruby>項目<rt>こうもく</rt></ruby>が３０<ruby>件<rt>けん</rt></ruby>でした。<ruby>第<rt>だい</rt></ruby>２<ruby>項目<rt>こうもく</rt></ruby>までの<ruby>累積比<rt>るいせきひ</rt></ruby>（％）はどれか。","en":"The total number of defects is 100. In Pareto order, the first item has 40 defects and the second item has 30. What is the cumulative percentage up to the second item?","km":"ចំនួនខូចសរុបគឺ ១០០ ករណី។ តាមលំដាប់ប៉ារ៉េតូ មុខទំនិញទី ១ មាន ៤០ ករណី និងមុខទំនិញទី ២ មាន ៣០ ករណី។ តើភាគរយបូកបន្តដល់មុខទំនិញទី ២ ជាប៉ុន្មាន?","options":[["３０％","30%","៣០ ភាគរយ"],["４０％","40%","៤០ ភាគរយ"],["１００％","100%","១០០ ភាគរយ"],["７０％","70%","៧០ ភាគរយ"]],"ans":3,"exp":"パレート<ruby>図<rt>ず</rt></ruby>の<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>は、<ruby>項目別<rt>こうもくべつ</rt></ruby>の<ruby>構成比<rt>こうせいひ</rt></ruby>を<ruby>累計<rt>るいけい</rt></ruby>したものです。<ruby>第<rt>だい</rt></ruby>１<ruby>項目<rt>こうもく</rt></ruby>４０％と<ruby>第<rt>だい</rt></ruby>２<ruby>項目<rt>こうもく</rt></ruby>３０％を<ruby>累計<rt>るいけい</rt></ruby>すると７０％になります。（テキスト p.77）","enExp":"The line in a Pareto chart is the cumulative composition ratio by item. Cumulatively adding the first item's 40% and the second item's 30% gives 70%. (Textbook p.77)","kmExp":"បន្ទាត់ក្នុងក្រាបប៉ារ៉េតូគឺជាសមាមាត្រសមាសភាគបូកបន្តតាមមុខទំនិញ។ ការបូកបន្ត ៤០ ភាគរយនៃមុខទំនិញទី ១ និង ៣០ ភាគរយនៃមុខទំនិញទី ២ ឲ្យបាន ៧០ ភាគរយ (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S533","q":"<ruby>現場<rt>げんば</rt></ruby>の<ruby>不良項目<rt>ふりょうこうもく</rt></ruby>と<ruby>不良件数<rt>ふりょうけんすう</rt></ruby>をパレート<ruby>図<rt>ず</rt></ruby>に<ruby>表<rt>あらわ</rt></ruby>すことは、どのようなことに<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>つか。","en":"What does showing workplace defect items and defect counts in a Pareto chart help with?","km":"តើការបង្ហាញមុខទំនិញខូច និងចំនួនខូចនៅកន្លែងធ្វើការក្នុងក្រាបប៉ារ៉េតូ ជួយលើអ្វី?","options":[["<ruby>問題点<rt>もんだいてん</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>とその<ruby>問題<rt>もんだい</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがすぐにわかり、<ruby>改善<rt>かいぜん</rt></ruby>の<ruby>優先順位<rt>ゆうせんじゅんい</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>するために<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>つこと","The problem points and the size of their impact are immediately understood, which helps examine the priority order for improvement","ចំណុចបញ្ហា និងទំហំនៃឥទ្ធិពលរបស់វាត្រូវបានយល់ភ្លាមៗ ដែលជួយពិនិត្យលំដាប់អាទិភាពសម្រាប់ការកែលម្អ"],["<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>責任者<rt>せきにんしゃ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めること","Deciding who is responsible for the defects","ការសម្រេចថាអ្នកណាទទួលខុសត្រូវចំពោះការខូច"],["<ruby>設備<rt>せつび</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>計算<rt>けいさん</rt></ruby>すること","Calculating the price of equipment","ការគណនាតម្លៃបរិក្ខារ"],["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>勤務表<rt>きんむひょう</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ること","Making workers' shift schedules","ការបង្កើតតារាងវេនការងាររបស់កម្មករ"]],"ans":0,"exp":"パレート<ruby>図<rt>ず</rt></ruby>では、<ruby>問題点<rt>もんだいてん</rt></ruby>の<ruby>把握<rt>はあく</rt></ruby>とその<ruby>問題<rt>もんだい</rt></ruby>の<ruby>影響<rt>えいきょう</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさがすぐにわかります。<ruby>現場<rt>げんば</rt></ruby>での<ruby>不良項目<rt>ふりょうこうもく</rt></ruby>と<ruby>不良件数<rt>ふりょうけんすう</rt></ruby>をパレート<ruby>図<rt>ず</rt></ruby>に<ruby>表<rt>あらわ</rt></ruby>すと、<ruby>改善<rt>かいぜん</rt></ruby>の<ruby>優先順位<rt>ゆうせんじゅんい</rt></ruby>を<ruby>検討<rt>けんとう</rt></ruby>するために<ruby>役<rt>やく</rt></ruby>に<ruby>立<rt>た</rt></ruby>ちます。（テキスト p.77）","enExp":"With a Pareto chart, problem points and the size of their impact are immediately understood. Showing workplace defect items and counts in a Pareto chart helps examine the priority order for improvement. (Textbook p.77)","kmExp":"ជាមួយក្រាបប៉ារ៉េតូ ចំណុចបញ្ហា និងទំហំនៃឥទ្ធិពលរបស់វាត្រូវបានយល់ភ្លាមៗ។ ការបង្ហាញមុខទំនិញខូច និងចំនួនខូចនៅកន្លែងធ្វើការក្នុងក្រាបប៉ារ៉េតូ ជួយពិនិត្យលំដាប់អាទិភាពសម្រាប់ការកែលម្អ (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S534","q":"<ruby>散布図<rt>さんぷず</rt></ruby>は、どのようなことを<ruby>確<rt>たし</rt></ruby>かめるための<ruby>手法<rt>しゅほう</rt></ruby>か。","en":"What is a scatter diagram a method for checking?","km":"តើក្រាបខ្ចាត់ខ្ចាយជាវិធីសម្រាប់ពិនិត្យអ្វី?","options":[["<ruby>作業者<rt>さぎょうしゃ</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>年齢<rt>ねんれい</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>","The relationship between workers' names and ages","ទំនាក់ទំនងរវាងឈ្មោះ និងអាយុរបស់កម្មករ"],["<ruby>製品<rt>せいひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>と<ruby>売上<rt>うりあげ</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>","The total of product prices and sales","ផលបូកនៃតម្លៃផលិតផល និងចំណូលពីការលក់"],["２つの<ruby>要素<rt>ようそ</rt></ruby>に<ruby>相関<rt>そうかん</rt></ruby>があるかどうか","Whether there is a correlation between two elements","ថាតើមានទំនាក់ទំនងរវាងធាតុពីរឬអត់"],["<ruby>不良項目<rt>ふりょうこうもく</rt></ruby>の<ruby>優先順位<rt>ゆうせんじゅんい</rt></ruby>だけ","Only the priority order of defect items","តែលំដាប់អាទិភាពនៃមុខទំនិញខូច"]],"ans":2,"exp":"<ruby>散布図<rt>さんぷず</rt></ruby>は、２つの<ruby>要素<rt>ようそ</rt></ruby>に<ruby>相関<rt>そうかん</rt></ruby>があるかを<ruby>確<rt>たし</rt></ruby>かめるための<ruby>手法<rt>しゅほう</rt></ruby>です。<ruby>相関<rt>そうかん</rt></ruby>とは２つの<ruby>要素<rt>ようそ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>のことです。（テキスト p.77）","enExp":"A scatter diagram is a method for checking whether there is a correlation between two elements. Correlation means the relationship between two elements. (Textbook p.77)","kmExp":"ក្រាបខ្ចាត់ខ្ចាយជាវិធីសម្រាប់ពិនិត្យថាតើមានទំនាក់ទំនងរវាងធាតុពីរឬអត់។ ទំនាក់ទំនង មានន័យថា ទំនាក់ទំនងរវាងធាតុពីរ (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S535","q":"<ruby>加工温度<rt>かこうおんど</rt></ruby>と<ruby>不良率<rt>ふりょうりつ</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>があるのかを<ruby>知<rt>し</rt></ruby>りたいとき、<ruby>散布図<rt>さんぷず</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>方<rt>かた</rt></ruby>として<ruby>本<rt>ほん</rt></ruby>に<ruby>示<rt>しめ</rt></ruby>されているものはどれか。","en":"When you want to know whether there is a relationship between processing temperature and defect rate, which axis assignment for a scatter diagram is shown in the book?","km":"ពេលចង់ដឹងថាតើមានទំនាក់ទំនងរវាងសីតុណ្ហភាពកែច្នៃ និងអត្រាខូចឬអត់ តើការកំណត់អ័ក្សសម្រាប់ក្រាបខ្ចាត់ខ្ចាយមួយណាត្រូវបានបង្ហាញក្នុងសៀវភៅ?","options":[["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>不良率<rt>ふりょうりつ</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>加工温度<rt>かこうおんど</rt></ruby>を<ruby>取<rt>と</rt></ruby>る","Defect rate on the horizontal axis and processing temperature on the vertical axis","អត្រាខូចលើអ័ក្សផ្ដេក និងសីតុណ្ហភាពកែច្នៃលើអ័ក្សបញ្ឈរ"],["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>日付<rt>ひづけ</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>作業者名<rt>さぎょうしゃめい</rt></ruby>を<ruby>取<rt>と</rt></ruby>る","Date on the horizontal axis and worker name on the vertical axis","កាលបរិច្ឆេទលើអ័ក្សផ្ដេក និងឈ្មោះកម្មករលើអ័ក្សបញ្ឈរ"],["<ruby>両方<rt>りょうほう</rt></ruby>の<ruby>軸<rt>じく</rt></ruby>に<ruby>加工温度<rt>かこうおんど</rt></ruby>を<ruby>取<rt>と</rt></ruby>る","Processing temperature on both axes","សីតុណ្ហភាពកែច្នៃលើអ័ក្សទាំងពីរ"],["<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>加工温度<rt>かこうおんど</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>不良率<rt>ふりょうりつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>る","Processing temperature on the horizontal axis and defect rate on the vertical axis","សីតុណ្ហភាពកែច្នៃលើអ័ក្សផ្ដេក និងអត្រាខូចលើអ័ក្សបញ្ឈរ"]],"ans":3,"exp":"<ruby>加工温度<rt>かこうおんど</rt></ruby>と<ruby>不良率<rt>ふりょうりつ</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>があるのかを<ruby>知<rt>し</rt></ruby>りたいときは、<ruby>横軸<rt>よこじく</rt></ruby>に<ruby>加工温度<rt>かこうおんど</rt></ruby>、<ruby>縦軸<rt>たてじく</rt></ruby>に<ruby>不良率<rt>ふりょうりつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>ります。<ruby>加工温度<rt>かこうおんど</rt></ruby>ごとの<ruby>不良率<rt>ふりょうりつ</rt></ruby>を<ruby>図<rt>ず</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>点<rt>てん</rt></ruby>としてプロットしていきます。（テキスト p.77）","enExp":"To know whether processing temperature and defect rate are related, take processing temperature on the horizontal axis and defect rate on the vertical axis, and plot the defect rate for each processing temperature as points in the diagram. (Textbook p.77)","kmExp":"ដើម្បីដឹងថាតើសីតុណ្ហភាពកែច្នៃ និងអត្រាខូចមានទំនាក់ទំនងឬអត់ ត្រូវយកសីតុណ្ហភាពកែច្នៃលើអ័ក្សផ្ដេក និងអត្រាខូចលើអ័ក្សបញ្ឈរ ហើយគូសអត្រាខូចតាមសីតុណ្ហភាពកែច្នៃនីមួយៗជាចំណុចក្នុងក្រាប (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S536","q":"<ruby>散布図<rt>さんぷず</rt></ruby>で<ruby>多<rt>おお</rt></ruby>くのデータを<ruby>取<rt>と</rt></ruby>ったとき、データの<ruby>並<rt>なら</rt></ruby>び<ruby>方<rt>かた</rt></ruby>と<ruby>相関<rt>そうかん</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"When many data are taken in a scatter diagram, which explanation of the arrangement of data and correlation is correct?","km":"ពេលយកទិន្នន័យច្រើនក្នុងក្រាបខ្ចាត់ខ្ចាយ តើការពន្យល់អំពីការរៀបទិន្នន័យ និងទំនាក់ទំនងមួយណាត្រឹមត្រូវ?","options":[["<ruby>相関<rt>そうかん</rt></ruby>があるときにはデータは<ruby>直線<rt>ちょくせん</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>に<ruby>並<rt>なら</rt></ruby>び、<ruby>相関<rt>そうかん</rt></ruby>がないときはデータは<ruby>規則性<rt>きそくせい</rt></ruby>なく<ruby>分布<rt>ぶんぷ</rt></ruby>する","When there is a correlation, the data line up in a straight-line state; when there is no correlation, the data are distributed without regularity","ពេលមានទំនាក់ទំនង ទិន្នន័យរៀបជាទម្រង់បន្ទាត់ត្រង់; ពេលគ្មានទំនាក់ទំនង ទិន្នន័យបែងចែកដោយគ្មានភាពទៀងទាត់"],["<ruby>相関<rt>そうかん</rt></ruby>があるときほど、データは<ruby>円<rt>えん</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>に<ruby>並<rt>なら</rt></ruby>ぶ","The more correlation there is, the more the data line up in a circle","កាន់តែមានទំនាក់ទំនង ទិន្នន័យកាន់តែរៀបជាទម្រង់រង្វង់"],["<ruby>相関<rt>そうかん</rt></ruby>がないとき、データは<ruby>必<rt>かなら</rt></ruby>ず<ruby>直線<rt>ちょくせん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>ぶ","When there is no correlation, the data always line up in a straight line","ពេលគ្មានទំនាក់ទំនង ទិន្នន័យតែងតែរៀបជាបន្ទាត់ត្រង់"],["データが<ruby>多<rt>おお</rt></ruby>いほど、<ruby>相関<rt>そうかん</rt></ruby>は<ruby>自動的<rt>じどうてき</rt></ruby>に<ruby>強<rt>つよ</rt></ruby>くなる","The more data there are, the stronger the correlation automatically becomes","ទិន្នន័យកាន់តែច្រើន ទំនាក់ទំនងកាន់តែខ្លាំងដោយស្វ័យប្រវត្តិ"]],"ans":0,"exp":"<ruby>多<rt>おお</rt></ruby>くのデータを<ruby>取<rt>と</rt></ruby>ると、<ruby>相関<rt>そうかん</rt></ruby>があるときにはデータは<ruby>直線<rt>ちょくせん</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>に<ruby>並<rt>なら</rt></ruby>びます。<ruby>相関<rt>そうかん</rt></ruby>がないときは、データは<ruby>規則性<rt>きそくせい</rt></ruby>なく<ruby>分布<rt>ぶんぷ</rt></ruby>します。<ruby>相関<rt>そうかん</rt></ruby>があるときはさらに<ruby>詳細<rt>しょうさい</rt></ruby>に<ruby>調査<rt>ちょうさ</rt></ruby>します。（テキスト p.77）","enExp":"When many data are taken, if there is a correlation the data line up in a straight-line state; if there is no correlation, the data are distributed without regularity. When there is a correlation, investigate in more detail. (Textbook p.77)","kmExp":"ពេលយកទិន្នន័យច្រើន បើមានទំនាក់ទំនង ទិន្នន័យនឹងរៀបជាទម្រង់បន្ទាត់ត្រង់; បើគ្មានទំនាក់ទំនង ទិន្នន័យនឹងបែងចែកដោយគ្មានភាពទៀងទាត់។ ពេលមានទំនាក់ទំនង ត្រូវស៊ើបអង្កេតលម្អិតបន្ថែម (សៀវភៅ ទំព័រ ៧៧)។"},{"id":"S537","q":"ヒストグラムの<ruby>軸<rt>じく</rt></ruby>と<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which is correct about the axes and use of a histogram?","km":"តើចម្លើយមួយណាត្រឹមត្រូវអំពីអ័ក្ស និងការប្រើក្រាបជួរឈរ (ហ៊ីស្តូក្រាម)?","options":[["<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>頻度<rt>ひんど</rt></ruby>（<ruby>当<rt>あ</rt></ruby>てはまるデータの<ruby>数<rt>かず</rt></ruby>）、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>階級<rt>かいきゅう</rt></ruby>（<ruby>測定値<rt>そくていち</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けたもの）とし、<ruby>現場<rt>げんば</rt></ruby>でサンプルを<ruby>取<rt>と</rt></ruby>って<ruby>行<rt>おこな</rt></ruby>う<ruby>簡易<rt>かんい</rt></ruby>な<ruby>現状調査<rt>げんじょうちょうさ</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>である","The vertical axis is frequency (the number of data that apply) and the horizontal axis is classes (divisions of the measured-value range); it is effective for simple current-state surveys done by taking samples at the workplace","អ័ក្សបញ្ឈរគឺភាពញឹកញាប់ (ចំនួនទិន្នន័យដែលត្រូវ) និងអ័ក្សផ្ដេកគឺថ្នាក់ (ការបែងចែកចន្លោះតម្លៃដែលបានវាស់); វាមានប្រសិទ្ធភាពសម្រាប់ការស្ទង់មតិសភាពបច្ចុប្បន្នសាមញ្ញ ដោយយកសំណាកនៅកន្លែងធ្វើការ"],["<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>時間<rt>じかん</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>作業者名<rt>さぎょうしゃめい</rt></ruby>とする","Time on the vertical axis and worker names on the horizontal axis","ពេលវេលាលើអ័ក្សបញ្ឈរ និងឈ្មោះកម្មករលើអ័ក្សផ្ដេក"],["<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>円<rt>えん</rt></ruby>の<ruby>角度<rt>かくど</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>す","It shows composition ratios by circle angles","វាបង្ហាញសមាមាត្រសមាសភាគដោយមុំរង្វង់"],["<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>を<ruby>先<rt>さき</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>いて<ruby>時系列<rt>じけいれつ</rt></ruby>で<ruby>管理<rt>かんり</rt></ruby>する","Control limit lines are drawn first and it controls in time series","បន្ទាត់ដែនកំណត់គ្រប់គ្រងត្រូវបានគូសមុន ហើយវាគ្រប់គ្រងតាមស៊េរីពេលវេលា"]],"ans":0,"exp":"ヒストグラムは、<ruby>現場<rt>げんば</rt></ruby>でサンプルを<ruby>取<rt>と</rt></ruby>って<ruby>行<rt>おこな</rt></ruby>う<ruby>簡易<rt>かんい</rt></ruby>な<ruby>現状調査<rt>げんじょうちょうさ</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>な<ruby>統計<rt>とうけい</rt></ruby>グラフです。<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>頻度<rt>ひんど</rt></ruby>（<ruby>当<rt>あ</rt></ruby>てはまるデータの<ruby>数<rt>かず</rt></ruby>）、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>階級<rt>かいきゅう</rt></ruby>（<ruby>測定値<rt>そくていち</rt></ruby>の<ruby>範囲<rt>はんい</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けたもの）にします。（テキスト p.78）","enExp":"A histogram is a statistical graph effective for simple current-state surveys done by taking samples at the workplace. The vertical axis is frequency (the number of data that apply) and the horizontal axis is classes (divisions of the measured-value range). (Textbook p.78)","kmExp":"ក្រាបជួរឈរ (ហ៊ីស្តូក្រាម) គឺជាក្រាបស្ថិតិដែលមានប្រសិទ្ធភាពសម្រាប់ការស្ទង់មតិសភាពបច្ចុប្បន្នសាមញ្ញ ដោយយកសំណាកនៅកន្លែងធ្វើការ។ អ័ក្សបញ្ឈរគឺភាពញឹកញាប់ (ចំនួនទិន្នន័យដែលត្រូវ) និងអ័ក្សផ្ដេកគឺថ្នាក់ (ការបែងចែកចន្លោះតម្លៃដែលបានវាស់) (សៀវភៅ ទំព័រ ៧៨)។"},{"id":"S538","q":"データ<ruby>数<rt>すう</rt></ruby>ｎが１００のとき、ヒストグラムの<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>として<ruby>一般的<rt>いっぱんてき</rt></ruby>に<ruby>見<rt>み</rt></ruby>やすいとされる<ruby>程度<rt>ていど</rt></ruby>はどれか。（<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は√ｎ<ruby>程度<rt>ていど</rt></ruby>）","en":"When the number of data n is 100, about how many classes are generally considered easy to read in a histogram? (The number of classes is about √n.)","km":"ពេលចំនួនទិន្នន័យ n គឺ ១០០ តើចំនួនថ្នាក់ប្រហែលប៉ុន្មានដែលជាទូទៅចាត់ទុកថាងាយអានក្នុងក្រាបជួរឈរ? (ចំនួនថ្នាក់គឺប្រហែល √n)","options":[["２<ruby>程度<rt>ていど</rt></ruby>","About 2","ប្រហែល ២"],["５<ruby>程度<rt>ていど</rt></ruby>","About 5","ប្រហែល ៥"],["１００<ruby>程度<rt>ていど</rt></ruby>","About 100","ប្រហែល ១០០"],["１０<ruby>程度<rt>ていど</rt></ruby>","About 10","ប្រហែល ១០"]],"ans":3,"exp":"<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は、<ruby>一般<rt>いっぱん</rt></ruby>に√n（ｎはデータ<ruby>数<rt>すう</rt></ruby>）<ruby>程度<rt>ていど</rt></ruby>が<ruby>見<rt>み</rt></ruby>やすいとされています。ｎ＝１００なら√１００＝１０<ruby>程度<rt>ていど</rt></ruby>です。（テキスト p.78）","enExp":"The number of classes is generally said to be easy to read at about √n (n is the number of data). If n = 100, √100 = about 10. (Textbook p.78)","kmExp":"ចំនួនថ្នាក់ជាទូទៅត្រូវបានគេនិយាយថា ងាយអាននៅប្រហែល √n (n គឺចំនួនទិន្នន័យ)។ បើ n = ១០០ នោះ √១០០ = ប្រហែល ១០ (សៀវភៅ ទំព័រ ៧៨)។"},{"id":"S539","q":"ヒストグラムの<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>の<ruby>決<rt>き</rt></ruby>め<ruby>方<rt>かた</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about deciding the number of classes in a histogram is correct?","km":"តើចម្លើយមួយណាត្រឹមត្រូវអំពីការសម្រេចចំនួនថ្នាក់ក្នុងក្រាបជួរឈរ?","options":[["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は<ruby>多<rt>おお</rt></ruby>いほど、<ruby>必<rt>かなら</rt></ruby>ず<ruby>傾向<rt>けいこう</rt></ruby>がよくわかる","The more classes there are, the better the trend is always understood","ថ្នាក់កាន់តែច្រើន និន្នាការកាន់តែយល់បានល្អជានិច្ច"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い（<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>狭<rt>せま</rt></ruby>い）と<ruby>平<rt>たい</rt></ruby>らでピークが<ruby>見<rt>み</rt></ruby>にくい<ruby>形<rt>かたち</rt></ruby>に、<ruby>逆<rt>ぎゃく</rt></ruby>に<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ない（<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>い）とデータが<ruby>少<rt>すく</rt></ruby>ない<ruby>数<rt>かず</rt></ruby>の<ruby>階級<rt>かいきゅう</rt></ruby>に<ruby>集中<rt>しゅうちゅう</rt></ruby>して<ruby>傾向<rt>けいこう</rt></ruby>がわからない<ruby>形<rt>かたち</rt></ruby>になる","If there are many classes (narrow class width), the shape becomes flat and the peak is hard to see; conversely, if there are few classes (wide class width), data concentrate into a small number of classes and the trend cannot be understood","បើថ្នាក់មានច្រើន (ទទឹងថ្នាក់តូច) រូបរាងនឹងរាបស្មើ ហើយកំពូលមើលមិនឃើញច្បាស់; ផ្ទុយទៅវិញ បើថ្នាក់មានតិច (ទទឹងថ្នាក់ធំ) ទិន្នន័យនឹងប្រមូលផ្តុំក្នុងថ្នាក់តិច ហើយមិនអាចយល់និន្នាការបាន"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は<ruby>結果<rt>けっか</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>しない","The number of classes is unrelated to the result","ចំនួនថ្នាក់មិនទាក់ទងនឹងលទ្ធផលទេ"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は<ruby>少<rt>すく</rt></ruby>ないほど、<ruby>必<rt>かなら</rt></ruby>ず<ruby>平均値<rt>へいきんち</rt></ruby>がわかる","The fewer classes there are, the better the mean is always understood","ថ្នាក់កាន់តែតិច តម្លៃមធ្យមកាន់តែយល់បានល្អជានិច្ច"]],"ans":1,"exp":"<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い（<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>狭<rt>せま</rt></ruby>い）と<ruby>平<rt>たい</rt></ruby>らでピークが<ruby>見<rt>み</rt></ruby>にくい<ruby>形<rt>かたち</rt></ruby>に、<ruby>逆<rt>ぎゃく</rt></ruby>に<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ない（<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>広<rt>ひろ</rt></ruby>い）と、データが<ruby>少<rt>すく</rt></ruby>ない<ruby>数<rt>かず</rt></ruby>の<ruby>階級<rt>かいきゅう</rt></ruby>に<ruby>集中<rt>しゅうちゅう</rt></ruby>して<ruby>傾向<rt>けいこう</rt></ruby>がわからない<ruby>形<rt>かたち</rt></ruby>になります。<ruby>上手<rt>じょうず</rt></ruby>に<ruby>作<rt>つく</rt></ruby>れば<ruby>平均値<rt>へいきんち</rt></ruby>や<ruby>標準偏差<rt>ひょうじゅんへんさ</rt></ruby>などの<ruby>分布<rt>ぶんぷ</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>が<ruby>目<rt>め</rt></ruby>に<ruby>見<rt>み</rt></ruby>える<ruby>形<rt>かたち</rt></ruby>になります。（テキスト p.78）","enExp":"If there are many classes (narrow width), the shape becomes flat and the peak is hard to see; if there are few classes (wide width), data concentrate into few classes and the trend cannot be understood. If made well, the distribution state such as the mean and standard deviation becomes visible. (Textbook p.78)","kmExp":"បើថ្នាក់មានច្រើន (ទទឹងតូច) រូបរាងនឹងរាបស្មើ ហើយកំពូលមើលមិនឃើញច្បាស់; បើថ្នាក់មានតិច (ទទឹងធំ) ទិន្នន័យនឹងប្រមូលផ្តុំក្នុងថ្នាក់តិច ហើយមិនអាចយល់និន្នាការបាន។ បើបង្កើតបានល្អ សភាពនៃការបែងចែកដូចជាតម្លៃមធ្យម និងគម្លាតស្តង់ដារនឹងមើលឃើញច្បាស់ (សៀវភៅ ទំព័រ ៧៨)។"},{"id":"S540","q":"ヒストグラムの「<ruby>一般型<rt>いっぱんがた</rt></ruby>」の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which description of the histogram 'general type' is correct?","km":"តើការពន្យល់អំពី «ប្រភេទទូទៅ» នៃក្រាបជួរឈរមួយណាត្រឹមត្រូវ?","options":[["<ruby>平均値<rt>へいきんち</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>うグループが<ruby>混在<rt>こんざい</rt></ruby>している<ruby>形<rt>かたち</rt></ruby>である","It is a shape in which groups with different means are mixed","វាជារូបរាងដែលក្រុមមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា"],["データがすべて<ruby>規格外<rt>きかくがい</rt></ruby>である<ruby>形<rt>かたち</rt></ruby>である","It is a shape in which all data are off-specification","វាជារូបរាងដែលទិន្នន័យទាំងអស់ក្រៅស្តង់ដារ"],["<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>がわかりやすく<ruby>現<rt>あらわ</rt></ruby>れ、<ruby>平均値<rt>へいきんち</rt></ruby>やばらつきの<ruby>大<rt>おお</rt></ruby>きさが<ruby>見<rt>み</rt></ruby>てわかりやすく、<ruby>製品<rt>せいひん</rt></ruby>や<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>だけでなく<ruby>課題<rt>かだい</rt></ruby>を<ruby>担当者<rt>たんとうしゃ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>で<ruby>共有<rt>きょうゆう</rt></ruby>しやすくなる","The normal-distribution state appears clearly, the mean and size of variation are easy to see, and not only the state of products and the manufacturing process but also issues can be shared easily among the people in charge","សភាពនៃការបែងចែកធម្មតាបង្ហាញច្បាស់ តម្លៃមធ្យម និងទំហំនៃភាពប្រែប្រួលងាយមើលឃើញ ហើយមិនត្រឹមតែសភាពផលិតផល និងដំណើរការផលិតទេ បញ្ហាក៏អាចចែករំលែកបានងាយរវាងអ្នកទទួលខុសត្រូវដែរ"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>作<rt>つく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>に<ruby>課題<rt>かだい</rt></ruby>がある<ruby>形<rt>かたち</rt></ruby>である","It is a shape showing a problem in how the classes were made","វាជារូបរាងដែលបង្ហាញបញ្ហាក្នុងវិធីបង្កើតថ្នាក់"]],"ans":2,"exp":"<ruby>一般型<rt>いっぱんがた</rt></ruby>は、<ruby>正規分布<rt>せいきぶんぷ</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>がわかりやすく<ruby>現<rt>あらわ</rt></ruby>れます。<ruby>平均値<rt>へいきんち</rt></ruby>やばらつきの<ruby>大<rt>おお</rt></ruby>きさが<ruby>見<rt>み</rt></ruby>てわかりやすく、<ruby>製品<rt>せいひん</rt></ruby>や<ruby>製造工程<rt>せいぞうこうてい</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>だけでなく<ruby>課題<rt>かだい</rt></ruby>を<ruby>担当者<rt>たんとうしゃ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>で<ruby>共有<rt>きょうゆう</rt></ruby>しやすくなります。（テキスト p.79）","enExp":"In the general type, the normal-distribution state appears clearly. The mean and the size of variation are easy to see, and issues as well as the state of products and the manufacturing process can be shared easily among the people in charge. (Textbook p.79)","kmExp":"ក្នុងប្រភេទទូទៅ សភាពនៃការបែងចែកធម្មតាបង្ហាញច្បាស់។ តម្លៃមធ្យម និងទំហំនៃភាពប្រែប្រួលងាយមើលឃើញ ហើយបញ្ហា ក៏ដូចជាសភាពផលិតផល និងដំណើរការផលិត អាចចែករំលែកបានងាយរវាងអ្នកទទួលខុសត្រូវ (សៀវភៅ ទំព័រ ៧៩)។"},{"id":"S541","q":"ヒストグラムが「ふた<ruby>山型<rt>やまがた</rt></ruby>」になりました。<ruby>原因<rt>げんいん</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"A histogram became a 'two-mountain type'. Which cause and response are correct?","km":"ក្រាបជួរឈរក្លាយជា «ប្រភេទភ្នំពីរ»។ តើមូលហេតុ និងការឆ្លើយតបមួយណាត្រឹមត្រូវ?","options":[["<ruby>計測方法<rt>けいそくほうほう</rt></ruby>の<ruby>間違<rt>まちが</rt></ruby>いだけが<ruby>原因<rt>げんいん</rt></ruby>で、すぐに<ruby>設備<rt>せつび</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>する","The only cause is a measurement error; replace the equipment at once","មូលហេតុតែមួយគត់គឺកំហុសក្នុងការវាស់; ត្រូវប្តូរបរិក្ខារភ្លាម"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>数<rt>かず</rt></ruby>が<ruby>多<rt>おお</rt></ruby>すぎることが<ruby>原因<rt>げんいん</rt></ruby>で、<ruby>階級数<rt>かいきゅうすう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らす","The cause is too many classes; reduce the number of classes","មូលហេតុគឺថ្នាក់ច្រើនពេក; ត្រូវបន្ថយចំនួនថ្នាក់"],["<ruby>規格<rt>きかく</rt></ruby>が<ruby>厳<rt>きび</rt></ruby>しすぎることが<ruby>原因<rt>げんいん</rt></ruby>で、<ruby>規格<rt>きかく</rt></ruby>を<ruby>緩<rt>ゆる</rt></ruby>める","The cause is that the specification is too strict; loosen the specification","មូលហេតុគឺស្តង់ដារតឹងពេក; ត្រូវបន្ធូរស្តង់ដារ"],["<ruby>平均値<rt>へいきんち</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う<ruby>複数<rt>ふくすう</rt></ruby>のグループのデータが<ruby>混在<rt>こんざい</rt></ruby>しているときに<ruby>現<rt>あらわ</rt></ruby>れ、データ<ruby>全体<rt>ぜんたい</rt></ruby>を<ruby>観察<rt>かんさつ</rt></ruby>して<ruby>層別<rt>そうべつ</rt></ruby>することが<ruby>必要<rt>ひつよう</rt></ruby>である","It appears when data from several groups with different means are mixed; it is necessary to observe all the data and stratify them","វាបង្ហាញពេលទិន្នន័យពីក្រុមច្រើនដែលមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា; ចាំបាច់ត្រូវសង្កេតទិន្នន័យទាំងអស់ ហើយបែងចែកជាស្រទាប់"]],"ans":3,"exp":"ふた<ruby>山型<rt>やまがた</rt></ruby>は、<ruby>平均値<rt>へいきんち</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>う<ruby>複数<rt>ふくすう</rt></ruby>のグループのデータが<ruby>混在<rt>こんざい</rt></ruby>しているときに<ruby>現<rt>あらわ</rt></ruby>れます。<ruby>混在<rt>こんざい</rt></ruby>するグループが<ruby>多<rt>おお</rt></ruby>いときには<ruby>山<rt>やま</rt></ruby>がない<ruby>台型<rt>だいがた</rt></ruby>になることもあります。データ<ruby>全体<rt>ぜんたい</rt></ruby>を<ruby>観察<rt>かんさつ</rt></ruby>して<ruby>層別<rt>そうべつ</rt></ruby>することが<ruby>必要<rt>ひつよう</rt></ruby>です。（テキスト p.79）","enExp":"The two-mountain type appears when data from several groups with different means are mixed. When many groups are mixed it may become a plateau type with no mountain. It is necessary to observe all the data and stratify them. (Textbook p.79)","kmExp":"ប្រភេទភ្នំពីរបង្ហាញពេលទិន្នន័យពីក្រុមច្រើនដែលមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា។ ពេលក្រុមលាយគ្នាមានច្រើន វាអាចក្លាយជាប្រភេទខ្ពង់រាបដែលគ្មានភ្នំ។ ចាំបាច់ត្រូវសង្កេតទិន្នន័យទាំងអស់ ហើយបែងចែកជាស្រទាប់ (សៀវភៅ ទំព័រ ៧៩)។"},{"id":"S542","q":"ヒストグラムが「<ruby>歯抜<rt>はぬ</rt></ruby>け<ruby>型<rt>がた</rt></ruby>」になりました。<ruby>原因<rt>げんいん</rt></ruby>と<ruby>対応<rt>たいおう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"A histogram became a 'missing-tooth type'. Which cause and response are correct?","km":"ក្រាបជួរឈរក្លាយជា «ប្រភេទធ្មេញដាច់»។ តើមូលហេតុ និងការឆ្លើយតបមួយណាត្រឹមត្រូវ?","options":[["<ruby>作<rt>つく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>に<ruby>課題<rt>かだい</rt></ruby>があるときに<ruby>起<rt>お</rt></ruby>き、<ruby>階級<rt>かいきゅう</rt></ruby>を<ruby>多<rt>おお</rt></ruby>くして<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>狭<rt>せま</rt></ruby>すぎたり、データの<ruby>処理<rt>しょり</rt></ruby>に<ruby>統一<rt>とういつ</rt></ruby>がないときに<ruby>現<rt>あらわ</rt></ruby>れ、<ruby>階級数<rt>かいきゅうすう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らしたり、<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>境界<rt>きょうかい</rt></ruby>を<ruby>見直<rt>みなお</rt></ruby>す","It occurs when there is a problem in how it is made — too many classes making the width too narrow, or no uniformity in data processing — and the response is to reduce the number of classes or review the class boundaries","វាកើតឡើងពេលមានបញ្ហាក្នុងវិធីបង្កើត — ថ្នាក់ច្រើនពេកធ្វើឲ្យទទឹងតូចពេក ឬគ្មានឯកភាពក្នុងការកែច្នៃទិន្នន័យ — ហើយការឆ្លើយតបគឺបន្ថយចំនួនថ្នាក់ ឬពិនិត្យព្រំដែនថ្នាក់ឡើងវិញ"],["<ruby>平均値<rt>へいきんち</rt></ruby>の<ruby>違<rt>ちが</rt></ruby>うグループが<ruby>混在<rt>こんざい</rt></ruby>しているため、<ruby>層別<rt>そうべつ</rt></ruby>する","Groups with different means are mixed, so stratify","ក្រុមមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា ដូច្នេះត្រូវបែងចែកជាស្រទាប់"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>が<ruby>厳<rt>きび</rt></ruby>しく、<ruby>基準外<rt>きじゅんがい</rt></ruby>が<ruby>除<rt>のぞ</rt></ruby>かれたため、<ruby>規格<rt>きかく</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>する","The control standard is strict and out-of-standard items were removed, so change the specification","លក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងតឹង ហើយរបស់ក្រៅលក្ខណៈវិនិច្ឆ័យត្រូវបានដកចេញ ដូច្នេះត្រូវប្តូរស្តង់ដារ"],["<ruby>管理<rt>かんり</rt></ruby>が<ruby>揃<rt>そろ</rt></ruby>っていないため、<ruby>軽量品<rt>けいりょうひん</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>をやめる","Control is uneven, so stop controlling lightweight products","ការគ្រប់គ្រងមិនស្មើគ្នា ដូច្នេះត្រូវបញ្ឈប់ការគ្រប់គ្រងផលិតផលស្រាល"]],"ans":0,"exp":"<ruby>歯抜<rt>はぬ</rt></ruby>け<ruby>型<rt>がた</rt></ruby>は、ヒストグラムの<ruby>作<rt>つく</rt></ruby>り<ruby>方<rt>かた</rt></ruby>に<ruby>課題<rt>かだい</rt></ruby>があるときに<ruby>起<rt>お</rt></ruby>きます。<ruby>階級<rt>かいきゅう</rt></ruby>を<ruby>多<rt>おお</rt></ruby>くして<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>狭<rt>せま</rt></ruby>すぎたり、データの<ruby>処理<rt>しょり</rt></ruby>に<ruby>統一<rt>とういつ</rt></ruby>がないときに<ruby>現<rt>あらわ</rt></ruby>れます。<ruby>階級数<rt>かいきゅうすう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らしたり、<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>境界<rt>きょうかい</rt></ruby>を<ruby>見直<rt>みなお</rt></ruby>しましょう。（テキスト p.79）","enExp":"The missing-tooth type occurs when there is a problem in how the histogram is made. It appears when there are too many classes and the class width is too narrow, or when there is no uniformity in data processing. Reduce the number of classes or review the class boundaries. (Textbook p.79)","kmExp":"ប្រភេទធ្មេញដាច់កើតឡើងពេលមានបញ្ហាក្នុងវិធីបង្កើតក្រាបជួរឈរ។ វាបង្ហាញពេលថ្នាក់មានច្រើនពេក ហើយទទឹងថ្នាក់តូចពេក ឬពេលគ្មានឯកភាពក្នុងការកែច្នៃទិន្នន័យ។ ត្រូវបន្ថយចំនួនថ្នាក់ ឬពិនិត្យព្រំដែនថ្នាក់ឡើងវិញ (សៀវភៅ ទំព័រ ៧៩)។"},{"id":"S543","q":"ヒストグラムの「すそ<ruby>引<rt>ひ</rt></ruby>き<ruby>型<rt>がた</rt></ruby>」が<ruby>現<rt>あらわ</rt></ruby>れる<ruby>場合<rt>ばあい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which case produces the histogram 'skirt-trailing type'?","km":"តើករណីមួយណាធ្វើឲ្យក្រាបជួរឈរក្លាយជា «ប្រភេទជាយអូស»?","options":[["<ruby>平均値<rt>へいきんち</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うグループが<ruby>混在<rt>こんざい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>","When groups with different means are mixed","ពេលក្រុមមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា"],["<ruby>管理<rt>かんり</rt></ruby>が<ruby>揃<rt>そろ</rt></ruby>っていないときで、<ruby>軽量品<rt>けいりょうひん</rt></ruby>（<ruby>規格<rt>きかく</rt></ruby>より<ruby>軽<rt>かる</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>）<ruby>管理<rt>かんり</rt></ruby>は<ruby>厳格<rt>げんかく</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>しているのに、<ruby>過量品<rt>かりょうひん</rt></ruby>（<ruby>規格<rt>きかく</rt></ruby>より<ruby>重<rt>おも</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>）は<ruby>何<rt>なに</rt></ruby>も<ruby>管理<rt>かんり</rt></ruby>していないときなど","When control is uneven — for example, lightweight products (lighter than the specification) are controlled strictly, but overweight products (heavier than the specification) are not controlled at all","ពេលការគ្រប់គ្រងមិនស្មើគ្នា — ឧទាហរណ៍ ផលិតផលស្រាល (ស្រាលជាងស្តង់ដារ) ត្រូវបានគ្រប់គ្រងយ៉ាងតឹងរ៉ឹង ប៉ុន្តែផលិតផលលើសទម្ងន់ (ធ្ងន់ជាងស្តង់ដារ) មិនត្រូវបានគ្រប់គ្រងទាល់តែសោះ"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>境界値<rt>きょうかいち</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>い<ruby>場合<rt>ばあい</rt></ruby>だけ","Only when the class boundary values are bad","តែពេលតម្លៃព្រំដែនថ្នាក់មិនល្អ"],["<ruby>全<rt>すべ</rt></ruby>く<ruby>異<rt>こと</rt></ruby>なったグループのデータが<ruby>混在<rt>こんざい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>だけ","Only when data from a completely different group are mixed","តែពេលទិន្នន័យពីក្រុមខុសគ្នាទាំងស្រុងលាយគ្នា"]],"ans":1,"exp":"すそ<ruby>引<rt>ひ</rt></ruby>き<ruby>型<rt>がた</rt></ruby>は、<ruby>管理<rt>かんり</rt></ruby>が<ruby>揃<rt>そろ</rt></ruby>っていないときに<ruby>起<rt>お</rt></ruby>きます。<ruby>軽量品<rt>けいりょうひん</rt></ruby>（<ruby>規格<rt>きかく</rt></ruby>より<ruby>軽<rt>かる</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>）<ruby>管理<rt>かんり</rt></ruby>は<ruby>厳格<rt>げんかく</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>しているのに、<ruby>過量品<rt>かりょうひん</rt></ruby>（<ruby>規格<rt>きかく</rt></ruby>より<ruby>重<rt>おも</rt></ruby>い<ruby>製品<rt>せいひん</rt></ruby>）は<ruby>何<rt>なに</rt></ruby>も<ruby>管理<rt>かんり</rt></ruby>していないときなどに<ruby>現<rt>あらわ</rt></ruby>れます。（テキスト p.79）","enExp":"The skirt-trailing type occurs when control is uneven. For example, it appears when lightweight products (lighter than the specification) are controlled strictly but overweight products (heavier than the specification) are not controlled at all. (Textbook p.79)","kmExp":"ប្រភេទជាយអូសកើតឡើងពេលការគ្រប់គ្រងមិនស្មើគ្នា។ ឧទាហរណ៍ វាបង្ហាញពេលផលិតផលស្រាល (ស្រាលជាងស្តង់ដារ) ត្រូវបានគ្រប់គ្រងយ៉ាងតឹងរ៉ឹង ប៉ុន្តែផលិតផលលើសទម្ងន់ (ធ្ងន់ជាងស្តង់ដារ) មិនត្រូវបានគ្រប់គ្រងទាល់តែសោះ (សៀវភៅ ទំព័រ ៧៩)។"},{"id":"S544","q":"ヒストグラムの「<ruby>絶壁型<rt>ぜっぺきがた</rt></ruby>」の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which description of the histogram 'cliff type' is correct?","km":"តើការពន្យល់អំពី «ប្រភេទច្រាំងថ្ម» នៃក្រាបជួរឈរមួយណាត្រឹមត្រូវ?","options":[["<ruby>平均値<rt>へいきんち</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うグループが<ruby>混在<rt>こんざい</rt></ruby>した<ruby>形<rt>かたち</rt></ruby>","A shape in which groups with different means are mixed","រូបរាងដែលក្រុមមានតម្លៃមធ្យមខុសគ្នាលាយគ្នា"],["<ruby>階級<rt>かいきゅう</rt></ruby>を<ruby>多<rt>おお</rt></ruby>くしすぎた<ruby>形<rt>かたち</rt></ruby>","A shape caused by making too many classes","រូបរាងដែលបណ្តាលមកពីការបង្កើតថ្នាក់ច្រើនពេក"],["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>が<ruby>厳<rt>きび</rt></ruby>しく、<ruby>基準外<rt>きじゅんがい</rt></ruby>が<ruby>除<rt>のぞ</rt></ruby>かれた<ruby>後<rt>あと</rt></ruby>の<ruby>合格品<rt>ごうかくひん</rt></ruby>に<ruby>見<rt>み</rt></ruby>られやすい<ruby>形<rt>かたち</rt></ruby>で、<ruby>軽量品<rt>けいりょうひん</rt></ruby>が<ruby>多<rt>おお</rt></ruby>く<ruby>出<rt>で</rt></ruby>た<ruby>後<rt>あと</rt></ruby>の<ruby>合格品<rt>ごうかくひん</rt></ruby>のヒストグラムは、<ruby>規格下限<rt>きかくかげん</rt></ruby>で<ruby>絶壁<rt>ぜっぺき</rt></ruby>になる","A shape easily seen in passing products after out-of-standard items were removed under a strict control standard; the histogram of passing products after many lightweight products appeared becomes a cliff at the specification lower limit","រូបរាងដែលងាយឃើញក្នុងផលិតផលជាប់ បន្ទាប់ពីរបស់ក្រៅលក្ខណៈវិនិច្ឆ័យត្រូវបានដកចេញក្រោមលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងដ៏តឹងរ៉ឹង; ក្រាបជួរឈរនៃផលិតផលជាប់ បន្ទាប់ពីផលិតផលស្រាលចេញមកច្រើន ក្លាយជាច្រាំងថ្មនៅតម្លៃទាបបំផុតនៃស្តង់ដារ"],["<ruby>計測方法<rt>けいそくほうほう</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>えたときだけの<ruby>形<rt>かたち</rt></ruby>","A shape that occurs only when the measurement method is wrong","រូបរាងដែលកើតឡើងតែពេលវិធីវាស់ខុស"]],"ans":2,"exp":"<ruby>絶壁型<rt>ぜっぺきがた</rt></ruby>は、<ruby>管理基準<rt>かんりきじゅん</rt></ruby>が<ruby>厳<rt>きび</rt></ruby>しく、<ruby>基準外<rt>きじゅんがい</rt></ruby>が<ruby>除<rt>のぞ</rt></ruby>かれた<ruby>後<rt>あと</rt></ruby>の<ruby>合格品<rt>ごうかくひん</rt></ruby>に<ruby>見<rt>み</rt></ruby>られやすい<ruby>形<rt>かたち</rt></ruby>です。<ruby>軽量品<rt>けいりょうひん</rt></ruby>が<ruby>多<rt>おお</rt></ruby>く<ruby>出<rt>で</rt></ruby>た<ruby>後<rt>あと</rt></ruby>の<ruby>合格品<rt>ごうかくひん</rt></ruby>のヒストグラムは、<ruby>規格下限<rt>きかくかげん</rt></ruby>で<ruby>絶壁<rt>ぜっぺき</rt></ruby>になります。（テキスト p.79）","enExp":"The cliff type is a shape easily seen in passing products after out-of-standard items were removed under a strict control standard. The histogram of passing products after many lightweight products appeared becomes a cliff at the specification lower limit. (Textbook p.79)","kmExp":"ប្រភេទច្រាំងថ្មគឺជារូបរាងដែលងាយឃើញក្នុងផលិតផលជាប់ បន្ទាប់ពីរបស់ក្រៅលក្ខណៈវិនិច្ឆ័យត្រូវបានដកចេញក្រោមលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងដ៏តឹងរ៉ឹង។ ក្រាបជួរឈរនៃផលិតផលជាប់ បន្ទាប់ពីផលិតផលស្រាលចេញមកច្រើន ក្លាយជាច្រាំងថ្មនៅតម្លៃទាបបំផុតនៃស្តង់ដារ (សៀវភៅ ទំព័រ ៧៩)។"},{"id":"S545","q":"ヒストグラムの「<ruby>離<rt>はな</rt></ruby>れ<ruby>小島型<rt>こじまがた</rt></ruby>」が<ruby>起<rt>お</rt></ruby>きる<ruby>場合<rt>ばあい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which case produces the histogram 'isolated island type'?","km":"តើករណីមួយណាធ្វើឲ្យក្រាបជួរឈរក្លាយជា «ប្រភេទកោះដាច់»?","options":[["<ruby>管理基準<rt>かんりきじゅん</rt></ruby>が<ruby>厳<rt>きび</rt></ruby>しく、<ruby>基準外<rt>きじゅんがい</rt></ruby>が<ruby>除<rt>のぞ</rt></ruby>かれた<ruby>場合<rt>ばあい</rt></ruby>","When the control standard is strict and out-of-standard items were removed","ពេលលក្ខណៈវិនិច្ឆ័យគ្រប់គ្រងតឹង ហើយរបស់ក្រៅលក្ខណៈវិនិច្ឆ័យត្រូវបានដកចេញ"],["<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>が<ruby>狭<rt>せま</rt></ruby>すぎた<ruby>場合<rt>ばあい</rt></ruby>だけ","Only when the class width is too narrow","តែពេលទទឹងថ្នាក់តូចពេក"],["ふた<ruby>山型<rt>やまがた</rt></ruby>の<ruby>極端<rt>きょくたん</rt></ruby>な<ruby>形<rt>かたち</rt></ruby>で、<ruby>全<rt>まった</rt></ruby>く<ruby>異<rt>こと</rt></ruby>なったグループのデータが<ruby>混在<rt>こんざい</rt></ruby>したり、<ruby>計測方法<rt>けいそくほうほう</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>えたときなどに<ruby>起<rt>お</rt></ruby>きる","It is an extreme form of the two-mountain type and occurs when data from a completely different group are mixed, or when the measurement method is wrong","វាជាទម្រង់ខ្លាំងនៃប្រភេទភ្នំពីរ ហើយកើតឡើងពេលទិន្នន័យពីក្រុមខុសគ្នាទាំងស្រុងលាយគ្នា ឬពេលវិធីវាស់ខុស"],["<ruby>軽量品<rt>けいりょうひん</rt></ruby>だけを<ruby>管理<rt>かんり</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>だけ","Only when only lightweight products are controlled","តែពេលគ្រប់គ្រងតែផលិតផលស្រាល"]],"ans":2,"exp":"<ruby>離<rt>はな</rt></ruby>れ<ruby>小島型<rt>こじまがた</rt></ruby>は、ふた<ruby>山型<rt>やまがた</rt></ruby>の<ruby>極端<rt>きょくたん</rt></ruby>な<ruby>形<rt>かたち</rt></ruby>です。<ruby>全<rt>まった</rt></ruby>く<ruby>異<rt>こと</rt></ruby>なったグループのデータが<ruby>混在<rt>こんざい</rt></ruby>したり、<ruby>計測方法<rt>けいそくほうほう</rt></ruby>を<ruby>間違<rt>まちが</rt></ruby>えたときなどに<ruby>起<rt>お</rt></ruby>きます。（テキスト p.79-80）","enExp":"The isolated island type is an extreme form of the two-mountain type. It occurs when data from a completely different group are mixed, or when the measurement method is mistaken. (Textbook pp.79-80)","kmExp":"ប្រភេទកោះដាច់គឺជាទម្រង់ខ្លាំងនៃប្រភេទភ្នំពីរ។ វាកើតឡើងពេលទិន្នន័យពីក្រុមខុសគ្នាទាំងស្រុងលាយគ្នា ឬពេលវិធីវាស់ខុស (សៀវភៅ ទំព័រ ៧៩-៨០)។"},{"id":"S546","q":"ヒストグラムの<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>境界値<rt>きょうかいち</rt></ruby>のヒントとして<ruby>正<rt>ただ</rt></ruby>しいものはどれか。データは０．９、１．０、１．１のように<ruby>小数点下<rt>しょうすうてんか</rt></ruby>１<ruby>桁刻<rt>けたきざ</rt></ruby>みです。","en":"Which hint about histogram class boundary values is correct? The data are in steps of one decimal place, like 0.9, 1.0, 1.1.","km":"តើសេចក្តីណែនាំមួយណាត្រឹមត្រូវអំពីតម្លៃព្រំដែនថ្នាក់នៃក្រាបជួរឈរ? ទិន្នន័យមានជំហានមួយខ្ទង់ទសភាគ ដូចជា ០.៩, ១.០, ១.១។","options":[["<ruby>境界値<rt>きょうかいち</rt></ruby>を０．９５、１．０５のように<ruby>小数点<rt>しょうすうてん</rt></ruby>２<ruby>桁<rt>けた</rt></ruby>にするとヒストグラムが<ruby>作<rt>つく</rt></ruby>りやすくなる","Making the boundary values two decimal places, like 0.95 and 1.05, makes the histogram easier to create","ការធ្វើតម្លៃព្រំដែនឲ្យមានពីរខ្ទង់ទសភាគ ដូចជា ០.៩៥, ១.០៥ ធ្វើឲ្យក្រាបជួរឈរងាយបង្កើត"],["<ruby>境界値<rt>きょうかいち</rt></ruby>はデータの<ruby>数値<rt>すうち</rt></ruby>と<ruby>必<rt>かなら</rt></ruby>ず<ruby>同<rt>おな</rt></ruby>じにする","Boundary values must always be the same as the data values","តម្លៃព្រំដែនត្រូវតែដូចតម្លៃទិន្នន័យជានិច្ច"],["<ruby>境界値<rt>きょうかいち</rt></ruby>は<ruby>整数<rt>せいすう</rt></ruby>だけにする","Boundary values are made integers only","តម្លៃព្រំដែនត្រូវបានធ្វើជាចំនួនគត់តែប៉ុណ្ណោះ"],["<ruby>境界値<rt>きょうかいち</rt></ruby>は<ruby>決<rt>き</rt></ruby>めなくてよい","Boundary values need not be decided","មិនចាំបាច់សម្រេចតម្លៃព្រំដែនទេ"]],"ans":0,"exp":"データの<ruby>数値<rt>すうち</rt></ruby>の<ruby>下<rt>した</rt></ruby>の<ruby>位<rt>くらい</rt></ruby>と<ruby>階級<rt>かいきゅう</rt></ruby>の<ruby>幅<rt>はば</rt></ruby>は<ruby>同<rt>おな</rt></ruby>じにし、<ruby>境界値<rt>きょうかいち</rt></ruby>はデータの<ruby>数値<rt>すうち</rt></ruby>の１つ<ruby>下<rt>した</rt></ruby>の<ruby>位<rt>くらい</rt></ruby>にするとうまく<ruby>作<rt>つく</rt></ruby>れます。<ruby>例<rt>たと</rt></ruby>えば、データが<ruby>小数点下<rt>しょうすうてんか</rt></ruby>１<ruby>桁刻<rt>けたきざ</rt></ruby>みなら、<ruby>境界値<rt>きょうかいち</rt></ruby>を０．９５、１．０５のように<ruby>小数点<rt>しょうすうてん</rt></ruby>２<ruby>桁<rt>けた</rt></ruby>にするとヒストグラムが<ruby>作<rt>つく</rt></ruby>りやすくなります。（テキスト p.80）","enExp":"Make the lowest digit of the data values and the class width the same, and set the boundary values one digit below the data values. For example, if data are in one-decimal steps, making boundary values two decimal places, like 0.95 and 1.05, makes the histogram easier to create. (Textbook p.80)","kmExp":"ត្រូវធ្វើខ្ទង់ទាបបំផុតនៃតម្លៃទិន្នន័យ និងទទឹងថ្នាក់ឲ្យដូចគ្នា ហើយកំណត់តម្លៃព្រំដែនឲ្យទាបជាងតម្លៃទិន្នន័យមួយខ្ទង់។ ឧទាហរណ៍ បើទិន្នន័យមានជំហានមួយខ្ទង់ទសភាគ ការធ្វើតម្លៃព្រំដែនឲ្យមានពីរខ្ទង់ទសភាគ ដូចជា ០.៩៥, ១.០៥ ធ្វើឲ្យក្រាបជួរឈរងាយបង្កើត (សៀវភៅ ទំព័រ ៨០)។"},{"id":"S547","q":"<ruby>管理図<rt>かんりず</rt></ruby>の<ruby>基本<rt>きほん</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which statement about the basics of a control chart is correct?","km":"តើចម្លើយមួយណាត្រឹមត្រូវអំពីមូលដ្ឋាននៃក្រាបគ្រប់គ្រង?","options":[["<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>時系列<rt>じけいれつ</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>管理指標<rt>かんりしひょう</rt></ruby>にする","Time series on the vertical axis and the control indicator on the horizontal axis","ស៊េរីពេលវេលាលើអ័ក្សបញ្ឈរ និងសូចនាករគ្រប់គ្រងលើអ័ក្សផ្ដេក"],["<ruby>管理線<rt>かんりせん</rt></ruby>はデータを<ruby>見<rt>み</rt></ruby>た<ruby>後<rt>あと</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>く","Control lines are drawn after looking at the data","បន្ទាត់គ្រប់គ្រងត្រូវបានគូសបន្ទាប់ពីមើលទិន្នន័យ"],["<ruby>管理限界<rt>かんりげんかい</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>であれば、どのような<ruby>動<rt>うご</rt></ruby>きでも<ruby>問題<rt>もんだい</rt></ruby>ない","If it is within the control limits, any movement is fine","បើស្ថិតក្នុងដែនកំណត់គ្រប់គ្រង ចលនាណាក៏គ្មានបញ្ហាដែរ"],["<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>管理指標<rt>かんりしひょう</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>時系列<rt>じけいれつ</rt></ruby>として、あらかじめ<ruby>管理線<rt>かんりせん</rt></ruby>は<ruby>引<rt>ひ</rt></ruby>いておき、<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>から<ruby>外<rt>そと</rt></ruby>に<ruby>出<rt>で</rt></ruby>たときは<ruby>異常<rt>いじょう</rt></ruby>である","The vertical axis is the control indicator and the horizontal axis is time series; control lines are drawn in advance, and going outside the upper/lower control limit lines is abnormal","អ័ក្សបញ្ឈរគឺសូចនាករគ្រប់គ្រង និងអ័ក្សផ្ដេកគឺស៊េរីពេលវេលា; បន្ទាត់គ្រប់គ្រងត្រូវបានគូសជាមុន ហើយការចេញក្រៅបន្ទាត់ដែនកំណត់គ្រប់គ្រងខាងលើ/ខាងក្រោមគឺមិនប្រក្រតី"]],"ans":3,"exp":"<ruby>管理図<rt>かんりず</rt></ruby>は、<ruby>縦軸<rt>たてじく</rt></ruby>を<ruby>管理指標<rt>かんりしひょう</rt></ruby>、<ruby>横軸<rt>よこじく</rt></ruby>を<ruby>時系列<rt>じけいれつ</rt></ruby>として、<ruby>予<rt>あらかじ</rt></ruby>め<ruby>管理線<rt>かんりせん</rt></ruby>は<ruby>引<rt>ひ</rt></ruby>いておきます。<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>から<ruby>外<rt>そと</rt></ruby>に<ruby>出<rt>で</rt></ruby>たときは<ruby>異常<rt>いじょう</rt></ruby>ですが、<ruby>管理図<rt>かんりず</rt></ruby>は、<ruby>管理限界<rt>かんりげんかい</rt></ruby>の<ruby>範囲内<rt>はんいない</rt></ruby>で<ruby>起<rt>お</rt></ruby>きている<ruby>異常<rt>いじょう</rt></ruby>につながる<ruby>動<rt>うご</rt></ruby>きを<ruby>発見<rt>はっけん</rt></ruby>することが<ruby>目的<rt>もくてき</rt></ruby>です。（テキスト p.81）","enExp":"In a control chart, the vertical axis is the control indicator and the horizontal axis is time series, and control lines are drawn in advance. Going outside the upper/lower control limit lines is abnormal, but the purpose of the control chart is to discover movements within the control limits that lead to abnormalities. (Textbook p.81)","kmExp":"ក្នុងក្រាបគ្រប់គ្រង អ័ក្សបញ្ឈរគឺសូចនាករគ្រប់គ្រង និងអ័ក្សផ្ដេកគឺស៊េរីពេលវេលា ហើយបន្ទាត់គ្រប់គ្រងត្រូវបានគូសជាមុន។ ការចេញក្រៅបន្ទាត់ដែនកំណត់គ្រប់គ្រងខាងលើ/ខាងក្រោមគឺមិនប្រក្រតី ប៉ុន្តែគោលបំណងនៃក្រាបគ្រប់គ្រងគឺស្វែងរកចលនាក្នុងដែនកំណត់គ្រប់គ្រងដែលនាំទៅរកភាពមិនប្រក្រតី (សៀវភៅ ទំព័រ ៨១)។"},{"id":"S548","q":"<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>管理図<rt>かんりず</rt></ruby>で、<ruby>異常<rt>いじょう</rt></ruby>の<ruby>有無<rt>うむ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>するための<ruby>基準<rt>きじゅん</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"For control charts for foods, which statement about the criteria for checking whether there is an abnormality is correct?","km":"សម្រាប់ក្រាបគ្រប់គ្រងនៃចំណីអាហារ តើចម្លើយមួយណាត្រឹមត្រូវអំពីលក្ខណៈវិនិច្ឆ័យសម្រាប់ពិនិត្យថាមានភាពមិនប្រក្រតីឬអត់?","options":[["<ruby>工業製品<rt>こうぎょうせいひん</rt></ruby>のＪＩＳ<ruby>規格<rt>きかく</rt></ruby>の８<ruby>件<rt>けん</rt></ruby>を、<ruby>食品<rt>しょくひん</rt></ruby>にも<ruby>必<rt>かなら</rt></ruby>ずそのまま<ruby>使<rt>つか</rt></ruby>わなければならない","The eight JIS cases for industrial products must always be used as they are for foods too","ករណីទាំងប្រាំបីនៃស្តង់ដារ JIS សម្រាប់ផលិតផលឧស្សាហកម្ម ត្រូវតែប្រើដូចដើមសម្រាប់ចំណីអាហារដែរ"],["<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>製品特性<rt>せいひんとくせい</rt></ruby>が<ruby>様々<rt>さまざま</rt></ruby>なので、<ruby>自社<rt>じしゃ</rt></ruby>の<ruby>製品特性<rt>せいひんとくせい</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>異常<rt>いじょう</rt></ruby>の<ruby>有無<rt>うむ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>するための<ruby>基準<rt>きじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めれば<ruby>十分<rt>じゅうぶん</rt></ruby>と<ruby>考<rt>かんが</rt></ruby>えられ、<ruby>例<rt>たと</rt></ruby>えば<ruby>連続<rt>れんぞく</rt></ruby>して<ruby>数字<rt>すうじ</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がったり<ruby>下<rt>さ</rt></ruby>がったりして<ruby>管理限界<rt>かんりげんかい</rt></ruby>に<ruby>近付<rt>ちかづ</rt></ruby>いている<ruby>場合<rt>ばあい</rt></ruby>や、<ruby>常<rt>つね</rt></ruby>に<ruby>中心線<rt>ちゅうしんせん</rt></ruby>より<ruby>上<rt>うえ</rt></ruby>あるいは<ruby>下<rt>した</rt></ruby>にデータがある<ruby>場合<rt>ばあい</rt></ruby>に<ruby>設備<rt>せつび</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>して<ruby>調整<rt>ちょうせい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>うなどの<ruby>基準<rt>きじゅん</rt></ruby>が<ruby>考<rt>かんが</rt></ruby>えられる","Because foods have various product characteristics, it is considered sufficient to decide criteria for checking abnormalities according to one's own company's product characteristics; for example, criteria such as checking and adjusting equipment when numbers continuously rise or fall and approach a control limit, or when data are always above or below the centre line","ដោយសារចំណីអាហារមានលក្ខណៈផលិតផលផ្សេងៗគ្នា គេចាត់ទុកថាគ្រប់គ្រាន់ហើយក្នុងការសម្រេចលក្ខណៈវិនិច្ឆ័យសម្រាប់ពិនិត្យភាពមិនប្រក្រតី ឲ្យត្រូវនឹងលក្ខណៈផលិតផលរបស់ក្រុមហ៊ុនខ្លួន; ឧទាហរណ៍ លក្ខណៈវិនិច្ឆ័យដូចជា ពិនិត្យ និងកែបរិក្ខារ ពេលលេខកើន ឬថយជាបន្តបន្ទាប់ ហើយខិតទៅជិតដែនកំណត់គ្រប់គ្រង ឬពេលទិន្នន័យនៅលើ ឬក្រោមបន្ទាត់កណ្តាលជានិច្ច"],["<ruby>異常<rt>いじょう</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>は<ruby>作業者<rt>さぎょうしゃ</rt></ruby>が<ruby>毎日変<rt>まいにちか</rt></ruby>えてよい","Abnormality criteria may be changed by workers every day","លក្ខណៈវិនិច្ឆ័យភាពមិនប្រក្រតីអាចប្តូរដោយកម្មករជារៀងរាល់ថ្ងៃ"],["<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えたときだけが<ruby>異常<rt>いじょう</rt></ruby>で、それ<ruby>以外<rt>いがい</rt></ruby>は<ruby>見<rt>み</rt></ruby>なくてよい","Only exceeding a control limit line is abnormal, and nothing else needs to be looked at","មានតែការលើសបន្ទាត់ដែនកំណត់គ្រប់គ្រងទេដែលមិនប្រក្រតី ហើយមិនចាំបាច់មើលអ្វីផ្សេងទេ"]],"ans":1,"exp":"<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>製品特性<rt>せいひんとくせい</rt></ruby>が<ruby>様々<rt>さまざま</rt></ruby>なので、<ruby>自社<rt>じしゃ</rt></ruby>の<ruby>製品特性<rt>せいひんとくせい</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>異常<rt>いじょう</rt></ruby>の<ruby>有無<rt>うむ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>するための<ruby>基準<rt>きじゅん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めれば<ruby>十分<rt>じゅうぶん</rt></ruby>と<ruby>考<rt>かんが</rt></ruby>えられます。<ruby>例<rt>たと</rt></ruby>えば、<ruby>連続<rt>れんぞく</rt></ruby>して<ruby>数字<rt>すうじ</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がったり<ruby>下<rt>さ</rt></ruby>がったりして<ruby>管理限界<rt>かんりげんかい</rt></ruby>に<ruby>近付<rt>ちかづ</rt></ruby>いている<ruby>場合<rt>ばあい</rt></ruby>、<ruby>常<rt>つね</rt></ruby>に<ruby>中心線<rt>ちゅうしんせん</rt></ruby>より<ruby>上<rt>うえ</rt></ruby>あるいは<ruby>下<rt>した</rt></ruby>にデータがある<ruby>場合<rt>ばあい</rt></ruby>に<ruby>設備<rt>せつび</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>して<ruby>調整<rt>ちょうせい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う、などの<ruby>基準<rt>きじゅん</rt></ruby>が<ruby>考<rt>かんが</rt></ruby>えられます。（テキスト p.81）","enExp":"Because foods have various product characteristics, it is considered sufficient to decide criteria for checking abnormalities according to one's own company's product characteristics. Examples include checking and adjusting equipment when numbers continuously rise or fall and approach a control limit, or when data are always above or below the centre line. (Textbook p.81)","kmExp":"ដោយសារចំណីអាហារមានលក្ខណៈផលិតផលផ្សេងៗគ្នា គេចាត់ទុកថាគ្រប់គ្រាន់ហើយក្នុងការសម្រេចលក្ខណៈវិនិច្ឆ័យសម្រាប់ពិនិត្យភាពមិនប្រក្រតី ឲ្យត្រូវនឹងលក្ខណៈផលិតផលរបស់ក្រុមហ៊ុនខ្លួន។ ឧទាហរណ៍រួមមាន ការពិនិត្យ និងកែបរិក្ខារ ពេលលេខកើន ឬថយជាបន្តបន្ទាប់ ហើយខិតទៅជិតដែនកំណត់គ្រប់គ្រង ឬពេលទិន្នន័យនៅលើ ឬក្រោមបន្ទាត់កណ្តាលជានិច្ច (សៀវភៅ ទំព័រ ៨១)។"},{"id":"S549","q":"<ruby>確認書<rt>かくにんしょ</rt></ruby>・<ruby>記録用<rt>きろくよう</rt></ruby>チェックシートの<ruby>例<rt>れい</rt></ruby>で、<ruby>不良要因別<rt>ふりょうよういんべつ</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>は<ruby>重量不良<rt>じゅうりょうふりょう</rt></ruby>１７、<ruby>傷<rt>きず</rt></ruby>１７、<ruby>反<rt>そ</rt></ruby>り７、<ruby>欠<rt>か</rt></ruby>け３、へこみ４、<ruby>汚<rt>よご</rt></ruby>れ１４、その<ruby>他<rt>た</rt></ruby>７でした。<ruby>不良<rt>ふりょう</rt></ruby>の<ruby>合計件数<rt>ごうけいけんすう</rt></ruby>はどれか。","en":"In the example of a confirmation/record check sheet, the totals by defect cause were: weight defects 17, scratches 17, warping 7, chips 3, dents 4, dirt 14, other 7. What is the total number of defects?","km":"ក្នុងឧទាហរណ៍នៃសន្លឹកត្រួតពិនិត្យសម្រាប់ការបញ្ជាក់/កត់ត្រា ផលបូកតាមមូលហេតុខូចគឺ៖ ខូចទម្ងន់ ១៧, កោស ១៧, កោង ៧, បែកជ្រុង ៣, ក្រឡូក ៤, កខ្វក់ ១៤, ផ្សេងទៀត ៧។ តើចំនួនខូចសរុបប៉ុន្មាន?","options":[["６２<ruby>件<rt>けん</rt></ruby>","62 cases","៦២ ករណី"],["６９<ruby>件<rt>けん</rt></ruby>","69 cases","៦៩ ករណី"],["５９<ruby>件<rt>けん</rt></ruby>","59 cases","៥៩ ករណី"],["７６<ruby>件<rt>けん</rt></ruby>","76 cases","៧៦ ករណី"]],"ans":1,"exp":"チェックシートは、<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>するための<ruby>確認書<rt>かくにんしょ</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>を<ruby>兼<rt>か</rt></ruby>ねる<ruby>様式<rt>ようしき</rt></ruby>として<ruby>使用<rt>しよう</rt></ruby>されます。チェックシートを<ruby>使用<rt>しよう</rt></ruby>すると<ruby>判断基準<rt>はんだんきじゅん</rt></ruby>を<ruby>統一<rt>とういつ</rt></ruby>することができて、<ruby>記録<rt>きろく</rt></ruby>を<ruby>簡略化<rt>かんりゃくか</rt></ruby>できます。<ruby>例<rt>れい</rt></ruby>の<ruby>合計<rt>ごうけい</rt></ruby>は１７＋１７＋７＋３＋４＋１４＋７＝６９<ruby>件<rt>けん</rt></ruby>です。（テキスト p.81-82）","enExp":"A check sheet is used as a form that serves both as a confirmation document for carrying out procedures and as a record. Using a check sheet unifies judgment criteria and simplifies records. The example total is 17 + 17 + 7 + 3 + 4 + 14 + 7 = 69 cases. (Textbook pp.81-82)","kmExp":"សន្លឹកត្រួតពិនិត្យត្រូវបានប្រើជាទម្រង់ដែលបំពេញទាំងតួនាទីជាឯកសារបញ្ជាក់សម្រាប់អនុវត្តលំដាប់ជំហាន និងជាកំណត់ត្រា។ ការប្រើសន្លឹកត្រួតពិនិត្យធ្វើឲ្យលក្ខណៈវិនិច្ឆ័យឯកភាពគ្នា និងធ្វើឲ្យការកត់ត្រាសាមញ្ញ។ ផលបូកក្នុងឧទាហរណ៍គឺ ១៧ + ១៧ + ៧ + ៣ + ៤ + ១៤ + ៧ = ៦៩ ករណី (សៀវភៅ ទំព័រ ៨១-៨២)។"},{"id":"S550","q":"<ruby>特性要因図<rt>とくせいよういんず</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれか。","en":"Which description of a cause-and-effect (characteristic factor) diagram is correct?","km":"តើការពន្យល់អំពីដ្យាក្រាមមូលហេតុ និងផល (ដ្យាក្រាមកត្តាលក្ខណៈ) មួយណាត្រឹមត្រូវ?","options":[["<ruby>時間<rt>じかん</rt></ruby>ごとの<ruby>変化<rt>へんか</rt></ruby>を<ruby>折<rt>お</rt></ruby>れ<ruby>線<rt>せん</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>す<ruby>図<rt>ず</rt></ruby>","A diagram showing change over time with a line","ដ្យាក្រាមដែលបង្ហាញការផ្លាស់ប្តូរតាមពេលវេលាដោយបន្ទាត់"],["<ruby>構成比率<rt>こうせいひりつ</rt></ruby>を<ruby>円<rt>えん</rt></ruby>の<ruby>角度<rt>かくど</rt></ruby>で<ruby>表<rt>あらわ</rt></ruby>す<ruby>図<rt>ず</rt></ruby>","A diagram showing composition ratios by circle angles","ដ្យាក្រាមដែលបង្ហាញសមាមាត្រសមាសភាគដោយមុំរង្វង់"],["<ruby>魚骨<rt>ぎょこつ</rt></ruby>（フィッシュボーン）<ruby>分析<rt>ぶんせき</rt></ruby>ともいわれ、<ruby>矢印<rt>やじるし</rt></ruby>の<ruby>先<rt>さき</rt></ruby>に<ruby>結果<rt>けっか</rt></ruby>（<ruby>特性<rt>とくせい</rt></ruby>）を<ruby>記入<rt>きにゅう</rt></ruby>して、<ruby>多<rt>おお</rt></ruby>くの<ruby>要因<rt>よういん</rt></ruby>が<ruby>結果<rt>けっか</rt></ruby>（<ruby>特性<rt>とくせい</rt></ruby>）に<ruby>対<rt>たい</rt></ruby>してどのような<ruby>関係<rt>かんけい</rt></ruby>になっているかを<ruby>目<rt>め</rt></ruby>で<ruby>見<rt>み</rt></ruby>てわかるように<ruby>図<rt>ず</rt></ruby>で<ruby>示<rt>しめ</rt></ruby>したもの","Also called fishbone analysis; the result (characteristic) is written at the tip of the arrow, and the diagram shows visually how many factors relate to the result (characteristic)","ហៅផងដែរថា ការវិភាគឆ្អឹងត្រី; លទ្ធផល (លក្ខណៈ) ត្រូវបានសរសេរនៅចុងព្រួញ ហើយដ្យាក្រាមបង្ហាញដោយភ្នែកមើលឃើញថា កត្តាជាច្រើនទាក់ទងនឹងលទ្ធផល (លក្ខណៈ) យ៉ាងដូចម្តេច"],["<ruby>管理限界線<rt>かんりげんかいせん</rt></ruby>と<ruby>中心線<rt>ちゅうしんせん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>く<ruby>図<rt>ず</rt></ruby>","A diagram drawing control limit lines and a centre line","ដ្យាក្រាមដែលគូសបន្ទាត់ដែនកំណត់គ្រប់គ្រង និងបន្ទាត់កណ្តាល"]],"ans":2,"exp":"<ruby>特性要因図<rt>とくせいよういんず</rt></ruby>は、<ruby>魚骨<rt>ぎょこつ</rt></ruby>（フィッシュボーン）<ruby>分析<rt>ぶんせき</rt></ruby>ともいわれます。<ruby>製造時<rt>せいぞうじ</rt></ruby>に<ruby>品質<rt>ひんしつ</rt></ruby>に<ruby>与<rt>あた</rt></ruby>える<ruby>要因<rt>よういん</rt></ruby>は<ruby>無数<rt>むすう</rt></ruby>にあり、<ruby>結果<rt>けっか</rt></ruby>である<ruby>製品<rt>せいひん</rt></ruby>の<ruby>特性<rt>とくせい</rt></ruby>も<ruby>様々<rt>さまざま</rt></ruby>です。<ruby>原因<rt>げんいん</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>の<ruby>関係<rt>かんけい</rt></ruby>を<ruby>言語情報<rt>げんごじょうほう</rt></ruby>として<ruby>整理<rt>せいり</rt></ruby>して、<ruby>特性<rt>とくせい</rt></ruby>に<ruby>与<rt>あた</rt></ruby>える<ruby>影響<rt>えいきょう</rt></ruby>をわかりやすく<ruby>図示<rt>ずし</rt></ruby>したものです。（テキスト p.82）","enExp":"A cause-and-effect diagram is also called fishbone analysis. There are countless factors affecting quality during manufacturing, and the resulting product characteristics are also various. It organises the cause-and-effect relationship as verbal information and illustrates the influence on the characteristic in an easy-to-understand way. (Textbook p.82)","kmExp":"ដ្យាក្រាមមូលហេតុ និងផល ហៅផងដែរថា ការវិភាគឆ្អឹងត្រី។ កត្តាដែលប៉ះពាល់គុណភាពពេលផលិតមានច្រើនរាប់មិនអស់ ហើយលក្ខណៈផលិតផលជាលទ្ធផលក៏ផ្សេងៗគ្នាដែរ។ វារៀបចំទំនាក់ទំនងមូលហេតុ និងផលជាព័ត៌មានភាសា ហើយបង្ហាញឥទ្ធិពលលើលក្ខណៈឲ្យងាយយល់ (សៀវភៅ ទំព័រ ៨២)។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? 'បើកអង់គ្លេស' : 'បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? 'បើកអក្សរខ្មែរ' : 'បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'ខ្មែរ➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'ខ្មែរ';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ CURRENT QUESTION
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score * 4} / 200`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const points = score * 4;
+            const pass = points >= 130;
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${points} / 200`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${points} / 200</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )<br>ពិន្ទុជាប់: 130 / 200</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+<script>
+try{localStorage.setItem('lastLesson',JSON.stringify({path:'FoodSSW2_set05_ch3b_20261202.html',title:'ផលិតចំណីអាហារ លេខ ២ ឈុតទី ៥',ts:Date.now()}));}catch(e){}
+</script>
+</body>
+</html>
