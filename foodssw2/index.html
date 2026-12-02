@@ -1,57 +1,442 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ផលិតចំណីអាហារ លេខ ២ — ឯកសាររៀនត្រៀមប្រឡង</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Noto Sans Khmer", system-ui, sans-serif; background: #fff7ed; color: #1c1917; }
-  header { background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; padding: 22px 16px; text-align: center; }
-  header h1 { font-size: 21px; line-height: 1.5; }
-  header p { font-size: 14px; opacity: .92; margin-top: 6px; line-height: 1.6; }
-  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
-  h2 { font-size: 17px; color: #c2410c; margin: 22px 0 10px; }
-  a.item { display: block; background: #fff; border: 1px solid #fed7aa; border-radius: 12px; padding: 13px 15px; margin-bottom: 9px; color: #1c1917; text-decoration: none; font-size: 15.5px; line-height: 1.55; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
-  a.item:active { background: #ffedd5; }
-  a.item span { color: #78716c; font-size: 13px; }
-  footer { text-align: center; color: #78716c; font-size: 13px; padding: 0 16px 28px; line-height: 1.7; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏭 ផលិតចំណីអាហារ លេខ ២ — ឯកសាររៀនត្រៀមប្រឡង</title>
+    <meta name="theme-color" content="#4f82f9">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;padding:12px;max-width:480px;margin:auto;min-height:100vh}
+
+        /* ===== HEADER (home) ===== */
+        .header{background:linear-gradient(135deg,#4f82f9,#4f82f9);color:#fff;padding:12px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+        .app-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+        .app-title .app-icon{font-size:34px;line-height:1}
+        .app-title h1{font-size:19px;line-height:1.25}
+        .app-title p{font-size:12.5px;opacity:.92;line-height:1.5}
+        .header-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+        .header button{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:20px;padding:6px 2px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;text-align:center;width:100%;height:34px;display:flex;align-items:center;justify-content:center;gap:3px}
+        .header button:active{transform:scale(0.92)}
+
+        /* ===== SCREEN BAR (sub-screens) ===== */
+        .screen-bar{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#4f82f9,#4f82f9);color:#fff;padding:10px;border-radius:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.15);display:flex;align-items:center;gap:10px}
+        .screen-bar .back{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+        .screen-bar .back:active{transform:scale(0.92)}
+        .screen-bar h2{font-size:16px;line-height:1.3}
+
+        /* ===== SEARCH ===== */
+        .search-box{margin-bottom:12px}
+        .search-box input{width:100%;padding:11px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;color:#2d3748;outline:none}
+        .search-box input:focus{border-color:#4f82f9}
+        .no-result{text-align:center;color:#a0aec0;font-size:14px;padding:20px 0}
+
+        /* ===== TOAST ===== */
+        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3748;color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+        .toast.show{opacity:1}
+
+        /* ===== SCREENS ===== */
+        .screen{display:none}
+        .screen.active{display:block}
+
+        /* ===== CATEGORY CARDS ===== */
+        .cat-card{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:14px}
+        .cat-card:active{transform:scale(0.98)}
+        .cat-card .big-icon{font-size:40px;line-height:1}
+        .cat-card h3{font-size:17px;color:#2d3748;margin-bottom:3px}
+        .cat-card p{font-size:13px;color:#718096}
+        .cat-card .chev{margin-left:auto;color:#a0aec0;font-size:26px}
+        .cat-card.disabled{opacity:0.55;cursor:default}
+
+        /* ===== SET LIST ===== */
+        .set-list{background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);overflow:hidden;margin-bottom:12px}
+        .set-item{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #f0f4f8;font-size:14px;font-weight:500;color:#2d3748;text-decoration:none;line-height:1.5}
+        .set-item:last-child{border-bottom:none}
+        .set-item:active{background:#ebf8ff}
+        .set-item .chev{margin-left:auto;color:#a0aec0;font-size:20px;flex:none}
+
+        .contents-group{font-size:15px;font-weight:700;color:#2b6cb0;margin:16px 2px 8px}
+        .contents-group:first-child{margin-top:0}
+
+        /* ===== HOME WELCOME ===== */
+        .welcome{text-align:center;padding:18px 0 6px;color:#a0aec0}
+        .welcome .icon{font-size:56px;margin-bottom:10px;opacity:0.5}
+        .welcome p{font-size:14px;line-height:1.8;color:#4a5568}
+
+        /* ===== GUIDE ===== */
+        .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:12px}
+        .guide h3{font-size:15px;color:#2b6cb0;margin:16px 0 6px}
+        .guide h3:first-child{margin-top:0}
+        .guide p,.guide li{font-size:14px;line-height:1.9;color:#4a5568}
+        .guide ul{padding-left:20px}
+        .guide .tip{background:#ebf8ff;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:14px;color:#2c5282;line-height:1.8}
+
+        @media(max-width:420px){.app-title h1{font-size:17px}.screen-bar h2{font-size:15px}}
+    </style>
 </head>
 <body>
-<header>
-  <h1>ផលិតចំណីអាហារ លេខ ២</h1>
-  <p>ឯកសាររៀនត្រៀមប្រឡង ជំនាញផលិតចំណីអាហារ និងភេសជ្ជៈ កម្រិត ២<br>ឈុតសំណួរតាមជំពូក ១០ ឈុត • ពាក្យគន្លឹះ ១០ • ម៉ុកពេញ ២</p>
-</header>
-<main>
-  <h2>សំណួរតាមជំពូក — មួយឈុត ៥០ សំណួរ</h2>
-  <a class="item" href="FoodSSW2_set01_ch1_20261201.html">ឈុតទី ១ — ជំពូកទី ១ មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម</a>
-  <a class="item" href="FoodSSW2_set02_ch2a_20261202.html">ឈុតទី ២ — ជំពូកទី ២ ផ្នែកទី ១ អនាម័យចំណីអាហារ</a>
-  <a class="item" href="FoodSSW2_set03_ch2b_20261202.html">ឈុតទី ៣ — ជំពូកទី ២ ផ្នែកទី ២ ប្រព័ន្ធហាសិប</a>
-  <a class="item" href="FoodSSW2_set04_ch3a_20261202.html">ឈុតទី ៤ — ជំពូកទី ៣ ផ្នែកទី ១ ការគ្រប់គ្រងគុណភាព</a>
-  <a class="item" href="FoodSSW2_set05_ch3b_20261202.html">ឈុតទី ៥ — ជំពូកទី ៣ ផ្នែកទី ២ ឧបករណ៍គុណភាព និងស្ថិតិ</a>
-  <a class="item" href="FoodSSW2_set06_ch4a_20261202.html">ឈុតទី ៦ — ជំពូកទី ៤ ផ្នែកទី ១ ការគ្រប់គ្រងផលិតកម្ម</a>
-  <a class="item" href="FoodSSW2_set07_ch4b_20261202.html">ឈុតទី ៧ — ជំពូកទី ៤ ផ្នែកទី ២ ការអនុវត្តនៅកន្លែងធ្វើការ</a>
-  <a class="item" href="FoodSSW2_set08_ch5a_20261202.html">ឈុតទី ៨ — ជំពូកទី ៥ ផ្នែកទី ១ សុវត្ថិភាពការងារ</a>
-  <a class="item" href="FoodSSW2_set09_ch5b_20261202.html">ឈុតទី ៩ — ជំពូកទី ៥ ផ្នែកទី ២ សុវត្ថិភាពការងារ</a>
-  <a class="item" href="FoodSSW2_set10_ch6_20261202.html">ឈុតទី ១០ — ជំពូកទី ៦ ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន</a>
 
-  <h2>ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</h2>
-  <a class="item" href="FoodSSW2_set01_keywords_20261201.html">ពាក្យគន្លឹះ ឈុតទី ១ <span>— ១២០ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set02_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ២ <span>— ១៤៨ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set03_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៣ <span>— ១៧៦ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set04_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៤ <span>— ១៦៦ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set05_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៥ <span>— ១៩៦ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set06_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៦ <span>— ២២៤ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set07_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៧ <span>— ២០១ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set08_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៨ <span>— ២៥០ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set09_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ៩ <span>— ១៨៨ ពាក្យ</span></a>
-  <a class="item" href="FoodSSW2_set10_keywords_20261202.html">ពាក្យគន្លឹះ ឈុតទី ១០ <span>— ២២៤ ពាក្យ</span></a>
+    <div id="toast" class="toast">✅</div>
 
-  <h2>ម៉ុកពេញ — ដូចប្រឡងពិត ៧០ នាទី ពិន្ទុ ២០០ ជាប់ ១៣០</h2>
-  <a class="item" href="FoodSSW2_mock01_20261202.html">ម៉ុកទី ១ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ</a>
-  <a class="item" href="FoodSSW2_mock02_20261202.html">ម៉ុកទី ២ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ</a>
-</main>
-<footer>រៀបចំតាមសៀវភៅរៀនផ្លូវការ បោះពុម្ពលើកទី ៣<br>សំណួរ និងចម្លើយទាំងអស់យោងតាមសៀវភៅ</footer>
+    <!-- ===== SCREEN: HOME ===== -->
+    <div class="screen active" id="screen-home">
+        <div class="header">
+            <div class="app-title">
+                <span class="app-icon">🏭</span>
+                <div><h1>ផលិតចំណីអាហារ លេខ ២</h1><p>ឯកសាររៀនត្រៀមប្រឡង ជំនាញផលិតចំណីអាហារ និងភេសជ្ជៈ កម្រិត ២</p></div>
+            </div>
+            <div class="header-grid">
+                <button onclick="go('menu')">📚 មាតិកា</button>
+                <button onclick="continueLast()">🕘 រៀនបន្ត</button>
+                <button onclick="go('guide')">ℹ️ របៀបប្រើ</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="welcome">
+                <div class="icon">🏭</div>
+                <h1 style="font-size:24px;color:#2d3748;margin-bottom:8px">ស្វាគមន៍!</h1>
+                <p>មកកាន់ឯកសាររៀនត្រៀមប្រឡង ផលិតចំណីអាហារ លេខ ២<br>
+                ចុច <strong>"មាតិកា"</strong> ដើម្បីជ្រើសរើសតាមជំពូកមេរៀន<br>
+                ឬចុច <strong>"រៀនបន្ត"</strong> ដើម្បីរៀនមេរៀនចុងក្រោយ</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size:15px;color:#2b6cb0;margin-bottom:8px">📊 មេរៀនក្នុងឯកសារ</h3>
+            <p style="font-size:14px;line-height:2;color:#4a5568">ជំពូកទី ១ — មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម<br>ជំពូកទី ២ — អនាម័យចំណីអាហារ<br>ជំពូកទី ៣ — ការគ្រប់គ្រងគុណភាព<br>ជំពូកទី ៤ — ការគ្រប់គ្រងផលិតកម្ម<br>ជំពូកទី ៥ — សុវត្ថិភាពការងារ<br>ជំពូកទី ៦ — ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន<br>ម៉ុកពេញ — ប្រឡងសាកល្បងដូចប្រឡងពិត</p>
+        </div>
+
+        <p style="font-size:12px;line-height:1.8;color:#718096;text-align:center;margin:4px 8px 0">ឯកសាររៀបចំឡើងផ្អែកលើសៀវភៅរៀនផ្លូវការ បោះពុម្ពលើកទី ៣ របស់អង្គការ OTAFF។ សំណួរ និងចម្លើយទាំងអស់យោងតាមសៀវភៅ។</p>
+    </div>
+
+    <!-- ===== SCREEN: MENU (chapters) ===== -->
+    <div class="screen" id="screen-menu">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>📚 មាតិកា — តាមជំពូកមេរៀន</h2></div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 ស្វែងរកឈ្មោះមេរៀន..." oninput="onSearch()">
+        </div>
+        <div class="cat-card" onclick="go('ch1')">
+            <span class="big-icon">🧑‍🏭</span>
+            <div><h3>ជំពូកទី ១</h3><p>មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('ch2')">
+            <span class="big-icon">🧼</span>
+            <div><h3>ជំពូកទី ២</h3><p>អនាម័យចំណីអាហារ</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('ch3')">
+            <span class="big-icon">📊</span>
+            <div><h3>ជំពូកទី ៣</h3><p>ការគ្រប់គ្រងគុណភាព</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('ch4')">
+            <span class="big-icon">🏭</span>
+            <div><h3>ជំពូកទី ៤</h3><p>ការគ្រប់គ្រងផលិតកម្ម</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('ch5')">
+            <span class="big-icon">🦺</span>
+            <div><h3>ជំពូកទី ៥</h3><p>សុវត្ថិភាពការងារ</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('ch6')">
+            <span class="big-icon">🌏</span>
+            <div><h3>ជំពូកទី ៦</h3><p>ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន</p></div>
+            <span class="chev">›</span>
+        </div>
+        <div class="cat-card" onclick="go('mocks')">
+            <span class="big-icon">📝</span>
+            <div><h3>ម៉ុកពេញ</h3><p>ប្រឡងសាកល្បងដូចប្រឡងពិត ៧០ នាទី</p></div>
+            <span class="chev">›</span>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 1 ===== -->
+    <div class="screen" id="screen-ch1">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ១ — មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set01_ch1_20261201.html"><span>📝 ឈុតទី ១ — ជំពូកទី ១ មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set01_keywords_20261201.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ១ — ១២០ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 2 ===== -->
+    <div class="screen" id="screen-ch2">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ២ — អនាម័យចំណីអាហារ</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set02_ch2a_20261202.html"><span>📝 ឈុតទី ២ — ជំពូកទី ២ ផ្នែកទី ១ អនាម័យចំណីអាហារ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set03_ch2b_20261202.html"><span>📝 ឈុតទី ៣ — ជំពូកទី ២ ផ្នែកទី ២ ប្រព័ន្ធហាសិប</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set02_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ២ — ១៤៨ ពាក្យ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set03_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៣ — ១៧៦ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 3 ===== -->
+    <div class="screen" id="screen-ch3">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ៣ — ការគ្រប់គ្រងគុណភាព</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set04_ch3a_20261202.html"><span>📝 ឈុតទី ៤ — ជំពូកទី ៣ ផ្នែកទី ១ ការគ្រប់គ្រងគុណភាព</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set05_ch3b_20261202.html"><span>📝 ឈុតទី ៥ — ជំពូកទី ៣ ផ្នែកទី ២ ឧបករណ៍គុណភាព និងស្ថិតិ</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set04_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៤ — ១៦៦ ពាក្យ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set05_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៥ — ១៩៦ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 4 ===== -->
+    <div class="screen" id="screen-ch4">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ៤ — ការគ្រប់គ្រងផលិតកម្ម</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set06_ch4a_20261202.html"><span>📝 ឈុតទី ៦ — ជំពូកទី ៤ ផ្នែកទី ១ ការគ្រប់គ្រងផលិតកម្ម</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set07_ch4b_20261202.html"><span>📝 ឈុតទី ៧ — ជំពូកទី ៤ ផ្នែកទី ២ ការអនុវត្តនៅកន្លែងធ្វើការ</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set06_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៦ — ២២៤ ពាក្យ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set07_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៧ — ២០១ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 5 ===== -->
+    <div class="screen" id="screen-ch5">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ៥ — សុវត្ថិភាពការងារ</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set08_ch5a_20261202.html"><span>📝 ឈុតទី ៨ — ជំពូកទី ៥ ផ្នែកទី ១ សុវត្ថិភាពការងារ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set09_ch5b_20261202.html"><span>📝 ឈុតទី ៩ — ជំពូកទី ៥ ផ្នែកទី ២ សុវត្ថិភាពការងារ</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set08_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៨ — ២៥០ ពាក្យ</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_set09_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ៩ — ១៨៨ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: CHAPTER 6 ===== -->
+    <div class="screen" id="screen-ch6">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ជំពូកទី ៦ — ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន</h2></div>
+        <div class="contents-group">សំណួរ — មួយឈុត ៥០ សំណួរ</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set10_ch6_20261202.html"><span>📝 ឈុតទី ១០ — ជំពូកទី ៦ ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន</span><span class="chev">›</span></a>
+        </div>
+        <div class="contents-group">ពាក្យគន្លឹះ — មានសម្លេង ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត</div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_set10_keywords_20261202.html"><span>📚 ពាក្យគន្លឹះ ឈុតទី ១០ — ២២៤ ពាក្យ</span><span class="chev">›</span></a>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: MOCKS ===== -->
+    <div class="screen" id="screen-mocks">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ម៉ុកពេញ — ដូចប្រឡងពិត</h2></div>
+        <div class="set-list">
+                <a class="set-item" href="FoodSSW2_mock01_20261202.html"><span>📝 ម៉ុកទី ១ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ / ៧០ នាទី</span><span class="chev">›</span></a>
+                <a class="set-item" href="FoodSSW2_mock02_20261202.html"><span>📝 ម៉ុកទី ២ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ / ៧០ នាទី</span><span class="chev">›</span></a>
+        </div>
+        <div class="card guide">
+            <p>ម៉ុកពេញធ្វើតាមទម្រង់ប្រឡងពិត៖ ៥០ សំណួរ ពេល ៧០ នាទី ពិន្ទុសរុប ២០០ ជាប់ចាប់ពី ១៣០ ពិន្ទុឡើងទៅ។ គ្មានអក្សរអានពីលើអក្សរជប៉ុន (ហ្វូរីហ្គាណា) ដូចប្រឡងពិតទេ។</p>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: GUIDE ===== -->
+    <div class="screen" id="screen-guide">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>ℹ️ របៀបប្រើ</h2></div>
+        <div class="card guide">
+            <h3>📚 ជ្រើសរើសមេរៀន</h3>
+            <p>ចុចប៊ូតុង <strong>មាតិកា</strong> នៅទំព័រដើម រួចជ្រើសជំពូកមេរៀន រួចចុចលើឈុតសំណួរ ឬពាក្យគន្លឹះដែលចង់រៀន។ ប្រអប់ <strong>ស្វែងរក</strong> នៅទំព័រមាតិកា ជួយរកឈ្មោះមេរៀនបានលឿន។ បើចង់ត្រឡប់ក្រោយ ចុចប៊ូតុង <strong>‹</strong> នៅខាងលើ។</p>
+            <h3>🕘 រៀនបន្ត</h3>
+            <p>ទំព័រនេះចងចាំមេរៀនដែលអ្នកបើកចុងក្រោយ។ ពេលបើកលើកក្រោយ ចុច <strong>រៀនបន្ត</strong> នៅទំព័រដើម ដើម្បីចូលមេរៀននោះតែម្ដង។</p>
+            <h3>📝 ឈុតសំណួរ</h3>
+            <p>មួយឈុតមាន ៥០ សំណួរ ឆ្លើយត្រូវមួយសំណួរ បាន ៤ ពិន្ទុ ពិន្ទុសរុប ២០០ ជាប់ចាប់ពី ១៣០ ពិន្ទុ ដូចមាត្រដ្ឋានប្រឡងពិត។ សំណួរជាភាសាជប៉ុន មានអក្សរអានពីលើ (ហ្វូរីហ្គាណា) និងការពន្យល់ជាភាសាខ្មែរក្រោយពេលឆ្លើយ។ សម្លេងក្នុងឈុតសំណួរត្រូវការអ៊ីនធឺណិត។</p>
+            <h3>📚 ពាក្យគន្លឹះ</h3>
+            <p>ពាក្យគន្លឹះយកចេញពីសំណួរក្នុងឈុតនីមួយៗ មានភាសាជប៉ុន អង់គ្លេស និងខ្មែរ ព្រមទាំងសម្លេងបង្កប់ក្នុងឯកសារ — ស្ដាប់បានដោយគ្មានអ៊ីនធឺណិត។</p>
+            <h3>🎯 ការប្រឡងពិត</h3>
+            <p>ប្រឡងពិតមាន ៥០ សំណួរ ពេល ៧០ នាទី ពិន្ទុ ២០០ ជាប់ ១៣០ ជាភាសាជប៉ុនសុទ្ធ គ្មានហ្វូរីហ្គាណា។ សូមរៀនឈុតតាមជំពូកឲ្យចេះសិន រួចសាកម៉ុកពេញនៅចុងក្រោយ។</p>
+            <div class="tip">💡 <strong>គន្លឹះ៖</strong> រៀនជាភាសាជប៉ុនជាមុន ហើយប្រើអត្ថបទខ្មែរសម្រាប់ផ្ទៀងផ្ទាត់ន័យនៅពេលជាប់គាំង។</div>
+        </div>
+    </div>
+
+    <!-- ===== SCREEN: SEARCH RESULTS ===== -->
+    <div class="screen" id="screen-search">
+        <div class="screen-bar"><button class="back" onclick="goBack()">‹</button><h2>🔍 លទ្ធផលស្វែងរក</h2></div>
+        <div class="set-list" id="searchResults"></div>
+        <div class="no-result" id="noResult" style="display:none">រកមិនឃើញមេរៀនទេ 🔍</div>
+    </div>
+
+    <script>
+        var ALL_LESSONS = [{"href": "FoodSSW2_set01_ch1_20261201.html", "label": "📝 ឈុតទី ១ — ជំពូកទី ១ មូលដ្ឋានអ្នកគ្រប់គ្រងក្រុម"}, {"href": "FoodSSW2_set02_ch2a_20261202.html", "label": "📝 ឈុតទី ២ — ជំពូកទី ២ ផ្នែកទី ១ អនាម័យចំណីអាហារ"}, {"href": "FoodSSW2_set03_ch2b_20261202.html", "label": "📝 ឈុតទី ៣ — ជំពូកទី ២ ផ្នែកទី ២ ប្រព័ន្ធហាសិប"}, {"href": "FoodSSW2_set04_ch3a_20261202.html", "label": "📝 ឈុតទី ៤ — ជំពូកទី ៣ ផ្នែកទី ១ ការគ្រប់គ្រងគុណភាព"}, {"href": "FoodSSW2_set05_ch3b_20261202.html", "label": "📝 ឈុតទី ៥ — ជំពូកទី ៣ ផ្នែកទី ២ ឧបករណ៍គុណភាព និងស្ថិតិ"}, {"href": "FoodSSW2_set06_ch4a_20261202.html", "label": "📝 ឈុតទី ៦ — ជំពូកទី ៤ ផ្នែកទី ១ ការគ្រប់គ្រងផលិតកម្ម"}, {"href": "FoodSSW2_set07_ch4b_20261202.html", "label": "📝 ឈុតទី ៧ — ជំពូកទី ៤ ផ្នែកទី ២ ការអនុវត្តនៅកន្លែងធ្វើការ"}, {"href": "FoodSSW2_set08_ch5a_20261202.html", "label": "📝 ឈុតទី ៨ — ជំពូកទី ៥ ផ្នែកទី ១ សុវត្ថិភាពការងារ"}, {"href": "FoodSSW2_set09_ch5b_20261202.html", "label": "📝 ឈុតទី ៩ — ជំពូកទី ៥ ផ្នែកទី ២ សុវត្ថិភាពការងារ"}, {"href": "FoodSSW2_set10_ch6_20261202.html", "label": "📝 ឈុតទី ១០ — ជំពូកទី ៦ ការប្រែប្រួលសង្គម និងគោលនយោបាយក្រុមហ៊ុន"}, {"href": "FoodSSW2_set01_keywords_20261201.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ១ — ១២០ ពាក្យ"}, {"href": "FoodSSW2_set02_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ២ — ១៤៨ ពាក្យ"}, {"href": "FoodSSW2_set03_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៣ — ១៧៦ ពាក្យ"}, {"href": "FoodSSW2_set04_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៤ — ១៦៦ ពាក្យ"}, {"href": "FoodSSW2_set05_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៥ — ១៩៦ ពាក្យ"}, {"href": "FoodSSW2_set06_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៦ — ២២៤ ពាក្យ"}, {"href": "FoodSSW2_set07_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៧ — ២០១ ពាក្យ"}, {"href": "FoodSSW2_set08_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៨ — ២៥០ ពាក្យ"}, {"href": "FoodSSW2_set09_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ៩ — ១៨៨ ពាក្យ"}, {"href": "FoodSSW2_set10_keywords_20261202.html", "label": "📚 ពាក្យគន្លឹះ ឈុតទី ១០ — ២២៤ ពាក្យ"}, {"href": "FoodSSW2_mock01_20261202.html", "label": "📝 ម៉ុកទី ១ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ / ៧០ នាទី"}, {"href": "FoodSSW2_mock02_20261202.html", "label": "📝 ម៉ុកទី ២ — ប្រឡងសាកល្បងពេញ ៥០ សំណួរ / ៧០ នាទី"}];
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+            document.getElementById('screen-' + id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // ===== history-based navigation: every screen is a history entry,
+        // so the phone back button walks back through the screens =====
+        var PARENT = {
+            'menu': 'home',
+            'guide': 'home',
+            'ch1': 'menu',
+            'ch2': 'menu',
+            'ch3': 'menu',
+            'ch4': 'menu',
+            'ch5': 'menu',
+            'ch6': 'menu',
+            'mocks': 'menu',
+            'search': 'menu'
+        };
+        var historyOK = true;
+        var curState = { screen: 'home', depth: 0 };
+
+        function safePush(st) {
+            if (!historyOK) return;
+            try { history.pushState(st, ''); } catch (e) { historyOK = false; }
+        }
+
+        function safeReplace(st) {
+            if (!historyOK) return;
+            try { history.replaceState(st, ''); } catch (e) { historyOK = false; }
+        }
+
+        function renderState(st) {
+            if (!st || !st.screen || !document.getElementById('screen-' + st.screen)) {
+                st = { screen: 'home', depth: 0 };
+            }
+            var prev = curState.screen;
+            curState = st;
+            if (st.screen === 'search') {
+                var q = st.query || '';
+                var inp = document.getElementById('searchInput');
+                if (inp && inp.value !== q) inp.value = q;
+                renderSearchResults(q);
+            } else if (prev === 'search') {
+                var inp2 = document.getElementById('searchInput');
+                if (inp2) inp2.value = '';
+            }
+            showScreen(st.screen);
+        }
+
+        function go(id) {
+            if (id === curState.screen) { showScreen(id); return; }
+            var st = { screen: id, depth: (curState.depth || 0) + 1 };
+            safePush(st);
+            renderState(st);
+        }
+
+        function goBack() {
+            if (historyOK && (curState.depth || 0) > 0) { history.back(); return; }
+            // fallback: no history entry of ours to pop - show the parent screen
+            var st = { screen: PARENT[curState.screen] || 'home', depth: 0 };
+            safeReplace(st);
+            renderState(st);
+        }
+
+        window.addEventListener('popstate', function(ev) {
+            renderState(ev.state);
+        });
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(function() { t.classList.remove('show'); }, 3000);
+        }
+
+        // ===== remember last opened lesson =====
+        function bindLessonLinks(scope) {
+            scope.querySelectorAll('a.set-item').forEach(function(a) {
+                a.addEventListener('click', function() {
+                    try {
+                        localStorage.setItem('lastLesson', JSON.stringify({ href: a.getAttribute('href'), label: a.textContent.trim() }));
+                    } catch(e) {}
+                });
+            });
+        }
+        bindLessonLinks(document);
+
+        function continueLast() {
+            var saved = null;
+            try { saved = localStorage.getItem('lastLesson'); } catch(e) {}
+            if (saved) {
+                try {
+                    var info = JSON.parse(saved);
+                    var dest = info && (info.href || info.path);
+                    // only follow lessons that live in this food folder
+                    if (dest && dest.indexOf('FoodSSW2_') === 0) { window.location.href = dest; return; }
+                } catch(e) {}
+            }
+            showToast('🕘 មិនទាន់មានមេរៀនដែលបានបើកទេ');
+        }
+
+        // ===== search lesson names =====
+        function renderSearchResults(q) {
+            var box = document.getElementById('searchResults');
+            box.innerHTML = '';
+            var n = 0;
+            ALL_LESSONS.forEach(function(L) {
+                if (L.label.indexOf(q) !== -1 || L.href.indexOf(q) !== -1) {
+                    var a = document.createElement('a');
+                    a.className = 'set-item';
+                    a.href = L.href;
+                    a.innerHTML = '<span></span><span class="chev">›</span>';
+                    a.querySelector('span').textContent = L.label;
+                    box.appendChild(a);
+                    n++;
+                }
+            });
+            document.getElementById('noResult').style.display = n ? 'none' : 'block';
+            bindLessonLinks(box);
+        }
+
+        function onSearch() {
+            var q = document.getElementById('searchInput').value.trim();
+            if (q === '') {
+                if (curState.screen === 'search') goBack();
+                return;
+            }
+            if (curState.screen === 'search') {
+                // already on the results screen: update the entry, don't stack a new one per keystroke
+                var st = { screen: 'search', query: q, depth: curState.depth || 0 };
+                safeReplace(st);
+                curState = st;
+                renderSearchResults(q);
+            } else {
+                var st2 = { screen: 'search', query: q, depth: (curState.depth || 0) + 1 };
+                safePush(st2);
+                renderState(st2);
+            }
+        }
+
+        // ===== initial screen: if this history entry already names a screen
+        // (e.g. coming back from a lesson page), restore it instead of home =====
+        (function initNav() {
+            var st = null;
+            try { st = history.state; } catch (e) {}
+            if (st && st.screen && document.getElementById('screen-' + st.screen)) {
+                if (typeof st.depth !== 'number') {
+                    st = { screen: st.screen, query: st.query, depth: st.screen === 'home' ? 0 : 1 };
+                }
+                renderState(st);
+            } else {
+                var home = { screen: 'home', depth: 0 };
+                safeReplace(home);
+                renderState(home);
+            }
+        })();
+    </script>
 </body>
 </html>
