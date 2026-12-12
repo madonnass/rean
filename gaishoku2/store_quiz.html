@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>តេស្តគ្រប់គ្រងហាង ៦០ សំណួរ — អាហារដ្ឋានកម្រិត២</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.25); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #276749; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #2b6cb0; color: #fff; border-color: #4299e1; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #38a169;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(56,161,105,0.06);
+            color: #276749;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #38a169; color: #fff; }
+        .actions-bar .mode-btn { border-color: #3182ce; color: #2b6cb0; background: rgba(49,130,206,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #3182ce; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d69e2e; color: #d69e2e; background: rgba(214,158,46,0.05); }
+        .actions-bar .read-all-btn:hover { background: #d69e2e; color: #fff; }
+        .actions-bar .stop-btn { border-color: #e53e3e; color: #e53e3e; background: rgba(229,62,62,0.05); }
+        .actions-bar .stop-btn:hover { background: #e53e3e; color: #fff; }
+        .actions-bar .loop-on { background: #38a169; color: #fff; border-color: #38a169; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #2b6cb0; }
+
+        .qen {
+            font-size: 12px;
+            color: #4a5568;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #2f855a;
+            font-weight: 600;
+            background: #f0fff4;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #38a169;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #ebf8ff; border-color: #63b3ed; }
+        .choice .en { font-size: 11.5px; color: #718096; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #2f855a; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #c6f6d5 !important; border-color: #48bb78 !important; }
+        .choice.wrong { background: #fed7d7 !important; border-color: #f56565 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fefcbf !important;
+            border-color: #d69e2e !important;
+        }
+
+        .feedback {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #2b6cb0;
+        }
+        .feedback strong { color: #2b6cb0; }
+        .feedback .exp { color: #2d3748; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #4a5568; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #276749; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #718096;
+            padding: 6px 0;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #38a169; font-weight: 700; }
+        .status-bar .highlight { color: #d69e2e; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #1a365d; }
+        .result .score { font-size: 42px; font-weight: 800; color: #2b6cb0; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #4a5568; }
+        .result .pass { color: #38a169; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #e53e3e; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #2b6cb0;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #1a365d; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #4a5568; }
+        .btn-next { background: #38a169; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔KH</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 1</span>
+        <span id="qscore">✅ ពិន្ទុ: 0</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 កម្រងសំណួរ (ចៅអាចចម្លងទិន្នន័យសំណួរមកដាក់ក្នុង Array នេះ)
+        // ============================================================
+        const currentQuestions = [{"id": "Q0001", "q": "<ruby>外食産業<rt>がいしょくさんぎょう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the food service industry?", "km": "អំពីឧស្សាហកម្មអាហារដ្ឋាន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>立地産業<rt>りっちさんぎょう</rt></ruby>であり、<ruby>商圏<rt>しょうけん</rt></ruby>は<ruby>限定<rt>げんてい</rt></ruby>され、１<ruby>回<rt>かい</rt></ruby>の<ruby>客単価<rt>きゃくたんか</rt></ruby>も<ruby>大<rt>おお</rt></ruby>きくはない", "It is a location industry, its trade area is limited, and spend per visit is not large.", "ជាឧស្សាហកម្មទីតាំង តំបន់ពាណិជ្ជកម្មមានកំណត់ ហើយចំណាយម្តងៗមិនធំទេ។"], ["<ruby>商圏<rt>しょうけん</rt></ruby>は<ruby>全国<rt>ぜんこく</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がり、<ruby>客単価<rt>きゃくたんか</rt></ruby>はとても<ruby>大<rt>おお</rt></ruby>きい", "Its trade area covers the whole country and spend per customer is very large.", "តំបន់ពាណិជ្ជកម្មទូទាំងប្រទេស ហើយចំណាយក្នុងម្នាក់ធំណាស់។"], ["<ruby>一度<rt>いちど</rt></ruby><ruby>来店<rt>らいてん</rt></ruby>した<ruby>客<rt>きゃく</rt></ruby>が<ruby>二度<rt>にど</rt></ruby>と<ruby>来<rt>こ</rt></ruby>なくても<ruby>経営<rt>けいえい</rt></ruby>は<ruby>続<rt>つづ</rt></ruby>く", "The business continues even if customers never come back.", "អាជីវកម្មបន្តបាន ទោះអតិថិជនមិនត្រឡប់មកទៀតក៏ដោយ។"]], "ans": 0, "exp": "<ruby>外食産業<rt>がいしょくさんぎょう</rt></ruby>は<ruby>立地産業<rt>りっちさんぎょう</rt></ruby>で<ruby>商圏<rt>しょうけん</rt></ruby>は<ruby>限定<rt>げんてい</rt></ruby>され、<ruby>客単価<rt>きゃくたんか</rt></ruby>も<ruby>大<rt>おお</rt></ruby>きくありません。<ruby>損益分岐点<rt>そんえきぶんきてん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えて<ruby>長年<rt>ながねん</rt></ruby><ruby>経営<rt>けいえい</rt></ruby>するには、<ruby>商圏内<rt>しょうけんない</rt></ruby>の<ruby>客<rt>きゃく</rt></ruby>に<ruby>繰<rt>く</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>し<ruby>来店<rt>らいてん</rt></ruby>してもらうことが<ruby>必要<rt>ひつよう</rt></ruby>です。", "enExp": "Food service is a location industry with a limited trade area and small spend per visit. To pass the break-even point and continue for years, customers in the trade area must come back repeatedly.", "kmExp": "អាហារដ្ឋានជាឧស្សាហកម្មទីតាំង តំបន់អតិថិជនមានកំណត់ ចំណាយម្តងៗតូច។ ដើម្បីលើសចំណុចរួចខ្លួន និងបន្តច្រើនឆ្នាំ ត្រូវឱ្យអតិថិជនក្នុងតំបន់ត្រឡប់មកម្តងហើយម្តងទៀត។"}, {"id": "Q0002", "q": "<ruby>外食産業<rt>がいしょくさんぎょう</rt></ruby>の<ruby>成功<rt>せいこう</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>なものとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is needed for success in food service?", "km": "អ្វីដែលត្រូវការដើម្បីជោគជ័យក្នុងអាហារដ្ឋាន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>大<rt>おお</rt></ruby>きな<ruby>店舗<rt>てんぽ</rt></ruby>だけ", "A large store only", "ហាងធំតែមួយមុខ"], ["ＱＳＣＡ＋Ｈ（<ruby>品質<rt>ひんしつ</rt></ruby>・サービス・<ruby>清潔<rt>せいけつ</rt></ruby>・<ruby>雰囲気<rt>ふんいき</rt></ruby>・ホスピタリティ）", "QSCA+H (Quality, Service, Cleanliness, Atmosphere, Hospitality)", "QSCA+H (គុណភាព សេវាកម្ម ភាពស្អាត បរិយាកាស ទឹកចិត្តបម្រើ)"], ["<ruby>安<rt>やす</rt></ruby>い<ruby>価格<rt>かかく</rt></ruby>だけ", "Low price only", "តម្លៃថោកតែមួយមុខ"]], "ans": 1, "exp": "<ruby>成功<rt>せいこう</rt></ruby>にはＱ（<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>品質<rt>ひんしつ</rt></ruby>）、Ｓ（<ruby>心<rt>こころ</rt></ruby>のこもったサービス）、Ｃ（<ruby>清潔<rt>せいけつ</rt></ruby>さ）が<ruby>不可欠<rt>ふかけつ</rt></ruby>で、<ruby>店<rt>みせ</rt></ruby>の<ruby>雰囲気<rt>ふんいき</rt></ruby>ＡとホスピタリティＨも<ruby>重要<rt>じゅうよう</rt></ruby>です。つまりＱＳＣＡ＋Ｈです。", "enExp": "Success needs Q (product quality), S (heartfelt service) and C (cleanliness), plus A (atmosphere) and H (hospitality): QSCA+H.", "kmExp": "ជោគជ័យត្រូវការ Q (គុណភាពផលិតផល) S (សេវាកម្មដោយចិត្ត) C (ភាពស្អាត) បន្ថែម A (បរិយាកាស) និង H (ទឹកចិត្តបម្រើ) គឺ QSCA+H។"}, {"id": "Q0003", "q": "ホスピタリティについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about hospitality?", "km": "អំពីទឹកចិត្តបម្រើ (hospitality) មួយណាត្រឹមត្រូវ?", "options": [["マニュアルどおりにすれば、<ruby>気配<rt>きくば</rt></ruby>りは<ruby>不要<rt>ふよう</rt></ruby>である", "If you follow the manual, attentiveness is unnecessary.", "បើធ្វើតាមសៀវភៅណែនាំ មិនបាច់យកចិត្តទុកដាក់ទេ។"], ["<ruby>客<rt>きゃく</rt></ruby>ごとにサービスを<ruby>変<rt>か</rt></ruby>えてはいけない", "You must never change service for each customer.", "ហាមប្តូរសេវាកម្មតាមអតិថិជនម្នាក់ៗ។"], ["「<ruby>客<rt>きゃく</rt></ruby>の<ruby>喜<rt>よろこ</rt></ruby>びを<ruby>自分<rt>じぶん</rt></ruby>の<ruby>喜<rt>よろこ</rt></ruby>びとする<ruby>心<rt>こころ</rt></ruby>」であり、<ruby>仲間<rt>なかま</rt></ruby>に<ruby>対<rt>たい</rt></ruby>しても<ruby>重要<rt>じゅうよう</rt></ruby>である", "It is the heart that makes the customer's joy your own joy, and it matters toward colleagues too.", "គឺចិត្តដែលយកភាពរីករាយរបស់អតិថិជនជាភាពរីករាយរបស់ខ្លួន ហើយសំខាន់ចំពោះមិត្តរួមការងារដែរ។"]], "ans": 2, "exp": "ホスピタリティは「<ruby>客<rt>きゃく</rt></ruby>の<ruby>喜<rt>よろこ</rt></ruby>びを<ruby>自分<rt>じぶん</rt></ruby>の<ruby>喜<rt>よろこ</rt></ruby>びとする<ruby>心<rt>こころ</rt></ruby>」です。マニュアルを<ruby>超<rt>こ</rt></ruby>えた<ruby>気配<rt>きくば</rt></ruby>りや<ruby>個別対応<rt>こべつたいおう</rt></ruby>が<ruby>求<rt>もと</rt></ruby>められ、<ruby>仲間<rt>なかま</rt></ruby>に<ruby>対<rt>たい</rt></ruby>しても<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Hospitality is making the customer's joy your own. Attentiveness beyond the manual and individual response are required, also toward colleagues.", "kmExp": "ទឹកចិត្តបម្រើគឺយកភាពរីករាយរបស់អតិថិជនជាភាពរីករាយរបស់ខ្លួន។ ត្រូវយកចិត្តទុកដាក់លើសសៀវភៅណែនាំ និងឆ្លើយតបតាមម្នាក់ៗ ទាំងចំពោះមិត្តរួមការងារផង។"}, {"id": "Q0004", "q": "<ruby>時間帯責任者<rt>じかんたいせきにんしゃ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the time-band manager?", "km": "អំពីអ្នកទទួលខុសត្រូវតាមវេនម៉ោង មួយណាត្រឹមត្រូវ?", "options": [["<ruby>対象時間帯<rt>たいしょうじかんたい</rt></ruby>に<ruby>店長<rt>てんちょう</rt></ruby>の<ruby>職務<rt>しょくむ</rt></ruby>を<ruby>代行<rt>だいこう</rt></ruby>し、ＱＳＣスタンダード<ruby>維持<rt>いじ</rt></ruby>の<ruby>責任者<rt>せきにんしゃ</rt></ruby>である", "They act for the store manager in that time band and are responsible for maintaining QSC standards.", "គាត់ធ្វើជំនួសអ្នកគ្រប់គ្រងហាងក្នុងវេននោះ និងទទួលខុសត្រូវរក្សាស្តង់ដារ QSC។"], ["<ruby>店長<rt>てんちょう</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>権限<rt>けんげん</rt></ruby>を<ruby>常<rt>つね</rt></ruby>に<ruby>持<rt>も</rt></ruby>つ", "They always have exactly the same authority as the store manager.", "គាត់មានអំណាចដូចអ្នកគ្រប់គ្រងហាងជានិច្ច។"], ["<ruby>清掃<rt>せいそう</rt></ruby>だけを<ruby>担当<rt>たんとう</rt></ruby>する", "They are in charge of cleaning only.", "គាត់ទទួលខុសត្រូវតែការសម្អាតប៉ុណ្ណោះ។"]], "ans": 0, "exp": "<ruby>時間帯責任者<rt>じかんたいせきにんしゃ</rt></ruby>は、その<ruby>時間帯<rt>じかんたい</rt></ruby>に<ruby>店長<rt>てんちょう</rt></ruby>の<ruby>職務<rt>しょくむ</rt></ruby>を<ruby>代行<rt>だいこう</rt></ruby>します。<ruby>対象時間帯<rt>たいしょうじかんたい</rt></ruby>のＱＳＣスタンダード<ruby>維持<rt>いじ</rt></ruby>と、<ruby>従業員<rt>じゅうぎょういん</rt></ruby>の<ruby>育成<rt>いくせい</rt></ruby>を<ruby>含<rt>ふく</rt></ruby>むマネジメントの<ruby>職能<rt>しょくのう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。", "enExp": "The time-band manager acts for the store manager in that band, maintaining QSC standards and managing, including staff training.", "kmExp": "អ្នកទទួលខុសត្រូវតាមវេនធ្វើជំនួសអ្នកគ្រប់គ្រងហាងក្នុងវេននោះ រក្សាស្តង់ដារ QSC និងគ្រប់គ្រង រួមទាំងបណ្តុះបណ្តាលបុគ្គលិក។"}, {"id": "Q0005", "q": "<ruby>時間帯責任者<rt>じかんたいせきにんしゃ</rt></ruby>のマネジメントとして、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is NOT part of a time-band manager's management?", "km": "ការគ្រប់គ្រងរបស់អ្នកទទួលខុសត្រូវតាមវេន មួយណាមិនមែន?", "options": [["クレーム<ruby>対応<rt>たいおう</rt></ruby>などの<ruby>顧客管理<rt>こきゃくかんり</rt></ruby>", "Customer management such as handling complaints", "ការគ្រប់គ្រងអតិថិជន ដូចជាដោះស្រាយការត្អូញត្អែរ"], ["<ruby>新店舗<rt>しんてんぽ</rt></ruby>の<ruby>土地<rt>とち</rt></ruby>を<ruby>買<rt>か</rt></ruby>うこと", "Buying land for a new store", "ទិញដីសម្រាប់ហាងថ្មី"], ["<ruby>発注<rt>はっちゅう</rt></ruby>・<ruby>検品収納管理<rt>けんぴんしゅうのうかんり</rt></ruby>などの<ruby>原価管理<rt>げんかかんり</rt></ruby>", "Cost management such as ordering and receiving/storage control", "ការគ្រប់គ្រងថ្លៃដើម ដូចជាការកុម្ម៉ង់ និងត្រួតពិនិត្យទទួលទំនិញ"]], "ans": 1, "exp": "マネジメントには<ruby>原価管理<rt>げんかかんり</rt></ruby>（<ruby>発注<rt>はっちゅう</rt></ruby>・<ruby>検品収納<rt>けんぴんしゅうのう</rt></ruby>）、<ruby>水道光熱費<rt>すいどうこうねつひ</rt></ruby>などのコスト<ruby>管理<rt>かんり</rt></ruby>、<ruby>顧客管理<rt>こきゃくかんり</rt></ruby>、<ruby>人件費<rt>じんけんひ</rt></ruby>の<ruby>時間管理<rt>じかんかんり</rt></ruby>や<ruby>不足要員<rt>ふそくよういん</rt></ruby>の<ruby>手配<rt>てはい</rt></ruby>が<ruby>含<rt>ふく</rt></ruby>まれます。", "enExp": "Management includes cost control (ordering, receiving), utilities, customer relations/complaints, labour-time control and arranging cover staff.", "kmExp": "ការគ្រប់គ្រងរួមមានគ្រប់គ្រងថ្លៃដើម (កុម្ម៉ង់ ទទួលទំនិញ) ថ្លៃទឹកភ្លើង ទំនាក់ទំនងអតិថិជន/ការត្អូញត្អែរ គ្រប់គ្រងម៉ោងការងារ និងរៀបចំអ្នកជំនួស។"}, {"id": "Q0006", "q": "ＱＳＣスタンダードについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about QSC standards?", "km": "អំពីស្តង់ដារ QSC មួយណាត្រឹមត្រូវ?", "options": [["Ｃ（<ruby>清潔<rt>せいけつ</rt></ruby>）はＱとＳのベースではない", "C (cleanliness) is not the base of Q and S.", "C (ភាពស្អាត) មិនមែនជាមូលដ្ឋានរបស់ Q និង S ទេ។"], ["スタンダードは<ruby>一度決<rt>いちどき</rt></ruby>めたら<ruby>向上<rt>こうじょう</rt></ruby>させなくてよい", "Once set, standards need never be improved.", "កំណត់ស្តង់ដារហើយ មិនបាច់កែលម្អទៀតទេ។"], ["<ruby>自店<rt>じてん</rt></ruby>の<ruby>業態<rt>ぎょうたい</rt></ruby>や<ruby>客単価<rt>きゃくたんか</rt></ruby>に<ruby>見合<rt>みあ</rt></ruby>ったスタンダードを<ruby>理解<rt>りかい</rt></ruby>し、<ruby>部下<rt>ぶか</rt></ruby>にトレーニングして<ruby>顧客接点<rt>こきゃくせってん</rt></ruby>で<ruby>実現<rt>じつげん</rt></ruby>する", "Understand standards fitting your format and spend per customer, train subordinates, and realise them at customer contact points.", "យល់ស្តង់ដារឱ្យសមនឹងប្រភេទហាង និងចំណាយក្នុងម្នាក់ បណ្តុះបណ្តាលអ្នកក្រោមបង្គាប់ និងធ្វើឱ្យកើតនៅចំណុចប៉ះអតិថិជន។"]], "ans": 2, "exp": "<ruby>業態<rt>ぎょうたい</rt></ruby>や<ruby>客単価<rt>きゃくたんか</rt></ruby>に<ruby>見合<rt>みあ</rt></ruby>ったスタンダードを<ruby>理解<rt>りかい</rt></ruby>し、<ruby>部下<rt>ぶか</rt></ruby>にトレーニングして<ruby>顧客接点<rt>こきゃくせってん</rt></ruby>で<ruby>実現<rt>じつげん</rt></ruby>します。ベースは<ruby>清掃<rt>せいそう</rt></ruby>や<ruby>補充点検<rt>ほじゅうてんけん</rt></ruby>によるＣ（<ruby>清潔<rt>せいけつ</rt></ruby>な<ruby>状態<rt>じょうたい</rt></ruby>）です。", "enExp": "Understand standards fitting the format/spend, train staff and realise them at customer contact. The base is C, a clean state kept by cleaning and replenishment checks.", "kmExp": "យល់ស្តង់ដារឱ្យសមនឹងប្រភេទហាង/ចំណាយ បណ្តុះបណ្តាលបុគ្គលិក និងធ្វើនៅចំណុចប៉ះអតិថិជន។ មូលដ្ឋានគឺ C សភាពស្អាតដោយការសម្អាត និងពិនិត្យបំពេញ។"}, {"id": "Q0007", "q": "<ruby>店舗責任者<rt>てんぽせきにんしゃ</rt></ruby>の<ruby>最大<rt>さいだい</rt></ruby>のミッションとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "What is the store manager's greatest mission?", "km": "បេសកកម្មធំជាងគេរបស់អ្នកទទួលខុសត្រូវហាង មួយណាត្រឹមត្រូវ?", "options": [["<ruby>営業利益<rt>えいぎょうりえき</rt></ruby>を<ruby>最大化<rt>さいだいか</rt></ruby>すること（<ruby>売上高<rt>うりあげだか</rt></ruby>を<ruby>最大化<rt>さいだいか</rt></ruby>し、<ruby>運営経費<rt>うんえいけいひ</rt></ruby>を<ruby>最小化<rt>さいしょうか</rt></ruby>する）", "Maximise operating profit (maximise sales and minimise operating expenses).", "ធ្វើឱ្យប្រាក់ចំណេញប្រតិបត្តិការអតិបរមា (លក់ឱ្យច្រើនបំផុត ចំណាយប្រតិបត្តិការតិចបំផុត)។"], ["<ruby>売上高<rt>うりあげだか</rt></ruby>だけを<ruby>増<rt>ふ</rt></ruby>やし、<ruby>経費<rt>けいひ</rt></ruby>は<ruby>考<rt>かんが</rt></ruby>えないこと", "Only increase sales and ignore expenses.", "បង្កើនតែការលក់ មិនគិតចំណាយ។"], ["<ruby>従業員数<rt>じゅうぎょういんすう</rt></ruby>を<ruby>最大化<rt>さいだいか</rt></ruby>すること", "Maximise the number of employees.", "ធ្វើឱ្យចំនួនបុគ្គលិកច្រើនបំផុត។"]], "ans": 0, "exp": "<ruby>営業利益<rt>えいぎょうりえき</rt></ruby>＝<ruby>売上高<rt>うりあげだか</rt></ruby>－<ruby>運営経費<rt>うんえいけいひ</rt></ruby>です。<ruby>経費<rt>けいひ</rt></ruby>には<ruby>原価<rt>げんか</rt></ruby>、<ruby>人件費<rt>じんけんひ</rt></ruby>、<ruby>販売管理費<rt>はんばいかんりひ</rt></ruby>、<ruby>水道光熱費<rt>すいどうこうねつひ</rt></ruby>、<ruby>施設費<rt>しせつひ</rt></ruby>（<ruby>家賃<rt>やちん</rt></ruby>など）があります。", "enExp": "Operating profit = sales - operating expenses. Expenses include cost of goods, labour, selling/admin, utilities and facility costs (rent etc.).", "kmExp": "ប្រាក់ចំណេញប្រតិបត្តិការ = ការលក់ − ចំណាយប្រតិបត្តិការ។ ចំណាយរួមមានថ្លៃដើម ថ្លៃពលកម្ម ថ្លៃលក់/រដ្ឋបាល ទឹកភ្លើង និងថ្លៃកន្លែង (ថ្លៃជួលជាដើម)។"}, {"id": "Q0008", "q": "３<ruby>人<rt>にん</rt></ruby>が４<ruby>時間<rt>じかん</rt></ruby>ずつ<ruby>働<rt>はたら</rt></ruby>いた。<ruby>人時<rt>にんじ</rt></ruby>（マンアワー）はどれか。", "en": "[Calculation] 3 people each work 4 hours. What is the man-hours?", "km": "[គណនា] មនុស្ស ៣ នាក់ ធ្វើការម្នាក់ ៤ ម៉ោង។ ម៉ោងមនុស្ស (man-hour) ប៉ុន្មាន?", "options": [["３<ruby>人時<rt>にんじ</rt></ruby>", "3 man-hours", "៣ ម៉ោងមនុស្ស"], ["１２<ruby>人時<rt>にんじ</rt></ruby>", "12 man-hours", "១២ ម៉ោងមនុស្ស"], ["７<ruby>人時<rt>にんじ</rt></ruby>", "7 man-hours", "៧ ម៉ោងមនុស្ស"]], "ans": 1, "exp": "<ruby>人時<rt>にんじ</rt></ruby>は１<ruby>人<rt>にん</rt></ruby>が１<ruby>時間<rt>じかん</rt></ruby>にこなす<ruby>仕事量<rt>しごとりょう</rt></ruby>の<ruby>単位<rt>たんい</rt></ruby>で、<ruby>作業者数<rt>さぎょうしゃすう</rt></ruby>×<ruby>作業時間<rt>さぎょうじかん</rt></ruby>です。<ruby>手順<rt>てじゅん</rt></ruby>：３<ruby>人<rt>にん</rt></ruby>×４<ruby>時間<rt>じかん</rt></ruby>＝１２<ruby>人時<rt>にんじ</rt></ruby>。", "enExp": "Man-hour is one person's work in one hour: workers x hours. Step: 3 x 4 = 12 man-hours.", "kmExp": "ម៉ោងមនុស្សគឺការងាររបស់ម្នាក់ក្នុង ១ ម៉ោង គឺចំនួនអ្នកធ្វើ × ម៉ោង។ ជំហាន៖ ៣ × ៤ = ១２ ម៉ោងមនុស្ស។"}, {"id": "Q0009", "q": "１<ruby>日<rt>にち</rt></ruby>の<ruby>売上高<rt>うりあげだか</rt></ruby>３６０，０００<ruby>円<rt>えん</rt></ruby>、<ruby>総労働時間<rt>そうろうどうじかん</rt></ruby>７５<ruby>時間<rt>じかん</rt></ruby>。<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>はどれか。", "en": "[Calculation] Daily sales 360,000 yen, total labour 75 hours. Sales per man-hour?", "km": "[គណនា] ការលក់មួយថ្ងៃ ៣៦០,០០០ យ៉េន ម៉ោងការងារសរុប ៧៥ ម៉ោង។ ការលក់ក្នុងមួយម៉ោងមនុស្សប៉ុន្មាន?", "options": [["４８０<ruby>円<rt>えん</rt></ruby>", "480 yen", "៤៨០ យ៉េន"], ["２７，０００<ruby>円<rt>えん</rt></ruby>", "27,000 yen", "២៧,០០០ យ៉េន"], ["４，８００<ruby>円<rt>えん</rt></ruby>", "4,800 yen", "៤,៨០០ យ៉េន"]], "ans": 2, "exp": "<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>＝１<ruby>日<rt>にち</rt></ruby>の<ruby>売上高<rt>うりあげだか</rt></ruby>÷１<ruby>日<rt>にち</rt></ruby>の<ruby>総労働時間<rt>そうろうどうじかん</rt></ruby>です。<ruby>手順<rt>てじゅん</rt></ruby>：３６０，０００÷７５＝４，８００<ruby>円<rt>えん</rt></ruby>。１<ruby>人<rt>にん</rt></ruby>が１<ruby>時間<rt>じかん</rt></ruby>で<ruby>作<rt>つく</rt></ruby>る<ruby>売上高<rt>うりあげだか</rt></ruby>です。", "enExp": "Sales per man-hour = daily sales / total labour hours. Step: 360,000 / 75 = 4,800 yen, the sales one person makes in one hour.", "kmExp": "ការលក់ក្នុងមួយម៉ោងមនុស្ស = ការលក់ប្រចាំថ្ងៃ ÷ ម៉ោងការងារសរុប។ ជំហាន៖ ៣៦០,០០០ ÷ ៧៥ = ៤,៨០០ យ៉េន គឺការលក់ដែលម្នាក់ធ្វើក្នុង ១ ម៉ោង។"}, {"id": "Q0010", "q": "<ruby>客数<rt>きゃくすう</rt></ruby>３００<ruby>人<rt>にん</rt></ruby>、<ruby>総労働時間<rt>そうろうどうじかん</rt></ruby>７５<ruby>時間<rt>じかん</rt></ruby>。<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>はどれか。", "en": "[Calculation] 300 customers, 75 labour hours. Customers per man-hour?", "km": "[គណនា] អតិថិជន ៣០០ នាក់ ម៉ោងការងារ ៧៥ ម៉ោង។ អតិថិជនក្នុងមួយម៉ោងមនុស្សប៉ុន្មាន?", "options": [["４<ruby>人<rt>にん</rt></ruby>", "4 people", "៤ នាក់"], ["０．２５<ruby>人<rt>にん</rt></ruby>", "0.25 people", "០.២៥ នាក់"], ["４０<ruby>人<rt>にん</rt></ruby>", "40 people", "៤០ នាក់"]], "ans": 0, "exp": "<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>＝<ruby>客数<rt>きゃくすう</rt></ruby>÷<ruby>総労働時間数<rt>そうろうどうじかんすう</rt></ruby>です。<ruby>手順<rt>てじゅん</rt></ruby>：３００÷７５＝４<ruby>人<rt>にん</rt></ruby>。<ruby>高<rt>たか</rt></ruby>いほど<ruby>多<rt>おお</rt></ruby>くの<ruby>客<rt>きゃく</rt></ruby>に<ruby>対応<rt>たいおう</rt></ruby>し<ruby>忙<rt>いそが</rt></ruby>しくなります。", "enExp": "Customers per man-hour = customers / labour hours. Step: 300 / 75 = 4. Higher means serving more customers and being busier.", "kmExp": "អតិថិជនក្នុងមួយម៉ោងមនុស្ស = ចំនួនអតិថិជន ÷ ម៉ោងការងារ។ ជំហាន៖ ៣០០ ÷ ៧៥ = ៤ នាក់។ កាន់តែខ្ពស់ កាន់តែបម្រើអតិថិជនច្រើន និងរវល់។"}, {"id": "Q0011", "q": "<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about customers per man-hour?", "km": "អំពីអតិថិជនក្នុងមួយម៉ោងមនុស្ស មួយណាត្រឹមត្រូវ?", "options": [["<ruby>低<rt>ひく</rt></ruby>くなっても<ruby>原因<rt>げんいん</rt></ruby>を<ruby>調<rt>しら</rt></ruby>べる<ruby>必要<rt>ひつよう</rt></ruby>はない", "Even if it falls, there is no need to find the cause.", "ទោះធ្លាក់ចុះ ក៏មិនបាច់រកមូលហេតុទេ។"], ["ファストフードでは<ruby>高<rt>たか</rt></ruby>く、フルサービスレストランでは<ruby>低<rt>ひく</rt></ruby>くなる<ruby>傾向<rt>けいこう</rt></ruby>がある", "It tends to be high in fast food and low in full-service restaurants.", "នៅហាងអាហាររហ័សខ្ពស់ នៅភោជនីយដ្ឋានបម្រើពេញលេញទាប។"], ["フルサービスレストランでは<ruby>必<rt>かなら</rt></ruby>ず<ruby>最<rt>もっと</rt></ruby>も<ruby>高<rt>たか</rt></ruby>い", "It is always highest in full-service restaurants.", "នៅភោជនីយដ្ឋានបម្រើពេញលេញខ្ពស់ជាងគេជានិច្ច។"]], "ans": 1, "exp": "ファストフードは<ruby>高<rt>たか</rt></ruby>く、フルサービスは<ruby>客席<rt>きゃくせき</rt></ruby>でのサービスに<ruby>労働時間<rt>ろうどうじかん</rt></ruby>を<ruby>割<rt>さ</rt></ruby>かれるため<ruby>低<rt>ひく</rt></ruby>くなります。<ruby>低<rt>ひく</rt></ruby>くなれば<ruby>原因<rt>げんいん</rt></ruby>を<ruby>発見<rt>はっけん</rt></ruby>し<ruby>対策<rt>たいさく</rt></ruby>を<ruby>打<rt>う</rt></ruby>つのが<ruby>店長<rt>てんちょう</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>です。", "enExp": "Fast food is high; full service is low because labour goes to table service. If it falls, the manager must find the cause and act.", "kmExp": "អាហាររហ័សខ្ពស់ បម្រើពេញលេញទាប ព្រោះម៉ោងការងារទៅលើសេវានៅតុ។ បើធ្លាក់ អ្នកគ្រប់គ្រងត្រូវរកមូលហេតុ និងដោះស្រាយ។"}, {"id": "Q0012", "q": "<ruby>月間売上高<rt>げっかんうりあげだか</rt></ruby>１２，０００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>原価率<rt>げんかりつ</rt></ruby>３０％、<ruby>荒利益<rt>あらりえき</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>人件費<rt>じんけんひ</rt></ruby>４０％。<ruby>原価<rt>げんか</rt></ruby>・<ruby>荒利益<rt>あらりえき</rt></ruby>・<ruby>人件費<rt>じんけんひ</rt></ruby>はどれか。", "en": "[Calculation] Monthly sales 12,000 thousand yen, cost rate 30%, labour 40% of gross profit. Cost, gross profit, labour?", "km": "[គណនា] ការលក់ប្រចាំខែ ១២,០០០ ពាន់យ៉េន អត្រាថ្លៃដើម ៣០% ថ្លៃពលកម្ម ៤០% នៃប្រាក់ចំណេញដុល។ ថ្លៃដើម ប្រាក់ចំណេញដុល ថ្លៃពលកម្មប៉ុន្មាន?", "options": [["<ruby>原価<rt>げんか</rt></ruby>８，４００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>荒利益<rt>あらりえき</rt></ruby>３，６００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>人件費<rt>じんけんひ</rt></ruby>４，８００<ruby>千円<rt>せんえん</rt></ruby>", "Cost 8,400k, gross profit 3,600k, labour 4,800k yen", "ថ្លៃដើម ៨,៤០០ ពាន់ ប្រាក់ចំណេញដុល ៣,៦០០ ពាន់ ថ្លៃពលកម្ម ៤,៨០០ ពាន់យ៉េន"], ["<ruby>原価<rt>げんか</rt></ruby>３，６００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>荒利益<rt>あらりえき</rt></ruby>８，４００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>人件費<rt>じんけんひ</rt></ruby>４，８００<ruby>千円<rt>せんえん</rt></ruby>", "Cost 3,600k, gross profit 8,400k, labour 4,800k yen", "ថ្លៃដើម ៣,៦០០ ពាន់ ប្រាក់ចំណេញដុល ៨,៤០០ ពាន់ ថ្លៃពលកម្ម ៤,៨០០ ពាន់យ៉េន"], ["<ruby>原価<rt>げんか</rt></ruby>３，６００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>荒利益<rt>あらりえき</rt></ruby>８，４００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>人件費<rt>じんけんひ</rt></ruby>３，３６０<ruby>千円<rt>せんえん</rt></ruby>", "Cost 3,600k, gross profit 8,400k, labour 3,360k yen", "ថ្លៃដើម ៣,៦០០ ពាន់ ប្រាក់ចំណេញដុល ៨,៤០០ ពាន់ ថ្លៃពលកម្ម ៣,៣៦០ ពាន់យ៉េន"]], "ans": 2, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：①<ruby>原価<rt>げんか</rt></ruby>＝１２，０００×３０％＝３，６００<ruby>千円<rt>せんえん</rt></ruby>。②<ruby>荒利益<rt>あらりえき</rt></ruby>＝１２，０００－３，６００＝８，４００<ruby>千円<rt>せんえん</rt></ruby>。③<ruby>人件費<rt>じんけんひ</rt></ruby>＝８，４００×４０％＝３，３６０<ruby>千円<rt>せんえん</rt></ruby>。", "enExp": "Steps: (1) Cost = 12,000 x 30% = 3,600k. (2) Gross profit = 12,000 - 3,600 = 8,400k. (3) Labour = 8,400 x 40% = 3,360k yen.", "kmExp": "ជំហាន៖ ① ថ្លៃដើម = ១២,០០០ × ៣០% = ៣,៦០០ ពាន់។ ② ប្រាក់ចំណេញដុល = ១២,០០០ − ៣,៦០០ = ៨,៤០០ ពាន់។ ③ ថ្លៃពលកម្ម = ៨,៤០០ × ៤០% = ៣,៣៦០ ពាន់យ៉េន។"}, {"id": "Q0013", "q": "<ruby>荒利益<rt>あらりえき</rt></ruby>８，４００<ruby>千円<rt>せんえん</rt></ruby>、<ruby>実働時間<rt>じつどうじかん</rt></ruby>２，５００<ruby>時間<rt>じかん</rt></ruby>。<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>はどれか。", "en": "[Calculation] Gross profit 8,400 thousand yen, 2,500 working hours. Productivity per man-hour?", "km": "[គណនា] ប្រាក់ចំណេញដុល ៨,៤០០ ពាន់យ៉េន ម៉ោងធ្វើពិត ២,៥០០ ម៉ោង។ ផលិតភាពក្នុងមួយម៉ោងមនុស្សប៉ុន្មាន?", "options": [["３，３６０<ruby>円<rt>えん</rt></ruby>", "3,360 yen", "៣,៣៦០ យ៉េន"], ["４，８００<ruby>円<rt>えん</rt></ruby>", "4,800 yen", "៤,៨០០ យ៉េន"], ["１，３４４<ruby>円<rt>えん</rt></ruby>", "1,344 yen", "១,៣៤៤ យ៉េន"]], "ans": 0, "exp": "<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>＝１<ruby>日<rt>にち</rt></ruby>の<ruby>粗利益<rt>あらりえき</rt></ruby>÷１<ruby>日<rt>にち</rt></ruby>の<ruby>総労働時間<rt>そうろうどうじかん</rt></ruby>です。<ruby>手順<rt>てじゅん</rt></ruby>：８，４００，０００÷２，５００＝３，３６０<ruby>円<rt>えん</rt></ruby>。なお<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>は４，８００<ruby>円<rt>えん</rt></ruby>、１<ruby>時間当<rt>じかんあ</rt></ruby>たり<ruby>人件費<rt>じんけんひ</rt></ruby>は１，３４４<ruby>円<rt>えん</rt></ruby>です。", "enExp": "Productivity per man-hour = gross profit / labour hours. Step: 8,400,000 / 2,500 = 3,360 yen. (Sales per man-hour is 4,800 yen; labour per hour 1,344 yen.)", "kmExp": "ផលិតភាពក្នុងមួយម៉ោងមនុស្ស = ប្រាក់ចំណេញដុល ÷ ម៉ោងការងារ។ ជំហាន៖ ៨,៤០០,០០០ ÷ ២,៥០០ = ៣,៣៦០ យ៉េន។ (ការលក់ក្នុងមួយម៉ោងមនុស្ស ៤,៨០០ យ៉េន ថ្លៃពលកម្មក្នុងមួយម៉ោង ១,៣៤៤ យ៉េន។)"}, {"id": "Q0014", "q": "<ruby>人件費<rt>じんけんひ</rt></ruby>３，３６０<ruby>千円<rt>せんえん</rt></ruby>、<ruby>荒利益<rt>あらりえき</rt></ruby>８，４００<ruby>千円<rt>せんえん</rt></ruby>。<ruby>労働分配率<rt>ろうどうぶんぱいりつ</rt></ruby>と<ruby>適正値<rt>てきせいち</rt></ruby>はどれか。", "en": "[Calculation] Labour 3,360k yen, gross profit 8,400k yen. Labour share and its proper range?", "km": "[គណនា] ថ្លៃពលកម្ម ៣,៣៦០ ពាន់យ៉េន ប្រាក់ចំណេញដុល ៨,៤០០ ពាន់យ៉េន។ អត្រាចែករំលែកពលកម្ម និងតម្លៃសមរម្យប៉ុន្មាន?", "options": [["４０％、<ruby>適正値<rt>てきせいち</rt></ruby>５０〜６０％", "40%, proper range 50-60%", "៤០% តម្លៃសមរម្យ ៥០–៦០%"], ["４０％、<ruby>適正値<rt>てきせいち</rt></ruby>３５〜４０％", "40%, proper range 35-40%", "៤០% តម្លៃសមរម្យ ៣៥–៤០%"], ["２８％、<ruby>適正値<rt>てきせいち</rt></ruby>１０〜２０％", "28%, proper range 10-20%", "២៨% តម្លៃសមរម្យ ១០–២០%"]], "ans": 1, "exp": "<ruby>労働分配率<rt>ろうどうぶんぱいりつ</rt></ruby>＝<ruby>人件費<rt>じんけんひ</rt></ruby>÷<ruby>粗利益<rt>あらりえき</rt></ruby>です。<ruby>手順<rt>てじゅん</rt></ruby>：３，３６０÷８，４００＝０．４０＝４０％。<ruby>適正値<rt>てきせいち</rt></ruby>は３５〜４０％で、４５％を<ruby>超<rt>こ</rt></ruby>えると<ruby>経営<rt>けいえい</rt></ruby>が<ruby>苦<rt>くる</rt></ruby>しく、５０％<ruby>以上<rt>いじょう</rt></ruby>は<ruby>極<rt>きわ</rt></ruby>めて<ruby>危険<rt>きけん</rt></ruby>です。", "enExp": "Labour share = labour / gross profit. Step: 3,360 / 8,400 = 40%. Proper range 35-40%; over 45% is hard, 50%+ extremely dangerous.", "kmExp": "អត្រាចែករំលែកពលកម្ម = ថ្លៃពលកម្ម ÷ ប្រាក់ចំណេញដុល។ ជំហាន៖ ៣,៣៦០ ÷ ៨,៤០០ = ៤០%។ តម្លៃសមរម្យ ៣៥–៤០%; លើស ៤៥% ពិបាក ៥០% ឡើងទៅគ្រោះថ្នាក់ខ្លាំង។"}, {"id": "Q0015", "q": "ハンバーグ<ruby>売価<rt>ばいか</rt></ruby>６００<ruby>円<rt>えん</rt></ruby>、<ruby>原価合計<rt>げんかごうけい</rt></ruby>１９０<ruby>円<rt>えん</rt></ruby>（パテ１１０＋ソース５０＋ガロニ３０）。<ruby>標準原価率<rt>ひょうじゅんげんかりつ</rt></ruby>と<ruby>荒利益<rt>あらりえき</rt></ruby>はどれか。", "en": "[Calculation] Hamburger price 600 yen, total cost 190 yen (patty 110 + sauce 50 + garnish 30). Standard cost rate and gross profit?", "km": "[គណនា] តម្លៃហាំប៊ឺហ្គឺ ៦០០ យ៉េន ថ្លៃដើមសរុប ១៩០ យ៉េន (សាច់ ១១០ + ទឹកជ្រលក់ ៥០ + បន្លែ ៣០)។ អត្រាថ្លៃដើមស្តង់ដារ និងប្រាក់ចំណេញដុលប៉ុន្មាន?", "options": [["<ruby>原価率<rt>げんかりつ</rt></ruby>６８．３％、<ruby>荒利益<rt>あらりえき</rt></ruby>１９０<ruby>円<rt>えん</rt></ruby>", "Cost rate 68.3%, gross profit 190 yen", "អត្រាថ្លៃដើម ៦៨.៣% ប្រាក់ចំណេញដុល ១៩០ យ៉េន"], ["<ruby>原価率<rt>げんかりつ</rt></ruby>３０．０％、<ruby>荒利益<rt>あらりえき</rt></ruby>４９０<ruby>円<rt>えん</rt></ruby>", "Cost rate 30.0%, gross profit 490 yen", "អត្រាថ្លៃដើម ៣០.០% ប្រាក់ចំណេញដុល ៤៩០ យ៉េន"], ["<ruby>原価率<rt>げんかりつ</rt></ruby>３１．７％、<ruby>荒利益<rt>あらりえき</rt></ruby>４１０<ruby>円<rt>えん</rt></ruby>（<ruby>荒利益率<rt>あらりえきりつ</rt></ruby>６８．３％）", "Cost rate 31.7%, gross profit 410 yen (68.3%)", "អត្រាថ្លៃដើម ៣១.៧% ប្រាក់ចំណេញដុល ៤១០ យ៉េន (៦៨.៣%)"]], "ans": 2, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：①<ruby>原価率<rt>げんかりつ</rt></ruby>＝１９０÷６００×１００＝３１．７％。②<ruby>荒利益<rt>あらりえき</rt></ruby>＝６００－１９０＝４１０<ruby>円<rt>えん</rt></ruby>。③<ruby>原価率<rt>げんかりつ</rt></ruby>＋<ruby>荒利益率<rt>あらりえきりつ</rt></ruby>＝１００％なので<ruby>荒利益率<rt>あらりえきりつ</rt></ruby>＝６８．３％。", "enExp": "Steps: (1) Cost rate = 190 / 600 x 100 = 31.7%. (2) Gross profit = 600 - 190 = 410 yen. (3) Cost rate + gross margin = 100%, so margin = 68.3%.", "kmExp": "ជំហាន៖ ① អត្រាថ្លៃដើម = ១៩០ ÷ ៦០០ × ១០០ = ៣១.៧%។ ② ប្រាក់ចំណេញដុល = ៦០០ − ១៩០ = ៤១០ យ៉េន។ ③ អត្រាថ្លៃដើម + អត្រាចំណេញដុល = ១០០% ដូច្នេះអត្រាចំណេញដុល = ៦៨.៣%។"}, {"id": "Q0016", "q": "マグロ<ruby>寿司<rt>ずし</rt></ruby>１<ruby>個<rt>こ</rt></ruby><ruby>売価<rt>ばいか</rt></ruby>１５０<ruby>円<rt>えん</rt></ruby>、<ruby>標準原価<rt>ひょうじゅんげんか</rt></ruby>６０<ruby>円<rt>えん</rt></ruby>（マグロ４０＋シャリ２０）。<ruby>標準原価率<rt>ひょうじゅんげんかりつ</rt></ruby>はどれか。", "en": "[Calculation] Tuna sushi 150 yen each, standard cost 60 yen (tuna 40 + rice 20). Standard cost rate?", "km": "[គណនា] ស៊ូស៊ីត្រីធូណា ១៥០ យ៉េនក្នុងមួយដុំ ថ្លៃដើមស្តង់ដារ ៦០ យ៉េន (ត្រី ៤០ + បាយ ២០)។ អត្រាថ្លៃដើមស្តង់ដារប៉ុន្មាន?", "options": [["４０．０％（<ruby>荒利益<rt>あらりえき</rt></ruby>９０<ruby>円<rt>えん</rt></ruby>、<ruby>荒利益率<rt>あらりえきりつ</rt></ruby>６０．０％）", "40.0% (gross profit 90 yen, margin 60.0%)", "៤០.០% (ប្រាក់ចំណេញដុល ៩០ យ៉េន អត្រា ៦០.០%)"], ["６０．０％（<ruby>荒利益<rt>あらりえき</rt></ruby>６０<ruby>円<rt>えん</rt></ruby>）", "60.0% (gross profit 60 yen)", "៦០.០% (ប្រាក់ចំណេញដុល ៦០ យ៉េន)"], ["２５．０％（<ruby>荒利益<rt>あらりえき</rt></ruby>１２０<ruby>円<rt>えん</rt></ruby>）", "25.0% (gross profit 120 yen)", "២៥.០% (ប្រាក់ចំណេញដុល ១២០ យ៉េន)"]], "ans": 0, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：<ruby>標準原価率<rt>ひょうじゅんげんかりつ</rt></ruby>＝<ruby>標準原価<rt>ひょうじゅんげんか</rt></ruby>÷<ruby>売価<rt>ばいか</rt></ruby>×１００＝６０÷１５０×１００＝４０．０％。<ruby>荒利益<rt>あらりえき</rt></ruby>＝１５０－６０＝９０<ruby>円<rt>えん</rt></ruby>（６０．０％）。", "enExp": "Step: Standard cost rate = 60 / 150 x 100 = 40.0%. Gross profit = 150 - 60 = 90 yen (60.0%).", "kmExp": "ជំហាន៖ អត្រាថ្លៃដើមស្តង់ដារ = ៦០ ÷ ១៥០ × ១០០ = ៤០.០%។ ប្រាក់ចំណេញដុល = ១៥០ − ៦០ = ៩០ យ៉េន (៦០.០%)។"}, {"id": "Q0017", "q": "<ruby>前月末棚卸<rt>ぜんげつまつたなおろし</rt></ruby>１，１００<ruby>円<rt>えん</rt></ruby>、<ruby>当月仕入<rt>とうげつしいれ</rt></ruby>７，１００<ruby>円<rt>えん</rt></ruby>、<ruby>当月末棚卸<rt>とうげつまつたなおろし</rt></ruby>１，４５０<ruby>円<rt>えん</rt></ruby>、<ruby>売上高<rt>うりあげだか</rt></ruby>１５，０００<ruby>円<rt>えん</rt></ruby>。<ruby>実際原価率<rt>じっさいげんかりつ</rt></ruby>はどれか。", "en": "[Calculation] Opening stock 1,100, purchases 7,100, closing stock 1,450, sales 15,000 yen. Actual cost rate?", "km": "[គណនា] ស្តុកដើមខែ ១,១០០ ទិញក្នុងខែ ៧,១០០ ស្តុកចុងខែ ១,៤៥០ ការលក់ ១៥,០០០ យ៉េន។ អត្រាថ្លៃដើមជាក់ស្តែងប៉ុន្មាន?", "options": [["５０．０％（<ruby>実際原価<rt>じっさいげんか</rt></ruby>７，５００<ruby>円<rt>えん</rt></ruby>）", "50.0% (actual cost 7,500 yen)", "៥០.０% (ថ្លៃដើមជាក់ស្តែង ៧,៥០០ យ៉េន)"], ["４５．０％（<ruby>実際原価<rt>じっさいげんか</rt></ruby>６，７５０<ruby>円<rt>えん</rt></ruby>）", "45.0% (actual cost 6,750 yen)", "៤៥.０% (ថ្លៃដើមជាក់ស្តែង ៦,៧៥០ យ៉េន)"], ["４０．０％（<ruby>実際原価<rt>じっさいげんか</rt></ruby>６，０００<ruby>円<rt>えん</rt></ruby>）", "40.0% (actual cost 6,000 yen)", "៤០.０% (ថ្លៃដើមជាក់ស្តែង ៦,០០០ យ៉េន)"]], "ans": 1, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：①<ruby>実際原価<rt>じっさいげんか</rt></ruby>＝（１，１００＋７，１００）－１，４５０＝６，７５０<ruby>円<rt>えん</rt></ruby>。②<ruby>実際原価率<rt>じっさいげんかりつ</rt></ruby>＝６，７５０÷１５，０００×１００＝４５．０％。", "enExp": "Steps: (1) Actual cost = (1,100 + 7,100) - 1,450 = 6,750 yen. (2) Actual cost rate = 6,750 / 15,000 x 100 = 45.0%.", "kmExp": "ជំហាន៖ ① ថ្លៃដើមជាក់ស្តែង = (១,១០០ + ៧,១០០) − ១,៤៥០ = ៦,៧៥០ យ៉េន។ ② អត្រា = ៦,៧៥០ ÷ ១៥,០០០ × ១០០ = ៤៥.០%។"}, {"id": "Q0018", "q": "<ruby>標準原価<rt>ひょうじゅんげんか</rt></ruby>６，０００<ruby>円<rt>えん</rt></ruby>（４０％）、<ruby>実際原価<rt>じっさいげんか</rt></ruby>６，７５０<ruby>円<rt>えん</rt></ruby>（４５％）。ロス<ruby>額<rt>がく</rt></ruby>とロス<ruby>率<rt>りつ</rt></ruby>はどれか。", "en": "[Calculation] Standard cost 6,000 yen (40%), actual cost 6,750 yen (45%). Loss amount and loss rate?", "km": "[គណនា] ថ្លៃដើមស្តង់ដារ ៦,០០០ យ៉េន (៤០%) ថ្លៃដើមជាក់ស្តែង ៦,៧៥០ យ៉េន (៤៥%)។ ចំនួនខាត និងអត្រាខាតប៉ុន្មាន?", "options": [["ロス<ruby>額<rt>がく</rt></ruby>６００<ruby>円<rt>えん</rt></ruby>、ロス<ruby>率<rt>りつ</rt></ruby>４％", "Loss 600 yen, loss rate 4%", "ខាត ៦០០ យ៉េន អត្រាខាត ៤%"], ["ロス<ruby>額<rt>がく</rt></ruby>７５０<ruby>円<rt>えん</rt></ruby>、ロス<ruby>率<rt>りつ</rt></ruby>０．５％", "Loss 750 yen, loss rate 0.5%", "ខាត ៧៥០ យ៉េន អត្រាខាត ០.៥%"], ["ロス<ruby>額<rt>がく</rt></ruby>７５０<ruby>円<rt>えん</rt></ruby>、ロス<ruby>率<rt>りつ</rt></ruby>５％", "Loss 750 yen, loss rate 5%", "ខាត ៧៥០ យ៉េន អត្រាខាត ៥%"]], "ans": 2, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：ロス<ruby>額<rt>がく</rt></ruby>＝<ruby>実際原価<rt>じっさいげんか</rt></ruby>－<ruby>標準原価<rt>ひょうじゅんげんか</rt></ruby>＝６，７５０－６，０００＝７５０<ruby>円<rt>えん</rt></ruby>。ロス<ruby>率<rt>りつ</rt></ruby>＝４５％－４０％＝５％。<ruby>荒利益<rt>あらりえき</rt></ruby>は９，０００<ruby>円<rt>えん</rt></ruby>から８，２５０<ruby>円<rt>えん</rt></ruby>に<ruby>減<rt>へ</rt></ruby>ります。", "enExp": "Steps: Loss = actual - standard = 6,750 - 6,000 = 750 yen. Loss rate = 45% - 40% = 5%. Gross profit falls from 9,000 to 8,250 yen.", "kmExp": "ជំហាន៖ ខាត = ជាក់ស្តែង − ស្តង់ដារ = ៦,៧៥០ − ៦,០០០ = ៧៥០ យ៉េន។ អត្រាខាត = ៤៥% − ៤០% = ៥%។ ប្រាក់ចំណេញដុលធ្លាក់ពី ៩,០០០ ទៅ ៨,២៥០ យ៉េន។"}, {"id": "Q0019", "q": "<ruby>原価率差異<rt>げんかりつさい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about cost-rate variance?", "km": "អំពីភាពខុសគ្នាអត្រាថ្លៃដើម មួយណាត្រឹមត្រូវ?", "options": [["<ruby>適正範囲<rt>てきせいはんい</rt></ruby>は±０．５％が<ruby>基準値<rt>きじゅんち</rt></ruby>で、<ruby>超<rt>こ</rt></ruby>えたら<ruby>原因<rt>げんいん</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけ<ruby>再発防止策<rt>さいはつぼうしさく</rt></ruby>を<ruby>打<rt>う</rt></ruby>つ", "The proper range is +/-0.5%; if exceeded, find the cause and prevent recurrence.", "ជួរត្រឹមត្រូវគឺ ±០.៥%; បើលើស ត្រូវរកមូលហេតុ និងការពារកុំឱ្យកើតទៀត។"], ["<ruby>適正範囲<rt>てきせいはんい</rt></ruby>は±５％である", "The proper range is +/-5%.", "ជួរត្រឹមត្រូវគឺ ±៥%។"], ["<ruby>差異<rt>さい</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きくても<ruby>対策<rt>たいさく</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "Even a large variance needs no action.", "ទោះភាពខុសគ្នាធំ ក៏មិនបាច់ដោះស្រាយទេ។"]], "ans": 0, "exp": "<ruby>原価率差異<rt>げんかりつさい</rt></ruby>＝<ruby>標準原価率<rt>ひょうじゅんげんかりつ</rt></ruby>－<ruby>実際原価率<rt>じっさいげんかりつ</rt></ruby>で、<ruby>適正範囲<rt>てきせいはんい</rt></ruby>は±０．５％が<ruby>基準値<rt>きじゅんち</rt></ruby>です。<ruby>超<rt>こ</rt></ruby>えたらポーション・<ruby>廃棄<rt>はいき</rt></ruby>ロス・<ruby>棚卸<rt>たなおろし</rt></ruby>ミスのどれが<ruby>原因<rt>げんいん</rt></ruby>か<ruby>見<rt>み</rt></ruby>つけます。", "enExp": "Variance = standard rate - actual rate; proper range +/-0.5%. If exceeded, find whether portion, waste loss or stocktake error caused it.", "kmExp": "ភាពខុសគ្នា = អត្រាស្តង់ដារ − អត្រាជាក់ស្តែង; ជួរត្រឹមត្រូវ ±០.៥%។ បើលើស រកថាមកពីបរិមាណកំណត់ ការខាតបោះចោល ឬកំហុសរាប់ស្តុក។"}, {"id": "Q0020", "q": "<ruby>原価率管理<rt>げんかりつかんり</rt></ruby>のポイントとして、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is NOT a point of cost-rate management?", "km": "ចំណុចគ្រប់គ្រងអត្រាថ្លៃដើម មួយណាមិនមែន?", "options": [["<ruby>廃棄<rt>はいき</rt></ruby>ロスを<ruby>減<rt>へ</rt></ruby>らす", "Reduce waste loss.", "បន្ថយការខាតបោះចោល។"], ["<ruby>棚卸<rt>たなおろし</rt></ruby>ミスを<ruby>増<rt>ふ</rt></ruby>やす", "Increase stocktake errors.", "បង្កើនកំហុសរាប់ស្តុក។"], ["ポーション（<ruby>既定<rt>きてい</rt></ruby>の<ruby>食材使用量<rt>しょくざいしようりょう</rt></ruby>）を<ruby>守<rt>まも</rt></ruby>る", "Keep the portion (prescribed ingredient amount).", "រក្សាបរិមាណកំណត់ (បរិមាណគ្រឿងផ្សំដែលកំណត់)។"]], "ans": 1, "exp": "ポイントは①ポーションを<ruby>守<rt>まも</rt></ruby>る、②<ruby>廃棄<rt>はいき</rt></ruby>ロスを<ruby>減<rt>へ</rt></ruby>らす、③<ruby>棚卸<rt>たなおろし</rt></ruby>ミスをなくす、の３<ruby>点<rt>てん</rt></ruby>です。<ruby>廃棄<rt>はいき</rt></ruby>ロスは<ruby>調理<rt>ちょうり</rt></ruby>ミス、オーダーミス、オーバーストック、<ruby>検収<rt>けんしゅう</rt></ruby>の<ruby>不備<rt>ふび</rt></ruby>などで<ruby>起<rt>お</rt></ruby>きます。", "enExp": "The three points: keep portions, reduce waste loss, eliminate stocktake errors. Waste comes from cooking/order errors, overstock and poor receiving.", "kmExp": "ចំណុច ៣៖ រក្សាបរិមាណកំណត់ បន្ថយការខាតបោះចោល លុបកំហុសរាប់ស្តុក។ ការខាតមកពីកំហុសចម្អិន/កុម្ម៉ង់ ស្តុកលើស និងទទួលទំនិញមិនល្អ។"}, {"id": "Q0021", "q": "<ruby>労働時間<rt>ろうどうじかん</rt></ruby>コントロールの<ruby>基準<rt>きじゅん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the standard for controlling labour hours?", "km": "អំពីស្តង់ដារគ្រប់គ្រងម៉ោងការងារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>客単価<rt>きゃくたんか</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>なく、<ruby>必<rt>かなら</rt></ruby>ず<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>だけを<ruby>使<rt>つか</rt></ruby>う", "Regardless of spend, always use only customers per man-hour.", "មិនគិតចំណាយ ប្រើតែអតិថិជនក្នុងមួយម៉ោងមនុស្សជានិច្ច។"], ["１，２００〜１，８００<ruby>円<rt>えん</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>でなければならない", "1,200-1,800 yen must always use sales per man-hour.", "១,២០០–១,៨០០ យ៉េន ត្រូវប្រើការលក់ក្នុងមួយម៉ោងមនុស្សជានិច្ច។"], ["<ruby>平均客単価<rt>へいきんきゃくたんか</rt></ruby>１，２００<ruby>円以下<rt>えんいか</rt></ruby>は<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>、１，８００<ruby>円<rt>えん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>える<ruby>業態<rt>ぎょうたい</rt></ruby>は<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>を<ruby>基準<rt>きじゅん</rt></ruby>とすることが<ruby>多<rt>おお</rt></ruby>い", "Average spend 1,200 yen or less often uses customers per man-hour; formats over 1,800 yen use sales per man-hour.", "ចំណាយមធ្យម ១,២០០ យ៉េនចុះក្រោម ច្រើនប្រើអតិថិជនក្នុងមួយម៉ោងមនុស្ស; ប្រភេទលើស ១,៨០០ យ៉េន ប្រើការលក់ក្នុងមួយម៉ោងមនុស្ស។"]], "ans": 2, "exp": "１，２００<ruby>円以下<rt>えんいか</rt></ruby>のファストフード・カフェ・ファミリーレストランは<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>、１，８００<ruby>円<rt>えん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>える<ruby>寿司<rt>ずし</rt></ruby>・<ruby>焼肉<rt>やきにく</rt></ruby>・<ruby>居酒屋<rt>いざかや</rt></ruby>などは<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>が<ruby>基準<rt>きじゅん</rt></ruby>です。１，２００〜１，８００<ruby>円<rt>えん</rt></ruby>は<ruby>企業<rt>きぎょう</rt></ruby>の<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>で<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>けます。", "enExp": "At 1,200 yen or less (fast food, cafe, family restaurant) use customers per man-hour; over 1,800 yen (sushi, yakiniku, izakaya) use sales per man-hour. Between, companies choose.", "kmExp": "១,២០០ យ៉េនចុះក្រោម (អាហាររហ័ស កាហ្វេ ភោជនីយដ្ឋានគ្រួសារ) ប្រើអតិថិជនក្នុងមួយម៉ោងមនុស្ស; លើស ១,៨០០ យ៉េន (ស៊ូស៊ី យ៉ាគីនីគុ អ៊ីហ្សាកាយ៉ា) ប្រើការលក់ក្នុងមួយម៉ោងមនុស្ស។ នៅចន្លោះ ក្រុមហ៊ុនជ្រើសរើស។"}, {"id": "Q0022", "q": "<ruby>月間売上高予算<rt>げっかんうりあげだかよさん</rt></ruby>１，２００<ruby>万円<rt>まんえん</rt></ruby>、<ruby>客単価<rt>きゃくたんか</rt></ruby>８００<ruby>円<rt>えん</rt></ruby>、<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>５<ruby>人<rt>にん</rt></ruby>。<ruby>月間計画総労働時間<rt>げっかんけいかくそうろうどうじかん</rt></ruby>はどれか。", "en": "[Calculation] Monthly sales budget 12 million yen, spend 800 yen, 5 customers per man-hour. Planned monthly labour hours?", "km": "[គណនា] ថវិកាលក់ប្រចាំខែ ១២ លានយ៉េន ចំណាយក្នុងម្នាក់ ៨០០ យ៉េន អតិថិជន ៥ នាក់ក្នុងមួយម៉ោងមនុស្ស។ ម៉ោងការងារផែនការប្រចាំខែប៉ុន្មាន?", "options": [["３，０００<ruby>時間<rt>じかん</rt></ruby>", "3,000 hours", "៣,០០០ ម៉ោង"], ["２，４００<ruby>時間<rt>じかん</rt></ruby>", "2,400 hours", "២,៤០០ ម៉ោង"], ["１５，０００<ruby>時間<rt>じかん</rt></ruby>", "15,000 hours", "១៥,០០០ ម៉ោង"]], "ans": 0, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：<ruby>月間計画総労働時間<rt>げっかんけいかくそうろうどうじかん</rt></ruby>＝<ruby>月間売上高予算<rt>げっかんうりあげだかよさん</rt></ruby>÷<ruby>客単価<rt>きゃくたんか</rt></ruby>÷<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>＝１２，０００，０００÷８００÷５＝３，０００<ruby>時間<rt>じかん</rt></ruby>。", "enExp": "Step: Planned hours = sales budget / spend / customers per man-hour = 12,000,000 / 800 / 5 = 3,000 hours.", "kmExp": "ជំហាន៖ ម៉ោងផែនការ = ថវិកាលក់ ÷ ចំណាយក្នុងម្នាក់ ÷ អតិថិជនក្នុងមួយម៉ោងមនុស្ស = ១២,០០០,០០០ ÷ ៨០០ ÷ ៥ = ៣,០០០ ម៉ោង។"}, {"id": "Q0023", "q": "<ruby>月間売上高予算<rt>げっかんうりあげだかよさん</rt></ruby>１，２００<ruby>万円<rt>まんえん</rt></ruby>、<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>５，０００<ruby>円<rt>えん</rt></ruby>。<ruby>月間計画総労働時間<rt>げっかんけいかくそうろうどうじかん</rt></ruby>はどれか。", "en": "[Calculation] Monthly sales budget 12 million yen, sales per man-hour 5,000 yen. Planned monthly labour hours?", "km": "[គណនា] ថវិកាលក់ប្រចាំខែ ១២ លានយ៉េន ការលក់ក្នុងមួយម៉ោងមនុស្ស ៥,០០០ យ៉េន។ ម៉ោងការងារផែនការប្រចាំខែប៉ុន្មាន?", "options": [["６００<ruby>時間<rt>じかん</rt></ruby>", "600 hours", "៦០០ ម៉ោង"], ["２，４００<ruby>時間<rt>じかん</rt></ruby>", "2,400 hours", "២,៤០០ ម៉ោង"], ["３，０００<ruby>時間<rt>じかん</rt></ruby>", "3,000 hours", "៣,០០០ ម៉ោង"]], "ans": 1, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：<ruby>月間計画総労働時間<rt>げっかんけいかくそうろうどうじかん</rt></ruby>＝<ruby>月間売上高予算<rt>げっかんうりあげだかよさん</rt></ruby>÷<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>＝１２，０００，０００÷５，０００＝２，４００<ruby>時間<rt>じかん</rt></ruby>。<ruby>日々<rt>ひび</rt></ruby>の<ruby>売上予測<rt>うりあげよそく</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づき<ruby>振<rt>ふ</rt></ruby>り<ruby>分<rt>わ</rt></ruby>けます。", "enExp": "Step: Planned hours = sales budget / sales per man-hour = 12,000,000 / 5,000 = 2,400 hours, then allocated by daily sales forecast.", "kmExp": "ជំហាន៖ ម៉ោងផែនការ = ថវិកាលក់ ÷ ការលក់ក្នុងមួយម៉ោងមនុស្ស = ១២,០០០,០០០ ÷ ៥,០០០ = ២,៤០០ ម៉ោង រួចចែកតាមការព្យាករណ៍លក់ប្រចាំថ្ងៃ។"}, {"id": "Q0024", "q": "<ruby>繁忙月<rt>はんぼうづき</rt></ruby>と<ruby>閑散月<rt>かんさんづき</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about busy and quiet months?", "km": "អំពីខែរវល់ និងខែស្ងាត់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>閑散月<rt>かんさんづき</rt></ruby>は<ruby>通常<rt>つうじょう</rt></ruby>３・５・７・８・１２<ruby>月<rt>がつ</rt></ruby>である", "Quiet months are usually Mar, May, Jul, Aug, Dec.", "ខែស្ងាត់ធម្មតាមីនា ឧសភា កក្កដា សីហា ធ្នូ។"], ["<ruby>月<rt>つき</rt></ruby>によって<ruby>設定<rt>せってい</rt></ruby>を<ruby>変<rt>か</rt></ruby>える<ruby>必要<rt>ひつよう</rt></ruby>はない", "Settings need not change by month.", "មិនបាច់ប្តូរការកំណត់តាមខែទេ។"], ["<ruby>繁忙月<rt>はんぼうづき</rt></ruby>（<ruby>通常<rt>つうじょう</rt></ruby>３・５・７・８・１２<ruby>月<rt>がつ</rt></ruby>）は<ruby>人時接客数<rt>にんじせっきゃくすう</rt></ruby>・<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>を<ruby>高<rt>たか</rt></ruby>く<ruby>設定<rt>せってい</rt></ruby>する", "In busy months (usually Mar, May, Jul, Aug, Dec) set customers/sales per man-hour high.", "ខែរវល់ (ធម្មតាមីនា ឧសភា កក្កដា សីហា ធ្នូ) កំណត់អតិថិជន/ការលក់ក្នុងមួយម៉ោងមនុស្សឱ្យខ្ពស់។"]], "ans": 2, "exp": "<ruby>繁忙月<rt>はんぼうづき</rt></ruby>は<ruby>通常<rt>つうじょう</rt></ruby>３・５・７・８・１２<ruby>月<rt>がつ</rt></ruby>、<ruby>閑散月<rt>かんさんづき</rt></ruby>は２・６・１０・１１<ruby>月<rt>がつ</rt></ruby>です。<ruby>閑散月<rt>かんさんづき</rt></ruby>はパート・アルバイトの<ruby>時間<rt>じかん</rt></ruby>を<ruby>適正範囲<rt>てきせいはんい</rt></ruby>で<ruby>減<rt>へ</rt></ruby>らし、<ruby>社員主体<rt>しゃいんしゅたい</rt></ruby>のオペレーションが<ruby>可能<rt>かのう</rt></ruby>な<ruby>設定<rt>せってい</rt></ruby>にします。", "enExp": "Busy months are usually Mar/May/Jul/Aug/Dec; quiet Feb/Jun/Oct/Nov. In quiet months reduce part-time hours within range so full staff can run operations.", "kmExp": "ខែរវល់ធម្មតាមីនា/ឧសភា/កក្កដា/សីហា/ធ្នូ; ខែស្ងាត់កុម្ភៈ/មិថុនា/តុលា/វិច្ឆិកា។ ខែស្ងាត់បន្ថយម៉ោងអ្នកក្រៅម៉ោងក្នុងជួរត្រឹមត្រូវ ឱ្យបុគ្គលិកពេញម៉ោងដំណើរការបាន។"}, {"id": "Q0025", "q": "<ruby>客数<rt>きゃくすう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすことについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about increasing customer numbers?", "km": "អំពីការបង្កើនចំនួនអតិថិជន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>売上<rt>うりあげ</rt></ruby>＝<ruby>客数<rt>きゃくすう</rt></ruby>×<ruby>客単価<rt>きゃくたんか</rt></ruby>であり、<ruby>固定客<rt>こていきゃく</rt></ruby>のリピート<ruby>率向上<rt>りつこうじょう</rt></ruby>と<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>の<ruby>獲得<rt>かくとく</rt></ruby>の<ruby>両方<rt>りょうほう</rt></ruby>がある", "Sales = customers x spend; increase both repeat rate of regulars and acquisition of new customers.", "ការលក់ = អតិថិជន × ចំណាយក្នុងម្នាក់; បង្កើនទាំងអត្រាត្រឡប់របស់អតិថិជនថេរ និងការទទួលអតិថិជនថ្មី។"], ["<ruby>客数<rt>きゃくすう</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やしても<ruby>売上<rt>うりあげ</rt></ruby>は<ruby>変<rt>か</rt></ruby>わらない", "Increasing customers does not change sales.", "បង្កើនអតិថិជន ក៏ការលក់មិនប្តូរទេ។"], ["<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>だけを<ruby>増<rt>ふ</rt></ruby>やせばよい", "Only new customers need to increase.", "បង្កើនតែអតិថិជនថ្មីប៉ុណ្ណោះ។"]], "ans": 0, "exp": "<ruby>売上<rt>うりあげ</rt></ruby>＝<ruby>客数<rt>きゃくすう</rt></ruby>×<ruby>客単価<rt>きゃくたんか</rt></ruby>です。リピート<ruby>率<rt>りつ</rt></ruby>にはＱＳＣのブラッシュアップが<ruby>必要<rt>ひつよう</rt></ruby>で、<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>は<ruby>口コミ<rt>くちこみ</rt></ruby>やＳＮＳでも<ruby>増<rt>ふ</rt></ruby>えます。", "enExp": "Sales = customers x spend. Repeat rate needs QSC brush-up; new customers also grow through word of mouth and SNS.", "kmExp": "ការលក់ = អតិថិជន × ចំណាយក្នុងម្នាក់។ អត្រាត្រឡប់ត្រូវកែលម្អ QSC; អតិថិជនថ្មីកើនតាមពាក្យតៗគ្នា និងបណ្តាញសង្គមដែរ។"}, {"id": "Q0026", "q": "<ruby>客単価<rt>きゃくたんか</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "[Calculation] Which is correct about spend per customer?", "km": "[គណនា] អំពីចំណាយក្នុងអតិថិជនម្នាក់ មួយណាត្រឹមត្រូវ?", "options": [["デザートを<ruby>勧<rt>すす</rt></ruby>めると<ruby>注文点数<rt>ちゅうもんてんすう</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>減<rt>へ</rt></ruby>る", "Recommending dessert always reduces items ordered.", "ណែនាំបង្អែម ធ្វើឱ្យចំនួនមុខកុម្ម៉ង់ថយជានិច្ច។"], ["<ruby>客単価<rt>きゃくたんか</rt></ruby>＝<ruby>注文点数<rt>ちゅうもんてんすう</rt></ruby>×<ruby>一品平均単価<rt>いっぴんへいきんたんか</rt></ruby>で、サジェスティブセールスで<ruby>上<rt>あ</rt></ruby>げることができる", "Spend = number of items ordered x average price per item, and suggestive selling can raise it.", "ចំណាយក្នុងម្នាក់ = ចំនួនមុខកុម្ម៉ង់ × តម្លៃមធ្យមក្នុងមួយមុខ ហើយការណែនាំលក់អាចបង្កើនវាបាន។"], ["<ruby>客単価<rt>きゃくたんか</rt></ruby>＝<ruby>客数<rt>きゃくすう</rt></ruby>÷<ruby>売上高<rt>うりあげだか</rt></ruby>である", "Spend = customers / sales.", "ចំណាយក្នុងម្នាក់ = អតិថិជន ÷ ការលក់។"]], "ans": 1, "exp": "<ruby>客単価<rt>きゃくたんか</rt></ruby>＝<ruby>注文点数<rt>ちゅうもんてんすう</rt></ruby>×<ruby>一品平均単価<rt>いっぴんへいきんたんか</rt></ruby>です。<ruby>食後<rt>しょくご</rt></ruby>のデザートなどを<ruby>勧<rt>すす</rt></ruby>めるサジェスティブセールス（お<ruby>奨<rt>すす</rt></ruby>め<ruby>販売<rt>はんばい</rt></ruby>）で<ruby>注文点数<rt>ちゅうもんてんすう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>え、<ruby>客単価<rt>きゃくたんか</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がります。", "enExp": "Spend = items ordered x average item price. Suggestive selling, e.g. dessert after the meal, increases items and spend.", "kmExp": "ចំណាយក្នុងម្នាក់ = ចំនួនមុខ × តម្លៃមធ្យមក្នុងមួយមុខ។ ការណែនាំលក់ ដូចជាណែនាំបង្អែមក្រោយអាហារ បង្កើនចំនួនមុខ និងចំណាយ។"}, {"id": "Q0027", "q": "<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>と<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>の<ruby>最低<rt>さいてい</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which minimum guides for sales/productivity per man-hour are correct?", "km": "គោលអប្បបរមានៃការលក់/ផលិតភាពក្នុងមួយម៉ោងមនុស្ស មួយណាត្រឹមត្រូវ?", "options": [["どちらも<ruby>最低<rt>さいてい</rt></ruby>１，０００<ruby>円以上<rt>えんいじょう</rt></ruby>でよい", "Both need only be at least 1,000 yen.", "ទាំងពីរយ៉ាងតិច ១,០០០ យ៉េនក៏បាន។"], ["<ruby>低<rt>ひく</rt></ruby>い<ruby>方<rt>ほう</rt></ruby>がよい", "Lower is better.", "កាន់តែទាបកាន់តែល្អ។"], ["<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>は<ruby>最低<rt>さいてい</rt></ruby>５，０００<ruby>円以上<rt>えんいじょう</rt></ruby>、<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は<ruby>最低<rt>さいてい</rt></ruby>４，０００<ruby>円以上<rt>えんいじょう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>", "Sales per man-hour at least 5,000 yen; productivity per man-hour at least 4,000 yen.", "ការលក់ក្នុងមួយម៉ោងមនុស្សយ៉ាងតិច ៥,០០០ យ៉េន; ផលិតភាពក្នុងមួយម៉ោងមនុស្សយ៉ាងតិច ៤,០០០ យ៉េន។"]], "ans": 2, "exp": "マネジメント<ruby>基本用語<rt>きほんようご</rt></ruby>では、<ruby>人件費高騰<rt>じんけんひこうとう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>え<ruby>人時売上高<rt>にんじうりあげだか</rt></ruby>は<ruby>最低<rt>さいてい</rt></ruby>５，０００<ruby>円以上<rt>えんいじょう</rt></ruby>、<ruby>労働時間短縮<rt>ろうどうじかんたんしゅく</rt></ruby>や<ruby>休日増<rt>きゅうじつぞう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>え<ruby>人時生産性<rt>にんじせいさんせい</rt></ruby>は<ruby>最低<rt>さいてい</rt></ruby>４，０００<ruby>円以上<rt>えんいじょう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>とされます。どちらも<ruby>高<rt>たか</rt></ruby>い<ruby>方<rt>ほう</rt></ruby>がよい<ruby>指数<rt>しすう</rt></ruby>です。", "enExp": "The glossary says, considering rising labour costs, sales per man-hour should be at least 5,000 yen, and productivity at least 4,000 yen given shorter hours/more holidays. Higher is better for both.", "kmExp": "វចនានុក្រមថា ដោយគិតថ្លៃពលកម្មឡើង ការលក់ក្នុងមួយម៉ោងមនុស្សយ៉ាងតិច ៥,០០០ យ៉េន និងផលិតភាពយ៉ាងតិច ៤,០០០ យ៉េន ដោយម៉ោងធ្វើខ្លី/ថ្ងៃឈប់ច្រើន។ ទាំងពីរកាន់តែខ្ពស់កាន់តែល្អ។"}, {"id": "Q0028", "q": "<ruby>過剰<rt>かじょう</rt></ruby>な<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>在庫<rt>ざいこ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about excess ingredient stock?", "km": "អំពីស្តុកគ្រឿងផ្សំលើស មួយណាត្រឹមត្រូវ?", "options": [["<ruby>品質<rt>ひんしつ</rt></ruby>の<ruby>劣化<rt>れっか</rt></ruby>やロス、<ruby>無駄<rt>むだ</rt></ruby>な<ruby>仕入<rt>しいれ</rt></ruby>コスト、<ruby>資金繰<rt>しきんぐ</rt></ruby>りへの<ruby>悪影響<rt>あくえいきょう</rt></ruby>につながる", "It leads to quality deterioration, loss, wasteful purchasing cost and harm to cash flow.", "នាំឱ្យគុណភាពធ្លាក់ ការខាត ថ្លៃទិញខ្ជះខ្ជាយ និងប៉ះពាល់លំហូរសាច់ប្រាក់។"], ["<ruby>在庫<rt>ざいこ</rt></ruby>は<ruby>多<rt>おお</rt></ruby>いほど<ruby>必<rt>かなら</rt></ruby>ずよい", "More stock is always better.", "ស្តុកកាន់តែច្រើនកាន់តែល្អជានិច្ច។"], ["<ruby>品切<rt>しなぎ</rt></ruby>れを<ruby>防<rt>ふせ</rt></ruby>ぐため、<ruby>適正量<rt>てきせいりょう</rt></ruby>を<ruby>考<rt>かんが</rt></ruby>えなくてよい", "To avoid stockouts, proper quantity need not be considered.", "ដើម្បីកុំឱ្យអស់ទំនិញ មិនបាច់គិតបរិមាណត្រឹមត្រូវទេ។"]], "ans": 0, "exp": "<ruby>仕入量<rt>しいれりょう</rt></ruby>は<ruby>売上計画<rt>うりあげけいかく</rt></ruby>や<ruby>配送<rt>はいそう</rt></ruby>スケジュールに<ruby>合<rt>あ</rt></ruby>わせ、<ruby>品切<rt>しなぎ</rt></ruby>れを<ruby>起<rt>お</rt></ruby>こさず、<ruby>多<rt>おお</rt></ruby>すぎない<ruby>適正量<rt>てきせいりょう</rt></ruby>を<ruby>常<rt>つね</rt></ruby>に<ruby>確保<rt>かくほ</rt></ruby>できるようコントロールします。", "enExp": "Purchasing must match the sales plan and delivery schedule, keeping a proper quantity: no stockouts, but not too much.", "kmExp": "ការទិញត្រូវសមនឹងផែនការលក់ និងកាលវិភាគដឹកជញ្ជូន រក្សាបរិមាណត្រឹមត្រូវ៖ មិនអស់ទំនិញ តែមិនច្រើនពេក។"}, {"id": "Q0029", "q": "「<ruby>売上別仕込一覧表<rt>うりあげべつしこみいちらんひょう</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the sales-based preparation list?", "km": "អំពីតារាងរៀបចំតាមការលក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>発注一覧表<rt>はっちゅういちらんひょう</rt></ruby>は<ruby>納入業者別<rt>のうにゅうぎょうしゃべつ</rt></ruby>にしない<ruby>方<rt>ほう</rt></ruby>がよい", "The ordering list should not be split by supplier.", "តារាងកុម្ម៉ង់មិនគួរបែងចែកតាមអ្នកផ្គត់ផ្គង់ទេ។"], ["<ruby>売上<rt>うりあげ</rt></ruby>１０<ruby>万円<rt>まんえん</rt></ruby>（または５<ruby>万円<rt>まんえん</rt></ruby>）ごとに<ruby>各<rt>かく</rt></ruby>メニューの<ruby>販売数量<rt>はんばいすうりょう</rt></ruby>を<ruby>分析<rt>ぶんせき</rt></ruby>し、<ruby>仕込量<rt>しこみりょう</rt></ruby>と<ruby>食材必要量<rt>しょくざいひつようりょう</rt></ruby>を<ruby>逆算<rt>ぎゃくさん</rt></ruby>する", "Analyse items sold per 100,000 yen (or 50,000 yen) of sales and back-calculate preparation and ingredient needs.", "វិភាគចំនួនមុខលក់ក្នុងការលក់ ១០០,០០០ យ៉េន (ឬ ៥០,០០០ យ៉េន) ហើយគណនាត្រឡប់រកបរិមាណរៀបចំ និងគ្រឿងផ្សំត្រូវការ។"], ["<ruby>売上<rt>うりあげ</rt></ruby>と<ruby>関係<rt>かんけい</rt></ruby>なく、<ruby>毎日同<rt>まいにちおな</rt></ruby>じ<ruby>量<rt>りょう</rt></ruby>を<ruby>仕込<rt>しこ</rt></ruby>むための<ruby>表<rt>ひょう</rt></ruby>である", "It is a table for preparing the same amount daily regardless of sales.", "ជាតារាងរៀបចំបរិមាណដូចគ្នារាល់ថ្ងៃ មិនគិតការលក់។"]], "ans": 1, "exp": "<ruby>例<rt>れい</rt></ruby>えば<ruby>売上<rt>うりあげ</rt></ruby>１０<ruby>万円<rt>まんえん</rt></ruby>でステーキ１０<ruby>個<rt>こ</rt></ruby>、ハンバーグ６０<ruby>個<rt>こ</rt></ruby>などと<ruby>必要量<rt>ひつようりょう</rt></ruby>を<ruby>予測<rt>よそく</rt></ruby>し、<ruby>仕込量<rt>しこみりょう</rt></ruby>を<ruby>逆算<rt>ぎゃくさん</rt></ruby>します。<ruby>発注一覧表<rt>はっちゅういちらんひょう</rt></ruby>は<ruby>納入業者別<rt>のうにゅうぎょうしゃべつ</rt></ruby>にすると<ruby>便利<rt>べんり</rt></ruby>です。", "enExp": "E.g. per 100,000 yen sales predict 10 steaks, 60 hamburgers, then back-calculate preparation. Splitting the order list by supplier is convenient.", "kmExp": "ឧទាហរណ៍ ក្នុងការលក់ ១០០,០០០ យ៉េន ព្យាករណ៍ស្តេក ១០ ហាំប៊ឺហ្គឺ ៦០ រួចគណនាត្រឡប់រកបរិមាណរៀបចំ។ បែងចែកតារាងកុម្ម៉ង់តាមអ្នកផ្គត់ផ្គង់ងាយស្រួល។"}, {"id": "Q0030", "q": "<ruby>配送<rt>はいそう</rt></ruby>スケジュールと<ruby>適正在庫<rt>てきせいざいこ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about delivery schedules and proper stock?", "km": "អំពីកាលវិភាគដឹកជញ្ជូន និងស្តុកត្រឹមត្រូវ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>次回納品<rt>じかいのうひん</rt></ruby>までの<ruby>売上<rt>うりあげ</rt></ruby>は<ruby>考<rt>かんが</rt></ruby>えなくてよい", "Sales until the next delivery need not be considered.", "មិនបាច់គិតការលក់រហូតដល់ដឹកជញ្ជូនលើកក្រោយទេ។"], ["<ruby>予備在庫<rt>よびざいこ</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず２００％<ruby>必要<rt>ひつよう</rt></ruby>である", "Reserve stock must always be 200%.", "ស្តុកបម្រុងត្រូវតែ ២០០% ជានិច្ច។"], ["<ruby>売上予測<rt>うりあげよそく</rt></ruby>の<ruby>誤差<rt>ごさ</rt></ruby>などを<ruby>見込<rt>みこ</rt></ruby>み、<ruby>例<rt>れい</rt></ruby>えば<ruby>売上計画<rt>うりあげけいかく</rt></ruby>の１２０％の<ruby>売上<rt>うりあげ</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>在庫量<rt>ざいこりょう</rt></ruby>を<ruby>確保<rt>かくほ</rt></ruby>する（<ruby>予測精度<rt>よそくせいど</rt></ruby>が<ruby>高<rt>たか</rt></ruby>ければ１１０％でもよい）", "Allow for forecast error, e.g. keep stock for 120% of planned sales (110% if forecasts are accurate).", "គិតកំហុសព្យាករណ៍ ឧទាហរណ៍រក្សាស្តុកសម្រាប់ ១២០% នៃផែនការលក់ (១១០% បើព្យាករណ៍ត្រឹមត្រូវ)។"]], "ans": 2, "exp": "<ruby>火曜納品時<rt>かようのうひんじ</rt></ruby>には<ruby>火<rt>か</rt></ruby>・<ruby>水<rt>すい</rt></ruby>・<ruby>木曜<rt>もくよう</rt></ruby>の<ruby>売上計画<rt>うりあげけいかく</rt></ruby>×１２０％に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>在庫<rt>ざいこ</rt></ruby>を<ruby>確保<rt>かくほ</rt></ruby>する、という<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>です。<ruby>売上予測<rt>うりあげよそく</rt></ruby>の<ruby>精度<rt>せいど</rt></ruby>が<ruby>高<rt>たか</rt></ruby>ければ１１０％でもかまいません。", "enExp": "E.g. at Tuesday delivery, keep stock for Tue-Thu planned sales x 120%. If forecast accuracy is high, 110% is acceptable.", "kmExp": "ឧទាហរណ៍ ពេលដឹកជញ្ជូនថ្ងៃអង្គារ រក្សាស្តុកសម្រាប់ផែនការលក់អង្គារ–ព្រហស្បតិ៍ × ១២០%។ បើព្យាករណ៍ត្រឹមត្រូវខ្ពស់ ១១០% ក៏បាន។"}, {"id": "Q0031", "q": "<ruby>適正在庫量<rt>てきせいざいこりょう</rt></ruby>５０<ruby>個<rt>こ</rt></ruby>、<ruby>発注時点<rt>はっちゅうじてん</rt></ruby>の<ruby>在庫量<rt>ざいこりょう</rt></ruby>２０<ruby>個<rt>こ</rt></ruby>。<ruby>発注量<rt>はっちゅうりょう</rt></ruby>はどれか。", "en": "[Calculation] Proper stock 50, stock at ordering 20. Order quantity?", "km": "[គណនា] ស្តុកត្រឹមត្រូវ ៥០ ស្តុកពេលកុម្ម៉ង់ ២០។ បរិមាណកុម្ម៉ង់ប៉ុន្មាន?", "options": [["３０<ruby>個<rt>こ</rt></ruby>", "30", "៣០"], ["７０<ruby>個<rt>こ</rt></ruby>", "70", "៧០"], ["５０<ruby>個<rt>こ</rt></ruby>", "50", "៥០"]], "ans": 0, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：<ruby>発注量<rt>はっちゅうりょう</rt></ruby>＝<ruby>適正在庫量<rt>てきせいざいこりょう</rt></ruby>－<ruby>発注時点<rt>はっちゅうじてん</rt></ruby>の<ruby>在庫量<rt>ざいこりょう</rt></ruby>＝５０－２０＝３０<ruby>個<rt>こ</rt></ruby>。<ruby>納入業者別<rt>のうにゅうぎょうしゃべつ</rt></ruby>に<ruby>発注<rt>はっちゅう</rt></ruby>します。", "enExp": "Step: Order = proper stock - current stock = 50 - 20 = 30, ordered by supplier.", "kmExp": "ជំហាន៖ កុម្ម៉ង់ = ស្តុកត្រឹមត្រូវ − ស្តុកបច្ចុប្បន្ន = ៥០ − ២០ = ៣០ កុម្ម៉ង់តាមអ្នកផ្គត់ផ្គង់។"}, {"id": "Q0032", "q": "<ruby>実地棚卸<rt>じっちたなおろし</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about physical stocktaking is wrong?", "km": "ការរាប់ស្តុកជាក់ស្តែង មួយណាខុស?", "options": [["<ruby>期末<rt>きまつ</rt></ruby>・<ruby>月末棚卸<rt>げつまつたなおろし</rt></ruby>は<ruby>財務上<rt>ざいむじょう</rt></ruby>も<ruby>原価管理面<rt>げんかかんりめん</rt></ruby>も<ruby>重要<rt>じゅうよう</rt></ruby>で、<ruby>的確<rt>てきかく</rt></ruby>かつ<ruby>厳正<rt>げんせい</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>う", "Period/month-end stocktaking is important financially and for cost control, done accurately and strictly.", "ការរាប់ស្តុកចុងគ្រា/ចុងខែសំខាន់ខាងហិរញ្ញវត្ថុ និងគ្រប់គ្រងថ្លៃដើម ត្រូវធ្វើត្រឹមត្រូវ និងម៉ឺងម៉ាត់។"], ["<ruby>空箱<rt>からばこ</rt></ruby>や<ruby>返品<rt>へんぴん</rt></ruby>は、そのまま<ruby>在庫<rt>ざいこ</rt></ruby>として<ruby>数<rt>かぞ</rt></ruby>える", "Count empty boxes and returns as stock as they are.", "រាប់ប្រអប់ទទេ និងទំនិញត្រឡប់ជាស្តុកដដែល។"], ["<ruby>発注量<rt>はっちゅうりょう</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>や<ruby>品質管理<rt>ひんしつかんり</rt></ruby>のため、<ruby>毎日実施<rt>まいにちじっし</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>がある", "It should be done daily for ordering decisions and quality control.", "ត្រូវធ្វើរាល់ថ្ងៃសម្រាប់សម្រេចកុម្ម៉ង់ និងគ្រប់គ្រងគុណភាព។"]], "ans": 1, "exp": "<ruby>返品<rt>へんぴん</rt></ruby>は<ruby>業者別<rt>ぎょうしゃべつ</rt></ruby>にまとめメモを<ruby>付<rt>つ</rt></ruby>け、<ruby>空箱<rt>からばこ</rt></ruby>・<ruby>空<rt>あ</rt></ruby>きケースは<ruby>捨<rt>す</rt></ruby>てます。<ruby>期末棚卸<rt>きまつたなおろし</rt></ruby>ではカウント<ruby>担当者<rt>たんとうしゃ</rt></ruby>と<ruby>記入者<rt>きにゅうしゃ</rt></ruby>の２<ruby>人<rt>にん</rt></ruby>で<ruby>互<rt>たが</rt></ruby>いに<ruby>復唱<rt>ふくしょう</rt></ruby>しながら<ruby>行<rt>おこな</rt></ruby>います。", "enExp": "Group returns by supplier with memos; throw away empty boxes/cases. At period-end, two people count and record, repeating back to each other.", "kmExp": "ប្រមូលទំនិញត្រឡប់តាមអ្នកផ្គត់ផ្គង់ បិទកំណត់ចំណាំ; បោះប្រអប់ទទេចោល។ ចុងគ្រា មនុស្ស ២ នាក់រាប់ និងកត់ ដោយនិយាយបញ្ជាក់គ្នា។"}, {"id": "Q0033", "q": "<ruby>検収作業<rt>けんしゅうさぎょう</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する３つとして、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which three are checked in receiving inspection?", "km": "ក្នុងការត្រួតពិនិត្យទទួលទំនិញ ពិនិត្យ ៣ យ៉ាងណា?", "options": [["Ａ<ruby>売上<rt>うりあげ</rt></ruby>、Ｂ<ruby>客数<rt>きゃくすう</rt></ruby>、Ｃ<ruby>天気<rt>てんき</rt></ruby>", "A sales, B customers, C weather", "A ការលក់ B អតិថិជន C អាកាសធាតុ"], ["Ｂ<ruby>納品書<rt>のうひんしょ</rt></ruby>だけを<ruby>見<rt>み</rt></ruby>ればよい", "Only the delivery note need be checked.", "មើលតែវិក្កយបត្រដឹកជញ្ជូនក៏បាន។"], ["Ａ<ruby>発注数量<rt>はっちゅうすうりょう</rt></ruby>、Ｂ<ruby>納品書<rt>のうひんしょ</rt></ruby>の<ruby>数量<rt>すうりょう</rt></ruby>、Ｃ<ruby>現品<rt>げんぴん</rt></ruby>の<ruby>数量<rt>すうりょう</rt></ruby>と<ruby>品質<rt>ひんしつ</rt></ruby>", "A order quantity, B delivery-note quantity, C actual quantity and quality", "A បរិមាណកុម្ម៉ង់ B បរិមាណក្នុងវិក្កយបត្រដឹកជញ្ជូន C បរិមាណ និងគុណភាពជាក់ស្តែង"]], "ans": 2, "exp": "<ruby>基本<rt>きほん</rt></ruby>は<ruby>発注量<rt>はっちゅうりょう</rt></ruby>（<ruby>発注書<rt>はっちゅうしょ</rt></ruby>など）を<ruby>元<rt>もと</rt></ruby>に<ruby>検品<rt>けんぴん</rt></ruby>し、Ａ・Ｂ・Ｃの３つを<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>納品書<rt>のうひんしょ</rt></ruby>の<ruby>品名<rt>ひんめい</rt></ruby>・<ruby>単価<rt>たんか</rt></ruby>・<ruby>単位<rt>たんい</rt></ruby>・<ruby>計算<rt>けいさん</rt></ruby>も<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Inspect based on the order, checking A, B and C. Also check item name, unit price, unit and calculations on the delivery note.", "kmExp": "ត្រួតពិនិត្យផ្អែកលើការកុម្ម៉ង់ ពិនិត្យ A B C។ ពិនិត្យឈ្មោះទំនិញ តម្លៃឯកតា ឯកតា និងការគណនាក្នុងវិក្កយបត្រផង។"}, {"id": "Q0034", "q": "マグロ<ruby>発注<rt>はっちゅう</rt></ruby>１０キロ、<ruby>納品書<rt>のうひんしょ</rt></ruby>１０キロ、<ruby>現品<rt>げんぴん</rt></ruby>６キロ（キロ５，０００<ruby>円<rt>えん</rt></ruby>）。<ruby>気<rt>き</rt></ruby>づかずサインするとどうなるか。", "en": "[Scenario] Tuna ordered 10 kg, delivery note 10 kg, actual 6 kg (5,000 yen/kg). What if you sign without noticing?", "km": "[ស្ថានភាព] កុម្ម៉ង់ត្រីធូណា ១០ គីឡូ វិក្កយបត្រ ១០ គីឡូ ជាក់ស្តែង ៦ គីឡូ (៥,០០០ យ៉េន/គីឡូ)។ បើចុះហត្ថលេខាមិនដឹង នឹងយ៉ាងណា?", "options": [["４キロ<ruby>分<rt>ぶん</rt></ruby>＝２０，０００<ruby>円<rt>えん</rt></ruby>の「<ruby>見<rt>み</rt></ruby>えないロス」が<ruby>発生<rt>はっせい</rt></ruby>する", "A 'invisible loss' of 4 kg = 20,000 yen occurs.", "កើត «ការខាតមើលមិនឃើញ» ៤ គីឡូ = ២០,០០០ យ៉េន។"], ["ロスは<ruby>発生<rt>はっせい</rt></ruby>しない", "No loss occurs.", "គ្មានការខាតទេ។"], ["<ruby>業者<rt>ぎょうしゃ</rt></ruby>が<ruby>自動的<rt>じどうてき</rt></ruby>に<ruby>返金<rt>へんきん</rt></ruby>する", "The supplier automatically refunds it.", "អ្នកផ្គត់ផ្គង់សងប្រាក់ដោយស្វ័យប្រវត្តិ។"]], "ans": 0, "exp": "<ruby>手順<rt>てじゅん</rt></ruby>：<ruby>不足<rt>ふそく</rt></ruby>＝１０－６＝４キロ、４×５，０００＝２０，０００<ruby>円<rt>えん</rt></ruby>。<ruby>納品書<rt>のうひんしょ</rt></ruby>を<ruby>元<rt>もと</rt></ruby>に<ruby>請求<rt>せいきゅう</rt></ruby>されるため<ruby>支払<rt>しはら</rt></ruby>わなければならず、<ruby>廃棄<rt>はいき</rt></ruby>ロスではない<ruby>見<rt>み</rt></ruby>えないロスです。<ruby>逆<rt>ぎゃく</rt></ruby>に<ruby>多<rt>おお</rt></ruby>く<ruby>納品<rt>のうひん</rt></ruby>されても<ruby>廃棄<rt>はいき</rt></ruby>ロスと<ruby>支払増<rt>しはらいぞう</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>になります。", "enExp": "Steps: Shortage = 10 - 6 = 4 kg; 4 x 5,000 = 20,000 yen. Billed from the delivery note, so you must pay: an invisible loss, not waste. Over-delivery also causes waste and extra payment.", "kmExp": "ជំហាន៖ ខ្វះ = ១០ − ៦ = ៤ គីឡូ; ៤ × ៥,០០០ = ២០,០០០ យ៉េន។ គេទារប្រាក់តាមវិក្កយបត្រ ដូច្នេះត្រូវបង់៖ ការខាតមើលមិនឃើញ មិនមែនបោះចោល។ ដឹកលើសក៏បណ្តាលឱ្យបោះចោល និងបង់បន្ថែមដែរ។"}, {"id": "Q0035", "q": "<ruby>収納<rt>しゅうのう</rt></ruby>と<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about storage and quality standards?", "km": "អំពីការទុកដាក់ និងស្តង់ដារគុណភាព មួយណាត្រឹមត្រូវ?", "options": [["<ruby>基準外<rt>きじゅんがい</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>でも、そのまま<ruby>使<rt>つか</rt></ruby>う", "Use ingredients outside the standard as they are.", "ប្រើគ្រឿងផ្សំក្រៅស្តង់ដារដដែល។"], ["<ruby>決<rt>き</rt></ruby>めた<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>収納<rt>しゅうのう</rt></ruby>し<ruby>先入<rt>さきい</rt></ruby>れ<ruby>先出<rt>さきだ</rt></ruby>しを<ruby>徹底<rt>てってい</rt></ruby>する。<ruby>常温品以外<rt>じょうおんひんいがい</rt></ruby>は<ruby>原則<rt>げんそく</rt></ruby><ruby>箱<rt>はこ</rt></ruby>に<ruby>当日<rt>とうじつ</rt></ruby>の<ruby>日付<rt>ひづけ</rt></ruby>か<ruby>曜日<rt>ようび</rt></ruby>を<ruby>記入<rt>きにゅう</rt></ruby>する", "Store in the set place with strict first-in first-out; except room-temperature goods, write the date/day on the box in principle.", "ទុកនៅកន្លែងកំណត់ ចូលមុនចេញមុនយ៉ាងម៉ឺងម៉ាត់; លើកលែងទំនិញសីតុណ្ហភាពបន្ទប់ ជាគោលការណ៍សរសេរកាលបរិច្ឆេទ/ថ្ងៃលើប្រអប់។"], ["<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>は<ruby>業者<rt>ぎょうしゃ</rt></ruby>と<ruby>口約束<rt>くちやくそく</rt></ruby>だけでよい", "Quality standards need only a verbal promise with the supplier.", "ស្តង់ដារគុណភាពសន្យាផ្ទាល់មាត់ជាមួយអ្នកផ្គត់ផ្គង់ក៏បាន។"]], "ans": 1, "exp": "<ruby>品質基準<rt>ひんしつきじゅん</rt></ruby>（<ruby>産地<rt>さんち</rt></ruby>・<ruby>等級<rt>とうきゅう</rt></ruby>・<ruby>規格<rt>きかく</rt></ruby>・サイズ・<ruby>鮮度<rt>せんど</rt></ruby>・<ruby>色<rt>いろ</rt></ruby>・<ruby>温度<rt>おんど</rt></ruby>・ドリップなど）は<ruby>明確<rt>めいかく</rt></ruby>にし、<ruby>書面<rt>しょめん</rt></ruby>で<ruby>契約<rt>けいやく</rt></ruby>すべきです。<ruby>基準外<rt>きじゅんがい</rt></ruby>は<ruby>返品<rt>へんぴん</rt></ruby>し、<ruby>基準<rt>きじゅん</rt></ruby>どおりの<ruby>食材<rt>しょくざい</rt></ruby>を<ruby>納品<rt>のうひん</rt></ruby>させます。", "enExp": "Quality standards (origin, grade, spec, size, freshness, colour, temperature, drip etc.) should be clear and contracted in writing. Return off-standard goods and have correct ones delivered.", "kmExp": "ស្តង់ដារគុណភាព (ប្រភព ថ្នាក់ លក្ខណៈ ទំហំ ភាពស្រស់ ពណ៌ សីតុណ្ហភាព ទឹកហូរជាដើម) ត្រូវច្បាស់ និងធ្វើកិច្ចសន្យាជាលាយលក្ខណ៍អក្សរ។ ត្រឡប់ទំនិញក្រៅស្តង់ដារ ឱ្យដឹកទំនិញតាមស្តង់ដារ។"}, {"id": "Q0036", "q": "<ruby>販売管理<rt>はんばいかんり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about sales management?", "km": "អំពីការគ្រប់គ្រងការលក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>販売促進<rt>はんばいそくしん</rt></ruby>は<ruby>効果<rt>こうか</rt></ruby>を<ruby>測<rt>はか</rt></ruby>らなくてよい", "Promotion effects need not be measured.", "មិនបាច់វាស់ប្រសិទ្ធភាពការជំរុញលក់ទេ។"], ["<ruby>販売管理<rt>はんばいかんり</rt></ruby>は<ruby>在庫<rt>ざいこ</rt></ruby>だけの<ruby>管理<rt>かんり</rt></ruby>である", "Sales management is only stock management.", "ការគ្រប់គ្រងការលក់គឺគ្រប់គ្រងតែស្តុក។"], ["<ruby>計画<rt>けいかく</rt></ruby>どおりに<ruby>売上高<rt>うりあげだか</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るため<ruby>販売促進<rt>はんばいそくしん</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>し、<ruby>各施策<rt>かくしさく</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>を<ruby>測定<rt>そくてい</rt></ruby>して<ruby>効率的<rt>こうりつてき</rt></ruby>かを<ruby>判断<rt>はんだん</rt></ruby>する", "Manage sales promotion to make planned sales, measure each measure's effect and judge efficiency.", "គ្រប់គ្រងការជំរុញលក់ដើម្បីធ្វើការលក់តាមផែនការ វាស់ប្រសិទ្ធភាពវិធានការនីមួយៗ និងវិនិច្ឆ័យភាពមានប្រសិទ្ធភាព។"]], "ans": 2, "exp": "<ruby>販売促進<rt>はんばいそくしん</rt></ruby>にはメニュー<ruby>改定<rt>かいてい</rt></ruby>、<ruby>季節<rt>きせつ</rt></ruby>メニュー、セット<ruby>割引<rt>わりびき</rt></ruby>、<ruby>時間帯割引<rt>じかんたいわりびき</rt></ruby>、<ruby>割引券<rt>わりびきけん</rt></ruby>、ポイント、ＷＥＢ、<ruby>宅配<rt>たくはい</rt></ruby>、<ruby>持<rt>も</rt></ruby>ち<ruby>帰<rt>かえ</rt></ruby>り、<ruby>支払<rt>しはら</rt></ruby>い・<ruby>予約<rt>よやく</rt></ruby>の<ruby>電子化<rt>でんしか</rt></ruby>などがあります。", "enExp": "Promotion includes menu revision, seasonal menus, set/time discounts, coupons, points, web, delivery, takeaway, and electronic payment/booking.", "kmExp": "ការជំរុញលក់រួមមានកែម៉ឺនុយ ម៉ឺនុយតាមរដូវ បញ្ចុះតម្លៃឈុត/តាមម៉ោង ប័ណ្ណបញ្ចុះ ពិន្ទុ វេប ដឹកជញ្ជូន ខ្ចប់យកទៅ និងបង់ប្រាក់/កក់តាមអេឡិចត្រូនិក។"}, {"id": "Q0037", "q": "メニューのＡＢＣ<ruby>分析<rt>ぶんせき</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about ABC analysis of menus?", "km": "អំពីការវិភាគ ABC នៃម៉ឺនុយ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>売上順<rt>うりあげじゅん</rt></ruby>または<ruby>売<rt>う</rt></ruby>れ<ruby>個数順<rt>こすうじゅん</rt></ruby>に<ruby>並<rt>なら</rt></ruby>べ、トータルの７０％までをＡ、７０〜９０％をＢ、９０〜１００％をＣとする", "Sort by sales or units; up to 70% of total is A, 70-90% B, 90-100% C.", "តម្រៀបតាមការលក់ ឬចំនួនលក់; ដល់ ៧០% នៃសរុបជា A ៧០–៩០% ជា B ៩០–១០០% ជា C។"], ["Ｃは<ruby>最<rt>もっと</rt></ruby>も<ruby>売<rt>う</rt></ruby>れるメニューである", "C is the best-selling menu.", "C ជាម៉ឺនុយលក់ដាច់ជាងគេ។"], ["<ruby>割合<rt>わりあい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ずどの<ruby>事業体<rt>じぎょうたい</rt></ruby>も<ruby>同<rt>おな</rt></ruby>じである", "The ratios are always identical for every business.", "សមាមាត្រដូចគ្នាគ្រប់អាជីវកម្មជានិច្ច។"]], "ans": 0, "exp": "Ｃと<ruby>判定<rt>はんてい</rt></ruby>されたメニューはあまり<ruby>売<rt>う</rt></ruby>れないと<ruby>判断<rt>はんだん</rt></ruby>し、<ruby>次回<rt>じかい</rt></ruby>のメニュー<ruby>改定<rt>かいてい</rt></ruby>から<ruby>外<rt>はず</rt></ruby>す<ruby>対象<rt>たいしょう</rt></ruby>になります。<ruby>割合<rt>わりあい</rt></ruby>は<ruby>各事業体<rt>かくじぎょうたい</rt></ruby>により<ruby>変化<rt>へんか</rt></ruby>します。<ruby>季節<rt>きせつ</rt></ruby>メニューの<ruby>成否<rt>せいひ</rt></ruby>もＡＢＣ<ruby>分析<rt>ぶんせき</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>で<ruby>判断<rt>はんだん</rt></ruby>できます。", "enExp": "C menus sell poorly and are candidates for removal at the next menu revision. Ratios vary by business. Seasonal menu success is also judged by ABC position.", "kmExp": "ម៉ឺនុយ C លក់មិនដាច់ ជាបេក្ខជនដកចេញពេលកែម៉ឺនុយលើកក្រោយ។ សមាមាត្រប្រែតាមអាជីវកម្ម។ ជោគជ័យម៉ឺនុយតាមរដូវក៏វិនិច្ឆ័យតាមទីតាំង ABC ដែរ។"}, {"id": "Q0038", "q": "セット<ruby>割引商品<rt>わりびきしょうひん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about set discount products?", "km": "អំពីផលិតផលបញ្ចុះតម្លៃជាឈុត មួយណាត្រឹមត្រូវ?", "options": [["<ruby>売上<rt>うりあげ</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>下<rt>さ</rt></ruby>がる", "Sales always fall.", "ការលក់ធ្លាក់ជានិច្ច។"], ["<ruby>数種<rt>すうしゅ</rt></ruby>をまとめて<ruby>注文<rt>ちゅうもん</rt></ruby>すると<ruby>割安<rt>わりやす</rt></ruby>になり、ランチセットなどで<ruby>注文<rt>ちゅうもん</rt></ruby>を<ruby>集中<rt>しゅうちゅう</rt></ruby>させ<ruby>回転率<rt>かいてんりつ</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がる", "Ordering several items together is cheaper; lunch sets concentrate orders and raise table turnover.", "កុម្ម៉ង់ច្រើនមុខរួមគ្នាថោកជាង; ឈុតអាហារថ្ងៃត្រង់ប្រមូលការកុម្ម៉ង់ និងបង្កើនអត្រាប្តូរតុ។"], ["<ruby>提供<rt>ていきょう</rt></ruby>が<ruby>必<rt>かなら</rt></ruby>ず<ruby>遅<rt>おそ</rt></ruby>くなる", "Service always becomes slower.", "ការបម្រើយឺតជានិច្ច។"]], "ans": 1, "exp": "<ruby>注文<rt>ちゅうもん</rt></ruby>を<ruby>集中<rt>しゅうちゅう</rt></ruby>させることで<ruby>料理<rt>りょうり</rt></ruby>の<ruby>提供<rt>ていきょう</rt></ruby>が<ruby>早<rt>はや</rt></ruby>くなり、<ruby>回転率<rt>かいてんりつ</rt></ruby>が<ruby>上<rt>あ</rt></ruby>がり<ruby>売上<rt>うりあげ</rt></ruby>が<ruby>向上<rt>こうじょう</rt></ruby>します。", "enExp": "Concentrating orders speeds serving, raises turnover and improves sales.", "kmExp": "ការប្រមូលការកុម្ម៉ង់ធ្វើឱ្យបម្រើលឿន បង្កើនអត្រាប្តូរតុ និងកែលម្អការលក់។"}, {"id": "Q0039", "q": "<ruby>時間帯割引商品<rt>じかんたいわりびきしょうひん</rt></ruby>と<ruby>割引券<rt>わりびきけん</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about time-band discounts and coupons is wrong?", "km": "ផលិតផលបញ្ចុះតាមម៉ោង និងប័ណ្ណបញ្ចុះ មួយណាខុស?", "options": [["<ruby>時間帯割引<rt>じかんたいわりびき</rt></ruby>はアイドルタイム（<ruby>食事時間帯以外<rt>しょくじじかんたいいがい</rt></ruby>）の<ruby>来店客誘引<rt>らいてんきゃくゆういん</rt></ruby>につながる", "Time-band discounts attract customers in idle time (outside meal times).", "ការបញ្ចុះតាមម៉ោងទាក់ទាញអតិថិជននៅម៉ោងស្ងាត់ (ក្រៅម៉ោងអាហារ)។"], ["<ruby>割引券<rt>わりびきけん</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>は<ruby>再来店<rt>さいらいてん</rt></ruby>を<ruby>促<rt>うなが</rt></ruby>すことで、レジ<ruby>精算時<rt>せいさんじ</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>す", "Coupons aim to encourage return visits and are given at payment.", "ប័ណ្ណបញ្ចុះមានគោលបំណងជំរុញឱ្យត្រឡប់មកទៀត ហើយឱ្យពេលបង់ប្រាក់។"], ["<ruby>割引券<rt>わりびきけん</rt></ruby>は<ruby>来店時<rt>らいてんじ</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>す<ruby>方<rt>ほう</rt></ruby>が、<ruby>売上<rt>うりあげ</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げる", "Giving coupons on arrival raises sales more.", "ឱ្យប័ណ្ណបញ្ចុះពេលមកដល់ បង្កើនការលក់ជាង។"]], "ans": 2, "exp": "<ruby>来店時<rt>らいてんじ</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>すと<ruby>単純<rt>たんじゅん</rt></ruby>に<ruby>値引<rt>ねび</rt></ruby>きしているだけに<ruby>過<rt>す</rt></ruby>ぎず、<ruby>売上<rt>うりあげ</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる<ruby>要因<rt>よういん</rt></ruby>になります。ポイント<ruby>制度<rt>せいど</rt></ruby>も<ruby>割引券<rt>わりびきけん</rt></ruby>とともにリピーター<ruby>獲得<rt>かくとく</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>です。", "enExp": "Giving coupons on arrival is merely a discount and lowers sales. Points, with coupons, are effective for gaining repeaters.", "kmExp": "ឱ្យប័ណ្ណពេលមកដល់គ្រាន់តែជាការបញ្ចុះតម្លៃ និងបន្ថយការលក់។ ពិន្ទុជាមួយប័ណ្ណមានប្រសិទ្ធភាពទទួលអ្នកត្រឡប់មកទៀត។"}, {"id": "Q0040", "q": "ＷＥＢ・<ruby>宅配<rt>たくはい</rt></ruby>・<ruby>電子化<rt>でんしか</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about web, delivery and digitalisation?", "km": "អំពីវេប ការដឹកជញ្ជូន និងឌីជីថល មួយណាត្រឹមត្រូវ?", "options": [["ＷＥＢに<ruby>割引券<rt>わりびきけん</rt></ruby>を<ruby>張<rt>は</rt></ruby>ることは<ruby>新規顧客獲得<rt>しんきこきゃくかくとく</rt></ruby>に<ruby>有効<rt>ゆうこう</rt></ruby>で、<ruby>宅配<rt>たくはい</rt></ruby>は<ruby>来店動機<rt>らいてんどうき</rt></ruby>がない<ruby>人<rt>ひと</rt></ruby>にも<ruby>販売<rt>はんばい</rt></ruby>できる", "Posting coupons on the web helps gain new customers; delivery can sell to people with no motive to visit.", "ដាក់ប័ណ្ណបញ្ចុះលើវេបជួយទទួលអតិថិជនថ្មី; ការដឹកជញ្ជូនលក់ឱ្យអ្នកគ្មានហេតុផលមកហាងបាន។"], ["<ruby>予約<rt>よやく</rt></ruby>はＷＥＢだけにし、<ruby>電話<rt>でんわ</rt></ruby>は<ruby>受<rt>う</rt></ruby>けない<ruby>方<rt>ほう</rt></ruby>がよい", "Bookings should be web-only; do not accept phone bookings.", "ការកក់គួរតែតាមវេបប៉ុណ្ណោះ កុំទទួលតាមទូរស័ព្ទ។"], ["<ruby>支払<rt>しはら</rt></ruby>いの<ruby>電子化<rt>でんしか</rt></ruby>は<ruby>来店選択<rt>らいてんせんたく</rt></ruby>の<ruby>理由<rt>りゆう</rt></ruby>にならない", "Electronic payment is never a reason to choose a store.", "ការបង់តាមអេឡិចត្រូនិកមិនមែនជាហេតុផលជ្រើសហាងទេ។"]], "ans": 0, "exp": "<ruby>支払<rt>しはら</rt></ruby>いの<ruby>電子化<rt>でんしか</rt></ruby>は<ruby>来店選択<rt>らいてんせんたく</rt></ruby>の<ruby>一<rt>ひと</rt></ruby>つになります。<ruby>予約<rt>よやく</rt></ruby>は<ruby>電話<rt>でんわ</rt></ruby>でも<ruby>対応<rt>たいおう</rt></ruby>できると、デジタルが<ruby>苦手<rt>にがて</rt></ruby>な<ruby>高齢者<rt>こうれいしゃ</rt></ruby>も<ruby>予約<rt>よやく</rt></ruby>しやすく、グループ<ruby>客獲得<rt>きゃくかくとく</rt></ruby>に<ruby>貢献<rt>こうけん</rt></ruby>します。", "enExp": "Electronic payment is a factor in choosing a store. Phone booking helps elderly people weak with digital and contributes to group customers.", "kmExp": "ការបង់តាមអេឡិចត្រូនិកជាកត្តាជ្រើសហាង។ ការកក់តាមទូរស័ព្ទជួយមនុស្សចាស់មិនស្ទាត់ឌីជីថល និងរួមចំណែកទទួលអតិថិជនជាក្រុម។"}, {"id": "Q0041", "q": "<ruby>顧客<rt>こきゃく</rt></ruby>の<ruby>分類<rt>ぶんるい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about customer classification?", "km": "អំពីការបែងចែកអតិថិជន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>駅周辺<rt>えきしゅうへん</rt></ruby>では<ruby>固定顧客率<rt>こていこきゃくりつ</rt></ruby>が<ruby>必<rt>かなら</rt></ruby>ず<ruby>最<rt>もっと</rt></ruby>も<ruby>高<rt>たか</rt></ruby>い", "Around stations the regular rate is always highest.", "ជុំវិញស្ថានីយ អត្រាអតិថិជនថេរខ្ពស់ជាងគេជានិច្ច។"], ["<ruby>固定顧客<rt>こていこきゃく</rt></ruby>（<ruby>高頻度来店<rt>こうひんどらいてん</rt></ruby>）、<ruby>準固定顧客<rt>じゅんこていこきゃく</rt></ruby>（ときどき<ruby>来店<rt>らいてん</rt></ruby>）、<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>に<ruby>大別<rt>たいべつ</rt></ruby>される", "Customers are broadly regulars (frequent), semi-regulars (occasional) and new customers.", "អតិថិជនបែងចែកជា អតិថិជនថេរ (មកញឹកញាប់) ពាក់កណ្តាលថេរ (មកម្តងម្កាល) និងអតិថិជនថ្មី។"], ["<ruby>客数減少<rt>きゃくすうげんしょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>は<ruby>主<rt>おも</rt></ruby>に<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>の<ruby>増加<rt>ぞうか</rt></ruby>である", "Falling customer numbers are mainly caused by more new customers.", "ចំនួនអតិថិជនធ្លាក់ មកពីអតិថិជនថ្មីកើនជាចម្បង។"]], "ans": 1, "exp": "<ruby>客数減少<rt>きゃくすうげんしょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>は<ruby>主<rt>おも</rt></ruby>に<ruby>固定顧客<rt>こていこきゃく</rt></ruby>と<ruby>準固定顧客<rt>じゅんこていこきゃく</rt></ruby>の<ruby>目減<rt>めべ</rt></ruby>りです。<ruby>交通量<rt>こうつうりょう</rt></ruby>の<ruby>多<rt>おお</rt></ruby>い<ruby>駅周辺<rt>えきしゅうへん</rt></ruby>では<ruby>新規顧客率<rt>しんきこきゃくりつ</rt></ruby>が<ruby>高<rt>たか</rt></ruby>くなります。<ruby>顧客管理<rt>こきゃくかんり</rt></ruby>は<ruby>準固定<rt>じゅんこてい</rt></ruby>を<ruby>固定<rt>こてい</rt></ruby>に、<ruby>新規<rt>しんき</rt></ruby>を<ruby>準固定<rt>じゅんこてい</rt></ruby>・<ruby>固定<rt>こてい</rt></ruby>にしていくことです。", "enExp": "Falling numbers mainly come from losing regulars/semi-regulars. Busy station areas have high new-customer rates. Customer management moves semi-regulars to regulars and new to semi/regular.", "kmExp": "ចំនួនធ្លាក់មកពីបាត់អតិថិជនថេរ/ពាក់កណ្តាលថេរជាចម្បង។ តំបន់ស្ថានីយរវល់មានអត្រាអតិថិជនថ្មីខ្ពស់។ ការគ្រប់គ្រងអតិថិជនគឺធ្វើពាក់កណ្តាលថេរឱ្យថេរ និងថ្មីឱ្យពាក់កណ្តាលថេរ/ថេរ។"}, {"id": "Q0042", "q": "<ruby>固定顧客<rt>こていこきゃく</rt></ruby>の<ruby>目減<rt>めべ</rt></ruby>りを<ruby>減<rt>へ</rt></ruby>らすため、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "[Scenario] To reduce loss of regular customers, which is correct?", "km": "[ស្ថានភាព] ដើម្បីបន្ថយការបាត់អតិថិជនថេរ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>落<rt>お</rt></ruby>としてもよい", "Quality may be lowered.", "បន្ថយគុណភាពក៏បាន។"], ["<ruby>顔<rt>かお</rt></ruby>を<ruby>覚<rt>おぼ</rt></ruby>える<ruby>必要<rt>ひつよう</rt></ruby>はない", "There is no need to remember faces.", "មិនបាច់ចងចាំមុខទេ។"], ["<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>落<rt>お</rt></ruby>とさず、<ruby>顔<rt>かお</rt></ruby>を<ruby>覚<rt>おぼ</rt></ruby>え「いつもありがとうございます」と<ruby>添<rt>そ</rt></ruby>え、<ruby>好<rt>この</rt></ruby>みのメニューや<ruby>席<rt>せき</rt></ruby>も<ruby>覚<rt>おぼ</rt></ruby>える", "Keep quality, remember faces, add 'thank you as always', and remember favourite menus/seats.", "រក្សាគុណភាព ចងចាំមុខ បន្ថែម «អរគុណដូចរាល់ដង» និងចងចាំម៉ឺនុយ/កៅអីចូលចិត្ត។"]], "ans": 2, "exp": "<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>落<rt>お</rt></ruby>とさないことが<ruby>前提<rt>ぜんてい</rt></ruby>です。<ruby>固定顧客<rt>こていこきゃく</rt></ruby>の<ruby>顔<rt>かお</rt></ruby>をしっかり<ruby>覚<rt>おぼ</rt></ruby>え、あいさつに「いつもありがとうございます」の<ruby>一言<rt>ひとこと</rt></ruby>を<ruby>添<rt>そ</rt></ruby>え、<ruby>好<rt>この</rt></ruby>みのメニューや<ruby>席<rt>せき</rt></ruby>も<ruby>覚<rt>おぼ</rt></ruby>えます。", "enExp": "Keeping quality is the premise. Remember regulars' faces, add 'thank you as always', and remember their favourite menu and seat.", "kmExp": "ការរក្សាគុណភាពជាគោល។ ចងចាំមុខអតិថិជនថេរ បន្ថែម «អរគុណដូចរាល់ដង» និងចងចាំម៉ឺនុយ និងកៅអីចូលចិត្តរបស់គាត់។"}, {"id": "Q0043", "q": "<ruby>準固定顧客<rt>じゅんこていこきゃく</rt></ruby>と<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about semi-regular and new customers?", "km": "អំពីអតិថិជនពាក់កណ្តាលថេរ និងថ្មី មួយណាត្រឹមត្រូវ?", "options": [["<ruby>準固定顧客<rt>じゅんこていこきゃく</rt></ruby>の<ruby>顔<rt>かお</rt></ruby>を<ruby>思<rt>おも</rt></ruby>い<ruby>出<rt>だ</rt></ruby>して<ruby>固定顧客<rt>こていこきゃく</rt></ruby>と<ruby>同様<rt>どうよう</rt></ruby>にあいさつすると<ruby>来店頻度<rt>らいてんひんど</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>える。<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>にはＱＳＣレベルを<ruby>上<rt>あ</rt></ruby>げ<ruby>再来店<rt>さいらいてん</rt></ruby>につなげる", "Recall semi-regulars' faces and greet them like regulars to raise visit frequency; raise QSC for new customers to bring them back.", "នឹកឃើញមុខអតិថិជនពាក់កណ្តាលថេរ ស្វាគមន៍ដូចអតិថិជនថេរ ដើម្បីបង្កើនភាពញឹកញាប់; បង្កើន QSC សម្រាប់អតិថិជនថ្មីឱ្យត្រឡប់មកទៀត។"], ["<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>にはＱＳＣを<ruby>下<rt>さ</rt></ruby>げてもよい", "QSC may be lowered for new customers.", "បន្ថយ QSC សម្រាប់អតិថិជនថ្មីក៏បាន។"], ["<ruby>口コミ<rt>くちこみ</rt></ruby>は<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>ない", "Word of mouth is unrelated to new customers.", "ពាក្យតៗគ្នាមិនទាក់ទងអតិថិជនថ្មីទេ។"]], "ans": 0, "exp": "<ruby>友人<rt>ゆうじん</rt></ruby>や<ruby>知人<rt>ちじん</rt></ruby>に<ruby>推奨<rt>すいしょう</rt></ruby>してもらえると、その<ruby>口コミ<rt>くちこみ</rt></ruby>で<ruby>新規顧客<rt>しんきこきゃく</rt></ruby>として<ruby>来店<rt>らいてん</rt></ruby>してもらえる<ruby>機会<rt>きかい</rt></ruby>につながります。", "enExp": "Recommendations to friends/acquaintances lead, through word of mouth, to new customers visiting.", "kmExp": "ការណែនាំទៅមិត្តភក្តិ/អ្នកស្គាល់ នាំតាមពាក្យតៗគ្នា ឱ្យអតិថិជនថ្មីមកហាង។"}, {"id": "Q0044", "q": "<ruby>労働時間<rt>ろうどうじかん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about working hours?", "km": "អំពីម៉ោងការងារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>労働時間<rt>ろうどうじかん</rt></ruby>に<ruby>上限<rt>じょうげん</rt></ruby>はない", "There is no upper limit on working hours.", "គ្មានដែនកំណត់លើម៉ោងការងារទេ។"], ["<ruby>原則<rt>げんそく</rt></ruby>１<ruby>日<rt>にち</rt></ruby>８<ruby>時間<rt>じかん</rt></ruby>、１<ruby>週<rt>しゅう</rt></ruby>４０<ruby>時間以内<rt>じかんいない</rt></ruby>である（<ruby>飲食店<rt>いんしょくてん</rt></ruby>などで<ruby>常時<rt>じょうじ</rt></ruby>１０<ruby>人未満<rt>にんみまん</rt></ruby>の<ruby>事業場<rt>じぎょうじょう</rt></ruby>は１<ruby>週<rt>しゅう</rt></ruby>４４<ruby>時間<rt>じかん</rt></ruby>）", "In principle 8 hours a day, 40 hours a week (44 hours/week for workplaces such as restaurants regularly employing fewer than 10).", "ជាគោលការណ៍ ៨ ម៉ោងក្នុងមួយថ្ងៃ ៤០ ម៉ោងក្នុងមួយសប្តាហ៍ (៤៤ ម៉ោង/សប្តាហ៍ សម្រាប់កន្លែងដូចជាភោជនីយដ្ឋានដែលមានបុគ្គលិកទៀងទាត់ក្រោម ១០ នាក់)។"], ["<ruby>原則<rt>げんそく</rt></ruby>１<ruby>日<rt>にち</rt></ruby>１０<ruby>時間<rt>じかん</rt></ruby>、１<ruby>週<rt>しゅう</rt></ruby>５０<ruby>時間以内<rt>じかんいない</rt></ruby>である", "In principle 10 hours a day, 50 hours a week.", "ជាគោលការណ៍ ១០ ម៉ោងក្នុងមួយថ្ងៃ ៥០ ម៉ោងក្នុងមួយសប្តាហ៍។"]], "ans": 1, "exp": "<ruby>使用者<rt>しようしゃ</rt></ruby>は<ruby>原則<rt>げんそく</rt></ruby>１<ruby>日<rt>にち</rt></ruby>８<ruby>時間<rt>じかん</rt></ruby>、１<ruby>週<rt>しゅう</rt></ruby>４０<ruby>時間以内<rt>じかんいない</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>かせなければなりません。<ruby>商業<rt>しょうぎょう</rt></ruby>・<ruby>保健衛生業<rt>ほけんえいせいぎょう</rt></ruby>・<ruby>接客娯楽業<rt>せっきゃくごらくぎょう</rt></ruby>（<ruby>飲食店<rt>いんしょくてん</rt></ruby>など）で<ruby>常時<rt>じょうじ</rt></ruby>１０<ruby>人未満<rt>にんみまん</rt></ruby>の<ruby>事業場<rt>じぎょうじょう</rt></ruby>は１<ruby>週<rt>しゅう</rt></ruby>４４<ruby>時間<rt>じかん</rt></ruby>です。", "enExp": "Employers must in principle keep work within 8 hours/day and 40/week; 44/week for commerce/health/entertainment (incl. restaurants) workplaces regularly under 10 workers.", "kmExp": "និយោជកជាគោលការណ៍ត្រូវឱ្យធ្វើក្នុង ៨ ម៉ោង/ថ្ងៃ និង ៤០/សប្តាហ៍; ៤៤/សប្តាហ៍ សម្រាប់ពាណិជ្ជកម្ម/សុខាភិបាល/កម្សាន្ត (រួមភោជនីយដ្ឋាន) ដែលមានបុគ្គលិកទៀងទាត់ក្រោម ១០ នាក់។"}, {"id": "Q0045", "q": "３６<ruby>協定<rt>きょうてい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the Article 36 agreement?", "km": "អំពីកិច្ចព្រមព្រៀងមាត្រា ៣៦ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>協定<rt>きょうてい</rt></ruby>なしで<ruby>無制限<rt>むせいげん</rt></ruby>に<ruby>延長<rt>えんちょう</rt></ruby>できる", "Hours can be extended without limit without an agreement.", "ពន្យារម៉ោងគ្មានកំណត់ដោយគ្មានកិច្ចព្រមព្រៀងបាន។"], ["<ruby>原則<rt>げんそく</rt></ruby>１か<ruby>月<rt>げつ</rt></ruby>１００<ruby>時間<rt>じかん</rt></ruby>、１<ruby>年<rt>ねん</rt></ruby>１，０００<ruby>時間以内<rt>じかんいない</rt></ruby>である", "In principle within 100 hours/month and 1,000/year.", "ជាគោលការណ៍ក្នុង ១០០ ម៉ោង/ខែ និង ១,០០០/ឆ្នាំ។"], ["<ruby>労働基準法第<rt>ろうどうきじゅんほうだい</rt></ruby>３６<ruby>条<rt>じょう</rt></ruby>に<ruby>基<rt>もと</rt></ruby>づく<ruby>労使協定<rt>ろうしきょうてい</rt></ruby>を<ruby>締結<rt>ていけつ</rt></ruby>し、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby>に<ruby>届<rt>とど</rt></ruby>け<ruby>出<rt>で</rt></ruby>れば<ruby>労働時間<rt>ろうどうじかん</rt></ruby>を<ruby>延長<rt>えんちょう</rt></ruby>できる。<ruby>原則<rt>げんそく</rt></ruby>１か<ruby>月<rt>げつ</rt></ruby>４５<ruby>時間<rt>じかん</rt></ruby>、１<ruby>年<rt>ねん</rt></ruby>３６０<ruby>時間以内<rt>じかんいない</rt></ruby>", "Conclude a labour-management agreement under Labour Standards Act Art. 36 and file it with the Labour Standards Inspection Office to extend hours; in principle within 45 hours/month and 360/year.", "ធ្វើកិច្ចព្រមព្រៀងនិយោជក-បុគ្គលិកតាមមាត្រា ៣៦ ច្បាប់ស្តង់ដារការងារ និងដាក់នៅការិយាល័យត្រួតពិនិត្យស្តង់ដារការងារ ដើម្បីពន្យារម៉ោង; ជាគោលការណ៍ក្នុង ៤៥ ម៉ោង/ខែ និង ៣៦០/ឆ្នាំ។"]], "ans": 2, "exp": "<ruby>使用者側<rt>しようしゃがわ</rt></ruby>と<ruby>従業員代表<rt>じゅうぎょういんだいひょう</rt></ruby>が３６<ruby>協定<rt>きょうてい</rt></ruby>を<ruby>締結<rt>ていけつ</rt></ruby>し、<ruby>労働基準監督署<rt>ろうどうきじゅんかんとくしょ</rt></ruby>に<ruby>届<rt>とど</rt></ruby>け<ruby>出<rt>で</rt></ruby>ることが<ruby>必要<rt>ひつよう</rt></ruby>です。", "enExp": "The employer and employee representative must conclude the Art. 36 agreement and file it with the Labour Standards Inspection Office.", "kmExp": "និយោជក និងអ្នកតំណាងបុគ្គលិកត្រូវធ្វើកិច្ចព្រមព្រៀងមាត្រា ៣៦ និងដាក់នៅការិយាល័យត្រួតពិនិត្យស្តង់ដារការងារ។"}, {"id": "Q0046", "q": "<ruby>割増賃金<rt>わりましちんぎん</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about premium wages is wrong?", "km": "ប្រាក់ឈ្នួលបន្ថែម មួយណាខុស?", "options": [["<ruby>月<rt>つき</rt></ruby>６０<ruby>時間<rt>じかん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えた<ruby>残業<rt>ざんぎょう</rt></ruby>も、<ruby>通常<rt>つうじょう</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じ<ruby>割増率<rt>わりましりつ</rt></ruby>でよい", "Overtime beyond 60 hours/month can use the same premium rate as usual.", "ធ្វើលើសម៉ោងលើស ៦០ ម៉ោង/ខែ ប្រើអត្រាបន្ថែមដូចធម្មតាក៏បាន។"], ["<ruby>時間外労働<rt>じかんがいろうどう</rt></ruby>は２５％<ruby>以上<rt>いじょう</rt></ruby>、<ruby>深夜労働<rt>しんやろうどう</rt></ruby>（２２<ruby>時<rt>じ</rt></ruby>〜<ruby>翌朝<rt>よくあさ</rt></ruby>５<ruby>時<rt>じ</rt></ruby>）も２５％<ruby>以上<rt>いじょう</rt></ruby>の<ruby>割増<rt>わりまし</rt></ruby>である", "Overtime is 25%+ premium; night work (22:00-05:00) is also 25%+.", "ធ្វើលើសម៉ោងបន្ថែម ២៥% ឡើងទៅ; ធ្វើយប់ (២២:០០–០៥:០០) ក៏ ២៥% ឡើងទៅដែរ។"], ["<ruby>時間外<rt>じかんがい</rt></ruby>と<ruby>深夜<rt>しんや</rt></ruby>が<ruby>重複<rt>ちょうふく</rt></ruby>すると５０％<ruby>以上<rt>いじょう</rt></ruby>、<ruby>休日労働<rt>きゅうじつろうどう</rt></ruby>と<ruby>深夜<rt>しんや</rt></ruby>では６０％<ruby>以上<rt>いじょう</rt></ruby>である", "Overtime + night = 50%+; holiday work + night = 60%+.", "លើសម៉ោង + យប់ = ៥០% ឡើងទៅ; ធ្វើថ្ងៃឈប់ + យប់ = ៦០% ឡើងទៅ។"]], "ans": 0, "exp": "<ruby>残業<rt>ざんぎょう</rt></ruby>が<ruby>月<rt>つき</rt></ruby>６０<ruby>時間<rt>じかん</rt></ruby>までは<ruby>通常<rt>つうじょう</rt></ruby>の<ruby>割増<rt>わりまし</rt></ruby>、<ruby>超<rt>こ</rt></ruby>えた<ruby>時間<rt>じかん</rt></ruby>は５０％の<ruby>割増<rt>わりまし</rt></ruby>です。<ruby>月超<rt>つきちょう</rt></ruby>６０<ruby>時間残業<rt>じかんざんぎょう</rt></ruby>と<ruby>深夜<rt>しんや</rt></ruby>が<ruby>重複<rt>ちょうふく</rt></ruby>すると７５％<ruby>以上<rt>いじょう</rt></ruby>です。", "enExp": "Overtime up to 60 hours/month is the usual premium; beyond that 50%. Over-60 overtime plus night work is 75%+.", "kmExp": "លើសម៉ោងដល់ ៦០ ម៉ោង/ខែ ជាអត្រាធម្មតា; លើសនោះ ៥០%។ លើស ៦០ ម៉ោង + យប់ គឺ ៧៥% ឡើងទៅ។"}, {"id": "Q0047", "q": "<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>と<ruby>休日<rt>きゅうじつ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about breaks and days off?", "km": "អំពីម៉ោងសម្រាក និងថ្ងៃឈប់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>休日<rt>きゅうじつ</rt></ruby>は１か<ruby>月<rt>げつ</rt></ruby>に１<ruby>日<rt>にち</rt></ruby>でよい", "One day off per month is enough.", "ឈប់ ១ ថ្ងៃក្នុងមួយខែក៏បាន។"], ["<ruby>労働時間<rt>ろうどうじかん</rt></ruby>が１<ruby>日<rt>にち</rt></ruby>６<ruby>時間<rt>じかん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えれば４５<ruby>分以上<rt>ぷんいじょう</rt></ruby>、８<ruby>時間<rt>じかん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えれば６０<ruby>分以上<rt>ぷんいじょう</rt></ruby>の<ruby>休憩<rt>きゅうけい</rt></ruby>を<ruby>途中<rt>とちゅう</rt></ruby>に<ruby>与<rt>あた</rt></ruby>える。<ruby>休日<rt>きゅうじつ</rt></ruby>は１<ruby>週間<rt>しゅうかん</rt></ruby>に１<ruby>日<rt>にち</rt></ruby>か４<ruby>週間<rt>しゅうかん</rt></ruby>で４<ruby>日以上<rt>にちいじょう</rt></ruby>", "Over 6 hours/day: 45+ min break; over 8 hours: 60+ min, during work. Days off: 1 per week or 4+ per 4 weeks.", "លើស ៦ ម៉ោង/ថ្ងៃ៖ សម្រាក ៤៥ នាទីឡើងទៅ; លើស ៨ ម៉ោង៖ ៦០ នាទីឡើងទៅ នៅកណ្តាលការងារ។ ថ្ងៃឈប់៖ ១ ក្នុងមួយសប្តាហ៍ ឬ ៤ ឡើងទៅក្នុង ៤ សប្តាហ៍។"], ["<ruby>休憩<rt>きゅうけい</rt></ruby>は<ruby>始業直後<rt>しぎょうちょくご</rt></ruby>や<ruby>終業直前<rt>しゅうぎょうちょくぜん</rt></ruby>に<ruby>設定<rt>せってい</rt></ruby>できる", "Breaks can be set right after starting or right before finishing.", "កំណត់ម៉ោងសម្រាកភ្លាមក្រោយចាប់ផ្តើម ឬមុនចប់ក៏បាន។"]], "ans": 1, "exp": "<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>を<ruby>始業直後<rt>しぎょうちょくご</rt></ruby>や<ruby>終業直前<rt>しゅうぎょうちょくぜん</rt></ruby>に<ruby>設定<rt>せってい</rt></ruby>することはできません。<ruby>労働時間<rt>ろうどうじかん</rt></ruby>の<ruby>途中<rt>とちゅう</rt></ruby>に<ruby>与<rt>あた</rt></ruby>えます。", "enExp": "Breaks cannot be set right after starting or right before finishing; give them during working hours.", "kmExp": "មិនអាចកំណត់ម៉ោងសម្រាកភ្លាមក្រោយចាប់ផ្តើម ឬមុនចប់ទេ; ឱ្យនៅកណ្តាលម៉ោងការងារ។"}, {"id": "Q0048", "q": "<ruby>年次有給休暇<rt>ねんじゆうきゅうきゅうか</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about annual paid leave?", "km": "អំពីច្បាប់ឈប់សម្រាកប្រចាំឆ្នាំមានប្រាក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>入社<rt>にゅうしゃ</rt></ruby>した<ruby>日<rt>ひ</rt></ruby>から<ruby>必<rt>かなら</rt></ruby>ず２０<ruby>日<rt>にち</rt></ruby><ruby>発生<rt>はっせい</rt></ruby>する", "20 days always arise from the hiring day.", "២០ ថ្ងៃកើតពីថ្ងៃចូលធ្វើជានិច្ច។"], ["１０<ruby>日以上付与<rt>にちいじょうふよ</rt></ruby>される<ruby>労働者<rt>ろうどうしゃ</rt></ruby>でも、<ruby>取得<rt>しゅとく</rt></ruby>させる<ruby>義務<rt>ぎむ</rt></ruby>はない", "Even for workers granted 10+ days, there is no duty to have them take leave.", "ទោះកម្មករទទួល ១០ ថ្ងៃឡើងទៅ ក៏គ្មានកាតព្វកិច្ចឱ្យឈប់ទេ។"], ["<ruby>雇<rt>やと</rt></ruby>い<ruby>入<rt>い</rt></ruby>れから６か<ruby>月経過<rt>げつけいか</rt></ruby>し、<ruby>全労働日<rt>ぜんろうどうび</rt></ruby>の８<ruby>割以上出勤<rt>わりいじょうしゅっきん</rt></ruby>すると<ruby>発生<rt>はっせい</rt></ruby>する。<ruby>一般労働者<rt>いっぱんろうどうしゃ</rt></ruby>は<ruby>最初<rt>さいしょ</rt></ruby>１０<ruby>日<rt>にち</rt></ruby>、６．５<ruby>年以上<rt>ねんいじょう</rt></ruby>で２０<ruby>日<rt>にち</rt></ruby>", "It arises after 6 months from hiring with 80%+ attendance. General workers get 10 days first, 20 days at 6.5+ years.", "កើតក្រោយចូលធ្វើ ៦ ខែ និងមកធ្វើ ៨០% ឡើងទៅនៃថ្ងៃធ្វើទាំងអស់។ កម្មករទូទៅដំបូង ១០ ថ្ងៃ ៦.៥ ឆ្នាំឡើងទៅ ២០ ថ្ងៃ។"]], "ans": 2, "exp": "１０<ruby>日以上<rt>にちいじょう</rt></ruby>の<ruby>有給<rt>ゆうきゅう</rt></ruby>が<ruby>付与<rt>ふよ</rt></ruby>される<ruby>労働者<rt>ろうどうしゃ</rt></ruby>には、<ruby>年<rt>ねん</rt></ruby>に５<ruby>日取得<rt>にちしゅとく</rt></ruby>させる<ruby>義務<rt>ぎむ</rt></ruby>があります。<ruby>事業<rt>じぎょう</rt></ruby>の<ruby>正常<rt>せいじょう</rt></ruby>な<ruby>運営<rt>うんえい</rt></ruby>を<ruby>妨<rt>さまた</rt></ruby>げる<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>使用者<rt>しようしゃ</rt></ruby>に<ruby>時季変更権<rt>じきへんこうけん</rt></ruby>が<ruby>認<rt>みと</rt></ruby>められます。", "enExp": "Workers granted 10+ days must be made to take 5 days a year. If it would hinder normal operations, the employer has the right to change the timing.", "kmExp": "កម្មករទទួល ១០ ថ្ងៃឡើងទៅ ត្រូវឱ្យឈប់ ៥ ថ្ងៃក្នុងមួយឆ្នាំ។ បើរំខានប្រតិបត្តិការធម្មតា និយោជកមានសិទ្ធិប្តូរពេលវេលា។"}, {"id": "Q0049", "q": "<ruby>採用面接<rt>さいようめんせつ</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about hiring interviews is wrong?", "km": "ការសម្ភាសន៍ជ្រើសរើស មួយណាខុស?", "options": [["<ruby>採用<rt>さいよう</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>は、その<ruby>場<rt>ば</rt></ruby>ですぐに<ruby>採用<rt>さいよう</rt></ruby>と<ruby>告<rt>つ</rt></ruby>げる", "If hiring, tell them on the spot immediately.", "បើជ្រើសរើស ប្រាប់ភ្លាមនៅនឹងកន្លែង។"], ["<ruby>履歴書<rt>りれきしょ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>年齢<rt>ねんれい</rt></ruby>は<ruby>証明書<rt>しょうめいしょ</rt></ruby>などで<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>写真<rt>しゃしん</rt></ruby>と<ruby>本人<rt>ほんにん</rt></ruby>が<ruby>一致<rt>いっち</rt></ruby>するか<ruby>見<rt>み</rt></ruby>る", "Check the CV, confirm age with ID, and see if photo matches the person.", "ពិនិត្យប្រវត្តិរូប បញ្ជាក់អាយុដោយឯកសារ និងមើលរូបថតត្រូវនឹងមនុស្សឬអត់។"], ["<ruby>希望職種<rt>きぼうしょくしゅ</rt></ruby>や<ruby>希望時間帯<rt>きぼうじかんたい</rt></ruby>、<ruby>店<rt>みせ</rt></ruby>のルールを<ruby>守<rt>まも</rt></ruby>れるか<ruby>確認<rt>かくにん</rt></ruby>し、<ruby>相手<rt>あいて</rt></ruby>の<ruby>要望<rt>ようぼう</rt></ruby>も<ruby>聞<rt>き</rt></ruby>く", "Confirm desired job/hours and whether store rules can be kept, and hear the applicant's wishes.", "បញ្ជាក់ការងារ/ម៉ោងចង់បាន និងថាអាចរក្សាច្បាប់ហាងបានឬអត់ ហើយស្តាប់បំណងអ្នកដាក់ពាក្យ។"]], "ans": 0, "exp": "<ruby>採用<rt>さいよう</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>でも、その<ruby>場<rt>ば</rt></ruby>で<ruby>告<rt>つ</rt></ruby>げません。<ruby>理由<rt>りゆう</rt></ruby>は<ruby>関係部署<rt>かんけいぶしょ</rt></ruby>に<ruby>了承<rt>りょうしょう</rt></ruby>を<ruby>得<rt>え</rt></ruby>るためです。", "enExp": "Even when hiring, do not tell them on the spot, because approval from related departments is needed.", "kmExp": "ទោះជ្រើសរើស ក៏មិនប្រាប់នៅនឹងកន្លែងដែរ ព្រោះត្រូវទទួលការយល់ព្រមពីផ្នែកពាក់ព័ន្ធ។"}, {"id": "Q0050", "q": "<ruby>採用初日<rt>さいようしょにち</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the first day of hiring?", "km": "អំពីថ្ងៃដំបូងនៃការជ្រើសរើស មួយណាត្រឹមត្រូវ?", "options": [["<ruby>配置部署<rt>はいちぶしょ</rt></ruby>の<ruby>責任者<rt>せきにんしゃ</rt></ruby>は<ruby>紹介<rt>しょうかい</rt></ruby>しない", "Do not introduce the department manager.", "មិនណែនាំអ្នកទទួលខុសត្រូវផ្នែកទេ។"], ["オリエンテーションとハウスルール（<ruby>出退勤<rt>しゅったいきん</rt></ruby>、<ruby>制服<rt>せいふく</rt></ruby>・<ruby>身<rt>み</rt></ruby>だしなみ、<ruby>手洗<rt>てあら</rt></ruby>いなど）を<ruby>教<rt>おし</rt></ruby>え、ストアツアーとスタッフ<ruby>紹介<rt>しょうかい</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>う", "Teach orientation and house rules (attendance, uniform/grooming, handwashing), do a store tour and introduce staff.", "បង្រៀនការណែនាំដំបូង និងច្បាប់ហាង (ចូលចេញ ឯកសណ្ឋាន/ការស្លៀកពាក់ ការលាងដៃ) នាំមើលហាង និងណែនាំបុគ្គលិក។"], ["<ruby>初日<rt>しょにち</rt></ruby>から<ruby>説明<rt>せつめい</rt></ruby>なしで<ruby>一人<rt>ひとり</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>かせる", "Make them work alone from day one without explanation.", "ឱ្យធ្វើការម្នាក់ឯងពីថ្ងៃដំបូងដោយគ្មានការពន្យល់។"]], "ans": 1, "exp": "<ruby>次<rt>つぎ</rt></ruby>に<ruby>配置部署<rt>はいちぶしょ</rt></ruby>の<ruby>責任者<rt>せきにんしゃ</rt></ruby>を<ruby>紹介<rt>しょうかい</rt></ruby>し<ruby>教育訓練<rt>きょういくくんれん</rt></ruby>プログラムを<ruby>説明<rt>せつめい</rt></ruby>し、<ruby>定型<rt>ていけい</rt></ruby>サービスの<ruby>基礎<rt>きそ</rt></ruby>と<ruby>基本作業<rt>きほんさぎょう</rt></ruby>（あいさつ・<ruby>姿勢<rt>しせい</rt></ruby>、スマイル＆アイコンタクト、<ruby>下<rt>さ</rt></ruby>げ<ruby>物<rt>もの</rt></ruby>、<ruby>洗<rt>あら</rt></ruby>い<ruby>場<rt>ば</rt></ruby>など）をトレーニングします。", "enExp": "Next introduce the department manager, explain the training programme, and train basic standard service/work (greeting/posture, smile & eye contact, bussing, dish area etc.).", "kmExp": "បន្ទាប់ណែនាំអ្នកទទួលខុសត្រូវផ្នែក ពន្យល់កម្មវិធីបណ្តុះបណ្តាល និងហ្វឹកហាត់សេវាស្តង់ដារ/ការងារមូលដ្ឋាន (ស្វាគមន៍/ឥរិយាបថ ញញឹម និងមើលភ្នែក ប្រមូលចាន កន្លែងលាងជាដើម)។"}, {"id": "Q0051", "q": "スキルを<ruby>教<rt>おし</rt></ruby>えるスタンダードの<ruby>要素<rt>ようそ</rt></ruby>として、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is NOT an element of the standard for teaching a skill?", "km": "ធាតុស្តង់ដារបង្រៀនជំនាញ មួយណាមិនមែន?", "options": [["<ruby>目的<rt>もくてき</rt></ruby>・<ruby>方法<rt>ほうほう</rt></ruby>・<ruby>道具<rt>どうぐ</rt></ruby>・<ruby>手順<rt>てじゅん</rt></ruby>", "Purpose, method, tools, procedure", "គោលបំណង វិធី ឧបករណ៍ នីតិវិធី"], ["<ruby>量<rt>りょう</rt></ruby>（<ruby>対象範囲<rt>たいしょうはんい</rt></ruby>）・<ruby>質<rt>しつ</rt></ruby>（<ruby>仕上<rt>しあ</rt></ruby>げるレベル）・<ruby>時間<rt>じかん</rt></ruby>（<ruby>標準時間<rt>ひょうじゅんじかん</rt></ruby>）", "Quantity (scope), quality (finish level), time (standard time)", "បរិមាណ (វិសាលភាព) គុណភាព (កម្រិតបញ្ចប់) ពេលវេលា (ពេលស្តង់ដារ)"], ["<ruby>給料<rt>きゅうりょう</rt></ruby>の<ruby>金額<rt>きんがく</rt></ruby>だけ", "Only the salary amount", "តែចំនួនប្រាក់ខែប៉ុណ្ណោះ"]], "ans": 2, "exp": "<ruby>要素<rt>ようそ</rt></ruby>は①<ruby>目的<rt>もくてき</rt></ruby>、②<ruby>方法<rt>ほうほう</rt></ruby>、③<ruby>道具<rt>どうぐ</rt></ruby>、④<ruby>手順<rt>てじゅん</rt></ruby>、⑤<ruby>量<rt>りょう</rt></ruby>、⑥<ruby>質<rt>しつ</rt></ruby>、⑦<ruby>時間<rt>じかん</rt></ruby>の７つで、<ruby>初<rt>はじ</rt></ruby>めにトレーニーに<ruby>説明<rt>せつめい</rt></ruby>し<ruby>指導<rt>しどう</rt></ruby>します。", "enExp": "The seven elements are purpose, method, tools, procedure, quantity, quality and time, explained to the trainee first.", "kmExp": "ធាតុ ៧ គឺគោលបំណង វិធី ឧបករណ៍ នីតិវិធី បរិមាណ គុណភាព និងពេលវេលា ពន្យល់ដល់អ្នកហ្វឹកហាត់ជាមុន។"}, {"id": "Q0052", "q": "<ruby>人材育成<rt>じんざいいくせい</rt></ruby>の<ruby>基本体系<rt>きほんたいけい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is the basic system of human resource development?", "km": "ប្រព័ន្ធមូលដ្ឋានអភិវឌ្ឍន៍ធនធានមនុស្ស មួយណាត្រឹមត្រូវ?", "options": [["<ruby>教育<rt>きょういく</rt></ruby>（<ruby>芽<rt>め</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>す）・<ruby>導入<rt>どうにゅう</rt></ruby>（<ruby>方向付<rt>ほうこうづ</rt></ruby>ける）・<ruby>訓練<rt>くんれん</rt></ruby>（<ruby>反復練習<rt>はんぷくれんしゅう</rt></ruby>）・<ruby>啓発<rt>けいはつ</rt></ruby>（<ruby>開発<rt>かいはつ</rt></ruby>する）", "Education (draw out potential), induction (direct), training (repeated practice), enlightenment (develop)", "ការអប់រំ (ទាញសក្តានុពល) ការណែនាំទិស (ដឹកនាំ) ការហ្វឹកហាត់ (អនុវត្តម្តងហើយម្តងទៀត) ការអភិវឌ្ឍន៍"], ["<ruby>訓練<rt>くんれん</rt></ruby>だけでよい", "Training alone is enough.", "តែការហ្វឹកហាត់ក៏បាន។"], ["<ruby>責任者<rt>せきにんしゃ</rt></ruby>は<ruby>関<rt>かか</rt></ruby>わらなくてよい", "Managers need not be involved.", "អ្នកគ្រប់គ្រងមិនបាច់ពាក់ព័ន្ធទេ។"]], "ans": 0, "exp": "この<ruby>段階<rt>だんかい</rt></ruby>は<ruby>店<rt>みせ</rt></ruby>や<ruby>職場<rt>しょくば</rt></ruby>の<ruby>責任者<rt>せきにんしゃ</rt></ruby>（マネージャー）が<ruby>担当<rt>たんとう</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>があります。<ruby>接客<rt>せっきゃく</rt></ruby>サービスの<ruby>基本<rt>きほん</rt></ruby>は「<ruby>型<rt>かた</rt></ruby>」を<ruby>学<rt>まな</rt></ruby>び、<ruby>反復練習<rt>はんぷくれんしゅう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>体得<rt>たいとく</rt></ruby>することです。", "enExp": "Managers must be in charge of these stages. The basis of service is learning the 'form' and mastering it through repeated practice.", "kmExp": "អ្នកគ្រប់គ្រងត្រូវទទួលខុសត្រូវដំណាក់កាលទាំងនេះ។ មូលដ្ឋានសេវាកម្មគឺរៀន «ទម្រង់» និងចេះស្ទាត់តាមការអនុវត្តម្តងហើយម្តងទៀត។"}, {"id": "Q0053", "q": "<ruby>発声練習<rt>はっせいれんしゅう</rt></ruby>とサービス<ruby>表現<rt>ひょうげん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about voice practice and expressing service?", "km": "អំពីការហ្វឹកហាត់សំឡេង និងការបង្ហាញសេវាកម្ម មួយណាត្រឹមត្រូវ?", "options": [["<ruby>発声練習<rt>はっせいれんしゅう</rt></ruby>は<ruby>基礎訓練<rt>きそくんれん</rt></ruby>ではない", "Voice practice is not basic training.", "ការហ្វឹកហាត់សំឡេងមិនមែនជាការហ្វឹកហាត់មូលដ្ឋានទេ។"], ["サービスを<ruby>表現<rt>ひょうげん</rt></ruby>する<ruby>要素<rt>ようそ</rt></ruby>は「<ruby>態度<rt>たいど</rt></ruby>・<ruby>表情<rt>ひょうじょう</rt></ruby>・<ruby>言葉遣<rt>ことばづか</rt></ruby>い」で、<ruby>言葉<rt>ことば</rt></ruby>そのものより<ruby>言葉遣<rt>ことばづか</rt></ruby>いや<ruby>表情<rt>ひょうじょう</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きな<ruby>影響<rt>えいきょう</rt></ruby>を<ruby>及<rt>およ</rt></ruby>ぼす", "Service is expressed by attitude, facial expression and wording; wording/expression influence more than the words themselves.", "សេវាកម្មបង្ហាញដោយឥរិយាបថ ទឹកមុខ និងការប្រើពាក្យ; ការប្រើពាក្យ/ទឹកមុខមានឥទ្ធិពលជាងពាក្យខ្លួនឯង។"], ["<ruby>声<rt>こえ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさやトーンは<ruby>関係<rt>かんけい</rt></ruby>ない", "Voice volume and tone do not matter.", "កម្រិតសំឡេង និងសម្លេងមិនសំខាន់ទេ។"]], "ans": 1, "exp": "「<ruby>言葉遣<rt>ことばづか</rt></ruby>い」のポイントは<ruby>声<rt>こえ</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きさやトーン、<ruby>語調<rt>ごちょう</rt></ruby>といった<ruby>言<rt>い</rt></ruby>い<ruby>方<rt>かた</rt></ruby>です。<ruby>美<rt>うつく</rt></ruby>しい<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>正<rt>ただ</rt></ruby>しく<ruby>使<rt>つか</rt></ruby>い<ruby>感情豊<rt>かんじょうゆた</rt></ruby>かに<ruby>表現<rt>ひょうげん</rt></ruby>する<ruby>基礎訓練<rt>きそくんれん</rt></ruby>が<ruby>発声練習<rt>はっせいれんしゅう</rt></ruby>です。", "enExp": "Wording is about how you say it: volume, tone and intonation. Voice practice is the basic training for using beautiful Japanese correctly and expressively.", "kmExp": "ការប្រើពាក្យគឺរបៀបនិយាយ៖ កម្រិតសំឡេង សម្លេង និងការលើកដាក់សំឡេង។ ការហ្វឹកហាត់សំឡេងជាការហ្វឹកហាត់មូលដ្ឋានប្រើភាសាជប៉ុនឱ្យត្រឹមត្រូវ និងមានអារម្មណ៍។"}, {"id": "Q0054", "q": "ＯＪＴとＯＦＦＪＴについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about OJT and OFFJT?", "km": "អំពី OJT និង OFFJT មួយណាត្រឹមត្រូវ?", "options": [["ＯＪＴはトレーナー１<ruby>人<rt>にん</rt></ruby>にトレーニー１０<ruby>人<rt>にん</rt></ruby>が<ruby>原則<rt>げんそく</rt></ruby>である", "OJT in principle is 1 trainer to 10 trainees.", "OJT ជាគោលការណ៍គ្រូ ១ នាក់ សិស្ស ១០ នាក់។"], ["<ruby>新人<rt>しんじん</rt></ruby>ほどＯＪＴの<ruby>比率<rt>ひりつ</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる", "The newer the trainee, the lower the OJT ratio.", "សិស្សកាន់តែថ្មី សមាមាត្រ OJT កាន់តែទាប។"], ["ＯＪＴは<ruby>現場<rt>げんば</rt></ruby>での<ruby>実地訓練<rt>じっちくんれん</rt></ruby>、ＯＦＦＪＴは<ruby>現場<rt>げんば</rt></ruby>を<ruby>離<rt>はな</rt></ruby>れた<ruby>集合教育<rt>しゅうごうきょういく</rt></ruby>で<ruby>理念<rt>りねん</rt></ruby>や<ruby>知識<rt>ちしき</rt></ruby>を<ruby>教<rt>おし</rt></ruby>える。<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせることがポイントである", "OJT is practical training on site; OFFJT is group education away from site teaching philosophy/knowledge. Combining them is key.", "OJT ជាការហ្វឹកហាត់ជាក់ស្តែងនៅកន្លែងធ្វើការ; OFFJT ជាការអប់រំជាក្រុមឆ្ងាយពីកន្លែងធ្វើការ បង្រៀនទស្សនៈ/ចំណេះដឹង។ ការផ្សំទាំងពីរសំខាន់។"]], "ans": 2, "exp": "ＯＪＴの<ruby>原則<rt>げんそく</rt></ruby>はマンツーマンで、トレーニーが１<ruby>人<rt>にん</rt></ruby>でできるようになるまで<ruby>行<rt>おこな</rt></ruby>い、<ruby>長<rt>なが</rt></ruby>い<ruby>作業<rt>さぎょう</rt></ruby>は<ruby>区切<rt>くぎ</rt></ruby>ってトレーニングします。<ruby>現場<rt>げんば</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>いトレーニーほどＯＪＴの<ruby>比率<rt>ひりつ</rt></ruby>を<ruby>高<rt>たか</rt></ruby>めます。", "enExp": "OJT principles: one-to-one, until the trainee can do it alone, and split long work into parts. Trainees closer to the site get a higher OJT ratio.", "kmExp": "គោលការណ៍ OJT៖ មួយទល់មួយ រហូតសិស្សធ្វើម្នាក់ឯងបាន និងបែងចែកការងារវែងជា�ផ្នែក។ សិស្សកាន់តែជិតកន្លែងធ្វើការ សមាមាត្រ OJT កាន់តែខ្ពស់។"}, {"id": "Q0055", "q": "トレーニングの４ステップとして、<ruby>正<rt>ただ</rt></ruby>しい<ruby>順序<rt>じゅんじょ</rt></ruby>はどれか。", "en": "What is the correct order of the 4 training steps?", "km": "លំដាប់ត្រឹមត្រូវនៃជំហានហ្វឹកហាត់ ៤ មួយណា?", "options": [["①<ruby>導入<rt>どうにゅう</rt></ruby>（<ruby>習<rt>なら</rt></ruby>う<ruby>気持<rt>きも</rt></ruby>ちにさせる）→②<ruby>掲示<rt>けいじ</rt></ruby>（やって<ruby>見<rt>み</rt></ruby>せる）→③<ruby>適用<rt>てきよう</rt></ruby>（やらせてみる）→④フォローアップ", "(1) Introduction (motivate to learn) -> (2) Presentation (show) -> (3) Application (let them try) -> (4) Follow-up", "① ណែនាំ (ធ្វើឱ្យចង់រៀន) → ② បង្ហាញ (ធ្វើឱ្យមើល) → ③ អនុវត្ត (ឱ្យសាកធ្វើ) → ④ តាមដាន"], ["①<ruby>適用<rt>てきよう</rt></ruby>→②<ruby>導入<rt>どうにゅう</rt></ruby>→③フォローアップ→④<ruby>掲示<rt>けいじ</rt></ruby>", "(1) Application -> (2) Introduction -> (3) Follow-up -> (4) Presentation", "① អនុវត្ត → ② ណែនាំ → ③ តាមដាន → ④ បង្ហាញ"], ["①フォローアップ→②<ruby>適用<rt>てきよう</rt></ruby>→③<ruby>掲示<rt>けいじ</rt></ruby>→④<ruby>導入<rt>どうにゅう</rt></ruby>", "(1) Follow-up -> (2) Application -> (3) Presentation -> (4) Introduction", "① តាមដាន → ② អនុវត្ត → ③ បង្ហាញ → ④ ណែនាំ"]], "ans": 0, "exp": "<ruby>掲示<rt>けいじ</rt></ruby>ではなぜそうするかを<ruby>解説<rt>かいせつ</rt></ruby>しながら<ruby>手本<rt>てほん</rt></ruby>を<ruby>見<rt>み</rt></ruby>せます。<ruby>適用<rt>てきよう</rt></ruby>ではトレーナーが<ruby>手先<rt>てさき</rt></ruby>の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>や<ruby>手順<rt>てじゅん</rt></ruby>を<ruby>観察<rt>かんさつ</rt></ruby>し、フォローアップで<ruby>理解度<rt>りかいど</rt></ruby>を<ruby>具体<rt>ぐたい</rt></ruby>にチェックします。", "enExp": "In presentation, show the model while explaining why. In application, observe hand use/procedure; in follow-up, check understanding concretely.", "kmExp": "ក្នុងការបង្ហាញ ធ្វើគំរូឱ្យមើលដោយពន្យល់ហេតុផល។ ក្នុងការអនុវត្ត សង្កេតការប្រើដៃ/នីតិវិធី; ក្នុងការតាមដាន ពិនិត្យការយល់ជាក់ស្តែង។"}, {"id": "Q0056", "q": "<ruby>防火管理者<rt>ぼうかかんりしゃ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the fire prevention manager?", "km": "អំពីអ្នកគ្រប់គ្រងបង្ការអគ្គិភ័យ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>消防機関<rt>しょうぼうきかん</rt></ruby>への<ruby>届出<rt>とどけで</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "No notification to the fire authority is needed.", "មិនបាច់ជូនដំណឹងអាជ្ញាធរអគ្គិភ័យទេ។"], ["<ruby>店舗<rt>てんぽ</rt></ruby>ごとに<ruby>配置<rt>はいち</rt></ruby>し、<ruby>消防計画<rt>しょうぼうけいかく</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>して<ruby>防火管理業務<rt>ぼうかかんりぎょうむ</rt></ruby>を<ruby>計画的<rt>けいかくてき</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>う<ruby>責任者<rt>せきにんしゃ</rt></ruby>である", "Appointed for each store; creates the fire plan and carries out fire-prevention duties in a planned way.", "តែងតាំងសម្រាប់ហាងនីមួយៗ; ធ្វើផែនការអគ្គិភ័យ និងធ្វើការងារបង្ការអគ្គិភ័យតាមផែនការ។"], ["<ruby>誰<rt>だれ</rt></ruby>でも<ruby>資格<rt>しかく</rt></ruby>なしでなれる", "Anyone can become one without qualification.", "នរណាក៏ធ្វើបានដោយគ្មានគុណវុឌ្ឍិ។"]], "ans": 1, "exp": "<ruby>管理的<rt>かんりてき</rt></ruby>・<ruby>監督的地位<rt>かんとくてきちい</rt></ruby>（<ruby>店長<rt>てんちょう</rt></ruby>またはそれに<ruby>匹敵<rt>ひってき</rt></ruby>する<ruby>者<rt>もの</rt></ruby>）にあり、<ruby>知識<rt>ちしき</rt></ruby>・<ruby>技能<rt>ぎのう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>講習<rt>こうしゅう</rt></ruby>を<ruby>受講<rt>じゅこう</rt></ruby>して<ruby>資格<rt>しかく</rt></ruby>を<ruby>持<rt>も</rt></ruby>ち、<ruby>消防機関<rt>しょうぼうきかん</rt></ruby>へ<ruby>選任届出<rt>せんにんとどけで</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。", "enExp": "They must be in a managerial/supervisory position (store manager or equivalent) with knowledge/skills, take the course, hold the qualification and notify the fire authority of appointment.", "kmExp": "ត្រូវនៅតំណែងគ្រប់គ្រង/ត្រួតពិនិត្យ (អ្នកគ្រប់គ្រងហាង ឬសមមូល) មានចំណេះដឹង/ជំនាញ រៀនវគ្គ មានគុណវុឌ្ឍិ និងជូនដំណឹងការតែងតាំងដល់អាជ្ញាធរអគ្គិភ័យ។"}, {"id": "Q0057", "q": "<ruby>燃焼三要素<rt>ねんしょうさんようそ</rt></ruby>と<ruby>消火方法<rt>しょうかほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the three elements of combustion and extinguishing?", "km": "អំពីធាតុ ៣ នៃការឆេះ និងវិធីពន្លត់ មួយណាត្រឹមត្រូវ?", "options": [["ガスの<ruby>元栓<rt>もとせん</rt></ruby>を<ruby>閉<rt>と</rt></ruby>めるのは<ruby>冷却消火法<rt>れいきゃくしょうかほう</rt></ruby>である", "Closing the gas main valve is cooling extinguishment.", "បិទវ៉ាល់ហ្គាសធំ ជាវិធីពន្លត់ដោយធ្វើឱ្យត្រជាក់។"], ["<ruby>水<rt>みず</rt></ruby>をかけて<ruby>熱<rt>ねつ</rt></ruby>を<ruby>奪<rt>うば</rt></ruby>うのは<ruby>除去消火法<rt>じょきょしょうかほう</rt></ruby>である", "Pouring water to remove heat is removal extinguishment.", "ចាក់ទឹកយកកម្តៅចេញ ជាវិធីពន្លត់ដោយយកវត្ថុចេញ។"], ["<ruby>燃焼三要素<rt>ねんしょうさんようそ</rt></ruby>は<ruby>可燃物<rt>かねんぶつ</rt></ruby>・<ruby>酸素<rt>さんそ</rt></ruby>（<ruby>空気<rt>くうき</rt></ruby>）・<ruby>熱源<rt>ねつげん</rt></ruby>である。<ruby>燃<rt>も</rt></ruby>えている<ruby>油<rt>あぶら</rt></ruby>に<ruby>布<rt>ぬの</rt></ruby>をかぶせ<ruby>酸素<rt>さんそ</rt></ruby>を<ruby>遮断<rt>しゃだん</rt></ruby>するのは<ruby>窒息消火法<rt>ちっそくしょうかほう</rt></ruby>である", "The three elements are combustible material, oxygen (air) and heat source. Covering burning oil with cloth to cut oxygen is smothering.", "ធាតុ ៣ គឺវត្ថុឆេះបាន អុកស៊ីហ្សែន (ខ្យល់) និងប្រភពកម្តៅ។ គ្របប្រេងឆេះដោយក្រណាត់ដើម្បីកាត់អុកស៊ីហ្សែន ជាវិធីពន្លត់ដោយបិទខ្យល់។"]], "ans": 2, "exp": "ガスの<ruby>元栓<rt>もとせん</rt></ruby>を<ruby>閉<rt>と</rt></ruby>めるなど<ruby>燃<rt>も</rt></ruby>えるものを<ruby>取<rt>と</rt></ruby>り<ruby>去<rt>さ</rt></ruby>るのは<ruby>除去消火法<rt>じょきょしょうかほう</rt></ruby>、<ruby>水<rt>みず</rt></ruby>で<ruby>熱<rt>ねつ</rt></ruby>を<ruby>奪<rt>うば</rt></ruby>うのは<ruby>冷却消火法<rt>れいきゃくしょうかほう</rt></ruby>、アルコールを<ruby>水<rt>みず</rt></ruby>で<ruby>薄<rt>うす</rt></ruby>めるのは<ruby>希釈消火<rt>きしゃくしょうか</rt></ruby>です。", "enExp": "Removing fuel (e.g. closing gas valve) is removal; water removing heat is cooling; diluting alcohol with water is dilution.", "kmExp": "យកឥន្ធនៈចេញ (ឧ. បិទវ៉ាល់ហ្គាស) ជាវិធីយកចេញ; ទឹកយកកម្តៅជាវិធីធ្វើឱ្យត្រជាក់; លាយអាល់កុលជាមួយទឹកជាវិធីរំលាយ។"}, {"id": "Q0058", "q": "<ruby>火災時<rt>かさいじ</rt></ruby>の<ruby>避難<rt>ひなん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about evacuation in a fire?", "km": "អំពីការជម្លៀសពេលអគ្គិភ័យ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>煙<rt>けむり</rt></ruby>は<ruby>上<rt>うえ</rt></ruby>へ<ruby>上<rt>あ</rt></ruby>がるので<ruby>顔<rt>かお</rt></ruby>を<ruby>床面<rt>ゆかめん</rt></ruby>に<ruby>近<rt>ちか</rt></ruby>づけ、<ruby>大<rt>おお</rt></ruby>きな<ruby>透明<rt>とうめい</rt></ruby>のビニール<ruby>袋<rt>ぶくろ</rt></ruby>に<ruby>顔<rt>かお</rt></ruby>を<ruby>入<rt>い</rt></ruby>れて<ruby>有毒<rt>ゆうどく</rt></ruby>ガスから<ruby>身<rt>み</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る", "Smoke rises, so keep your face near the floor and put your face in a large clear plastic bag to protect from toxic gas.", "ផ្សែងឡើងលើ ដូច្នេះទុកមុខឱ្យជិតឥដ្ឋ និងដាក់មុខក្នុងថង់ប្លាស្ទិកថ្លាធំ ដើម្បីការពារពីឧស្ម័នពុល។"], ["<ruby>顔<rt>かお</rt></ruby>を<ruby>高<rt>たか</rt></ruby>くして<ruby>走<rt>はし</rt></ruby>る", "Run with your face held high.", "រត់ដោយលើកមុខខ្ពស់។"], ["<ruby>誘導灯<rt>ゆうどうとう</rt></ruby>は<ruby>点灯<rt>てんとう</rt></ruby>しているかチェックしなくてよい", "Exit lights need not be checked for being lit.", "មិនបាច់ពិនិត្យភ្លើងណែនាំចេញថាភ្លឺឬអត់ទេ។"]], "ans": 0, "exp": "<ruby>命<rt>いのち</rt></ruby>を<ruby>落<rt>お</rt></ruby>とすのは<ruby>焼死<rt>しょうし</rt></ruby>と<ruby>有毒<rt>ゆうどく</rt></ruby>ガスによる<ruby>死亡<rt>しぼう</rt></ruby>です。<ruby>避難誘導灯<rt>ひなんゆうどうとう</rt></ruby>が<ruby>日頃<rt>ひごろ</rt></ruby>から<ruby>点灯<rt>てんとう</rt></ruby>しているかチェックしておく<ruby>必要<rt>ひつよう</rt></ruby>があります。", "enExp": "Deaths are from burning and toxic gas. Check regularly that evacuation guide lights are lit.", "kmExp": "ការស្លាប់មកពីការឆេះ និងឧស្ម័នពុល។ ពិនិត្យជាប្រចាំថាភ្លើងណែនាំជម្លៀសភ្លឺឬអត់។"}, {"id": "Q0059", "q": "<ruby>防火対策<rt>ぼうかたいさく</rt></ruby>として、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is NOT a fire prevention measure?", "km": "វិធានការបង្ការអគ្គិភ័យ មួយណាមិនមែន?", "options": [["<ruby>物置<rt>ものおき</rt></ruby>・<ruby>倉庫<rt>そうこ</rt></ruby>など<ruby>普段人<rt>ふだんひと</rt></ruby>がいない<ruby>場所<rt>ばしょ</rt></ruby>には<ruby>鍵<rt>かぎ</rt></ruby>をかける", "Lock places normally unoccupied such as storerooms/warehouses.", "ចាក់សោរកន្លែងធម្មតាគ្មានមនុស្ស ដូចជាបន្ទប់ទុករបស់/ឃ្លាំង។"], ["<ruby>内装材<rt>ないそうざい</rt></ruby>・<ruby>装飾品<rt>そうしょくひん</rt></ruby>には<ruby>燃<rt>も</rt></ruby>えやすい<ruby>材料<rt>ざいりょう</rt></ruby>を<ruby>使<rt>つか</rt></ruby>う", "Use flammable materials for interior/decorations.", "ប្រើសម្ភារៈងាយឆេះសម្រាប់ផ្នែកខាងក្នុង/ការតុបតែង។"], ["<ruby>廊下<rt>ろうか</rt></ruby>・<ruby>階段室<rt>かいだんしつ</rt></ruby>など<ruby>死角<rt>しかく</rt></ruby>になりやすい<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>整理<rt>せいり</rt></ruby>・<ruby>整頓<rt>せいとん</rt></ruby>し、<ruby>可燃物<rt>かねんぶつ</rt></ruby>を<ruby>置<rt>お</rt></ruby>かない", "Tidy blind-spot places such as corridors/stairwells and do not leave combustibles.", "រៀបចំកន្លែងងាយជាចំណុចខ្វាក់ ដូចជាច្រក/ជណ្តើរ និងកុំទុកវត្ថុឆេះបាន។"]], "ans": 1, "exp": "<ruby>内装材<rt>ないそうざい</rt></ruby>・<ruby>装飾品<rt>そうしょくひん</rt></ruby>には<ruby>不燃材<rt>ふねんざい</rt></ruby>・<ruby>防火物品<rt>ぼうかぶっぴん</rt></ruby>を<ruby>使<rt>つか</rt></ruby>います。<ruby>出入口<rt>でいりぐち</rt></ruby>を<ruby>限定<rt>げんてい</rt></ruby>し<ruby>入出者<rt>にゅうしゅつしゃ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>・<ruby>監視<rt>かんし</rt></ruby>し、<ruby>死角<rt>しかく</rt></ruby>には<ruby>監視<rt>かんし</rt></ruby>カメラや<ruby>巡回監視<rt>じゅんかいかんし</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>います。", "enExp": "Use non-combustible/fireproof interior and decoration materials. Limit entrances, check/monitor entrants, and use cameras/patrols for blind spots.", "kmExp": "ប្រើសម្ភារៈមិនឆេះ/ធន់ភ្លើងសម្រាប់ផ្នែកខាងក្នុង និងតុបតែង។ កំណត់ច្រកចូល ពិនិត្យ/តាមដានអ្នកចូលចេញ និងប្រើកាមេរ៉ា/ល្បាតសម្រាប់ចំណុចខ្វាក់។"}, {"id": "Q0060", "q": "<ruby>消防訓練<rt>しょうぼうくんれん</rt></ruby>とマニュアルについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about fire drills and manuals?", "km": "អំពីការហ្វឹកហាត់អគ្គិភ័យ និងសៀវភៅណែនាំ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>訓練<rt>くんれん</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "Drills are unnecessary.", "មិនបាច់ហ្វឹកហាត់ទេ។"], ["<ruby>火災報知器<rt>かさいほうちき</rt></ruby>や<ruby>煙感知器<rt>けむりかんちき</rt></ruby>が<ruby>油<rt>あぶら</rt></ruby>で<ruby>汚<rt>よご</rt></ruby>れていてもよい", "Fire alarms/smoke detectors may be dirty with oil.", "សំឡេងរោទិ៍អគ្គិភ័យ/ឧបករណ៍ចាប់ផ្សែងប្រឡាក់ប្រេងក៏បាន។"], ["<ruby>年<rt>ねん</rt></ruby>に１<ruby>回<rt>かい</rt></ruby>は<ruby>避難訓練<rt>ひなんくんれん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>し、<ruby>消火器<rt>しょうかき</rt></ruby>の<ruby>使<rt>つか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>も<ruby>周知<rt>しゅうち</rt></ruby>する。<ruby>消防署<rt>しょうぼうしょ</rt></ruby>への<ruby>通報<rt>つうほう</rt></ruby>、<ruby>避難誘導<rt>ひなんゆうどう</rt></ruby>、<ruby>役割分担<rt>やくわりぶんたん</rt></ruby>のマニュアルを<ruby>確認<rt>かくにん</rt></ruby>しておく", "Do an evacuation drill at least once a year and teach extinguisher use. Check manuals for calling the fire station, evacuation guidance and role sharing.", "ធ្វើការហ្វឹកហាត់ជម្លៀសយ៉ាងតិចម្តងក្នុងមួយឆ្នាំ និងបង្រៀនប្រើឧបករណ៍ពន្លត់ភ្លើង។ ពិនិត្យសៀវភៅណែនាំហៅស្ថានីយអគ្គិភ័យ ណែនាំជម្លៀស និងបែងចែកតួនាទី។"]], "ans": 2, "exp": "<ruby>具体的対策<rt>ぐたいてきたいさく</rt></ruby>として、<ruby>火災報知器<rt>かさいほうちき</rt></ruby>・<ruby>煙感知器<rt>けむりかんちき</rt></ruby>の<ruby>油汚<rt>あぶらよご</rt></ruby>れ、フード<ruby>内<rt>ない</rt></ruby>ダンパー、ガスホースの<ruby>劣化<rt>れっか</rt></ruby>、<ruby>湯沸<rt>ゆわか</rt></ruby>かしの<ruby>種火<rt>たねび</rt></ruby>などを<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Concrete checks include oil dirt on alarms/detectors, hood damper, gas hose deterioration and water-heater pilot light.", "kmExp": "ការពិនិត្យជាក់ស្តែងរួមមានភាពប្រឡាក់ប្រេងលើសំឡេងរោទិ៍/ឧបករណ៍ចាប់ផ្សែង ទ្វារបិទក្នុងម៉ាស៊ីនបឺតផ្សែង ការខូចខាតទុយោហ្គាស និងភ្លើងតូចម៉ាស៊ីនកម្តៅទឹក។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? '🔤 បើកអង់គ្លេស' : '🔤 បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? '🇰🇭 បើកអក្សរខ្មែរ' : '🇯🇵 បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'KH➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'KH';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE (STRICT LOCK & PROMISE-BASED)
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ QUESTION ON CLICK
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើស A, B, C, D
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានការពន្យល់ (បើឆ្លើយរួច)
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS SEQUENTIALLY
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            // ចាប់ផ្ដើមអានពីសំណួរបច្ចុប្បន្ន (currentIndex) រហូតដល់ចប់
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើសនីមួយៗ (A, B, C, D)
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានចម្លើយត្រឹមត្រូវ និងការពន្យល់
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ ENGINE RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score}`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">🔤 ${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">🇰🇭 ${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">🔤 ${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">🔤 ${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const pass = score >= (total * 0.6);
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${score} / ${total}`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${score} / ${total}</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>

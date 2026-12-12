@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔑 ពាក្យគន្លឹះសេវាកម្មអតិថិជន — អាហារដ្ឋានកម្រិត២</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Segoe UI','Kantumruy Pro',Arial,sans-serif;background:#f0f4f8;padding:12px;max-width:480px;margin:auto;min-height:100vh;color:#2d3748}
+        
+        .header{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#38a169,#2f855a);color:#fff;padding:6px 8px;border-radius:14px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+        .header-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:4px;align-items:center}
+        .header button{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:12px;padding:5px 2px;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;text-align:center;width:100%;height:34px;display:flex;align-items:center;justify-content:center}
+        .header button:hover{background:rgba(255,255,255,0.3);transform:scale(1.02)}
+        .header button:active{transform:scale(0.95)}
+        .header .nav-btn{font-size:13px;font-weight:700;width:32px}
+        .header .nav-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none!important}
+        .header .stop-btn-head{background:rgba(229,62,62,0.85);border-color:#feb2b2}
+        .header .stop-btn-head:hover{background:#e53e3e}
+        .header .read-all-btn-head{background:rgba(214,158,46,0.85);border-color:#f6e05e}
+        .header .read-all-btn-head:hover{background:#d69e2e}
+
+        .actions-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;padding:6px 8px;background:#fff;border-radius:12px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.04)}
+        .actions-bar button{padding:5px 1px;border-radius:10px;border:1.5px solid #cbd5e0;font-size:10.5px;font-weight:700;cursor:pointer;transition:0.2s;background:#edf2f7;color:#4a5568;height:30px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+        .actions-bar button:hover{background:#e2e8f0}
+        .actions-bar button.active{background:#38a169;color:#fff;border-color:#38a169}
+        .actions-bar button.inactive{background:#edf2f7;color:#a0aec0}
+        .actions-bar .mode-btn{border-color:#3182ce;color:#2b6cb0;background:rgba(49,130,206,0.1)}
+        .actions-bar .loop-on{background:#d69e2e!important;color:#fff!important;border-color:#d69e2e!important}
+
+        .engine-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;padding:6px 8px;background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04)}
+        .engine-bar button{padding:10px 4px;border-radius:10px;border:1.5px solid #cbd5e0;font-size:12px;font-weight:700;cursor:pointer;transition:0.2s;background:#edf2f7;color:#4a5568;height:42px;display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:4px}
+        .engine-bar button:hover{background:#e2e8f0}
+        .engine-bar button.gtts-active{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
+        .engine-bar button.webspeech-active{background:#805ad5;color:#fff;border-color:#805ad5}
+
+        .card{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:10px}
+        .card-title{font-size:15px;font-weight:700;color:#276749;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #edf2f7;display:flex;justify-content:space-between;align-items:center}
+
+        .vocab-list{display:flex;flex-direction:column;gap:6px}
+        .vocab-item{display:flex;align-items:center;padding:9px 12px;border:1px solid #edf2f7;border-radius:10px;gap:8px;cursor:pointer;transition:all 0.2s;background:#fff}
+        .vocab-item:hover{background:#f0fff4;border-color:#9ae6b4}
+        .vocab-item.speaking-now{background:#fefcbf!important;border-left:4px solid #d69e2e;border-color:#f6e05e}
+        .vocab-num{font-size:11.5px;color:#a0aec0;font-weight:700;min-width:20px}
+        .vocab-info{flex:2;display:flex;flex-direction:column;gap:2px}
+        .vocab-ja{font-size:15px;font-weight:700;color:#1a202c}
+        .vocab-ja ruby rt{font-size:9.5px;color:#2b6cb0}
+        .vocab-kata{font-size:11px;color:#d69e2e;font-weight:700;font-family:monospace}
+        .vocab-en{font-size:11px;color:#718096;font-weight:500}
+        .vocab-en.hidden{display:none}
+        .vocab-km{flex:2;font-size:12.5px;color:#2f855a;font-weight:600;text-align:right}
+        .vocab-km.hidden{display:none}
+        .vocab-speak-icon{color:#a0aec0;font-size:12px;flex-shrink:0}
+
+        .status-bar{text-align:center;font-size:11.5px;color:#718096;padding:6px 0;background:#edf2f7;border-radius:8px;margin-bottom:10px;display:none}
+        .status-bar.active{display:block}
+        .status-bar .highlight{color:#d69e2e;font-weight:700}
+        .status-bar .highlight-loop{color:#38a169;font-weight:700}
+        .status-bar .highlight-retry{color:#e53e3e;font-weight:700}
+
+        .nav-row{display:flex;gap:10px;margin-top:10px;align-items:center;justify-content:center}
+        .nav-row button{padding:8px 18px;border:0;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:0.2s}
+        .btn-prev{background:#e2e8f0;color:#4a5568}
+        .btn-next{background:#38a169;color:#fff}
+        .btn-prev:disabled,.btn-next:disabled{opacity:0.3;cursor:not-allowed}
+        .page-indicator{font-size:13px;font-weight:700;color:#4a5568;min-width:70px;text-align:center}
+
+        .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d3748;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+        .toast.show{opacity:1}
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevPage()" disabled>◀</button>
+            <button onclick="readCurrentPage()">អាន១ទំព័រ</button>
+            <button class="read-all-btn-head" onclick="startReadAll()">អាន១ចប់</button>
+            <button class="stop-btn-head" onclick="stopAll()">⏹ ឈប់</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextPage()">▶</button>
+        </div>
+    </div>
+
+    <div class="actions-bar">
+        <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+        <button id="toggleKm" class="active" onclick="toggleKm()">ខ្មែរ</button>
+        <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+        <button id="toggleKata" class="active" onclick="toggleKata()">カタ</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <label style="display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700;white-space:nowrap">ពាក្យ/ទំព័រ <input id="batchCount" type="number" min="1" step="1" value="10" style="width:42px;padding:4px;border:1px solid #cbd5e0;border-radius:7px"></label>
+        <button id="saveBatchBtn" onclick="saveBatchCount()">💾 Save</button>
+    </div>
+
+    <div class="engine-bar">
+        <button id="gttsBtn" class="gtts-active" onclick="selectEngine('gtts')">🔵 GTTS</button>
+        <button id="webspeechBtn" onclick="selectEngine('webspeech')">🟣 WebSpeech</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>🔑 ពាក្យគន្លឹះសេវាកម្មអតិថិជន (អាហារដ្ឋានកម្រិត២)</span>
+            <span style="font-size:11.5px;color:#718096" id="cardSub">ទំព័រ ១</span>
+        </div>
+        <div class="vocab-list" id="vocabList"></div>
+    </div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevPage()" disabled>◀ មុន</button>
+        <span class="page-indicator" id="pageIndicator">1 / 6</span>
+        <button class="btn-next" id="btnNextBottom" onclick="nextPage()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 ទិន្នន័យពាក្យ (speech = Katakana)
+        // ============================================================
+        const vocabData = [{"ja": "<ruby>接客全般<rt>せっきゃくぜんぱん</rt></ruby>", "speech": "セッキャクゼンパン", "en": "customer service in general", "km": "សេវាកម្មអតិថិជនទូទៅ"}, {"ja": "<ruby>店舗責任者<rt>てんぽせきにんしゃ</rt></ruby>", "speech": "テンポセキニンシャ", "en": "store manager / person in charge", "km": "អ្នកទទួលខុសត្រូវហាង"}, {"ja": "おもてなし", "speech": "オモテナシ", "en": "omotenashi (Japanese hospitality)", "km": "អូម៉ូតេណាស៊ី (បដិសណ្ឋារកិច្ចជប៉ុន)"}, {"ja": "ホスピタリティ", "speech": "ホスピタリティ", "en": "hospitality", "km": "បដិសណ្ឋារកិច្ច"}, {"ja": "<ruby>配慮<rt>はいりょ</rt></ruby>", "speech": "ハイリョ", "en": "consideration", "km": "ការយកចិត្តទុកដាក់"}, {"ja": "<ruby>顧客満足<rt>こきゃくまんぞく</rt></ruby>", "speech": "コキャクマンゾク", "en": "customer satisfaction", "km": "ការពេញចិត្តអតិថិជន"}, {"ja": "<ruby>期待<rt>きたい</rt></ruby>", "speech": "キタイ", "en": "expectation", "km": "ការរំពឹងទុក"}, {"ja": "リピーター", "speech": "リピーター", "en": "repeat customer", "km": "អតិថិជនមកវិញ"}, {"ja": "<ruby>再来店<rt>さいらいてん</rt></ruby>", "speech": "サイライテン", "en": "return visit", "km": "ការមកវិញ"}, {"ja": "<ruby>料理<rt>りょうり</rt></ruby>の<ruby>品質<rt>ひんしつ</rt></ruby>", "speech": "リョウリノヒンシツ", "en": "food quality (Q)", "km": "គុណភាពម្ហូប (Q)"}, {"ja": "サービス", "speech": "サービス", "en": "service (S)", "km": "សេវាកម្ម (S)"}, {"ja": "<ruby>清潔感<rt>せいけつかん</rt></ruby>", "speech": "セイケツカン", "en": "cleanliness (C)", "km": "ភាពស្អាត (C)"}, {"ja": "<ruby>雰囲気<rt>ふんいき</rt></ruby>", "speech": "フンイキ", "en": "atmosphere (A)", "km": "បរិយាកាស (A)"}, {"ja": "QSCスタンダード", "speech": "キューエスシースタンダード", "en": "QSC standard", "km": "ស្តង់ដារ QSC"}, {"ja": "<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け", "speech": "モリツケ", "en": "plating / presentation", "km": "ការរៀបចំម្ហូបលើចាន"}, {"ja": "アイコンタクト", "speech": "アイコンタクト", "en": "eye contact", "km": "ការប៉ះភ្នែក"}, {"ja": "<ruby>社内基準<rt>しゃないきじゅん</rt></ruby>", "speech": "シャナイキジュン", "en": "company standard", "km": "ស្តង់ដារក្រុមហ៊ុន"}, {"ja": "サービスマニュアル", "speech": "サービスマニュアル", "en": "service manual", "km": "សៀវភៅណែនាំសេវាកម្ម"}, {"ja": "<ruby>中間<rt>ちゅうかん</rt></ruby>サービス", "speech": "チュウカンサービス", "en": "mid-meal service", "km": "សេវាកម្មកណ្តាលពេលញ៉ាំ"}, {"ja": "<ruby>中間下<rt>ちゅうかんさ</rt></ruby>げ", "speech": "チュウカンサゲ", "en": "clearing dishes mid-meal", "km": "ប្រមូលចានកណ្តាលពេលញ៉ាំ"}, {"ja": "バッシング", "speech": "バッシング", "en": "bussing (clearing table)", "km": "សម្អាតតុប្រមូលចាន"}, {"ja": "テーブルセッティング", "speech": "テーブルセッティング", "en": "table setting", "km": "ការរៀបចំតុ"}, {"ja": "<ruby>笑顔<rt>えがお</rt></ruby>", "speech": "エガオ", "en": "smile", "km": "ស្នាមញញឹម"}, {"ja": "<ruby>身<rt>み</rt></ruby>だしなみ", "speech": "ミダシナミ", "en": "grooming / appearance", "km": "ការរៀបចំខ្លួន"}, {"ja": "ハウスルール", "speech": "ハウスルール", "en": "house rules", "km": "ច្បាប់ហាង"}, {"ja": "お<ruby>辞儀<rt>じぎ</rt></ruby>", "speech": "オジギ", "en": "bow", "km": "ការឱន"}, {"ja": "<ruby>出迎<rt>でむか</rt></ruby>え３<ruby>歩<rt>ほ</rt></ruby>・<ruby>見送<rt>みおく</rt></ruby>り７<ruby>歩<rt>ほ</rt></ruby>", "speech": "デムカエサンポ・ミオクリナナホ", "en": "3 steps to greet, 7 steps to see off", "km": "ទទួល ៣ ជំហាន ជូនដំណើរ ៧ ជំហាន"}, {"ja": "<ruby>食<rt>しょく</rt></ruby>のマナー", "speech": "ショクノマナー", "en": "food manners", "km": "សុជីវធម៌ម្ហូប"}, {"ja": "<ruby>車椅子<rt>くるまいす</rt></ruby>", "speech": "クルマイス", "en": "wheelchair", "km": "រទេះរុញ"}, {"ja": "<ruby>補助犬<rt>ほじょけん</rt></ruby>", "speech": "ホジョケン", "en": "assistance dog", "km": "ឆ្កែជំនួយ"}, {"ja": "<ruby>転倒防止<rt>てんとうぼうし</rt></ruby>", "speech": "テントウボウシ", "en": "fall prevention", "km": "ការពារដួល"}, {"ja": "<ruby>配膳<rt>はいぜん</rt></ruby>", "speech": "ハイゼン", "en": "serving food to table", "km": "ការយកម្ហូបទៅតុ"}, {"ja": "サービング", "speech": "サービング", "en": "serving", "km": "ការបម្រើយកម្ហូប"}, {"ja": "テイクアウト", "speech": "テイクアウト", "en": "takeout", "km": "វេចខ្ចប់យកទៅ"}, {"ja": "<ruby>接客用語<rt>せっきゃくようご</rt></ruby>", "speech": "セッキャクヨウゴ", "en": "customer service language", "km": "ពាក្យសេវាកម្មអតិថិជន"}, {"ja": "<ruby>敬語<rt>けいご</rt></ruby>", "speech": "ケイゴ", "en": "honorific language", "km": "ពាក្យគួរសម"}, {"ja": "<ruby>丁寧<rt>ていねい</rt></ruby>な<ruby>言葉遣<rt>ことばづか</rt></ruby>い", "speech": "テイネイナコトバヅカイ", "en": "polite wording", "km": "ពាក្យសម្តីគួរសម"}, {"ja": "サジェスティブセールス", "speech": "サジェスティブセールス", "en": "suggestive selling", "km": "ការលក់ណែនាំ"}, {"ja": "<ruby>推奨販売<rt>すいしょうはんばい</rt></ruby>", "speech": "スイショウハンバイ", "en": "recommended selling", "km": "ការលក់ណែនាំ"}, {"ja": "<ruby>電話対応<rt>でんわたいおう</rt></ruby>", "speech": "デンワタイオウ", "en": "telephone handling", "km": "ការឆ្លើយទូរស័ព្ទ"}, {"ja": "<ruby>優先順位<rt>ゆうせんじゅんい</rt></ruby>", "speech": "ユウセンジュンイ", "en": "priority order", "km": "លំដាប់អាទិភាព"}, {"ja": "レジ<ruby>精算<rt>せいさん</rt></ruby>", "speech": "レジセイサン", "en": "register payment", "km": "គិតលុយនៅម៉ាស៊ីន"}, {"ja": "<ruby>顧客管理<rt>こきゃくかんり</rt></ruby>", "speech": "コキャクカンリ", "en": "customer management", "km": "ការគ្រប់គ្រងអតិថិជន"}, {"ja": "カスタマーリレーションズ", "speech": "カスタマーリレーションズ", "en": "customer relations", "km": "ទំនាក់ទំនងអតិថិជន"}, {"ja": "<ruby>個人情報<rt>こじんじょうほう</rt></ruby>", "speech": "コジンジョウホウ", "en": "personal information", "km": "ព័ត៌មានផ្ទាល់ខ្លួន"}, {"ja": "<ruby>食物<rt>しょくもつ</rt></ruby>アレルギー", "speech": "ショクモツアレルギー", "en": "food allergy", "km": "អាឡែរហ្សីអាហារ"}, {"ja": "アナフィラキシーショック", "speech": "アナフィラキシーショック", "en": "anaphylactic shock", "km": "ការឆក់អាណាហ្វីឡាក់ទិក"}, {"ja": "<ruby>特定原材料<rt>とくていげんざいりょう</rt></ruby>８<ruby>品目<rt>ひんもく</rt></ruby>", "speech": "トクテイゲンザイリョウハチヒンモク", "en": "8 specified ingredients", "km": "គ្រឿងផ្សំកំណត់ ៨ មុខ"}, {"ja": "コンタミネーション", "speech": "コンタミネーション", "en": "contamination (cross-contact)", "km": "ការលាយចូល"}, {"ja": "<ruby>未成年者<rt>みせいねんしゃ</rt></ruby>", "speech": "ミセイネンシャ", "en": "minor (underage)", "km": "អនីតិជន"}, {"ja": "<ruby>消費期限<rt>しょうひきげん</rt></ruby>", "speech": "ショウヒキゲン", "en": "consumption date (use-by)", "km": "កំណត់ញ៉ាំបាន"}, {"ja": "<ruby>賞味期限<rt>しょうみきげん</rt></ruby>", "speech": "ショウミキゲン", "en": "best-before date", "km": "កំណត់រសជាតិល្អ"}, {"ja": "ハラール", "speech": "ハラール", "en": "halal", "km": "ហាឡាល់"}, {"ja": "ベジタリアン", "speech": "ベジタリアン", "en": "vegetarian", "km": "អ្នកបួស"}, {"ja": "<ruby>開店準備<rt>かいてんじゅんび</rt></ruby>", "speech": "カイテンジュンビ", "en": "opening preparation", "km": "ការរៀបចំបើកហាង"}, {"ja": "<ruby>閉店作業<rt>へいてんさぎょう</rt></ruby>", "speech": "ヘイテンサギョウ", "en": "closing work", "km": "ការងារបិទហាង"}, {"ja": "ラストオーダー", "speech": "ラストオーダー", "en": "last order", "km": "ការបញ្ជាចុងក្រោយ"}, {"ja": "<ruby>安全確認<rt>あんぜんかくにん</rt></ruby>", "speech": "アンゼンカクニン", "en": "safety check", "km": "ការពិនិត្យសុវត្ថិភាព"}, {"ja": "<ruby>希釈濃度<rt>きしゃくのうど</rt></ruby>", "speech": "キシャクノウド", "en": "dilution concentration", "km": "កំហាប់រាវ"}, {"ja": "<ruby>清掃<rt>せいそう</rt></ruby>スケジュール", "speech": "セイソースケジュール", "en": "cleaning schedule", "km": "កាលវិភាគសម្អាត"}, {"ja": "<ruby>釣銭<rt>つりせん</rt></ruby>", "speech": "ツリセン", "en": "change (money)", "km": "លុយអាប់"}, {"ja": "キャッシュレス<ruby>決済<rt>けっさい</rt></ruby>", "speech": "キャッシュレスケッサイ", "en": "cashless payment", "km": "ការទូទាត់គ្មានសាច់ប្រាក់"}, {"ja": "<ruby>現金有<rt>げんきんあ</rt></ruby>り<ruby>高<rt>だか</rt></ruby>", "speech": "ゲンキンアリダカ", "en": "cash on hand", "km": "សាច់ប្រាក់មានពិត"}, {"ja": "<ruby>夜間金庫<rt>やかんきんこ</rt></ruby>", "speech": "ヤカンキンコ", "en": "night safe", "km": "ទូដែកយប់"}, {"ja": "<ruby>売上金<rt>うりあげきん</rt></ruby>", "speech": "ウリアゲキン", "en": "sales proceeds", "km": "លុយលក់"}, {"ja": "<ruby>防犯<rt>ぼうはん</rt></ruby>", "speech": "ボウハン", "en": "crime prevention / security", "km": "ការពារឧក្រិដ្ឋកម្ម"}, {"ja": "クレーム<ruby>対応<rt>たいおう</rt></ruby>", "speech": "クレームタイオウ", "en": "complaint handling", "km": "ការឆ្លើយតបបណ្តឹង"}, {"ja": "<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>", "speech": "イブツコンニュウ", "en": "foreign matter contamination", "km": "វត្ថុបរទេសលាយចូល"}, {"ja": "<ruby>再発防止<rt>さいはつぼうし</rt></ruby>", "speech": "サイハツボウシ", "en": "recurrence prevention", "km": "ការពារកើតឡើងវិញ"}, {"ja": "<ruby>捕虫器<rt>ほちゅうき</rt></ruby>", "speech": "ホチュウキ", "en": "insect trap", "km": "ឧបករណ៍ចាប់សត្វល្អិត"}, {"ja": "<ruby>体調不良者<rt>たいちょうふりょうしゃ</rt></ruby>", "speech": "タイチョウフリョウシャ", "en": "person feeling unwell", "km": "អ្នកមិនស្រួលខ្លួន"}, {"ja": "<ruby>救急車<rt>きゅうきゅうしゃ</rt></ruby>", "speech": "キュウキュウシャ", "en": "ambulance", "km": "រថយន្តសង្គ្រោះ"}, {"ja": "AED（<ruby>自動体外式除細動器<rt>じどうたいがいしきじょさいどうき</rt></ruby>）", "speech": "エーイーディー", "en": "AED (automated external defibrillator)", "km": "AED (ឧបករណ៍ឆក់បេះដូងស្វ័យប្រវត្តិ)"}, {"ja": "てんかん<ruby>発作<rt>ほっさ</rt></ruby>", "speech": "テンカンホッサ", "en": "epileptic seizure", "km": "ការប្រកាច់ឆ្កួតជ្រូក"}, {"ja": "<ruby>心停止<rt>しんていし</rt></ruby>", "speech": "シンテイシ", "en": "cardiac arrest", "km": "ការគាំងបេះដូង"}, {"ja": "アイドルタイム", "speech": "アイドルタイム", "en": "idle time (quiet period)", "km": "ម៉ោងស្ងាត់ភ្ញៀវតិច"}, {"ja": "ピークタイム", "speech": "ピークタイム", "en": "peak time", "km": "ម៉ោងរវល់ភ្ញៀវច្រើន"}, {"ja": "<ruby>苦情処理<rt>くじょうしょり</rt></ruby>", "speech": "クジョウショリ", "en": "complaint processing", "km": "ការដោះស្រាយបណ្តឹង"}, {"ja": "クレンリネス", "speech": "クレンリネス", "en": "cleanliness (C of QSC)", "km": "ភាពស្អាត (C នៃ QSC)"}, {"ja": "サービングタイム", "speech": "サービングタイム", "en": "serving time", "km": "ពេលយកម្ហូបទៅឱ្យ"}, {"ja": "サイドワーク", "speech": "サイドワーク", "en": "side work", "km": "ការងារបន្ទាប់បន្សំ"}, {"ja": "<ruby>同時同卓提供<rt>どうじどうたくていきょう</rt></ruby>", "speech": "ドウジドウタクテイキョウ", "en": "simultaneous serving to same table", "km": "យកម្ហូបព្រមគ្នាតុតែមួយ"}, {"ja": "<ruby>来店頻度<rt>らいてんひんど</rt></ruby>", "speech": "ライテンヒンド", "en": "visit frequency", "km": "ភាពញឹកញាប់មកហាង"}, {"ja": "<ruby>客単価<rt>きゃくたんか</rt></ruby>", "speech": "キャクタンカ", "en": "spend per customer", "km": "ចំណាយមធ្យមក្នុងភ្ញៀវម្នាក់"}];
+
+        // ============================================================
+        // ⚙️ ការកំណត់
+        // ============================================================
+        let currentPage = 0;
+        let perPage = 10; // ចំនួនពាក្យក្នុងមួយទំព័រ
+        let showEn = true;
+        let showKm = true;
+        let showFuri = true;
+        let showKata = true;
+        let voiceMode = 'ja-km';
+        let audioEngine = 'gtts';
+        let hasKhmerVoice = false;
+
+        let loopEnabled = false;
+        let loopType = null;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        // ============================================================
+        // 🎛️ Engine Selection
+        // ============================================================
+        function selectEngine(engine) {
+            if (engine === audioEngine) {
+                showToast(`🔊 កំពុងប្រើ ${engine === 'gtts' ? 'GTTS' : 'WebSpeech'} រួចហើយ`);
+                return;
+            }
+            stopAll();
+            audioEngine = engine;
+            
+            const gttsBtn = document.getElementById('gttsBtn');
+            const wsBtn = document.getElementById('webspeechBtn');
+            
+            if (engine === 'gtts') {
+                gttsBtn.className = 'gtts-active';
+                wsBtn.className = '';
+                showToast('🔵 ប្តូរទៅ GTTS');
+            } else {
+                gttsBtn.className = '';
+                wsBtn.className = 'webspeech-active';
+                if (!hasKhmerVoice) {
+                    showToast('🟣 WebSpeech (អត់មាន KH → អានតែ JP)');
+                } else {
+                    showToast('🟣 ប្តូរទៅ WebSpeech');
+                }
+            }
+        }
+
+        // ============================================================
+        // 🎤 ពិនិត្យសំឡេងខ្មែរ
+        // ============================================================
+        function checkKhmerVoice() {
+            if (!window.speechSynthesis) return false;
+            const voices = window.speechSynthesis.getVoices();
+            hasKhmerVoice = voices.some(v => 
+                v.lang === 'km-KH' || 
+                v.lang === 'km' || 
+                v.lang.startsWith('km-')
+            );
+            return hasKhmerVoice;
+        }
+
+        // ============================================================
+        // 🔊 Audio Engines
+        // ============================================================
+        function stopAudioSession() {
+            activeSessionId++;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            setHighlight(null);
+        }
+
+        function stopAll() {
+            stopAudioSession();
+            readAllActive = false;
+            loopEnabled = false;
+            loopType = null;
+            updateLoopBtn();
+            updateStatus('', false);
+            showToast('⏹ បានបញ្ឈប់');
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) 
+                    return resolve(false);
+
+                if (lang === 'km' && !hasKhmerVoice) {
+                    return resolve(true);
+                }
+
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+
+                const voices = window.speechSynthesis.getVoices();
+                const targetVoice = voices.find(v => 
+                    v.lang === u.lang || v.lang.startsWith(u.lang.split('-')[0])
+                );
+                if (targetVoice) u.voice = targetVoice;
+
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioOnce(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => done(false);
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => done(false));
+                }
+            });
+        }
+
+        async function playGoogleAudioPromise(text, lang, sid) {
+            const RETRY_DELAYS = [3000, 6000];
+            const MAX_ATTEMPTS = 3;
+
+            for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                if (sid !== activeSessionId) return false;
+
+                const ok = await playGoogleAudioOnce(text, lang, sid);
+                if (ok) return true;
+
+                if (attempt < MAX_ATTEMPTS) {
+                    const delayMs = RETRY_DELAYS[attempt - 1];
+                    const delaySec = delayMs / 1000;
+                    
+                    updateStatus(`⏳ <span class="highlight-retry">រង់ចាំ ${delaySec} វិនាទី</span> មុនព្យាយាមលើកទី ${attempt + 1}/${MAX_ATTEMPTS}`);
+                    
+                    const waitOk = await safeWait(delayMs, sid);
+                    if (!waitOk) return false;
+                }
+            }
+
+            updateStatus(`❌ <span class="highlight-retry">GTTS បរាជ័យ</span> (${MAX_ATTEMPTS} ដង)`, true);
+            setTimeout(() => updateStatus('', false), 2500);
+            return false;
+        }
+
+        // ============================================================
+        // 🎯 សំឡេង
+        // ============================================================
+        async function playJa(word, sid) {
+            if (audioEngine === 'gtts') {
+                return await playGoogleAudioPromise(word.speech, 'ja', sid);
+            } else {
+                return await playWebSpeechPromise(word.speech, 'ja', sid);
+            }
+        }
+
+        async function playKm(text, sid) {
+            if (!text || text.trim() === '') return true;
+            
+            if (audioEngine === 'gtts') {
+                return await playGoogleAudioPromise(text, 'km', sid);
+            } else {
+                return await playWebSpeechPromise(text, 'km', sid);
+            }
+        }
+
+        async function speakItem(word, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            setHighlight(elemId);
+
+            if (voiceMode === 'ja-km') {
+                const okJa = await playJa(word, sid);
+                if (!okJa || sid !== activeSessionId) return false;
+                
+                if (showKm && word.km) {
+                    const okWait = await safeWait(300, sid);
+                    if (!okWait) return false;
+                    const okKm = await playKm(word.km, sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKm && word.km) {
+                    const okKm = await playKm(word.km, sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(300, sid);
+                    if (!okWait) return false;
+                }
+                const okJa = await playJa(word, sid);
+                if (!okJa || sid !== activeSessionId) return false;
+            } else if (voiceMode === 'ja-only') {
+                const okJa = await playJa(word, sid);
+                if (!okJa || sid !== activeSessionId) return false;
+            } else if (voiceMode === 'km-only') {
+                if (word.km) {
+                    const okKm = await playKm(word.km, sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+
+            return sid === activeSessionId;
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        function setHighlight(elemId) {
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const target = document.getElementById(elemId);
+                if (target) target.classList.add('speaking-now');
+            }
+        }
+
+        // ============================================================
+        // 🎙️ User Actions
+        // ============================================================
+        async function handleWordClick(index) {
+            const word = vocabData[index];
+            if (!word) return;
+            const elemId = `word_${index}`;
+
+            if (loopEnabled) {
+                stopAudioSession();
+                loopType = 'word';
+                const sid = ++activeSessionId;
+                updateStatus(`🔁 <span class="highlight-loop">Loop</span> ពាក្យ #${index+1}: <b>${word.speech}</b>`);
+
+                while (loopEnabled && loopType === 'word' && sid === activeSessionId) {
+                    const ok = await speakItem(word, elemId, sid);
+                    if (!ok || !loopEnabled || sid !== activeSessionId) break;
+                    const waitOk = await safeWait(700, sid);
+                    if (!waitOk) break;
+                }
+                if (sid === activeSessionId) setHighlight(null);
+            } else {
+                stopAudioSession();
+                const sid = ++activeSessionId;
+                const engineIcon = audioEngine === 'gtts' ? '🔵' : '🟣';
+                showToast(`${engineIcon} ${word.speech} → ${word.km}`);
+                await speakItem(word, elemId, sid);
+                if (sid === activeSessionId) setHighlight(null);
+            }
+        }
+
+        async function readCurrentPage() {
+            stopAudioSession();
+            const sid = ++activeSessionId;
+            const start = currentPage * perPage;
+            const end = Math.min(start + perPage, vocabData.length);
+
+            do {
+                if (loopEnabled) {
+                    loopType = 'page';
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> ទំព័រទី ${currentPage + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានទំព័រទី ${currentPage + 1}`);
+                }
+
+                for (let i = start; i < end; i++) {
+                    if (sid !== activeSessionId) return;
+                    if (loopEnabled && loopType !== 'page') return;
+
+                    const word = vocabData[i];
+                    const ok = await speakItem(word, `word_${i}`, sid);
+                    if (!ok || sid !== activeSessionId) return;
+
+                    const waitOk = await safeWait(350, sid);
+                    if (!waitOk) return;
+                }
+
+                if (loopEnabled && loopType === 'page' && sid === activeSessionId) {
+                    setHighlight(null);
+                    const loopWait = await safeWait(1000, sid);
+                    if (!loopWait) return;
+                }
+            } while (loopEnabled && loopType === 'page' && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                setHighlight(null);
+                updateStatus('', false);
+            }
+        }
+
+        async function startReadAll() {
+            stopAll();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+            const startIndex = currentPage * perPage;
+
+            for (let i = startIndex; i < vocabData.length; i++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+                const targetPage = Math.floor(i / perPage);
+                if (targetPage !== currentPage) {
+                    currentPage = targetPage;
+                    renderList();
+                }
+                updateStatus(`📖 <span class="highlight">អានទាំងអស់</span> (${i + 1}/${vocabData.length})`);
+                const word = vocabData[i];
+                const ok = await speakItem(word, `word_${i}`, sid);
+                if (!ok || !readAllActive || sid !== activeSessionId) return;
+
+                const waitOk = await safeWait(400, sid);
+                if (!waitOk) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                setHighlight(null);
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        function saveBatchCount() {
+            const input = document.getElementById('batchCount');
+            const raw = Number(input.value);
+            if (!Number.isFinite(raw) || raw < 1 || !Number.isInteger(raw)) {
+                showToast('⚠️ សូមបញ្ចូលចំនួនគត់ចាប់ពី 1 ឡើងទៅ');
+                input.value = perPage;
+                return;
+            }
+            stopAll();
+            const firstWordIndex = currentPage * perPage;
+            perPage = raw;
+            currentPage = Math.floor(firstWordIndex / perPage);
+            try { localStorage.setItem('lsquiz8_batch_count', String(perPage)); } catch (e) {}
+            renderList();
+            showToast(`✅ រក្សាទុក ${perPage} ពាក្យក្នុងមួយទំព័ររួចរាល់`);
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                stopAll();
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                stopAll();
+                currentPage--;
+                renderList();
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(vocabData.length / perPage);
+            if (currentPage < totalPages - 1) {
+                stopAll();
+                currentPage++;
+                renderList();
+            }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.getElementById('toggleEn').className = showEn ? 'active' : 'inactive';
+            renderList();
+        }
+
+        function toggleKm() {
+            showKm = !showKm;
+            document.getElementById('toggleKm').className = showKm ? 'active' : 'inactive';
+            renderList();
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.getElementById('toggleFuri').className = showFuri ? 'active' : 'inactive';
+            renderList();
+        }
+
+        function toggleKata() {
+            showKata = !showKata;
+            document.getElementById('toggleKata').className = showKata ? 'active' : 'inactive';
+            renderList();
+        }
+
+        function updateButtons() {
+            const totalPages = Math.ceil(vocabData.length / perPage);
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage >= totalPages - 1;
+            document.getElementById('btnPrevBottom').disabled = currentPage === 0;
+            document.getElementById('btnNextBottom').disabled = currentPage >= totalPages - 1;
+            document.getElementById('pageIndicator').textContent = `${currentPage + 1} / ${totalPages}`;
+            document.getElementById('cardSub').textContent = `ពាក្យ ${currentPage * perPage + 1} - ${Math.min((currentPage + 1) * perPage, vocabData.length)}`;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function renderList() {
+            const start = currentPage * perPage;
+            const end = Math.min(start + perPage, vocabData.length);
+            const words = vocabData.slice(start, end);
+
+            let html = '';
+            words.forEach((w, idx) => {
+                const realIdx = start + idx;
+                html += `
+                    <div class="vocab-item" id="word_${realIdx}" onclick="handleWordClick(${realIdx})">
+                        <span class="vocab-num">${realIdx + 1}.</span>
+                        <div class="vocab-info">
+                            <div class="vocab-ja">${w.ja}</div>
+                            <div class="vocab-kata" style="${showKata ? '' : 'display:none'}">${w.speech}</div>
+                            <div class="vocab-en ${showEn ? '' : 'hidden'}">${w.en}</div>
+                        </div>
+                        <div class="vocab-km ${showKm ? '' : 'hidden'}">${w.km}</div>
+                        <span class="vocab-speak-icon">🔊</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('vocabList').innerHTML = html;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            updateButtons();
+        }
+
+        // ============================================================
+        // 🚀 Initialize
+        // ============================================================
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                checkKhmerVoice();
+            };
+            setTimeout(checkKhmerVoice, 500);
+        }
+
+        try {
+            const storedBatch = Number(localStorage.getItem('lsquiz8_batch_count'));
+            if (Number.isInteger(storedBatch) && storedBatch > 0) perPage = storedBatch;
+        } catch (e) {}
+        document.getElementById('batchCount').value = perPage;
+        renderList();
+    </script>
+</body>
+</html>

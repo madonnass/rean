@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>តេស្តអនាម័យ ៦០ សំណួរ — អាហារដ្ឋានកម្រិត២</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.25); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #276749; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #2b6cb0; color: #fff; border-color: #4299e1; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #38a169;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(56,161,105,0.06);
+            color: #276749;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #38a169; color: #fff; }
+        .actions-bar .mode-btn { border-color: #3182ce; color: #2b6cb0; background: rgba(49,130,206,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #3182ce; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d69e2e; color: #d69e2e; background: rgba(214,158,46,0.05); }
+        .actions-bar .read-all-btn:hover { background: #d69e2e; color: #fff; }
+        .actions-bar .stop-btn { border-color: #e53e3e; color: #e53e3e; background: rgba(229,62,62,0.05); }
+        .actions-bar .stop-btn:hover { background: #e53e3e; color: #fff; }
+        .actions-bar .loop-on { background: #38a169; color: #fff; border-color: #38a169; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #2b6cb0; }
+
+        .qen {
+            font-size: 12px;
+            color: #4a5568;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #2f855a;
+            font-weight: 600;
+            background: #f0fff4;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #38a169;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #ebf8ff; border-color: #63b3ed; }
+        .choice .en { font-size: 11.5px; color: #718096; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #2f855a; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #c6f6d5 !important; border-color: #48bb78 !important; }
+        .choice.wrong { background: #fed7d7 !important; border-color: #f56565 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fefcbf !important;
+            border-color: #d69e2e !important;
+        }
+
+        .feedback {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #2b6cb0;
+        }
+        .feedback strong { color: #2b6cb0; }
+        .feedback .exp { color: #2d3748; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #4a5568; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #276749; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #718096;
+            padding: 6px 0;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #38a169; font-weight: 700; }
+        .status-bar .highlight { color: #d69e2e; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #1a365d; }
+        .result .score { font-size: 42px; font-weight: 800; color: #2b6cb0; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #4a5568; }
+        .result .pass { color: #38a169; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #e53e3e; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #2b6cb0;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #1a365d; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #4a5568; }
+        .btn-next { background: #38a169; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔KH</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 1</span>
+        <span id="qscore">✅ ពិន្ទុ: 0</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 កម្រងសំណួរ (ចៅអាចចម្លងទិន្នន័យសំណួរមកដាក់ក្នុង Array នេះ)
+        // ============================================================
+        const currentQuestions = [{"id": "Q0001", "q": "<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct as the purpose of the Food Sanitation Act?", "km": "គោលបំណងនៃច្បាប់អនាម័យម្ហូបអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>飲食<rt>いんしょく</rt></ruby>に<ruby>起因<rt>きいん</rt></ruby>する<ruby>衛生上<rt>えいせいじょう</rt></ruby>の<ruby>危害<rt>きがい</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>し、<ruby>国民<rt>こくみん</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保護<rt>ほご</rt></ruby>を<ruby>図<rt>はか</rt></ruby>ること", "To prevent sanitary hazards arising from eating and drinking, and to protect the health of the people.", "ការពារគ្រោះថ្នាក់អនាម័យដែលកើតពីការញ៉ាំនិងផឹក និងការពារសុខភាពប្រជាជន។"], ["<ruby>飲食店<rt>いんしょくてん</rt></ruby>の<ruby>売上<rt>うりあげ</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やすこと", "To increase the sales of restaurants.", "បង្កើនការលក់របស់ហាងអាហារ។"], ["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>価格<rt>かかく</rt></ruby>を<ruby>安<rt>やす</rt></ruby>くすること", "To make food prices cheaper.", "ធ្វើឱ្យតម្លៃម្ហូបអាហារថោក។"]], "ans": 0, "exp": "<ruby>食品衛生法<rt>しょくひんえいせいほう</rt></ruby><ruby>第一条<rt>だいいちじょう</rt></ruby>では、<ruby>目的<rt>もくてき</rt></ruby>を「<ruby>飲食<rt>いんしょく</rt></ruby>に<ruby>起因<rt>きいん</rt></ruby>する<ruby>衛生上<rt>えいせいじょう</rt></ruby>の<ruby>危害<rt>きがい</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>し、<ruby>国民<rt>こくみん</rt></ruby>の<ruby>健康<rt>けんこう</rt></ruby>の<ruby>保護<rt>ほご</rt></ruby>を<ruby>図<rt>はか</rt></ruby>ること」と<ruby>明記<rt>めいき</rt></ruby>しています。", "enExp": "Article 1 of the Food Sanitation Act states its purpose is to prevent sanitary hazards arising from eating and drinking and to protect public health.", "kmExp": "មាត្រា ១ នៃច្បាប់អនាម័យម្ហូបអាហារ ចែងថាគោលបំណងគឺការពារគ្រោះថ្នាក់អនាម័យពីការញ៉ាំផឹក និងការពារសុខភាពប្រជាជន។"}, {"id": "Q0002", "q": "<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the causes of food poisoning?", "km": "មូលហេតុនៃការពុលអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>の<ruby>半分<rt>はんぶん</rt></ruby>は<ruby>化学物質<rt>かがくぶっしつ</rt></ruby>である", "Half of food poisoning is caused by chemical substances.", "ពាក់កណ្តាលនៃការពុលអាហារបណ្តាលមកពីសារធាតុគីមី។"], ["<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>による<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>は、ほとんど<ruby>発生<rt>はっせい</rt></ruby>していない", "Food poisoning from harmful microorganisms hardly occurs.", "ការពុលអាហារពីមីក្រូសរីរាង្គគ្រោះថ្នាក់ ស្ទើរតែមិនកើតឡើងទេ។"], ["ほとんどの<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>（<ruby>約<rt>やく</rt></ruby>９０％<ruby>以上<rt>いじょう</rt></ruby>）は、<ruby>細菌<rt>さいきん</rt></ruby>・ウイルス・<ruby>寄生虫<rt>きせいちゅう</rt></ruby>などの<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby>である", "Most food poisoning (about 90% or more) is caused by harmful microorganisms such as bacteria, viruses and parasites.", "ការពុលអាហារភាគច្រើន (ប្រហែល ៩០% ឡើងទៅ) បណ្តាលមកពីមីក្រូសរីរាង្គគ្រោះថ្នាក់ ដូចជាបាក់តេរី វីរុស និងប៉ារ៉ាស៊ីត។"]], "ans": 2, "exp": "ほとんどの<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>（<ruby>約<rt>やく</rt></ruby>９０％<ruby>以上<rt>いじょう</rt></ruby>）は、<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>する<ruby>細菌<rt>さいきん</rt></ruby>、ウイルス、<ruby>寄生虫<rt>きせいちゅう</rt></ruby>などの<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>が<ruby>原因<rt>げんいん</rt></ruby><ruby>物質<rt>ぶっしつ</rt></ruby>です。", "enExp": "About 90% or more of food poisoning is caused by harmful microorganisms contaminating food.", "kmExp": "ការពុលអាហារប្រហែល ៩០% ឡើងទៅ បណ្តាលមកពីមីក្រូសរីរាង្គគ្រោះថ្នាក់ដែលបំពុលអាហារ។"}, {"id": "Q0003", "q": "<ruby>令和<rt>れいわ</rt></ruby>４<ruby>年<rt>ねん</rt></ruby>（２０２２<ruby>年<rt>ねん</rt></ruby>）に<ruby>事件数<rt>じけんすう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>かった<ruby>病因物質<rt>びょういんぶっしつ</rt></ruby>はどれか。", "en": "Which causative agent had the most incidents in 2022?", "km": "ក្នុងឆ្នាំ ២០២២ ភ្នាក់ងារបង្កណាដែលមានករណីច្រើនជាងគេ?", "options": [["カンピロバクター（１８５<ruby>件<rt>けん</rt></ruby>）", "Campylobacter (185 incidents)", "កាំពីឡូបាក់ទ័រ (១៨៥ ករណី)"], ["アニサキス（５６６<ruby>件<rt>けん</rt></ruby>）", "Anisakis (566 incidents)", "អានីសាគីស (៥៦៦ ករណី)"], ["ノロウイルス（６３<ruby>件<rt>けん</rt></ruby>）", "Norovirus (63 incidents)", "ណូរ៉ូវីរុស (៦៣ ករណី)"]], "ans": 1, "exp": "<ruby>令和<rt>れいわ</rt></ruby>４<ruby>年<rt>ねん</rt></ruby>の<ruby>全事件数<rt>ぜんじけんすう</rt></ruby>９６２<ruby>件<rt>けん</rt></ruby>のうち、<ruby>多<rt>おお</rt></ruby>い<ruby>順<rt>じゅん</rt></ruby>に①アニサキス（５６６<ruby>件<rt>けん</rt></ruby>）、②カンピロバクター（１８５<ruby>件<rt>けん</rt></ruby>）、③ノロウイルス（６３<ruby>件<rt>けん</rt></ruby>）でした。", "enExp": "Of 962 incidents in 2022, Anisakis was first with 566, then Campylobacter 185, then norovirus 63.", "kmExp": "ក្នុងចំណោមករណីសរុប ៩៦២ ក្នុងឆ្នាំ ២០២២ អានីសាគីសច្រើនជាងគេ ៥៦៦ ករណី បន្ទាប់មកកាំពីឡូបាក់ទ័រ ១៨៥ និងណូរ៉ូវីរុស ៦៣។"}, {"id": "Q0004", "q": "<ruby>令和<rt>れいわ</rt></ruby>４<ruby>年<rt>ねん</rt></ruby>（２０２２<ruby>年<rt>ねん</rt></ruby>）に<ruby>患者数<rt>かんじゃすう</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>かった<ruby>病因物質<rt>びょういんぶっしつ</rt></ruby>はどれか。", "en": "Which causative agent had the most patients in 2022?", "km": "ក្នុងឆ្នាំ ២០២២ ភ្នាក់ងារបង្កណាដែលមានអ្នកជំងឺច្រើនជាងគេ?", "options": [["アニサキス", "Anisakis", "អានីសាគីស"], ["ノロウイルス（２，１７５<ruby>人<rt>にん</rt></ruby>）", "Norovirus (2,175 patients)", "ណូរ៉ូវីរុស (២,១៧៥ នាក់)"], ["サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>（６９８<ruby>人<rt>にん</rt></ruby>）", "Salmonella (698 patients)", "សាល់ម៉ូណេឡា (៦៩៨ នាក់)"]], "ans": 1, "exp": "<ruby>全患者数<rt>ぜんかんじゃすう</rt></ruby>６，８５６<ruby>人<rt>にん</rt></ruby>のうち、①ノロウイルス（２，１７５<ruby>人<rt>にん</rt></ruby>）、②ウエルシュ<ruby>菌<rt>きん</rt></ruby>（１，４６５<ruby>人<rt>にん</rt></ruby>）、③カンピロバクター（８２２<ruby>人<rt>にん</rt></ruby>）、④サルモネラ<ruby>属菌<rt>ぞくきん</rt></ruby>（６９８<ruby>人<rt>にん</rt></ruby>）でした。", "enExp": "Of 6,856 patients, norovirus was first with 2,175, then Clostridium perfringens 1,465, Campylobacter 822, Salmonella 698.", "kmExp": "ក្នុងចំណោមអ្នកជំងឺសរុប ៦,៨៥៦ នាក់ ណូរ៉ូវីរុសច្រើនជាងគេ ២,១៧៥ នាក់ បន្ទាប់មកវែលស្ហូគីន ១,៤៦៥ កាំពីឡូបាក់ទ័រ ៨២២ និងសាល់ម៉ូណេឡា ៦៩៨។"}, {"id": "Q0005", "q": "<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>発生状況<rt>はっせいじょうきょう</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about food poisoning occurrence is wrong?", "km": "ស្ថានភាពកើតការពុលអាហារ មួយណាខុស?", "options": [["<ruby>患者数<rt>かんじゃすう</rt></ruby>は<ruby>平成<rt>へいせい</rt></ruby>２５（２０１３）<ruby>年以降<rt>ねんいこう</rt></ruby>２５，０００<ruby>人<rt>にん</rt></ruby>を<ruby>下<rt>した</rt></ruby>まわり、<ruby>減少傾向<rt>げんしょうけいこう</rt></ruby>が<ruby>認<rt>みと</rt></ruby>められる", "Patient numbers have been below 25,000 since 2013 and are decreasing.", "ចំនួនអ្នកជំងឺនៅក្រោម ២៥,០០០ នាក់ចាប់ពីឆ្នាំ ២០១៣ ហើយកំពុងថយចុះ។"], ["<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>によるケガや<ruby>食物<rt>しょくもつ</rt></ruby>アレルギー<ruby>対策<rt>たいさく</rt></ruby>は、<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>課題<rt>かだい</rt></ruby>ではない", "Injuries from foreign matter and food allergy measures are not important issues.", "របួសពីវត្ថុបរទេស និងវិធានការអាឡែរហ្សីអាហារ មិនមែនជាបញ្ហាសំខាន់ទេ។"], ["<ruby>近年<rt>きんねん</rt></ruby>は１，０００<ruby>件前後<rt>けんぜんご</rt></ruby>の<ruby>食中毒事件<rt>しょくちゅうどくじけん</rt></ruby>が<ruby>発生<rt>はっせい</rt></ruby>している", "In recent years about 1,000 food poisoning incidents occur per year.", "ប៉ុន្មានឆ្នាំចុងក្រោយនេះ មានករណីពុលអាហារប្រហែល ១,០០០ ករណីក្នុងមួយឆ្នាំ។"]], "ans": 1, "exp": "<ruby>近年<rt>きんねん</rt></ruby>は<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>によるケガや、<ruby>食物<rt>しょくもつ</rt></ruby>アレルギー<ruby>対策<rt>たいさく</rt></ruby>も<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>課題<rt>かだい</rt></ruby>になっています。", "enExp": "Injuries from foreign matter and food allergy measures have also become important issues in recent years.", "kmExp": "ប៉ុន្មានឆ្នាំចុងក្រោយនេះ របួសពីវត្ថុបរទេស និងវិធានការអាឡែរហ្សីអាហារ ក៏ជាបញ្ហាសំខាន់ដែរ។"}, {"id": "Q0006", "q": "<ruby>食中毒予防<rt>しょくちゅうどくよぼう</rt></ruby>の３<ruby>原則<rt>げんそく</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which are the three principles of food poisoning prevention?", "km": "គោលការណ៍ ៣ នៃការការពារការពុលអាហារ មួយណាត្រឹមត្រូវ?", "options": [["「<ruby>見<rt>み</rt></ruby>る・<ruby>聞<rt>き</rt></ruby>く・<ruby>記録<rt>きろく</rt></ruby>する」", "'Look, listen, record'", "«មើល ស្តាប់ កត់ត្រា»"], ["「つけない・<ruby>増<rt>ふ</rt></ruby>やさない・やっつける」", "'Do not attach, do not multiply, kill them'", "«កុំឱ្យជាប់ កុំឱ្យកើន សម្លាប់វា»"], ["「<ruby>洗<rt>あら</rt></ruby>う・<ruby>乾<rt>かわ</rt></ruby>かす・<ruby>冷<rt>ひ</rt></ruby>やす」", "'Wash, dry, chill'", "«លាង សម្ងួត ត្រជាក់»"]], "ans": 1, "exp": "<ruby>食中毒予防<rt>しょくちゅうどくよぼう</rt></ruby>の３<ruby>原則<rt>げんそく</rt></ruby>は「つけない・<ruby>増<rt>ふ</rt></ruby>やさない・やっつける」で、<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>やＨＡＣＣＰに<ruby>沿<rt>そ</rt></ruby>った<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基礎<rt>きそ</rt></ruby>にもなります。", "enExp": "The three principles are: do not attach, do not multiply, kill them. They are the basis of general hygiene management and HACCP-based hygiene management.", "kmExp": "គោលការណ៍ ៣ គឺ «កុំឱ្យជាប់ កុំឱ្យកើន សម្លាប់វា» ហើយជាមូលដ្ឋាននៃការគ្រប់គ្រងអនាម័យទូទៅ និងការគ្រប់គ្រងអនាម័យតាម HACCP។"}, {"id": "Q0007", "q": "「<ruby>少量感染<rt>しょうりょうかんせん</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about low-dose infection?", "km": "ការឆ្លងដោយបរិមាណតិច មួយណាត្រឹមត្រូវ?", "options": [["<ruby>腸管出血性大腸菌<rt>ちょうかんしゅっけつせいだいちょうきん</rt></ruby>（Ｏ１５７）やノロウイルスは、１０<ruby>個<rt>こ</rt></ruby>から１００<ruby>個程度<rt>こていど</rt></ruby>の<ruby>少<rt>すく</rt></ruby>ない<ruby>量<rt>りょう</rt></ruby>を<ruby>摂取<rt>せっしゅ</rt></ruby>するだけで<ruby>感染<rt>かんせん</rt></ruby>する", "E. coli O157 and norovirus infect with only about 10 to 100 organisms ingested.", "អ៊ីកូលី O157 និងណូរ៉ូវីរុស ឆ្លងដោយគ្រាន់តែញ៉ាំចូលប្រហែល ១០ ទៅ ១០០ ប៉ុណ្ណោះ។"], ["<ruby>少量感染<rt>しょうりょうかんせん</rt></ruby>を<ruby>起<rt>お</rt></ruby>こす<ruby>微生物<rt>びせいぶつ</rt></ruby>には、「つけない」<ruby>対策<rt>たいさく</rt></ruby>は<ruby>重要<rt>じゅうよう</rt></ruby>ではない", "'Do not attach' measures are not important for low-dose infection microbes.", "វិធានការ «កុំឱ្យជាប់» មិនសំខាន់សម្រាប់មីក្រូសរីរាង្គឆ្លងដោយបរិមាណតិចទេ។"], ["ノロウイルスは、１０<ruby>万個以上<rt>まんこいじょう</rt></ruby><ruby>摂取<rt>せっしゅ</rt></ruby>しないと<ruby>感染<rt>かんせん</rt></ruby>しない", "Norovirus does not infect unless more than 100,000 are ingested.", "ណូរ៉ូវីរុសមិនឆ្លងទេ បើញ៉ាំចូលមិនដល់ ១០០,០០០។"]], "ans": 0, "exp": "Ｏ１５７やノロウイルスなどの<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>は、１０<ruby>個<rt>こ</rt></ruby>から１００<ruby>個程度<rt>こていど</rt></ruby>の<ruby>少<rt>すく</rt></ruby>ない<ruby>量<rt>りょう</rt></ruby>を<ruby>摂取<rt>せっしゅ</rt></ruby>するだけで<ruby>感染<rt>かんせん</rt></ruby>します。これを「<ruby>少量感染<rt>しょうりょうかんせん</rt></ruby>」と<ruby>言<rt>い</rt></ruby>い、「つけない」<ruby>対策<rt>たいさく</rt></ruby>が<ruby>特<rt>とく</rt></ruby>に<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "O157 and norovirus infect with only 10-100 organisms; this is low-dose infection, and 'do not attach' measures are especially important.", "kmExp": "O157 និងណូរ៉ូវីរុស ឆ្លងដោយគ្រាន់តែ ១០ ទៅ ១០០ ប៉ុណ្ណោះ ហៅថាការឆ្លងដោយបរិមាណតិច ហើយវិធានការ «កុំឱ្យជាប់» សំខាន់ជាពិសេស។"}, {"id": "Q0008", "q": "「つけない」<ruby>対策<rt>たいさく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about 'do not attach' measures?", "km": "វិធានការ «កុំឱ្យជាប់» មួយណាត្រឹមត្រូវ?", "options": [["<ruby>段<rt>だん</rt></ruby>ボールや<ruby>発泡<rt>はっぽう</rt></ruby>スチロールなどの<ruby>汚染包装材<rt>おせんほうそうざい</rt></ruby>は、<ruby>自由<rt>じゆう</rt></ruby>に<ruby>調理場<rt>ちょうりば</rt></ruby>へ<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>んでよい", "Contaminated packaging such as cardboard and foam polystyrene may be freely brought into the kitchen.", "សម្ភារៈវេចខ្ចប់កខ្វក់ដូចជាក្រដាសកាតុង និងស្នោ អាចនាំចូលផ្ទះបាយបានដោយសេរី។"], ["<ruby>症状<rt>しょうじょう</rt></ruby>のない<ruby>不顕性感染<rt>ふけんせいかんせん</rt></ruby>の<ruby>食品取扱者<rt>しょくひんとりあつかいしゃ</rt></ruby>は、<ruby>汚染<rt>おせん</rt></ruby>を<ruby>拡<rt>ひろ</rt></ruby>げることはない", "A food handler with asymptomatic infection never spreads contamination.", "អ្នកកាន់អាហារដែលឆ្លងដោយគ្មានរោគសញ្ញា មិនផ្សព្វផ្សាយការបំពុលទេ។"], ["<ruby>調理場<rt>ちょうりば</rt></ruby>に<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>を「<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>まない」、「<ruby>拡<rt>ひろ</rt></ruby>げない」ことも<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>要素<rt>ようそ</rt></ruby>である", "Not bringing harmful microorganisms into the kitchen and not spreading them are also important elements.", "ការមិននាំមីក្រូសរីរាង្គគ្រោះថ្នាក់ចូលផ្ទះបាយ និងមិនផ្សព្វផ្សាយវា ក៏ជាធាតុសំខាន់ដែរ។"]], "ans": 2, "exp": "「つけない」<ruby>対策<rt>たいさく</rt></ruby>を<ruby>確実<rt>かくじつ</rt></ruby>に<ruby>実施<rt>じっし</rt></ruby>するためには、<ruby>調理場<rt>ちょうりば</rt></ruby>にノロウイルスなどを「<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>まない」、「<ruby>拡<rt>ひろ</rt></ruby>げない」ことも<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>要素<rt>ようそ</rt></ruby>となります。<ruby>汚染包装材<rt>おせんほうそうざい</rt></ruby>の<ruby>持<rt>も</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>み<ruby>制限<rt>せいげん</rt></ruby>などもおこないます。", "enExp": "To carry out 'do not attach' reliably, not bringing norovirus into the kitchen and not spreading it are important; bringing in contaminated packaging is restricted.", "kmExp": "ដើម្បីអនុវត្ត «កុំឱ្យជាប់» ឱ្យបានប្រាកដ ការមិននាំណូរ៉ូវីរុសចូលផ្ទះបាយ និងមិនផ្សព្វផ្សាយវា ជាធាតុសំខាន់ ហើយការនាំសម្ភារៈវេចខ្ចប់កខ្វក់ចូលត្រូវបានកម្រិត។"}, {"id": "Q0009", "q": "「<ruby>増<rt>ふ</rt></ruby>やさない」<ruby>原則<rt>げんそく</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about the 'do not multiply' principle is wrong?", "km": "គោលការណ៍ «កុំឱ្យកើន» មួយណាខុស?", "options": [["<ruby>保存<rt>ほぞん</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>低温<rt>ていおん</rt></ruby>（２０℃<ruby>以下<rt>いか</rt></ruby>）あるいは<ruby>高温<rt>こうおん</rt></ruby>（４０℃<ruby>以上<rt>いじょう</rt></ruby>）で<ruby>保管<rt>ほかん</rt></ruby>する", "Store food at low temperature (20°C or below) or high temperature (40°C or above).", "រក្សាអាហារនៅសីតុណ្ហភាពទាប (២០°C ចុះក្រោម) ឬខ្ពស់ (៤០°C ឡើងទៅ)។"], ["<ruby>細菌<rt>さいきん</rt></ruby>を<ruby>増<rt>ふ</rt></ruby>やさないためには、<ruby>細菌<rt>さいきん</rt></ruby>にとって<ruby>最適<rt>さいてき</rt></ruby>な<ruby>温度<rt>おんど</rt></ruby>や<ruby>時間<rt>じかん</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えないことが<ruby>重要<rt>じゅうよう</rt></ruby>である", "To stop bacteria multiplying, do not give them their optimum temperature and time.", "ដើម្បីកុំឱ្យបាក់តេរីកើន ត្រូវកុំផ្តល់សីតុណ្ហភាព និងពេលវេលាដែលសមបំផុតសម្រាប់វា។"], ["ウイルスは<ruby>食品中<rt>しょくひんちゅう</rt></ruby>で<ruby>増<rt>ふ</rt></ruby>えないため、この<ruby>原則<rt>げんそく</rt></ruby>は<ruby>適用<rt>てきよう</rt></ruby>できない", "Viruses do not multiply in food, so this principle does not apply to them.", "វីរុសមិនកើនក្នុងអាហារទេ ដូច្នេះគោលការណ៍នេះមិនអនុវត្តចំពោះវីរុសទេ។"]], "ans": 0, "exp": "<ruby>保存<rt>ほぞん</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>低温<rt>ていおん</rt></ruby>（１０℃<ruby>以下<rt>いか</rt></ruby>）あるいは<ruby>高温<rt>こうおん</rt></ruby>（６０℃<ruby>以上<rt>いじょう</rt></ruby>）<ruby>保管<rt>ほかん</rt></ruby>などが「<ruby>増<rt>ふ</rt></ruby>やさない」<ruby>対策<rt>たいさく</rt></ruby>です。ウイルスは<ruby>食品中<rt>しょくひんちゅう</rt></ruby>で<ruby>増<rt>ふ</rt></ruby>えません。", "enExp": "Storing food at 10°C or below, or 60°C or above, is a 'do not multiply' measure. Viruses do not multiply in food.", "kmExp": "ការរក្សាអាហារនៅ ១០°C ចុះក្រោម ឬ ៦០°C ឡើងទៅ ជាវិធានការ «កុំឱ្យកើន»។ វីរុសមិនកើនក្នុងអាហារទេ។"}, {"id": "Q0010", "q": "「やっつける」<ruby>対策<rt>たいさく</rt></ruby>の<ruby>加熱<rt>かねつ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which heating is correct for the 'kill them' measure?", "km": "ការកម្តៅក្នុងវិធានការ «សម្លាប់វា» មួយណាត្រឹមត្រូវ?", "options": [["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>中心部<rt>ちゅうしんぶ</rt></ruby>が７５℃で１<ruby>分間以上<rt>ぷんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>する。ノロウイルス<ruby>汚染<rt>おせん</rt></ruby>のおそれのある<ruby>食品<rt>しょくひん</rt></ruby>は８５〜９０℃で９０<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>する", "Heat the centre of the food to 75°C for at least 1 minute; food possibly contaminated with norovirus to 85-90°C for at least 90 seconds.", "កម្តៅចំណុចកណ្តាលអាហារឱ្យដល់ ៧៥°C យ៉ាងតិច ១ នាទី; អាហារដែលអាចមានណូរ៉ូវីរុស កម្តៅ ៨៥–៩០°C យ៉ាងតិច ៩០ វិនាទី។"], ["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>中心部<rt>ちゅうしんぶ</rt></ruby>が６０℃で１<ruby>分間以上<rt>ぷんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>すれば<ruby>十分<rt>じゅうぶん</rt></ruby>である", "Heating the centre to 60°C for 1 minute is enough.", "កម្តៅចំណុចកណ្តាលដល់ ៦០°C រយៈពេល ១ នាទី គឺគ្រប់គ្រាន់ហើយ។"], ["アニサキスなどの<ruby>寄生虫<rt>きせいちゅう</rt></ruby>は、<ruby>冷凍<rt>れいとう</rt></ruby>しても<ruby>死滅<rt>しめつ</rt></ruby>しない", "Parasites such as Anisakis do not die even when frozen.", "ប៉ារ៉ាស៊ីតដូចជាអានីសាគីស មិនងាប់ទេ ទោះបីបង្កកក៏ដោយ។"]], "ans": 0, "exp": "<ruby>調理施設内<rt>ちょうりしせつない</rt></ruby>では、<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>中心部<rt>ちゅうしんぶ</rt></ruby>が７５℃で１<ruby>分間以上<rt>ぷんかんいじょう</rt></ruby>（ノロウイルス<ruby>汚染<rt>おせん</rt></ruby>のおそれのある<ruby>食品<rt>しょくひん</rt></ruby>は８５〜９０℃で９０<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>）<ruby>加熱<rt>かねつ</rt></ruby>します。アニサキスなどの<ruby>寄生虫<rt>きせいちゅう</rt></ruby>は<ruby>冷凍<rt>れいとう</rt></ruby>でも<ruby>死滅<rt>しめつ</rt></ruby>します。", "enExp": "Heat the centre to 75°C for 1 minute or more (85-90°C for 90 seconds or more if norovirus is possible). Parasites such as Anisakis also die by freezing.", "kmExp": "កម្តៅចំណុចកណ្តាលដល់ ៧៥°C យ៉ាងតិច ១ នាទី (បើអាចមានណូរ៉ូវីរុស ៨៥–៩០°C យ៉ាងតិច ៩០ វិនាទី)។ ប៉ារ៉ាស៊ីតដូចជាអានីសាគីស ងាប់ដោយការបង្កកដែរ។"}, {"id": "Q0011", "q": "５Ｓ<ruby>活動<rt>かつどう</rt></ruby>の<ruby>構成<rt>こうせい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is the correct composition of 5S activities?", "km": "សមាសភាពនៃសកម្មភាព 5S មួយណាត្រឹមត្រូវ?", "options": [["①<ruby>整理<rt>せいり</rt></ruby>、②<ruby>整頓<rt>せいとん</rt></ruby>、③<ruby>清掃<rt>せいそう</rt></ruby>、④<ruby>清潔<rt>せいけつ</rt></ruby>、⑤<ruby>節約<rt>せつやく</rt></ruby>", "Sort, set in order, clean, cleanliness, saving", "រៀបចំ ដាក់របៀប សម្អាត ស្អាត សន្សំ"], ["①<ruby>安全<rt>あんぜん</rt></ruby>、②<ruby>整頓<rt>せいとん</rt></ruby>、③<ruby>清掃<rt>せいそう</rt></ruby>、④<ruby>清潔<rt>せいけつ</rt></ruby>、⑤<ruby>習慣<rt>しゅうかん</rt></ruby>", "Safety, set in order, clean, cleanliness, habit", "សុវត្ថិភាព ដាក់របៀប សម្អាត ស្អាត ទម្លាប់"], ["①<ruby>整理<rt>せいり</rt></ruby>、②<ruby>整頓<rt>せいとん</rt></ruby>、③<ruby>清掃<rt>せいそう</rt></ruby>、④<ruby>清潔<rt>せいけつ</rt></ruby>、⑤<ruby>習慣<rt>しゅうかん</rt></ruby>", "1 Seiri (sort), 2 Seiton (set in order), 3 Seisou (clean), 4 Seiketsu (standardize cleanliness), 5 Syukan (habit)", "១ រៀបចំចោលអ្វីមិនត្រូវការ ២ ដាក់ឱ្យមានរបៀប ៣ សម្អាត ៤ រក្សាឱ្យស្អាត ៥ ទម្លាប់"]], "ans": 2, "exp": "５Ｓ<ruby>活動<rt>かつどう</rt></ruby>は、①<ruby>整理<rt>せいり</rt></ruby>（Ｓｅｉｒｉ）、②<ruby>整頓<rt>せいとん</rt></ruby>（Ｓｅｉｔｏｎ）、③<ruby>清掃<rt>せいそう</rt></ruby>（Ｓｅｉｓｏｕ）、④<ruby>清潔<rt>せいけつ</rt></ruby>（Ｓｅｉｋｅｔｓｕ）、⑤<ruby>習慣<rt>しゅうかん</rt></ruby>（Ｓｙｕｋａｎ）の５つで<ruby>構成<rt>こうせい</rt></ruby>されます。", "enExp": "5S consists of Seiri, Seiton, Seisou, Seiketsu and Syukan.", "kmExp": "5S មាន ៥ គឺ Seiri, Seiton, Seisou, Seiketsu និង Syukan។"}, {"id": "Q0012", "q": "５Ｓ<ruby>活動<rt>かつどう</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about 5S activities is wrong?", "km": "ខ្លឹមសារសកម្មភាព 5S មួយណាខុស?", "options": [["<ruby>習慣<rt>しゅうかん</rt></ruby>：ルールやマニュアルは<ruby>作<rt>つく</rt></ruby>らず、<ruby>各自<rt>かくじ</rt></ruby>の<ruby>判断<rt>はんだん</rt></ruby>で<ruby>清掃<rt>せいそう</rt></ruby>する", "Syukan: make no rules or manuals; each person cleans by their own judgement.", "Syukan៖ មិនបង្កើតច្បាប់ឬសៀវភៅណែនាំទេ ម្នាក់ៗសម្អាតតាមការវិនិច្ឆ័យរបស់ខ្លួន។"], ["<ruby>整理<rt>せいり</rt></ruby>：<ruby>不要<rt>ふよう</rt></ruby>なものを<ruby>処分<rt>しょぶん</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>なものは<ruby>個数<rt>こすう</rt></ruby>を<ruby>明確<rt>めいかく</rt></ruby>にする", "Seiri: dispose of unneeded things and clarify the quantity of needed things.", "Seiri៖ ចោលអ្វីមិនត្រូវការ ហើយកំណត់ចំនួនអ្វីដែលត្រូវការឱ្យច្បាស់។"], ["<ruby>整頓<rt>せいとん</rt></ruby>：<ruby>必要<rt>ひつよう</rt></ruby>なものを<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>時<rt>とき</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>量<rt>りょう</rt></ruby>だけ<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>せるように、<ruby>定位置<rt>ていいち</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>する", "Seiton: store needed things in a fixed place so they can be taken out when needed, in the amount needed.", "Seiton៖ ទុកអ្វីត្រូវការនៅកន្លែងកំណត់ ដើម្បីយកប្រើបានពេលត្រូវការ តាមបរិមាណត្រូវការ។"]], "ans": 0, "exp": "<ruby>習慣<rt>しゅうかん</rt></ruby>は、<ruby>整理<rt>せいり</rt></ruby>・<ruby>整頓<rt>せいとん</rt></ruby>・<ruby>清掃<rt>せいそう</rt></ruby>についてルールやマニュアルを<ruby>設<rt>もう</rt></ruby>けて<ruby>教育訓練<rt>きょういくくんれん</rt></ruby>し、<ruby>施設<rt>しせつ</rt></ruby>の<ruby>清潔<rt>せいけつ</rt></ruby>が<ruby>常<rt>つね</rt></ruby>に<ruby>維持<rt>いじ</rt></ruby>されるよう<ruby>習慣化<rt>しゅうかんか</rt></ruby>することです。５Ｓは「つけない」を<ruby>実践<rt>じっせん</rt></ruby>するために<ruby>欠<rt>か</rt></ruby>かせない<ruby>活動<rt>かつどう</rt></ruby>です。", "enExp": "Syukan means setting rules and manuals for sort/order/clean, training staff, and making cleanliness a habit. 5S is essential for practising 'do not attach'.", "kmExp": "Syukan គឺបង្កើតច្បាប់ និងសៀវភៅណែនាំអំពីការរៀបចំ ដាក់របៀប សម្អាត បណ្តុះបណ្តាលបុគ្គលិក ហើយធ្វើឱ្យភាពស្អាតក្លាយជាទម្លាប់។ 5S ចាំបាច់សម្រាប់អនុវត្ត «កុំឱ្យជាប់»។"}, {"id": "Q0013", "q": "「ＨＡＣＣＰに<ruby>沿<rt>そ</rt></ruby>った<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」の<ruby>基準<rt>きじゅん</rt></ruby>の<ruby>構成<rt>こうせい</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is the correct composition of the HACCP-based hygiene management standards?", "km": "សមាសភាពស្តង់ដារគ្រប់គ្រងអនាម័យតាម HACCP មួយណាត្រឹមត្រូវ?", "options": [["すべての<ruby>食品等事業者<rt>しょくひんとうじぎょうしゃ</rt></ruby>が<ruby>一律<rt>いちりつ</rt></ruby>に<ruby>遵守<rt>じゅんしゅ</rt></ruby>しなければならない「<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>」と、「<ruby>重要工程<rt>じゅうようこうてい</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>するための<ruby>取組<rt>とりくみ</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>」の２つで<ruby>構成<rt>こうせい</rt></ruby>される", "It consists of two standards: general hygiene management standards all food businesses must follow uniformly, and standards for managing critical processes.", "មានស្តង់ដារ ២ គឺស្តង់ដារគ្រប់គ្រងអនាម័យទូទៅ ដែលអាជីវកម្មម្ហូបអាហារទាំងអស់ត្រូវគោរពដូចគ្នា និងស្តង់ដារគ្រប់គ្រងដំណើរការសំខាន់។"], ["「<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>」だけで<ruby>構成<rt>こうせい</rt></ruby>される", "It consists only of the general hygiene management standards.", "មានតែស្តង់ដារគ្រប់គ្រងអនាម័យទូទៅប៉ុណ្ណោះ។"], ["<ruby>大規模事業者<rt>だいきぼじぎょうしゃ</rt></ruby>だけが<ruby>遵守<rt>じゅんしゅ</rt></ruby>する<ruby>基準<rt>きじゅん</rt></ruby>である", "It is a standard only large-scale businesses must follow.", "ជាស្តង់ដារដែលតែអាជីវកម្មធំប៉ុណ្ណោះត្រូវគោរព។"]], "ans": 0, "exp": "<ruby>基準<rt>きじゅん</rt></ruby>は、すべての<ruby>食品等事業者<rt>しょくひんとうじぎょうしゃ</rt></ruby>が<ruby>一律<rt>いちりつ</rt></ruby>に<ruby>遵守<rt>じゅんしゅ</rt></ruby>しなければならない「<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>」と、「<ruby>食品衛生上<rt>しょくひんえいせいじょう</rt></ruby>の<ruby>危害<rt>きがい</rt></ruby>の<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するために<ruby>特<rt>とく</rt></ruby>に<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>工程<rt>こうてい</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>するための<ruby>取組<rt>とりくみ</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>」の２つで<ruby>構成<rt>こうせい</rt></ruby>されます。", "enExp": "The standards consist of general hygiene standards for all food businesses and standards for managing especially important processes to prevent hazards.", "kmExp": "ស្តង់ដារមាន ២ គឺស្តង់ដារអនាម័យទូទៅសម្រាប់អាជីវកម្មម្ហូបអាហារទាំងអស់ និងស្តង់ដារគ្រប់គ្រងដំណើរការសំខាន់ជាពិសេសដើម្បីការពារគ្រោះថ្នាក់។"}, {"id": "Q0014", "q": "<ruby>小規模営業者<rt>しょうきぼえいぎょうしゃ</rt></ruby>の<ruby>弾力的<rt>だんりょくてき</rt></ruby>な<ruby>運用<rt>うんよう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about flexible application for small-scale operators?", "km": "ការអនុវត្តបត់បែនសម្រាប់អ្នកប្រកបអាជីវកម្មខ្នាតតូច មួយណាត្រឹមត្រូវ?", "options": [["<ruby>小規模営業者<rt>しょうきぼえいぎょうしゃ</rt></ruby>は、<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>を<ruby>守<rt>まも</rt></ruby>らなくてよい", "Small-scale operators do not need to follow hygiene standards.", "អ្នកប្រកបអាជីវកម្មខ្នាតតូច មិនបាច់គោរពស្តង់ដារអនាម័យទេ។"], ["<ruby>手引書<rt>てびきしょ</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>すれば、１４<ruby>項目<rt>こうもく</rt></ruby>は<ruby>関係<rt>かんけい</rt></ruby>なくなる", "If they use a guidebook, the 14 items no longer matter.", "បើប្រើសៀវភៅណែនាំ ១៤ ចំណុចលែងពាក់ព័ន្ធទៀតហើយ។"], ["<ruby>事業者団体<rt>じぎょうしゃだんたい</rt></ruby>などが<ruby>作成<rt>さくせい</rt></ruby>した「ＨＡＣＣＰの<ruby>考<rt>かんが</rt></ruby>え<ruby>方<rt>かた</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>入<rt>い</rt></ruby>れた<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」の<ruby>手引書<rt>てびきしょ</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>することが<ruby>可能<rt>かのう</rt></ruby>だが、<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>１４<ruby>項目<rt>こうもく</rt></ruby>の<ruby>順守<rt>じゅんしゅ</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>になる", "They may use guidebooks incorporating HACCP thinking made by industry groups, but compliance with the 14 general hygiene items becomes important.", "អាចប្រើសៀវភៅណែនាំដែលបញ្ចូលគំនិត HACCP ធ្វើដោយសមាគមអាជីវកម្មបាន ប៉ុន្តែការគោរព ១៤ ចំណុចនៃអនាម័យទូទៅជារឿងសំខាន់។"]], "ans": 2, "exp": "<ruby>飲食店<rt>いんしょくてん</rt></ruby>などの<ruby>小規模営業者<rt>しょうきぼえいぎょうしゃ</rt></ruby>は、<ruby>事業者団体<rt>じぎょうしゃだんたい</rt></ruby>などが<ruby>作成<rt>さくせい</rt></ruby>した<ruby>手引書<rt>てびきしょ</rt></ruby>を<ruby>活用<rt>かつよう</rt></ruby>することが<ruby>可能<rt>かのう</rt></ruby>ですが、その<ruby>場合<rt>ばあい</rt></ruby>には<ruby>特<rt>とく</rt></ruby>に<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>１４<ruby>項目<rt>こうもく</rt></ruby>の<ruby>順守<rt>じゅんしゅ</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>になります。", "enExp": "Small operators such as restaurants may use industry guidebooks, but then compliance with the 14 general hygiene items is especially important.", "kmExp": "អ្នកប្រកបអាជីវកម្មខ្នាតតូចដូចជាហាងអាហារ អាចប្រើសៀវភៅណែនាំរបស់សមាគមបាន ប៉ុន្តែពេលនោះការគោរព ១៤ ចំណុចអនាម័យទូទៅសំខាន់ជាពិសេស។"}, {"id": "Q0015", "q": "<ruby>保健所<rt>ほけんじょ</rt></ruby>による<ruby>確認<rt>かくにん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about confirmation by the public health centre?", "km": "ការត្រួតពិនិត្យដោយមជ្ឈមណ្ឌលសុខភាពសាធារណៈ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>食品衛生監視票<rt>しょくひんえいせいかんしひょう</rt></ruby>では、<ruby>項目<rt>こうもく</rt></ruby>ごとに<ruby>採点<rt>さいてん</rt></ruby>されることはない", "Items are not scored individually on the inspection sheet.", "ក្នុងសន្លឹកត្រួតពិនិត្យ គ្មានការដាក់ពិន្ទុតាមចំណុចនីមួយៗទេ។"], ["<ruby>営業許可更新時<rt>えいぎょうきょかこうしんじ</rt></ruby>や<ruby>保健所<rt>ほけんじょ</rt></ruby>による<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>立入検査<rt>たちいりけんさ</rt></ruby>などの<ruby>監視指導時<rt>かんししどうじ</rt></ruby>には、「<ruby>食品衛生監視票<rt>しょくひんえいせいかんしひょう</rt></ruby>」に<ruby>基<rt>もと</rt></ruby>づいて<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>受<rt>う</rt></ruby>ける<ruby>必要<rt>ひつよう</rt></ruby>がある", "At licence renewal and health centre inspections, implementation must be confirmed based on the food hygiene inspection sheet.", "ពេលបន្តអាជ្ញាប័ណ្ណ និងពេលមជ្ឈមណ្ឌលសុខភាពចុះត្រួតពិនិត្យ ត្រូវទទួលការត្រួតពិនិត្យស្ថានភាពអនុវត្តតាមសន្លឹកត្រួតពិនិត្យអនាម័យម្ហូបអាហារ។"], ["<ruby>保健所<rt>ほけんじょ</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>は、<ruby>営業開始時<rt>えいぎょうかいしじ</rt></ruby>の１<ruby>回<rt>かい</rt></ruby>だけである", "Health centre confirmation happens only once, at the start of business.", "ការត្រួតពិនិត្យរបស់មជ្ឈមណ្ឌលសុខភាព មានតែម្តងពេលចាប់ផ្តើមអាជីវកម្ម។"]], "ans": 1, "exp": "<ruby>営業許可更新時<rt>えいぎょうきょかこうしんじ</rt></ruby>や<ruby>保健所<rt>ほけんじょ</rt></ruby>による<ruby>立入検査<rt>たちいりけんさ</rt></ruby>などの<ruby>監視指導時<rt>かんししどうじ</rt></ruby>には、「<ruby>食品衛生監視票<rt>しょくひんえいせいかんしひょう</rt></ruby>」に<ruby>基<rt>もと</rt></ruby>づいて「ＨＡＣＣＰに<ruby>沿<rt>そ</rt></ruby>った<ruby>衛生管理<rt>えいせいかんり</rt></ruby>」の<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby>を<ruby>受<rt>う</rt></ruby>け、<ruby>項目<rt>こうもく</rt></ruby>ごとに<ruby>採点<rt>さいてん</rt></ruby>されます。", "enExp": "At licence renewal and inspections, implementation is confirmed using the inspection sheet, scored item by item.", "kmExp": "ពេលបន្តអាជ្ញាប័ណ្ណ និងពេលចុះត្រួតពិនិត្យ គេត្រួតពិនិត្យស្ថានភាពអនុវត្តតាមសន្លឹកត្រួតពិនិត្យ ដោយដាក់ពិន្ទុតាមចំណុចនីមួយៗ។"}, {"id": "Q0016", "q": "すべての<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>が<ruby>実施<rt>じっし</rt></ruby>しなければならないこととして、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is wrong as something all operators must do?", "km": "អ្វីដែលអ្នកប្រកបអាជីវកម្មទាំងអស់ត្រូវធ្វើ មួយណាខុស?", "options": [["<ruby>衛生管理計画<rt>えいせいかんりけいかく</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>し、<ruby>従業員<rt>じゅうぎょういん</rt></ruby>に<ruby>周知徹底<rt>しゅうちてってい</rt></ruby>を<ruby>図<rt>はか</rt></ruby>る", "Create a hygiene management plan and make sure employees know it thoroughly.", "បង្កើតផែនការគ្រប់គ្រងអនាម័យ ហើយធ្វើឱ្យបុគ្គលិកដឹងច្បាស់គ្រប់គ្នា។"], ["<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>実施状況<rt>じっしじょうきょう</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>し、<ruby>保存<rt>ほぞん</rt></ruby>する", "Record and keep the status of hygiene management implementation.", "កត់ត្រា និងរក្សាទុកស្ថានភាពអនុវត្តការគ្រប់គ្រងអនាម័យ។"], ["<ruby>衛生管理計画<rt>えいせいかんりけいかく</rt></ruby>は<ruby>一度<rt>いちど</rt></ruby><ruby>作<rt>つく</rt></ruby>れば、<ruby>検証<rt>けんしょう</rt></ruby>や<ruby>見直<rt>みなお</rt></ruby>しは<ruby>必要<rt>ひつよう</rt></ruby>ない", "Once a hygiene plan is made, verification and review are unnecessary.", "ផែនការអនាម័យធ្វើម្តងហើយ មិនបាច់ផ្ទៀងផ្ទាត់ឬកែសម្រួលទេ។"]], "ans": 2, "exp": "<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>は①<ruby>衛生管理計画<rt>えいせいかんりけいかく</rt></ruby>の<ruby>作成<rt>さくせい</rt></ruby>、②<ruby>手引書<rt>てびきしょ</rt></ruby>（<ruby>手順書<rt>てじゅんしょ</rt></ruby>）の<ruby>作成<rt>さくせい</rt></ruby>、③<ruby>記録<rt>きろく</rt></ruby>と<ruby>保存<rt>ほぞん</rt></ruby>、④<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>検証<rt>けんしょう</rt></ruby>（<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>り）と<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じた<ruby>見直<rt>みなお</rt></ruby>しをおこなわなければなりません。", "enExp": "Operators must: 1 create a plan, 2 create guidebooks/procedures, 3 record and keep records, 4 verify regularly and review as needed.", "kmExp": "អ្នកប្រកបអាជីវកម្មត្រូវ៖ ១ បង្កើតផែនការ ២ បង្កើតសៀវភៅណែនាំ/នីតិវិធី ៣ កត់ត្រា និងរក្សាទុក ៤ ផ្ទៀងផ្ទាត់ជាប្រចាំ និងកែសម្រួលតាមតម្រូវការ។"}, {"id": "Q0017", "q": "<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>検証<rt>けんしょう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about regular verification?", "km": "ការផ្ទៀងផ្ទាត់ជាប្រចាំ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>検証<rt>けんしょう</rt></ruby>は<ruby>問題<rt>もんだい</rt></ruby>が<ruby>起<rt>お</rt></ruby>きた<ruby>時<rt>とき</rt></ruby>だけおこなえばよい", "Verification is only needed when a problem occurs.", "ការផ្ទៀងផ្ទាត់ធ្វើតែពេលមានបញ្ហាប៉ុណ្ណោះ។"], ["<ruby>工程<rt>こうてい</rt></ruby>に<ruby>変更<rt>へんこう</rt></ruby>があっても、<ruby>計画<rt>けいかく</rt></ruby>は<ruby>見直<rt>みなお</rt></ruby>さない", "Even if processes change, do not review the plan.", "ទោះដំណើរការផ្លាស់ប្តូរ ក៏មិនកែផែនការដែរ។"], ["<ruby>衛生管理計画<rt>えいせいかんりけいかく</rt></ruby>および<ruby>手順書<rt>てじゅんしょ</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>を<ruby>定期的<rt>ていきてき</rt></ruby>に（および<ruby>工程<rt>こうてい</rt></ruby>に<ruby>変更<rt>へんこう</rt></ruby>が<ruby>生<rt>しょう</rt></ruby>じた<ruby>際<rt>さい</rt></ruby>などに）<ruby>検証<rt>けんしょう</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>内容<rt>ないよう</rt></ruby>を<ruby>見直<rt>みなお</rt></ruby>す", "Verify the effect of the plan and procedures regularly (and when processes change), and review contents as needed.", "ផ្ទៀងផ្ទាត់ប្រសិទ្ធភាពផែនការ និងនីតិវិធីជាប្រចាំ (និងពេលដំណើរការផ្លាស់ប្តូរ) ហើយកែសម្រួលខ្លឹមសារតាមតម្រូវការ។"]], "ans": 2, "exp": "<ruby>衛生管理計画<rt>えいせいかんりけいかく</rt></ruby>および<ruby>手順書<rt>てじゅんしょ</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>を<ruby>定期的<rt>ていきてき</rt></ruby>に（および<ruby>工程<rt>こうてい</rt></ruby>に<ruby>変更<rt>へんこう</rt></ruby>が<ruby>生<rt>しょう</rt></ruby>じた<ruby>際<rt>さい</rt></ruby>などに）<ruby>検証<rt>けんしょう</rt></ruby>し（<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>り）、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>内容<rt>ないよう</rt></ruby>を<ruby>見直<rt>みなお</rt></ruby>します。", "enExp": "Verify regularly and when processes change, and review as needed.", "kmExp": "ផ្ទៀងផ្ទាត់ជាប្រចាំ និងពេលដំណើរការផ្លាស់ប្តូរ ហើយកែសម្រួលតាមតម្រូវការ។"}, {"id": "Q0018", "q": "<ruby>一般的<rt>いっぱんてき</rt></ruby>な<ruby>衛生管理<rt>えいせいかんり</rt></ruby>の<ruby>基準<rt>きじゅん</rt></ruby>１４<ruby>項目<rt>こうもく</rt></ruby>のうち「<ruby>使用水等<rt>しようすいとう</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about water management among the 14 items?", "km": "ក្នុង ១៤ ចំណុច «ការគ្រប់គ្រងទឹកប្រើប្រាស់» មួយណាត្រឹមត្រូវ?", "options": [["どのような<ruby>水<rt>みず</rt></ruby>でも<ruby>自由<rt>じゆう</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>できる", "Any water may be used freely.", "ទឹកប្រភេទណាក៏ប្រើបានដោយសេរី។"], ["<ruby>飲用<rt>いんよう</rt></ruby>に<ruby>適<rt>てき</rt></ruby>する<ruby>水<rt>みず</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>年<rt>ねん</rt></ruby>１<ruby>回以上<rt>かいいじょう</rt></ruby>の<ruby>水質検査<rt>すいしつけんさ</rt></ruby>をおこなう", "When using water fit for drinking (non-tap), test water quality at least once a year.", "ពេលប្រើទឹកសមសម្រាប់ផឹក (មិនមែនទឹកម៉ាស៊ីន) ត្រូវពិនិត្យគុណភាពទឹកយ៉ាងតិច ១ ដងក្នុងមួយឆ្នាំ។"], ["<ruby>水質検査<rt>すいしつけんさ</rt></ruby>は<ruby>年<rt>ねん</rt></ruby>５<ruby>回以上<rt>かいいじょう</rt></ruby><ruby>必要<rt>ひつよう</rt></ruby>である", "Water quality tests are needed at least 5 times a year.", "ការពិនិត្យគុណភាពទឹកត្រូវការយ៉ាងតិច ៥ ដងក្នុងមួយឆ្នាំ។"]], "ans": 1, "exp": "④<ruby>使用水等<rt>しようすいとう</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>は、<ruby>水道水<rt>すいどうすい</rt></ruby><ruby>又<rt>また</rt></ruby>は<ruby>飲用<rt>いんよう</rt></ruby>に<ruby>適<rt>てき</rt></ruby>する<ruby>水<rt>みず</rt></ruby>の<ruby>使用<rt>しよう</rt></ruby>、<ruby>飲用<rt>いんよう</rt></ruby>に<ruby>適<rt>てき</rt></ruby>する<ruby>水<rt>みず</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>の<ruby>年<rt>ねん</rt></ruby>１<ruby>回以上<rt>かいいじょう</rt></ruby>の<ruby>水質検査<rt>すいしつけんさ</rt></ruby>、<ruby>貯水槽<rt>ちょすいそう</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>などに<ruby>関<rt>かん</rt></ruby>することです。", "enExp": "Item 4 covers using tap water or water fit for drinking, water quality testing at least once a year for such water, and cleaning storage tanks.", "kmExp": "ចំណុចទី ៤ គឺការប្រើទឹកម៉ាស៊ីនឬទឹកសមសម្រាប់ផឹក ការពិនិត្យគុណភាពទឹកយ៉ាងតិច ១ ដងក្នុងមួយឆ្នាំសម្រាប់ទឹកនោះ និងការសម្អាតធុងស្តុកទឹក។"}, {"id": "Q0019", "q": "１４<ruby>項目<rt>こうもく</rt></ruby>のうち「ねずみ<ruby>及<rt>およ</rt></ruby>び<ruby>昆虫対策<rt>こんちゅうたいさく</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about rodent and insect control among the 14 items?", "km": "ក្នុង ១៤ ចំណុច «វិធានការកណ្តុរ និងសត្វល្អិត» មួយណាត្រឹមត្រូវ?", "options": [["<ruby>年<rt>ねん</rt></ruby>２<ruby>回以上<rt>かいいじょう</rt></ruby>のねずみ・<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>駆除作業<rt>くじょさぎょう</rt></ruby>、<ruby>又<rt>また</rt></ruby>は<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>生息調査<rt>せいそくちょうさ</rt></ruby>などに<ruby>基<rt>もと</rt></ruby>づく<ruby>防除措置<rt>ぼうじょそち</rt></ruby>をおこなう", "Carry out rodent/insect extermination at least twice a year, or control measures based on regular habitat surveys.", "ធ្វើការបំផ្លាញកណ្តុរ/សត្វល្អិតយ៉ាងតិច ២ ដងក្នុងមួយឆ្នាំ ឬវិធានការការពារផ្អែកលើការស្ទង់មើលទីជម្រកជាប្រចាំ។"], ["<ruby>駆除作業<rt>くじょさぎょう</rt></ruby>は<ruby>年<rt>ねん</rt></ruby>１<ruby>回<rt>かい</rt></ruby>でよいと<ruby>決<rt>き</rt></ruby>められている", "Extermination once a year is set as enough.", "ការបំផ្លាញ ១ ដងក្នុងមួយឆ្នាំត្រូវបានកំណត់ថាគ្រប់គ្រាន់។"], ["ねずみや<ruby>昆虫<rt>こんちゅう</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかってから<ruby>対策<rt>たいさく</rt></ruby>すればよい", "Measures are only needed after rodents or insects are found.", "វិធានការធ្វើតែបន្ទាប់ពីឃើញកណ្តុរឬសត្វល្អិតប៉ុណ្ណោះ។"]], "ans": 0, "exp": "⑤ねずみ<ruby>及<rt>およ</rt></ruby>び<ruby>昆虫対策<rt>こんちゅうたいさく</rt></ruby>は、<ruby>年<rt>ねん</rt></ruby>２<ruby>回以上<rt>かいいじょう</rt></ruby>のねずみ・<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>駆除作業<rt>くじょさぎょう</rt></ruby>、<ruby>又<rt>また</rt></ruby>は<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>生息調査<rt>せいそくちょうさ</rt></ruby>などに<ruby>基<rt>もと</rt></ruby>づく<ruby>防除措置<rt>ぼうじょそち</rt></ruby>に<ruby>関<rt>かん</rt></ruby>することです。", "enExp": "Item 5 is extermination at least twice a year, or control based on regular habitat surveys.", "kmExp": "ចំណុចទី ៥ គឺការបំផ្លាញយ៉ាងតិច ២ ដងក្នុងមួយឆ្នាំ ឬការការពារផ្អែកលើការស្ទង់មើលទីជម្រកជាប្រចាំ។"}, {"id": "Q0020", "q": "１４<ruby>項目<rt>こうもく</rt></ruby>のうち「<ruby>検食<rt>けんしょく</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about retained meal samples (kenshoku) among the 14 items?", "km": "ក្នុង ១៤ ចំណុច «ការរក្សាសំណាកអាហារ» មួយណាត្រឹមត្រូវ?", "options": [["すべての<ruby>飲食店<rt>いんしょくてん</rt></ruby>で<ruby>毎日<rt>まいにち</rt></ruby><ruby>検食<rt>けんしょく</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>しなければならない", "Every restaurant must keep sample meals every day.", "ហាងអាហារទាំងអស់ត្រូវរក្សាសំណាកអាហាររាល់ថ្ងៃ។"], ["<ruby>検食<rt>けんしょく</rt></ruby>は<ruby>従業員<rt>じゅうぎょういん</rt></ruby>の<ruby>味見<rt>あじみ</rt></ruby>のことである", "Kenshoku means staff tasting the food.", "ការរក្សាសំណាកអាហារ គឺបុគ្គលិកភ្លក់ម្ហូប។"], ["<ruby>弁当<rt>べんとう</rt></ruby>、<ruby>仕出<rt>しだ</rt></ruby>し<ruby>屋<rt>や</rt></ruby>などの<ruby>大量調理施設<rt>たいりょうちょうりしせつ</rt></ruby>における<ruby>検食<rt>けんしょく</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>に<ruby>関<rt>かん</rt></ruby>することである", "It concerns keeping sample meals at mass-cooking facilities such as bento and catering businesses.", "វាទាក់ទងនឹងការរក្សាសំណាកអាហារនៅកន្លែងចម្អិនច្រើន ដូចជាអាជីវកម្មបាយប្រអប់ និងម្ហូបបញ្ជាទិញ។"]], "ans": 2, "exp": "⑧<ruby>検食<rt>けんしょく</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>は、<ruby>弁当<rt>べんとう</rt></ruby>、<ruby>仕出<rt>しだ</rt></ruby>し<ruby>屋<rt>や</rt></ruby>などの<ruby>大量調理施設<rt>たいりょうちょうりしせつ</rt></ruby>における<ruby>検食<rt>けんしょく</rt></ruby>の<ruby>実施<rt>じっし</rt></ruby>に<ruby>関<rt>かん</rt></ruby>することです。", "enExp": "Item 8 concerns sample meals at mass-cooking facilities such as bento and catering businesses.", "kmExp": "ចំណុចទី ៨ ទាក់ទងនឹងសំណាកអាហារនៅកន្លែងចម្អិនច្រើន ដូចជាបាយប្រអប់ និងម្ហូបបញ្ជាទិញ។"}, {"id": "Q0021", "q": "ＨＡＣＣＰ７<ruby>原則<rt>げんそく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the 7 HACCP principles?", "km": "គោលការណ៍ HACCP ទាំង ៧ មួយណាត្រឹមត្រូវ?", "options": [["ＨＡＣＣＰは５<ruby>原則<rt>げんそく</rt></ruby>である", "HACCP has 5 principles.", "HACCP មានគោលការណ៍ ៥។"], ["①<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>、②<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>、③<ruby>管理基準<rt>かんりきじゅん</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、④モニタリング<ruby>方法<rt>ほうほう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑤<ruby>改善措置<rt>かいぜんそち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑥<ruby>検証方法<rt>けんしょうほうほう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑦<ruby>記録<rt>きろく</rt></ruby>の<ruby>作成<rt>さくせい</rt></ruby>", "1 Hazard analysis, 2 Determine CCPs, 3 Set critical limits, 4 Set monitoring, 5 Set corrective actions, 6 Set verification, 7 Create records", "១ វិភាគកត្តាគ្រោះថ្នាក់ ២ កំណត់ចំណុចគ្រប់គ្រងសំខាន់ ៣ កំណត់ស្តង់ដារគ្រប់គ្រង ៤ កំណត់វិធីតាមដាន ៥ កំណត់វិធានការកែតម្រូវ ៦ កំណត់វិធីផ្ទៀងផ្ទាត់ ៧ បង្កើតកំណត់ត្រា"], ["①<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>、②<ruby>売上<rt>うりあげ</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>、③<ruby>管理基準<rt>かんりきじゅん</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>など７つである", "Seven including hazard analysis and sales analysis.", "មាន ៧ រួមទាំងវិភាគកត្តាគ្រោះថ្នាក់ និងវិភាគការលក់។"]], "ans": 1, "exp": "ＨＡＣＣＰ７<ruby>原則<rt>げんそく</rt></ruby>は、①<ruby>危害要因<rt>きがいよういん</rt></ruby>の<ruby>分析<rt>ぶんせき</rt></ruby>、②<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>の<ruby>決定<rt>けってい</rt></ruby>、③<ruby>管理基準<rt>かんりきじゅん</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、④モニタリング<ruby>方法<rt>ほうほう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑤<ruby>改善措置<rt>かいぜんそち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑥<ruby>検証方法<rt>けんしょうほうほう</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>、⑦<ruby>記録<rt>きろく</rt></ruby>の<ruby>作成<rt>さくせい</rt></ruby>です。", "enExp": "The 7 principles: hazard analysis, CCP determination, critical limits, monitoring, corrective actions, verification, records.", "kmExp": "គោលការណ៍ទាំង ៧៖ វិភាគកត្តាគ្រោះថ្នាក់ កំណត់ចំណុចគ្រប់គ្រងសំខាន់ កំណត់ស្តង់ដារគ្រប់គ្រង វិធីតាមដាន វិធានការកែតម្រូវ វិធីផ្ទៀងផ្ទាត់ បង្កើតកំណត់ត្រា។"}, {"id": "Q0022", "q": "ＨＡＣＣＰ７<ruby>原則<rt>げんそく</rt></ruby>の「<ruby>改善措置<rt>かいぜんそち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>」について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about corrective actions in the 7 principles?", "km": "«វិធានការកែតម្រូវ» ក្នុងគោលការណ៍ទាំង ៧ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>個々<rt>ここ</rt></ruby>の<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>において、モニタリングの<ruby>結果<rt>けっか</rt></ruby>、<ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>したことが<ruby>判明<rt>はんめい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>の<ruby>改善措置<rt>かいぜんそち</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>すること", "Set corrective actions for when monitoring shows a critical limit has been exceeded at a CCP.", "កំណត់វិធានការកែតម្រូវ សម្រាប់ពេលការតាមដានបង្ហាញថាស្តង់ដារគ្រប់គ្រងត្រូវបានលើសនៅចំណុចគ្រប់គ្រងសំខាន់។"], ["<ruby>売上<rt>うりあげ</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がった<ruby>場合<rt>ばあい</rt></ruby>の<ruby>改善措置<rt>かいぜんそち</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>すること", "Set corrective actions for when sales fall.", "កំណត់វិធានការកែតម្រូវពេលការលក់ធ្លាក់ចុះ។"], ["モニタリングは<ruby>年<rt>ねん</rt></ruby>１<ruby>回<rt>かい</rt></ruby>おこなえばよい", "Monitoring once a year is enough.", "ការតាមដាន ១ ដងក្នុងមួយឆ្នាំគ្រប់គ្រាន់ហើយ។"]], "ans": 0, "exp": "⑤<ruby>改善措置<rt>かいぜんそち</rt></ruby>の<ruby>設定<rt>せってい</rt></ruby>は、<ruby>個々<rt>ここ</rt></ruby>の<ruby>重要管理点<rt>じゅうようかんりてん</rt></ruby>においてモニタリングの<ruby>結果<rt>けっか</rt></ruby><ruby>管理基準<rt>かんりきじゅん</rt></ruby>を<ruby>逸脱<rt>いつだつ</rt></ruby>したことが<ruby>判明<rt>はんめい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>の<ruby>改善措置<rt>かいぜんそち</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>することです。④モニタリングは<ruby>連続的<rt>れんぞくてき</rt></ruby><ruby>又<rt>また</rt></ruby>は<ruby>相当<rt>そうとう</rt></ruby>な<ruby>頻度<rt>ひんど</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Corrective actions are set for when monitoring shows deviation from critical limits. Monitoring is continuous or at sufficient frequency.", "kmExp": "វិធានការកែតម្រូវកំណត់សម្រាប់ពេលការតាមដានបង្ហាញការលើសស្តង់ដារគ្រប់គ្រង។ ការតាមដានធ្វើជាបន្តបន្ទាប់ ឬញឹកញាប់គ្រប់គ្រាន់។"}, {"id": "Q0023", "q": "<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the food hygiene manager?", "km": "អ្នកទទួលខុសត្រូវអនាម័យម្ហូបអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>は、<ruby>大<rt>おお</rt></ruby>きな<ruby>店<rt>みせ</rt></ruby>だけに<ruby>必要<rt>ひつよう</rt></ruby>である", "A food hygiene manager is only needed in large shops.", "អ្នកទទួលខុសត្រូវអនាម័យ ត្រូវការតែហាងធំប៉ុណ្ណោះ។"], ["<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>は、<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>の<ruby>意見<rt>いけん</rt></ruby>を<ruby>無視<rt>むし</rt></ruby>してよい", "Operators may ignore the manager's opinions.", "អ្នកប្រកបអាជីវកម្មអាចមិនអើពើនឹងយោបល់អ្នកទទួលខុសត្រូវបាន។"], ["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>いに<ruby>関<rt>かか</rt></ruby>わる<ruby>全<rt>すべ</rt></ruby>ての<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>の<ruby>設置<rt>せっち</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>づけられている", "All operators handling food must appoint a food hygiene manager.", "អ្នកប្រកបអាជីវកម្មទាំងអស់ដែលកាន់ម្ហូបអាហារ ត្រូវតែងតាំងអ្នកទទួលខុសត្រូវអនាម័យម្ហូបអាហារ។"]], "ans": 2, "exp": "<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>いに<ruby>関<rt>かか</rt></ruby>わる<ruby>全<rt>すべ</rt></ruby>ての<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>して<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>の<ruby>設置<rt>せっち</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>づけられています。<ruby>責任者<rt>せきにんしゃ</rt></ruby>は<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>に<ruby>対<rt>たい</rt></ruby>し<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>意見<rt>いけん</rt></ruby>を<ruby>述<rt>の</rt></ruby>べ、<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>はその<ruby>意見<rt>いけん</rt></ruby>を<ruby>尊重<rt>そんちょう</rt></ruby>することが<ruby>基準<rt>きじゅん</rt></ruby>として<ruby>定<rt>さだ</rt></ruby>められています。", "enExp": "All food operators must appoint a manager; the manager gives opinions to the operator, who must respect them.", "kmExp": "អ្នកប្រកបអាជីវកម្មម្ហូបអាហារទាំងអស់ត្រូវតែងតាំងអ្នកទទួលខុសត្រូវ; អ្នកទទួលខុសត្រូវផ្តល់យោបល់ ហើយអ្នកប្រកបអាជីវកម្មត្រូវគោរពយោបល់នោះ។"}, {"id": "Q0024", "q": "<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>に<ruby>該当<rt>がいとう</rt></ruby>する<ruby>者<rt>もの</rt></ruby>として、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Who does NOT qualify as a food hygiene manager?", "km": "អ្នកណាមិនសមជាអ្នកទទួលខុសត្រូវអនាម័យម្ហូបអាហារ?", "options": [["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>仕事<rt>しごと</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めたばかりで、<ruby>資格<rt>しかく</rt></ruby>も<ruby>講習会<rt>こうしゅうかい</rt></ruby>の<ruby>受講<rt>じゅこう</rt></ruby>もない<ruby>者<rt>もの</rt></ruby>", "A person who just started food work, with no qualification and no training course.", "អ្នកទើបចាប់ផ្តើមការងារម្ហូបអាហារ គ្មានគុណវុឌ្ឍិ និងមិនបានចូលវគ្គបណ្តុះបណ្តាល"], ["<ruby>調理師<rt>ちょうりし</rt></ruby>、<ruby>製菓衛生師<rt>せいかえいせいし</rt></ruby>、<ruby>栄養士<rt>えいようし</rt></ruby>など", "Cooks, confectionery hygienists, dietitians, etc.", "ចុងភៅ អ្នកអនាម័យនំ អ្នកជំនាញអាហារូបត្ថម្ភ ជាដើម"], ["<ruby>都道府県知事<rt>とどうふけんちじ</rt></ruby>などがおこなう<ruby>講習会<rt>こうしゅうかい</rt></ruby>を<ruby>受講<rt>じゅこう</rt></ruby>した<ruby>者<rt>もの</rt></ruby>", "A person who took a training course held by a prefectural governor, etc.", "អ្នកដែលបានចូលរួមវគ្គបណ្តុះបណ្តាលរបស់អភិបាលខេត្ត ជាដើម"]], "ans": 0, "exp": "<ruby>食品衛生責任者<rt>しょくひんえいせいせきにんしゃ</rt></ruby>は、①<ruby>食品衛生監視員<rt>しょくひんえいせいかんしいん</rt></ruby>または<ruby>食品衛生管理者<rt>しょくひんえいせいかんりしゃ</rt></ruby>の<ruby>資格要件<rt>しかくようけん</rt></ruby>を<ruby>満<rt>み</rt></ruby>たす<ruby>者<rt>もの</rt></ruby>、②<ruby>調理師<rt>ちょうりし</rt></ruby>・<ruby>製菓衛生師<rt>せいかえいせいし</rt></ruby>・<ruby>栄養士<rt>えいようし</rt></ruby>など、③<ruby>都道府県知事<rt>とどうふけんちじ</rt></ruby>などの<ruby>講習会<rt>こうしゅうかい</rt></ruby>を<ruby>受講<rt>じゅこう</rt></ruby>した<ruby>者<rt>もの</rt></ruby>のいずれかに<ruby>該当<rt>がいとう</rt></ruby>する<ruby>者<rt>もの</rt></ruby>です。", "enExp": "Managers must be: qualified inspectors/managers, cooks/dietitians etc., or persons who took an official training course.", "kmExp": "អ្នកទទួលខុសត្រូវត្រូវជា៖ អ្នកត្រួតពិនិត្យ/អ្នកគ្រប់គ្រងមានគុណវុឌ្ឍិ ចុងភៅ/អ្នកអាហារូបត្ថម្ភ ជាដើម ឬអ្នកបានចូលវគ្គបណ្តុះបណ្តាលផ្លូវការ។"}, {"id": "Q0025", "q": "<ruby>施設<rt>しせつ</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about cleaning the facility?", "km": "ការសម្អាតកន្លែង មួយណាត្រឹមត្រូវ?", "options": [["<ruby>床<rt>ゆか</rt></ruby>から１ｍの<ruby>高<rt>たか</rt></ruby>さまでの<ruby>内壁<rt>ないへき</rt></ruby>は<ruby>毎日清掃<rt>まいにちせいそう</rt></ruby>する", "Clean inner walls up to 1 m from the floor every day.", "សម្អាតជញ្ជាំងខាងក្នុងកម្ពស់ដល់ ១ ម៉ែត្រពីឥដ្ឋ ជារៀងរាល់ថ្ងៃ។"], ["<ruby>内壁<rt>ないへき</rt></ruby>や<ruby>床<rt>ゆか</rt></ruby>に<ruby>破損箇所<rt>はそんかしょ</rt></ruby>や<ruby>水<rt>みず</rt></ruby>たまりがあっても、<ruby>補修<rt>ほしゅう</rt></ruby>は<ruby>急<rt>いそ</rt></ruby>がなくてよい", "Damage or puddles on walls/floors do not need quick repair.", "ការខូចខាតឬទឹកដក់លើជញ្ជាំង/ឥដ្ឋ មិនបាច់ជួសជុលប្រញាប់ទេ។"], ["<ruby>排水溝<rt>はいすいこう</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>月<rt>つき</rt></ruby>１<ruby>回<rt>かい</rt></ruby>でよい", "Cleaning drains once a month is enough.", "សម្អាតលូ ១ ដងក្នុងមួយខែគ្រប់គ្រាន់ហើយ។"]], "ans": 0, "exp": "<ruby>床<rt>ゆか</rt></ruby>から１ｍの<ruby>高<rt>たか</rt></ruby>さまでの<ruby>内壁<rt>ないへき</rt></ruby>は<ruby>毎日清掃<rt>まいにちせいそう</rt></ruby>します。<ruby>内壁<rt>ないへき</rt></ruby>や<ruby>床<rt>ゆか</rt></ruby>に<ruby>破損箇所<rt>はそんかしょ</rt></ruby>や<ruby>水<rt>みず</rt></ruby>たまりがある<ruby>場合<rt>ばあい</rt></ruby>には<ruby>速<rt>すみ</rt></ruby>やかに<ruby>補修<rt>ほしゅう</rt></ruby>します。<ruby>排水溝<rt>はいすいこう</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>も<ruby>毎日<rt>まいにち</rt></ruby>おこないます。", "enExp": "Clean inner walls up to 1 m daily, repair damage/puddles promptly, and clean drains daily.", "kmExp": "សម្អាតជញ្ជាំងខាងក្នុងដល់ ១ ម៉ែត្ររាល់ថ្ងៃ ជួសជុលការខូចខាត/ទឹកដក់ឱ្យបានឆាប់ និងសម្អាតលូរាល់ថ្ងៃ។"}, {"id": "Q0026", "q": "ドライシステム（<ruby>床<rt>ゆか</rt></ruby>を<ruby>乾<rt>かわ</rt></ruby>いた<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>）について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the dry floor system?", "km": "ប្រព័ន្ធឥដ្ឋស្ងួត មួយណាត្រឹមត្រូវ?", "options": [["<ruby>床<rt>ゆか</rt></ruby>が<ruby>濡<rt>ぬ</rt></ruby>れても、<ruby>作業終了後<rt>さぎょうしゅうりょうご</rt></ruby>までそのままにしておく", "Leave a wet floor as it is until work ends.", "ទុកឥដ្ឋសើមនៅដដែលរហូតដល់ចប់ការងារ។"], ["ドライシステムでは<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>必要<rt>ひつよう</rt></ruby>ない", "No cleaning is needed in a dry system.", "ក្នុងប្រព័ន្ធស្ងួត មិនបាច់សម្អាតទេ។"], ["<ruby>作業中<rt>さぎょうちゅう</rt></ruby>に<ruby>床<rt>ゆか</rt></ruby>が<ruby>水<rt>みず</rt></ruby>で<ruby>濡<rt>ぬ</rt></ruby>れたり<ruby>食品残<rt>しょくひんざん</rt></ruby>さが<ruby>飛<rt>と</rt></ruby>び<ruby>散<rt>ち</rt></ruby>ったりした<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>直<rt>ただ</rt></ruby>ちに<ruby>専用<rt>せんよう</rt></ruby>の<ruby>機材<rt>きざい</rt></ruby>で<ruby>水<rt>みず</rt></ruby>を<ruby>除去<rt>じょきょ</rt></ruby>し、<ruby>残<rt>ざん</rt></ruby>さを<ruby>撤去<rt>てっきょ</rt></ruby>する", "If the floor gets wet or food scraps scatter during work, immediately remove water with dedicated tools and clear the scraps.", "បើឥដ្ឋសើមឬកម្ទេចអាហារខ្ចាត់ខ្ចាយពេលធ្វើការ ត្រូវយកទឹកចេញភ្លាមដោយឧបករណ៍ពិសេស និងសម្អាតកម្ទេចចេញ។"]], "ans": 2, "exp": "ドライシステムの<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>作業中<rt>さぎょうちゅう</rt></ruby>に<ruby>床<rt>ゆか</rt></ruby>が<ruby>水<rt>みず</rt></ruby>で<ruby>濡<rt>ぬ</rt></ruby>れたり、<ruby>食品残<rt>しょくひんざん</rt></ruby>さが<ruby>飛<rt>と</rt></ruby>び<ruby>散<rt>ち</rt></ruby>ったりした<ruby>場合<rt>ばあい</rt></ruby>には、<ruby>直<rt>ただ</rt></ruby>ちに<ruby>専用<rt>せんよう</rt></ruby>の<ruby>機材<rt>きざい</rt></ruby>（<ruby>水切<rt>みずき</rt></ruby>りワイパーなど）で<ruby>水<rt>みず</rt></ruby>を<ruby>除去<rt>じょきょ</rt></ruby>し、<ruby>残<rt>ざん</rt></ruby>さを<ruby>撤去<rt>てっきょ</rt></ruby>します。", "enExp": "In a dry system, immediately remove water and scraps if the floor gets wet during work.", "kmExp": "ក្នុងប្រព័ន្ធស្ងួត បើឥដ្ឋសើមពេលធ្វើការ ត្រូវយកទឹក និងកម្ទេចចេញភ្លាម។"}, {"id": "Q0027", "q": "<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>・<ruby>冷凍庫<rt>れいとうこ</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>と<ruby>清掃<rt>せいそう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about refrigerator/freezer temperature and cleaning?", "km": "សីតុណ្ហភាព និងការសម្អាតទូទឹកកក/ទូបង្កក មួយណាត្រឹមត្រូវ?", "options": [["<ruby>低温<rt>ていおん</rt></ruby>では<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>死滅<rt>しめつ</rt></ruby>するので、<ruby>庫内<rt>こない</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "Microbes die at low temperature, so cleaning inside is unnecessary.", "មីក្រូសរីរាង្គងាប់ក្នុងសីតុណ្ហភាពទាប ដូច្នេះមិនបាច់សម្អាតខាងក្នុងទេ។"], ["<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>は１０℃<ruby>以下<rt>いか</rt></ruby>、<ruby>冷凍庫<rt>れいとうこ</rt></ruby>は－１５℃<ruby>以下<rt>いか</rt></ruby>に<ruby>保<rt>たも</rt></ruby>つが、<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>死滅<rt>しめつ</rt></ruby>するわけではなく<ruby>低温<rt>ていおん</rt></ruby>でも<ruby>生存<rt>せいぞん</rt></ruby>しているので、<ruby>庫内<rt>こない</rt></ruby>の<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>重要<rt>じゅうよう</rt></ruby>である", "Keep the fridge at 10°C or below and freezer at -15°C or below, but microbes survive at low temperature, so regular cleaning inside is important.", "រក្សាទូទឹកកកនៅ ១០°C ចុះក្រោម និងទូបង្កកនៅ -១៥°C ចុះក្រោម ប៉ុន្តែមីក្រូសរីរាង្គនៅរស់ក្នុងសីតុណ្ហភាពទាប ដូច្នេះការសម្អាតខាងក្នុងជាប្រចាំជារឿងសំខាន់។"], ["<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>は１５℃<ruby>以下<rt>いか</rt></ruby>、<ruby>冷凍庫<rt>れいとうこ</rt></ruby>は－５℃<ruby>以下<rt>いか</rt></ruby>でよい", "Fridge 15°C or below and freezer -5°C or below are fine.", "ទូទឹកកក ១៥°C ចុះក្រោម និងទូបង្កក -៥°C ចុះក្រោម គឺបានហើយ។"]], "ans": 1, "exp": "<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>は１０℃<ruby>以下<rt>いか</rt></ruby>、<ruby>冷凍庫<rt>れいとうこ</rt></ruby>は－１５℃<ruby>以下<rt>いか</rt></ruby>に<ruby>保<rt>たも</rt></ruby>ちますが、<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>死滅<rt>しめつ</rt></ruby>するわけではなく<ruby>低温<rt>ていおん</rt></ruby>でも<ruby>生存<rt>せいぞん</rt></ruby>していますので、<ruby>庫内<rt>こない</rt></ruby>の<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Fridge 10°C or below, freezer -15°C or below; microbes survive, so regular cleaning matters.", "kmExp": "ទូទឹកកក ១០°C ចុះក្រោម ទូបង្កក -១៥°C ចុះក្រោម; មីក្រូសរីរាង្គនៅរស់ ដូច្នេះការសម្អាតជាប្រចាំសំខាន់។"}, {"id": "Q0028", "q": "<ruby>倉庫<rt>そうこ</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about storehouse management is wrong?", "km": "ការគ្រប់គ្រងឃ្លាំង មួយណាខុស?", "options": [["<ruby>食材<rt>しょくざい</rt></ruby>や<ruby>食品包材<rt>しょくひんほうざい</rt></ruby>、<ruby>容器<rt>ようき</rt></ruby>などは<ruby>床<rt>ゆか</rt></ruby>に<ruby>直置<rt>じかお</rt></ruby>きしない", "Do not place ingredients, packaging or containers directly on the floor.", "កុំដាក់គ្រឿងផ្សំ សម្ភារៈវេចខ្ចប់ ឬធុងផ្ទាល់លើឥដ្ឋ។"], ["<ruby>使<rt>つか</rt></ruby>いかけの<ruby>食品類<rt>しょくひんるい</rt></ruby>は、<ruby>虫<rt>むし</rt></ruby>の<ruby>餌<rt>えさ</rt></ruby>とならないようにフタ<ruby>付<rt>つ</rt></ruby>きの<ruby>容器<rt>ようき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れる", "Put opened foods in lidded containers so they do not feed insects.", "ដាក់អាហារប្រើមិនទាន់អស់ក្នុងធុងមានគម្រប ដើម្បីកុំឱ្យក្លាយជាចំណីសត្វល្អិត។"], ["<ruby>倉庫<rt>そうこ</rt></ruby>のすき<ruby>間<rt>ま</rt></ruby>や<ruby>破損箇所<rt>はそんかしょ</rt></ruby>は、<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>侵入<rt>しんにゅう</rt></ruby>とは<ruby>関係<rt>かんけい</rt></ruby>ないので<ruby>放置<rt>ほうち</rt></ruby>してよい", "Gaps and damage in the storehouse are unrelated to insect entry, so leave them.", "ចន្លោះ និងការខូចខាតក្នុងឃ្លាំង មិនពាក់ព័ន្ធនឹងការចូលរបស់សត្វល្អិតទេ ទុកចោលបាន។"]], "ans": 2, "exp": "<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>侵入<rt>しんにゅう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐために、<ruby>倉庫<rt>そうこ</rt></ruby>のすき<ruby>間<rt>ま</rt></ruby>や<ruby>破損箇所<rt>はそんかしょ</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>には、<ruby>発見次第<rt>はっけんしだい</rt></ruby>すぐに<ruby>補修<rt>ほしゅう</rt></ruby>します。<ruby>食材<rt>しょくざい</rt></ruby>などは<ruby>床<rt>ゆか</rt></ruby>に<ruby>直置<rt>じかお</rt></ruby>きしません。", "enExp": "Repair gaps/damage in the storehouse immediately when found to prevent insect entry; do not place food directly on the floor.", "kmExp": "ជួសជុលចន្លោះ/ការខូចខាតក្នុងឃ្លាំងភ្លាមពេលឃើញ ដើម្បីការពារសត្វល្អិតចូល; កុំដាក់អាហារផ្ទាល់លើឥដ្ឋ។"}, {"id": "Q0029", "q": "トイレの<ruby>清掃<rt>せいそう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about toilet cleaning?", "km": "ការសម្អាតបង្គន់ មួយណាត្រឹមត្រូវ?", "options": [["トイレの<ruby>清掃<rt>せいそう</rt></ruby>は、<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>合間<rt>あいま</rt></ruby>におこなうのが<ruby>望<rt>のぞ</rt></ruby>ましい", "It is best to clean the toilet between cooking tasks.", "ល្អបំផុតគឺសម្អាតបង្គន់ចន្លោះពេលចម្អិន។"], ["トイレ<ruby>専用<rt>せんよう</rt></ruby>の<ruby>履物<rt>はきもの</rt></ruby>は<ruby>必要<rt>ひつよう</rt></ruby>ない", "Dedicated toilet footwear is unnecessary.", "ស្បែកជើងពិសេសសម្រាប់បង្គន់ មិនចាំបាច់ទេ។"], ["<ruby>清掃時<rt>せいそうじ</rt></ruby>には<ruby>衛生手袋<rt>えいせいてぶくろ</rt></ruby>（<ruby>使<rt>つか</rt></ruby>い<ruby>捨<rt>す</rt></ruby>て<ruby>手袋<rt>てぶくろ</rt></ruby>）を<ruby>着用<rt>ちゃくよう</rt></ruby>し、<ruby>専用<rt>せんよう</rt></ruby>の<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>を<ruby>用<rt>もち</rt></ruby>いて、<ruby>毎日定期的<rt>まいにちていきてき</rt></ruby>に<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>をおこなう", "Wear disposable gloves, use dedicated cleaning tools, and clean/disinfect regularly every day.", "ពាក់ស្រោមដៃប្រើចោល ប្រើឧបករណ៍សម្អាតពិសេស ហើយសម្អាត/សម្លាប់មេរោគជាប្រចាំរាល់ថ្ងៃ។"]], "ans": 2, "exp": "<ruby>清掃時<rt>せいそうじ</rt></ruby>には<ruby>衛生手袋<rt>えいせいてぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>し、<ruby>専用<rt>せんよう</rt></ruby>の<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>を<ruby>用<rt>もち</rt></ruby>いて、<ruby>毎日定期的<rt>まいにちていきてき</rt></ruby>に<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>をおこないます。トイレ<ruby>清掃後<rt>せいそうご</rt></ruby>に<ruby>調理場内<rt>ちょうりばない</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>しないよう、トイレ<ruby>清掃<rt>せいそう</rt></ruby>はできるだけ<ruby>終業後<rt>しゅうぎょうご</rt></ruby>におこないます。", "enExp": "Wear disposable gloves, use dedicated tools, clean daily; clean the toilet after closing where possible so as not to contaminate the kitchen.", "kmExp": "ពាក់ស្រោមដៃប្រើចោល ប្រើឧបករណ៍ពិសេស សម្អាតរាល់ថ្ងៃ; សម្អាតបង្គន់ក្រោយបិទហាងតាមដែលអាច ដើម្បីកុំឱ្យបំពុលផ្ទះបាយ។"}, {"id": "Q0030", "q": "<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>の<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>いについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about handling cleaning tools?", "km": "ការកាន់ឧបករណ៍សម្អាត មួយណាត្រឹមត្រូវ?", "options": [["<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>を<ruby>作業場内<rt>さぎょうばない</rt></ruby>に<ruby>放置<rt>ほうち</rt></ruby>しても<ruby>問題<rt>もんだい</rt></ruby>ない", "Leaving cleaning tools in the work area is no problem.", "ទុកឧបករណ៍សម្អាតក្នុងកន្លែងធ្វើការ មិនមានបញ្ហាទេ។"], ["<ruby>調理<rt>ちょうり</rt></ruby>や<ruby>食品製造時<rt>しょくひんせいぞうじ</rt></ruby>に<ruby>不必要<rt>ふひつよう</rt></ruby>な<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>などを<ruby>調理場内<rt>ちょうりばない</rt></ruby>に<ruby>放置<rt>ほうち</rt></ruby>せず、<ruby>所定<rt>しょてい</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>する", "Do not leave unneeded cleaning tools in the kitchen during cooking; store them in the designated place.", "កុំទុកឧបករណ៍សម្អាតដែលមិនត្រូវការក្នុងផ្ទះបាយពេលចម្អិន; ទុកនៅកន្លែងកំណត់។"], ["モップやブラシは<ruby>床<rt>ゆか</rt></ruby>に<ruby>直置<rt>じかお</rt></ruby>きして<ruby>保管<rt>ほかん</rt></ruby>する", "Store mops and brushes directly on the floor.", "ទុកម៉ុប និងច្រាសផ្ទាល់លើឥដ្ឋ។"]], "ans": 1, "exp": "<ruby>清掃用具<rt>せいそうようぐ</rt></ruby>を<ruby>作業場内<rt>さぎょうばない</rt></ruby>に<ruby>放置<rt>ほうち</rt></ruby>していると、<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>の<ruby>増殖<rt>ぞうしょく</rt></ruby>の<ruby>危険<rt>きけん</rt></ruby>や<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になります。<ruby>所定<rt>しょてい</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>し、モップやブラシが<ruby>床<rt>ゆか</rt></ruby>に<ruby>直置<rt>じかお</rt></ruby>きにならないようにつるして<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Leaving cleaning tools in the work area risks bacterial growth and foreign matter; store them in place, hung so they do not touch the floor.", "kmExp": "ការទុកឧបករណ៍សម្អាតក្នុងកន្លែងធ្វើការ បង្កហានិភ័យបាក់តេរីកើន និងវត្ថុបរទេស; ទុកនៅកន្លែងកំណត់ ដោយព្យួរឱ្យផុតឥដ្ឋ។"}, {"id": "Q0031", "q": "<ruby>調理施設<rt>ちょうりしせつ</rt></ruby>での<ruby>動物飼育<rt>どうぶつしいく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about keeping animals in cooking facilities?", "km": "ការចិញ្ចឹមសត្វក្នុងកន្លែងចម្អិន មួយណាត្រឹមត្រូវ?", "options": [["「<ruby>食品<rt>しょくひん</rt></ruby><ruby>又<rt>また</rt></ruby>は<ruby>添加物<rt>てんかぶつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>い、<ruby>又<rt>また</rt></ruby>は<ruby>保存<rt>ほぞん</rt></ruby>する<ruby>区域<rt>くいき</rt></ruby>において<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>飼育<rt>しいく</rt></ruby>しないこと」と<ruby>定<rt>さだ</rt></ruby>められている", "It is prescribed not to keep animals in areas where food or additives are handled or stored.", "ត្រូវបានកំណត់ថា មិនត្រូវចិញ្ចឹមសត្វក្នុងតំបន់ដែលកាន់ឬរក្សាម្ហូបអាហារ ឬសារធាតុបន្ថែមទេ។"], ["<ruby>小<rt>ちい</rt></ruby>さな<ruby>動物<rt>どうぶつ</rt></ruby>なら<ruby>調理施設内<rt>ちょうりしせつない</rt></ruby>で<ruby>飼<rt>か</rt></ruby>ってよい", "Small animals may be kept inside the cooking facility.", "សត្វតូចអាចចិញ្ចឹមក្នុងកន្លែងចម្អិនបាន។"], ["<ruby>猫<rt>ねこ</rt></ruby>カフェでは、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>飼育<rt>しいく</rt></ruby>スペースは<ruby>調理場<rt>ちょうりば</rt></ruby>でもよい", "In a cat café, the animal area may be in the kitchen.", "ក្នុងហាងកាហ្វេឆ្មា កន្លែងសត្វអាចនៅផ្ទះបាយបាន។"]], "ans": 0, "exp": "「<ruby>食品<rt>しょくひん</rt></ruby><ruby>又<rt>また</rt></ruby>は<ruby>添加物<rt>てんかぶつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>い、<ruby>又<rt>また</rt></ruby>は<ruby>保存<rt>ほぞん</rt></ruby>する<ruby>区域<rt>くいき</rt></ruby>において<ruby>動物<rt>どうぶつ</rt></ruby>を<ruby>飼育<rt>しいく</rt></ruby>しないこと」と<ruby>定<rt>さだ</rt></ruby>められています。<ruby>動物<rt>どうぶつ</rt></ruby>カフェなどでも、<ruby>動物<rt>どうぶつ</rt></ruby>の<ruby>飼育<rt>しいく</rt></ruby>スペースは<ruby>客席<rt>きゃくせき</rt></ruby>のみです。", "enExp": "Animals must not be kept where food/additives are handled or stored; even in animal cafés, animals stay only in the seating area.", "kmExp": "មិនត្រូវចិញ្ចឹមសត្វនៅកន្លែងកាន់ឬរក្សាម្ហូបអាហារ/សារធាតុបន្ថែមទេ; ទោះហាងកាហ្វេសត្វក៏ដោយ សត្វនៅតែក្នុងតំបន់អង្គុយរបស់ភ្ញៀវប៉ុណ្ណោះ។"}, {"id": "Q0032", "q": "<ruby>機械器具<rt>きかいきぐ</rt></ruby>の<ruby>使用区分<rt>しようくぶん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about separating equipment use?", "km": "ការបែងចែកការប្រើឧបករណ៍ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>専用使用<rt>せんようしよう</rt></ruby>できない<ruby>機械器具<rt>きかいきぐ</rt></ruby>は、<ruby>洗浄<rt>せんじょう</rt></ruby>しなくても<ruby>使<rt>つか</rt></ruby>ってよい", "Equipment that cannot be dedicated may be used without washing.", "ឧបករណ៍ដែលមិនអាចប្រើផ្តាច់មុខ អាចប្រើដោយមិនបាច់លាងបាន។"], ["<ruby>器具<rt>きぐ</rt></ruby>の<ruby>使用区分<rt>しようくぶん</rt></ruby>は、<ruby>二次汚染<rt>にじおせん</rt></ruby>とは<ruby>関係<rt>かんけい</rt></ruby>ない", "Separating equipment use is unrelated to secondary contamination.", "ការបែងចែកឧបករណ៍ មិនពាក់ព័ន្ធនឹងការបំពុលបន្ទាប់បន្សំទេ។"], ["<ruby>機械器具<rt>きかいきぐ</rt></ruby>は<ruby>用途別<rt>ようとべつ</rt></ruby>（<ruby>下処理用<rt>したしょりよう</rt></ruby>、<ruby>調理用<rt>ちょうりよう</rt></ruby>など）、<ruby>食品種類別<rt>しょくひんしゅるいべつ</rt></ruby>（<ruby>食肉類<rt>しょくにくるい</rt></ruby>、<ruby>魚介類<rt>ぎょかいるい</rt></ruby>、<ruby>野菜類<rt>やさいるい</rt></ruby>、<ruby>加熱調理済<rt>かねつちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>など）に<ruby>用意<rt>ようい</rt></ruby>し、<ruby>混同<rt>こんどう</rt></ruby>しないように<ruby>使用<rt>しよう</rt></ruby>する", "Prepare equipment by purpose (prep, cooking) and by food type (meat, seafood, vegetables, cooked food), and do not mix them up.", "រៀបចំឧបករណ៍តាមគោលបំណង (រៀបចំដំបូង ចម្អិន) និងតាមប្រភេទអាហារ (សាច់ គ្រឿងសមុទ្រ បន្លែ អាហារឆ្អិន) ហើយកុំប្រើច្រឡំគ្នា។"]], "ans": 2, "exp": "<ruby>機械器具<rt>きかいきぐ</rt></ruby>は<ruby>用途別<rt>ようとべつ</rt></ruby>・<ruby>食品種類別<rt>しょくひんしゅるいべつ</rt></ruby>に<ruby>用意<rt>ようい</rt></ruby>し、<ruby>混同<rt>こんどう</rt></ruby>しないように<ruby>使用<rt>しよう</rt></ruby>します。<ruby>専用使用<rt>せんようしよう</rt></ruby>できない<ruby>機械器具<rt>きかいきぐ</rt></ruby>は、<ruby>十分<rt>じゅうぶん</rt></ruby>に<ruby>洗浄<rt>せんじょう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>し、<ruby>清潔<rt>せいけつ</rt></ruby>に<ruby>保<rt>たも</rt></ruby>ちます。", "enExp": "Prepare equipment by purpose and food type; equipment that cannot be dedicated must be thoroughly washed and disinfected.", "kmExp": "រៀបចំឧបករណ៍តាមគោលបំណង និងប្រភេទអាហារ; ឧបករណ៍ដែលមិនអាចប្រើផ្តាច់មុខ ត្រូវលាង និងសម្លាប់មេរោគឱ្យបានសព្វគ្រប់។"}, {"id": "Q0033", "q": "「<ruby>洗浄<rt>せんじょう</rt></ruby>」と「<ruby>消毒<rt>しょうどく</rt></ruby>」の<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>けについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about distinguishing washing and disinfection?", "km": "ការបែងចែក «លាង» និង «សម្លាប់មេរោគ» មួយណាត្រឹមត្រូវ?", "options": [["「<ruby>洗浄<rt>せんじょう</rt></ruby>」と「<ruby>消毒<rt>しょうどく</rt></ruby>」は<ruby>同<rt>おな</rt></ruby>じことである", "Washing and disinfection are the same thing.", "ការលាង និងការសម្លាប់មេរោគ ជារឿងតែមួយ។"], ["<ruby>汚<rt>よご</rt></ruby>れや<ruby>異物<rt>いぶつ</rt></ruby>を<ruby>落<rt>お</rt></ruby>とす<ruby>目的<rt>もくてき</rt></ruby>であれば「<ruby>洗浄<rt>せんじょう</rt></ruby>」を、<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>を<ruby>除<rt>のぞ</rt></ruby>きたい<ruby>場合<rt>ばあい</rt></ruby>には「<ruby>消毒<rt>しょうどく</rt></ruby>」をおこなう", "Wash to remove dirt and foreign matter; disinfect to remove harmful microorganisms.", "លាងដើម្បីយកភាពកខ្វក់ និងវត្ថុបរទេសចេញ; សម្លាប់មេរោគដើម្បីយកមីក្រូសរីរាង្គគ្រោះថ្នាក់ចេញ។"], ["「<ruby>消毒<rt>しょうどく</rt></ruby>」だけで<ruby>汚<rt>よご</rt></ruby>れも<ruby>落<rt>お</rt></ruby>ちるので、「<ruby>洗浄<rt>せんじょう</rt></ruby>」は<ruby>不要<rt>ふよう</rt></ruby>である", "Disinfection alone removes dirt, so washing is unnecessary.", "ការសម្លាប់មេរោគតែមួយយកភាពកខ្វក់ចេញបាន ដូច្នេះមិនបាច់លាងទេ។"]], "ans": 1, "exp": "<ruby>汚<rt>よご</rt></ruby>れや<ruby>異物<rt>いぶつ</rt></ruby>を<ruby>落<rt>お</rt></ruby>とす<ruby>目的<rt>もくてき</rt></ruby>であれば「<ruby>洗浄<rt>せんじょう</rt></ruby>」を、<ruby>有害微生物<rt>ゆうがいびせいぶつ</rt></ruby>を<ruby>除<rt>のぞ</rt></ruby>きたい<ruby>場合<rt>ばあい</rt></ruby>には「<ruby>消毒<rt>しょうどく</rt></ruby>」をおこないます。<ruby>目的<rt>もくてき</rt></ruby>に<ruby>合<rt>あ</rt></ruby>わせて<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>手段<rt>しゅだん</rt></ruby>を<ruby>選択<rt>せんたく</rt></ruby>し、<ruby>組<rt>く</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせて<ruby>活用<rt>かつよう</rt></ruby>します。", "enExp": "Wash for dirt/foreign matter, disinfect for harmful microbes; choose and combine methods to suit the purpose.", "kmExp": "លាងសម្រាប់ភាពកខ្វក់/វត្ថុបរទេស សម្លាប់មេរោគសម្រាប់មីក្រូសរីរាង្គគ្រោះថ្នាក់; ជ្រើស និងផ្សំវិធីតាមគោលបំណង។"}, {"id": "Q0034", "q": "バイオフィルムについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about biofilm?", "km": "បាយ៉ូហ្វីល មួយណាត្រឹមត្រូវ?", "options": [["<ruby>洗浄<rt>せんじょう</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>な<ruby>場合<rt>ばあい</rt></ruby>、<ruby>容器<rt>ようき</rt></ruby>や<ruby>器具類表面<rt>きぐるいひょうめん</rt></ruby>の<ruby>食品残<rt>しょくひんざん</rt></ruby>さを<ruby>栄養源<rt>えいようげん</rt></ruby>として<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>増殖<rt>ぞうしょく</rt></ruby>し、<ruby>強固<rt>きょうこ</rt></ruby>なバイオフィルムを<ruby>作<rt>つく</rt></ruby>ることがある", "If washing is insufficient, microbes grow using food residue on surfaces and can form a tough biofilm.", "បើលាងមិនគ្រប់គ្រាន់ មីក្រូសរីរាង្គកើនដោយប្រើកម្ទេចអាហារលើផ្ទៃ ហើយអាចបង្កើតបាយ៉ូហ្វីលរឹងមាំ។"], ["バイオフィルムは<ruby>通常<rt>つうじょう</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>で<ruby>簡単<rt>かんたん</rt></ruby>に<ruby>除去<rt>じょきょ</rt></ruby>できる", "Biofilm is easily removed by ordinary washing.", "បាយ៉ូហ្វីលយកចេញបានងាយដោយការលាងធម្មតា។"], ["バイオフィルムができても、<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>微生物汚染<rt>びせいぶつおせん</rt></ruby>の<ruby>危険<rt>きけん</rt></ruby>はない", "Even if biofilm forms, there is no risk of microbial contamination of food.", "ទោះបាយ៉ូហ្វីលកើត ក៏គ្មានហានិភ័យបំពុលអាហារដែរ។"]], "ans": 0, "exp": "<ruby>洗浄<rt>せんじょう</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>な<ruby>場合<rt>ばあい</rt></ruby>には、<ruby>食品残<rt>しょくひんざん</rt></ruby>さを<ruby>栄養源<rt>えいようげん</rt></ruby>として<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>増殖<rt>ぞうしょく</rt></ruby>し、<ruby>強固<rt>きょうこ</rt></ruby>なバイオフィルムを<ruby>作<rt>つく</rt></ruby>ることがあります。<ruby>通常<rt>つうじょう</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>では<ruby>除去<rt>じょきょ</rt></ruby>が<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>困難<rt>こんなん</rt></ruby>となります。", "enExp": "Insufficient washing lets microbes form tough biofilm from food residue; ordinary washing then finds it very hard to remove.", "kmExp": "ការលាងមិនគ្រប់គ្រាន់ធ្វើឱ្យមីក្រូសរីរាង្គបង្កើតបាយ៉ូហ្វីលរឹងមាំពីកម្ទេចអាហារ; ការលាងធម្មតាពិបាកយកចេញណាស់។"}, {"id": "Q0035", "q": "<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>保管<rt>ほかん</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about storing detergents is wrong?", "km": "ការរក្សាទឹកថ្នាំលាង មួយណាខុស?", "options": [["<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>を<ruby>小分<rt>こわ</rt></ruby>けする<ruby>際<rt>さい</rt></ruby>は、<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>空<rt>あ</rt></ruby>き<ruby>容器<rt>ようき</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>せず、<ruby>小分<rt>こわ</rt></ruby>け<ruby>容器<rt>ようき</rt></ruby>に<ruby>内容物名<rt>ないようぶつめい</rt></ruby>を<ruby>大<rt>おお</rt></ruby>きく<ruby>表示<rt>ひょうじ</rt></ruby>する", "When decanting detergent, do not use empty food containers; label the contents largely on the container.", "ពេលចែកទឹកថ្នាំលាង កុំប្រើធុងអាហារទទេ; សរសេរឈ្មោះខ្លឹមសារឱ្យធំលើធុង។"], ["ラベルは<ruby>邪魔<rt>じゃま</rt></ruby>なので<ruby>剥<rt>は</rt></ruby>がして<ruby>保管<rt>ほかん</rt></ruby>する", "Peel off labels because they get in the way.", "បកស្លាកចេញព្រោះវារំខាន។"], ["<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>は、<ruby>食品原材料<rt>しょくひんげんざいりょう</rt></ruby>、<ruby>調理済<rt>ちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>、<ruby>食器具類<rt>しょっきぐるい</rt></ruby>とは<ruby>別<rt>べつ</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>する", "Store detergents separately from ingredients, cooked food and tableware/utensils.", "រក្សាទឹកថ្នាំលាងដាច់ដោយឡែកពីគ្រឿងផ្សំ អាហារឆ្អិន និងចាន/ឧបករណ៍។"]], "ans": 1, "exp": "ラベルなどには<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>や<ruby>使用上<rt>しようじょう</rt></ruby>の<ruby>注意<rt>ちゅうい</rt></ruby>などが<ruby>記<rt>しる</rt></ruby>されていますので<ruby>剥<rt>は</rt></ruby>がさず、<ruby>確認<rt>かくにん</rt></ruby>しやすい<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>します。<ruby>容器<rt>ようき</rt></ruby>にはフタをして<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Labels show the detergent type and cautions, so do not peel them off; keep them readable and keep lids on containers.", "kmExp": "ស្លាកបង្ហាញប្រភេទទឹកថ្នាំលាង និងការប្រុងប្រយ័ត្ន ដូច្នេះកុំបកចេញ; រក្សាឱ្យអានបាន និងបិទគម្របធុង។"}, {"id": "Q0036", "q": "<ruby>食器類<rt>しょっきるい</rt></ruby>の<ruby>洗浄方法<rt>せんじょうほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about washing tableware?", "km": "វិធីលាងចាន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>った<ruby>後<rt>あと</rt></ruby>、すすぎは<ruby>不要<rt>ふよう</rt></ruby>である", "After washing with detergent, rinsing is unnecessary.", "ក្រោយលាងដោយទឹកថ្នាំលាង មិនបាច់លាងជម្រះទេ។"], ["<ruby>使用<rt>しよう</rt></ruby>された<ruby>食器類<rt>しょっきるい</rt></ruby>は、<ruby>食品残<rt>しょくひんざん</rt></ruby>さを<ruby>落<rt>お</rt></ruby>とし、<ruby>流水<rt>りゅうすい</rt></ruby>または４０℃<ruby>位<rt>くらい</rt></ruby>の<ruby>微温水<rt>びおんすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>す", "Remove food residue from used tableware and rinse with running water or lukewarm water of about 40°C.", "យកកម្ទេចអាហារចេញពីចានប្រើរួច ហើយលាងដោយទឹកហូរ ឬទឹកក្តៅឧណ្ហៗប្រហែល ៤០°C។"], ["<ruby>食器類<rt>しょっきるい</rt></ruby>は<ruby>冷水<rt>れいすい</rt></ruby>だけで<ruby>洗<rt>あら</rt></ruby>えば<ruby>十分<rt>じゅうぶん</rt></ruby>である", "Washing tableware with cold water only is enough.", "លាងចានដោយទឹកត្រជាក់តែមួយគ្រប់គ្រាន់ហើយ។"]], "ans": 1, "exp": "<ruby>使用<rt>しよう</rt></ruby>された<ruby>食器類<rt>しょっきるい</rt></ruby>は、<ruby>食品残<rt>しょくひんざん</rt></ruby>さを<ruby>落<rt>お</rt></ruby>とし、<ruby>流水<rt>りゅうすい</rt></ruby>または４０℃<ruby>位<rt>くらい</rt></ruby>の<ruby>微温水<rt>びおんすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>します。<ruby>次<rt>つ</rt></ruby>いで<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>で<ruby>汚<rt>よご</rt></ruby>れを<ruby>除去<rt>じょきょ</rt></ruby>し、<ruby>十分<rt>じゅうぶん</rt></ruby>にすすぎ<ruby>洗<rt>あら</rt></ruby>いをした<ruby>後<rt>あと</rt></ruby>に<ruby>乾燥<rt>かんそう</rt></ruby>させます。", "enExp": "Rinse off residue with running or ~40°C lukewarm water, wash with detergent, rinse well, then dry.", "kmExp": "លាងកម្ទេចចេញដោយទឹកហូរ ឬទឹកក្តៅឧណ្ហៗប្រហែល ៤០°C លាងដោយទឹកថ្នាំលាង ជម្រះឱ្យបានល្អ ហើយសម្ងួត។"}, {"id": "Q0037", "q": "<ruby>調理器具類<rt>ちょうりきぐるい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about cooking utensils?", "km": "ឧបករណ៍ចម្អិន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>木製<rt>もくせい</rt></ruby>のまな<ruby>板<rt>いた</rt></ruby>は<ruby>傷<rt>きず</rt></ruby>がつきやすく、そこに<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>入<rt>はい</rt></ruby>り<ruby>込<rt>こ</rt></ruby>みやすいため<ruby>使用<rt>しよう</rt></ruby>しないほうが<ruby>望<rt>のぞ</rt></ruby>ましい", "Wooden cutting boards scratch easily and microbes get in, so it is better not to use them.", "ជ្រុញឈើងាយមានស្នាម ហើយមីក្រូសរីរាង្គចូលបាន ដូច្នេះល្អជាងកុំប្រើ។"], ["<ruby>網<rt>あみ</rt></ruby>が<ruby>弱<rt>よわ</rt></ruby>ったザルや<ruby>破<rt>やぶ</rt></ruby>れたザルは、そのまま<ruby>使<rt>つか</rt></ruby>い<ruby>続<rt>つづ</rt></ruby>けてよい", "Weakened or torn strainers may keep being used as they are.", "កន្ត្រងដែលខ្សោយឬរហែក អាចប្រើបន្តបាន។"], ["<ruby>包丁<rt>ほうちょう</rt></ruby>やまな<ruby>板<rt>いた</rt></ruby>で<ruby>鮮魚介類<rt>せんぎょかいるい</rt></ruby>や<ruby>生肉<rt>なまにく</rt></ruby>を<ruby>処理<rt>しょり</rt></ruby>した<ruby>後<rt>あと</rt></ruby>は、そのまま<ruby>次<rt>つぎ</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>に<ruby>使<rt>つか</rt></ruby>ってよい", "After processing raw seafood or meat, knives/boards may be used for the next ingredient as they are.", "ក្រោយកាត់គ្រឿងសមុទ្រឆៅឬសាច់ឆៅ កាំបិត/ជ្រុញអាចប្រើសម្រាប់គ្រឿងបន្ទាប់បានភ្លាម។"]], "ans": 0, "exp": "<ruby>木製<rt>もくせい</rt></ruby>のまな<ruby>板<rt>いた</rt></ruby>は<ruby>傷<rt>きず</rt></ruby>がつきやすく<ruby>微生物<rt>びせいぶつ</rt></ruby>が<ruby>入<rt>はい</rt></ruby>り<ruby>込<rt>こ</rt></ruby>みやすいため<ruby>使用<rt>しよう</rt></ruby>しないほうが<ruby>望<rt>のぞ</rt></ruby>ましいです。<ruby>網<rt>あみ</rt></ruby>が<ruby>弱<rt>よわ</rt></ruby>ったものや<ruby>破<rt>やぶ</rt></ruby>れたザルは<ruby>異物混入<rt>いぶつこんにゅう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>になるので<ruby>直<rt>ただ</rt></ruby>ちに<ruby>取<rt>と</rt></ruby>り<ruby>替<rt>か</rt></ruby>えます。", "enExp": "Avoid wooden boards; replace weakened/torn strainers immediately as they cause foreign matter.", "kmExp": "កុំប្រើជ្រុញឈើ; ប្តូរកន្ត្រងខ្សោយ/រហែកភ្លាម ព្រោះបង្កវត្ថុបរទេស។"}, {"id": "Q0038", "q": "<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>と<ruby>特性<rt>とくせい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about detergent types and properties?", "km": "ប្រភេទ និងលក្ខណៈទឹកថ្នាំលាង មួយណាត្រឹមត្រូវ?", "options": [["<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>は<ruby>殺菌<rt>さっきん</rt></ruby>を<ruby>目的<rt>もくてき</rt></ruby>としたものである", "Neutral detergent is intended for sterilisation.", "ទឹកថ្នាំលាងអព្យាក្រឹត មានគោលបំណងសម្លាប់មេរោគ។"], ["<ruby>石<rt>せっ</rt></ruby>けんは<ruby>中性<rt>ちゅうせい</rt></ruby>である", "Soap is neutral.", "សាប៊ូជាអព្យាក្រឹត។"], ["<ruby>酸性洗浄剤<rt>さんせいせんじょうざい</rt></ruby>は<ruby>次亜塩素酸<rt>じあえんそさん</rt></ruby>ナトリウム<ruby>溶液<rt>ようえき</rt></ruby>と<ruby>混<rt>ま</rt></ruby>ぜると<ruby>塩素<rt>えんそ</rt></ruby>ガスを<ruby>発生<rt>はっせい</rt></ruby>するので<ruby>危険<rt>きけん</rt></ruby>である", "Acidic detergent mixed with sodium hypochlorite solution generates chlorine gas and is dangerous.", "ទឹកថ្នាំលាងអាស៊ីតលាយជាមួយសូលុយស្យុងសូដ្យូមហ៊ីប៉ូក្លរីត បង្កើតឧស្ម័នក្លរ ហើយគ្រោះថ្នាក់។"]], "ans": 2, "exp": "<ruby>酸性洗浄剤<rt>さんせいせんじょうざい</rt></ruby>は<ruby>次亜塩素酸<rt>じあえんそさん</rt></ruby>ナトリウム<ruby>溶液<rt>ようえき</rt></ruby>と<ruby>混<rt>ま</rt></ruby>ぜると<ruby>塩素<rt>えんそ</rt></ruby>ガスを<ruby>発生<rt>はっせい</rt></ruby>するので<ruby>危険<rt>きけん</rt></ruby>です。<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>は<ruby>殺菌<rt>さっきん</rt></ruby>を<ruby>目的<rt>もくてき</rt></ruby>としたものではなく、<ruby>石<rt>せっ</rt></ruby>けんは<ruby>中性<rt>ちゅうせい</rt></ruby>ではなく<ruby>弱<rt>じゃく</rt></ruby>アルカリ<ruby>性<rt>せい</rt></ruby>です。", "enExp": "Acid + sodium hypochlorite makes chlorine gas. Neutral detergent is not for sterilisation; soap is weakly alkaline, not neutral.", "kmExp": "អាស៊ីត + សូដ្យូមហ៊ីប៉ូក្លរីត បង្កើតឧស្ម័នក្លរ។ ទឹកថ្នាំលាងអព្យាក្រឹតមិនមែនសម្រាប់សម្លាប់មេរោគទេ; សាប៊ូជាអាល់កាឡាំងខ្សោយ មិនមែនអព្យាក្រឹតទេ។"}, {"id": "Q0039", "q": "<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>使用基準<rt>しようきじゅん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about detergent use standards?", "km": "ស្តង់ដារប្រើទឹកថ្នាំលាង មួយណាត្រឹមត្រូវ?", "options": [["ため<ruby>水<rt>みず</rt></ruby>ですすぐ<ruby>場合<rt>ばあい</rt></ruby>は、１<ruby>回<rt>かい</rt></ruby>ですすげばよい", "When rinsing in stored water, once is enough.", "ពេលជម្រះដោយទឹកដាក់ធុង ១ ដងគ្រប់គ្រាន់ហើយ។"], ["<ruby>野菜<rt>やさい</rt></ruby>または<ruby>果実<rt>かじつ</rt></ruby>が５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>溶液<rt>ようえき</rt></ruby>に<ruby>浸<rt>しん</rt></ruby>せきされないようにする。<ruby>流水<rt>りゅうすい</rt></ruby>ですすぐ<ruby>場合<rt>ばあい</rt></ruby>、<ruby>野菜<rt>やさい</rt></ruby>・<ruby>果実<rt>かじつ</rt></ruby>は３０<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>、<ruby>食器<rt>しょっき</rt></ruby>は５<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>すすぐ", "Do not soak vegetables/fruit in detergent solution for 5 minutes or more. Rinsing in running water: vegetables/fruit 30 seconds or more, tableware 5 seconds or more.", "កុំត្រាំបន្លែ/ផ្លែឈើក្នុងសូលុយស្យុងទឹកថ្នាំលាង ៥ នាទីឡើងទៅ។ លាងជម្រះដោយទឹកហូរ៖ បន្លែ/ផ្លែឈើ ៣០ វិនាទីឡើងទៅ ចាន ៥ វិនាទីឡើងទៅ។"], ["<ruby>野菜<rt>やさい</rt></ruby>は<ruby>洗浄剤<rt>せんじょうざい</rt></ruby>に１０<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>浸<rt>つ</rt></ruby>けるのがよい", "Soak vegetables in detergent for 10 minutes or more.", "ត្រាំបន្លែក្នុងទឹកថ្នាំលាង ១០ នាទីឡើងទៅទើបល្អ។"]], "ans": 1, "exp": "<ruby>野菜<rt>やさい</rt></ruby>または<ruby>果実<rt>かじつ</rt></ruby>が５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>洗浄剤<rt>せんじょうざい</rt></ruby>の<ruby>溶液<rt>ようえき</rt></ruby>に<ruby>浸<rt>しん</rt></ruby>せきされないようにします。<ruby>流水<rt>りゅうすい</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby><ruby>野菜<rt>やさい</rt></ruby>・<ruby>果実<rt>かじつ</rt></ruby>は３０<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>、<ruby>食器<rt>しょっき</rt></ruby>は５<ruby>秒間以上<rt>びょうかんいじょう</rt></ruby>、ため<ruby>水<rt>みず</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>はため<ruby>水<rt>みず</rt></ruby>をかえて２<ruby>回以上<rt>かいいじょう</rt></ruby>すすぎます。", "enExp": "Do not soak veg/fruit 5+ minutes; rinse veg/fruit 30s+, dishes 5s+ in running water, or 2+ times changing stored water.", "kmExp": "កុំត្រាំបន្លែ/ផ្លែឈើ ៥ នាទីឡើងទៅ; ជម្រះបន្លែ/ផ្លែឈើ ៣០ វិនាទីឡើងទៅ ចាន ៥ វិនាទីឡើងទៅដោយទឹកហូរ ឬ ២ ដងឡើងទៅដោយប្តូរទឹកធុង។"}, {"id": "Q0040", "q": "<ruby>食器類<rt>しょっきるい</rt></ruby>・<ruby>調理器具類<rt>ちょうりきぐるい</rt></ruby>の<ruby>消毒方法<rt>しょうどくほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about disinfecting tableware and utensils?", "km": "វិធីសម្លាប់មេរោគចាន និងឧបករណ៍ចម្អិន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>洗浄後<rt>せんじょうご</rt></ruby>の<ruby>食器類<rt>しょっきるい</rt></ruby>、<ruby>調理器具<rt>ちょうりきぐ</rt></ruby>・<ruby>機械類<rt>きかいるい</rt></ruby>は８０℃で５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>して<ruby>消毒<rt>しょうどく</rt></ruby>する。<ruby>布<rt>ふ</rt></ruby>きん、タオルなどは１００℃で５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby>の<ruby>煮沸殺菌<rt>しゃふつさっきん</rt></ruby>が<ruby>有効<rt>ゆうこう</rt></ruby>である", "Heat-disinfect washed tableware/utensils at 80°C for 5 minutes or more; boiling cloths/towels at 100°C for 5 minutes or more is effective.", "សម្លាប់មេរោគចាន/ឧបករណ៍លាងរួចដោយកម្តៅ ៨០°C យ៉ាងតិច ៥ នាទី; ស្ងោរក្រណាត់/កន្សែងនៅ ១០០°C យ៉ាងតិច ៥ នាទី មានប្រសិទ្ធភាព។"], ["<ruby>加熱消毒<rt>かねつしょうどく</rt></ruby>は６０℃で１<ruby>分間<rt>ぷんかん</rt></ruby>でよい", "Heat disinfection at 60°C for 1 minute is enough.", "សម្លាប់មេរោគដោយកម្តៅ ៦០°C រយៈពេល ១ នាទីគ្រប់គ្រាន់ហើយ។"], ["<ruby>消毒<rt>しょうどく</rt></ruby>は<ruby>洗浄<rt>せんじょう</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>におこなうのが<ruby>効果的<rt>こうかてき</rt></ruby>である", "Disinfecting before washing is effective.", "សម្លាប់មេរោគមុនលាង មានប្រសិទ្ធភាព។"]], "ans": 0, "exp": "<ruby>洗浄後<rt>せんじょうご</rt></ruby>の<ruby>食器類<rt>しょっきるい</rt></ruby>、<ruby>調理器具<rt>ちょうりきぐ</rt></ruby>・<ruby>機械類<rt>きかいるい</rt></ruby>は８０℃で５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>して<ruby>消毒<rt>しょうどく</rt></ruby>します。<ruby>布<rt>ふ</rt></ruby>きん、タオルなどは１００℃で５<ruby>分間以上<rt>ふんかんいじょう</rt></ruby>の<ruby>煮沸殺菌<rt>しゃふつさっきん</rt></ruby>が<ruby>有効<rt>ゆうこう</rt></ruby>です。<ruby>洗浄<rt>せんじょう</rt></ruby>で<ruby>有機物<rt>ゆうきぶつ</rt></ruby>を<ruby>除去<rt>じょきょ</rt></ruby>した<ruby>後<rt>あと</rt></ruby>に<ruby>消毒<rt>しょうどく</rt></ruby>します。", "enExp": "80°C for 5+ minutes for tableware/utensils; boil cloths at 100°C for 5+ minutes. Disinfect after washing off organic matter.", "kmExp": "៨០°C យ៉ាងតិច ៥ នាទីសម្រាប់ចាន/ឧបករណ៍; ស្ងោរក្រណាត់នៅ ១០០°C យ៉ាងតិច ៥ នាទី។ សម្លាប់មេរោគក្រោយលាងសារធាតុសរីរាង្គចេញ។"}, {"id": "Q0041", "q": "<ruby>消毒用<rt>しょうどくよう</rt></ruby>アルコールについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about disinfectant alcohol?", "km": "អាល់កុលសម្លាប់មេរោគ មួយណាត្រឹមត្រូវ?", "options": [["アルコールは<ruby>金属腐食性<rt>きんぞくふしょくせい</rt></ruby>が<ruby>高<rt>たか</rt></ruby>い", "Alcohol is highly corrosive to metal.", "អាល់កុលច្រេះដែកខ្លាំង។"], ["<ruby>次亜塩素酸<rt>じあえんそさん</rt></ruby>ナトリウムは<ruby>金属腐食性<rt>きんぞくふしょくせい</rt></ruby>がないので、<ruby>水洗<rt>みずあら</rt></ruby>いは<ruby>不要<rt>ふよう</rt></ruby>である", "Sodium hypochlorite does not corrode metal, so rinsing is unnecessary.", "សូដ្យូមហ៊ីប៉ូក្លរីតមិនច្រេះដែកទេ ដូច្នេះមិនបាច់លាងទឹកទេ។"], ["<ruby>対象物<rt>たいしょうぶつ</rt></ruby>が<ruby>濡<rt>ぬ</rt></ruby>れているとアルコール<ruby>濃度<rt>のうど</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がるため<ruby>消毒<rt>しょうどく</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちてしまう", "If the object is wet, alcohol concentration falls and disinfection effect drops.", "បើវត្ថុសើម កំហាប់អាល់កុលថយ ហើយប្រសិទ្ធភាពសម្លាប់មេរោគធ្លាក់ចុះ។"]], "ans": 2, "exp": "<ruby>消毒用<rt>しょうどくよう</rt></ruby>アルコールは<ruby>速乾性<rt>そっかんせい</rt></ruby>があり<ruby>金属腐食性<rt>きんぞくふしょくせい</rt></ruby>も<ruby>低<rt>ひく</rt></ruby>いが、<ruby>対象物<rt>たいしょうぶつ</rt></ruby>が<ruby>濡<rt>ぬ</rt></ruby>れているとアルコール<ruby>濃度<rt>のうど</rt></ruby>が<ruby>下<rt>さ</rt></ruby>がり<ruby>消毒<rt>しょうどく</rt></ruby>の<ruby>効果<rt>こうか</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちます。<ruby>次亜塩素酸<rt>じあえんそさん</rt></ruby>ナトリウムは<ruby>金属腐食性<rt>きんぞくふしょくせい</rt></ruby>があるので、<ruby>使用後<rt>しようご</rt></ruby>は<ruby>十分<rt>じゅうぶん</rt></ruby>に<ruby>水洗<rt>みずあら</rt></ruby>いします。", "enExp": "Alcohol dries fast and corrodes little, but wet surfaces dilute it. Sodium hypochlorite corrodes metal, so rinse well after use.", "kmExp": "អាល់កុលស្ងួតលឿន និងច្រេះតិច ប៉ុន្តែផ្ទៃសើមធ្វើឱ្យវាខ្សោយ។ សូដ្យូមហ៊ីប៉ូក្លរីតច្រេះដែក ដូច្នេះក្រោយប្រើត្រូវលាងទឹកឱ្យបានល្អ។"}, {"id": "Q0042", "q": "<ruby>計器類<rt>けいきるい</rt></ruby>・<ruby>装置<rt>そうち</rt></ruby>の<ruby>点検<rt>てんけん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about inspecting instruments and devices?", "km": "ការត្រួតពិនិត្យឧបករណ៍វាស់ និងម៉ាស៊ីន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>中心温度計<rt>ちゅうしんおんどけい</rt></ruby>の<ruby>校正記録<rt>こうせいきろく</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "Calibration records for centre thermometers are unnecessary.", "កំណត់ត្រាកែតម្រូវទែម៉ូម៉ែត្រកណ្តាល មិនចាំបាច់ទេ។"], ["<ruby>中心温度計<rt>ちゅうしんおんどけい</rt></ruby>は<ruby>定期的<rt>ていきてき</rt></ruby>に<ruby>校正<rt>こうせい</rt></ruby>し、<ruby>実施<rt>じっし</rt></ruby>した<ruby>際<rt>さい</rt></ruby>には<ruby>必<rt>かなら</rt></ruby>ず<ruby>記録<rt>きろく</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>す。<ruby>紫外線殺菌灯<rt>しがいせんさっきんとう</rt></ruby>の<ruby>寿命<rt>じゅみょう</rt></ruby>は３，０００<ruby>時間程度<rt>じかんていど</rt></ruby>である", "Calibrate centre thermometers regularly and always record it. UV sterilising lamps last about 3,000 hours.", "កែតម្រូវទែម៉ូម៉ែត្រកណ្តាលជាប្រចាំ ហើយកត់ត្រារាល់ដង។ ចង្កៀងសម្លាប់មេរោគអ៊ុលត្រាវីយូឡេមានអាយុប្រហែល ៣,០០០ ម៉ោង។"], ["<ruby>紫外線殺菌灯<rt>しがいせんさっきんとう</rt></ruby>は、<ruby>使用時間<rt>しようじかん</rt></ruby>が<ruby>経過<rt>けいか</rt></ruby>しても<ruby>殺菌効果<rt>さっきんこうか</rt></ruby>は<ruby>減少<rt>げんしょう</rt></ruby>しない", "UV lamp sterilising effect does not decrease with use.", "ប្រសិទ្ធភាពសម្លាប់មេរោគរបស់ចង្កៀងអ៊ុលត្រាវីយូឡេ មិនថយតាមការប្រើទេ។"]], "ans": 1, "exp": "<ruby>中心温度計<rt>ちゅうしんおんどけい</rt></ruby>は<ruby>定期的<rt>ていきてき</rt></ruby>に<ruby>校正<rt>こうせい</rt></ruby>し、<ruby>必<rt>かなら</rt></ruby>ず<ruby>記録<rt>きろく</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>します。<ruby>紫外線殺菌灯<rt>しがいせんさっきんとう</rt></ruby>は<ruby>使用時間<rt>しようじかん</rt></ruby>の<ruby>経過<rt>けいか</rt></ruby>に<ruby>伴<rt>ともな</rt></ruby>って<ruby>殺菌効果<rt>さっきんこうか</rt></ruby>が<ruby>減少<rt>げんしょう</rt></ruby>し、<ruby>寿命<rt>じゅみょう</rt></ruby>は３，０００<ruby>時間程度<rt>じかんていど</rt></ruby>です。", "enExp": "Calibrate and record; UV lamps lose effect over time, life about 3,000 hours.", "kmExp": "កែតម្រូវ និងកត់ត្រា; ចង្កៀងអ៊ុលត្រាវីយូឡេបាត់ប្រសិទ្ធភាពតាមពេល អាយុប្រហែល ៣,០០០ ម៉ោង។"}, {"id": "Q0043", "q": "<ruby>使用水<rt>しようすい</rt></ruby>の<ruby>管理<rt>かんり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about water management?", "km": "ការគ្រប់គ្រងទឹកប្រើប្រាស់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>作業開始前<rt>さぎょうかいしまえ</rt></ruby>に「<ruby>色<rt>いろ</rt></ruby>、<ruby>濁<rt>にご</rt></ruby>り、<ruby>臭<rt>にお</rt></ruby>い、<ruby>味<rt>あじ</rt></ruby>」について<ruby>異常<rt>いじょう</rt></ruby>の<ruby>有無<rt>うむ</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し<ruby>記録<rt>きろく</rt></ruby>する。<ruby>点検<rt>てんけん</rt></ruby>は１<ruby>日<rt>にち</rt></ruby>１<ruby>回以上<rt>かいいじょう</rt></ruby>おこなう", "Before work, check colour, turbidity, smell and taste for abnormalities and record it, at least once a day.", "មុនធ្វើការ ពិនិត្យពណ៌ ភាពល្អក់ ក្លិន និងរសជាតិ ថាមានអ្វីខុសប្រក្រតីឬទេ ហើយកត់ត្រា យ៉ាងតិច ១ ដងក្នុងមួយថ្ងៃ។"], ["<ruby>残留塩素濃度<rt>ざんりゅうえんそのうど</rt></ruby>は０．０１ｐｐｍ<ruby>以上<rt>いじょう</rt></ruby>あればよい", "Residual chlorine of 0.01 ppm or more is enough.", "ក្លរសល់ ០.០១ ppm ឡើងទៅគ្រប់គ្រាន់ហើយ។"], ["<ruby>水<rt>みず</rt></ruby>に<ruby>異常<rt>いじょう</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めても、<ruby>使用<rt>しよう</rt></ruby>を<ruby>続<rt>つづ</rt></ruby>けてよい", "Even if water is abnormal, keep using it.", "ទោះទឹកខុសប្រក្រតី ក៏ប្រើបន្តបាន។"]], "ans": 0, "exp": "<ruby>日常点検<rt>にちじょうてんけん</rt></ruby>は<ruby>作業開始前<rt>さぎょうかいしまえ</rt></ruby>に「<ruby>色<rt>いろ</rt></ruby>、<ruby>濁<rt>にご</rt></ruby>り、<ruby>臭<rt>にお</rt></ruby>い、<ruby>味<rt>あじ</rt></ruby>」の<ruby>異常<rt>いじょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>し<ruby>記録<rt>きろく</rt></ruby>、１<ruby>日<rt>にち</rt></ruby>１<ruby>回以上<rt>かいいじょう</rt></ruby>おこないます。<ruby>殺菌装置<rt>さっきんそうち</rt></ruby>などでは<ruby>残留塩素濃度<rt>ざんりゅうえんそのうど</rt></ruby>が０．１ｐｐｍ<ruby>以上<rt>いじょう</rt></ruby>あることを<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>異常<rt>いじょう</rt></ruby>を<ruby>認<rt>みと</rt></ruby>めた<ruby>時<rt>とき</rt></ruby>は<ruby>直<rt>ただ</rt></ruby>ちに<ruby>使用<rt>しよう</rt></ruby>を<ruby>停止<rt>ていし</rt></ruby>します。", "enExp": "Daily check of colour/turbidity/smell/taste; residual chlorine 0.1 ppm or more; stop use immediately if abnormal.", "kmExp": "ពិនិត្យពណ៌/ភាពល្អក់/ក្លិន/រសជាតិរាល់ថ្ងៃ; ក្លរសល់ ០.១ ppm ឡើងទៅ; ឈប់ប្រើភ្លាមបើខុសប្រក្រតី។"}, {"id": "Q0044", "q": "ねずみ・<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>駆除<rt>くじょ</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about rodent/insect extermination and records?", "km": "ការបំផ្លាញកណ្តុរ/សត្វល្អិត និងកំណត់ត្រា មួយណាត្រឹមត្រូវ?", "options": [["<ruby>駆除<rt>くじょ</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>は<ruby>保管<rt>ほかん</rt></ruby>しなくてよい", "Extermination records need not be kept.", "កំណត់ត្រាបំផ្លាញ មិនបាច់រក្សាទុកទេ។"], ["クマねずみは２ｃｍ<ruby>程度<rt>ていど</rt></ruby>のすき<ruby>間<rt>ま</rt></ruby>は<ruby>通<rt>とお</rt></ruby>り<ruby>抜<rt>ぬ</rt></ruby>けられない", "Roof rats cannot pass through gaps of about 2 cm.", "កណ្តុរដំបូលមិនអាចឆ្លងកាត់ចន្លោះប្រហែល ២ សង់ទីម៉ែត្របានទេ។"], ["ねずみおよび<ruby>昆虫<rt>こんちゅう</rt></ruby>の<ruby>駆除<rt>くじょ</rt></ruby>は１<ruby>年<rt>ねん</rt></ruby>に２<ruby>回以上<rt>かいいじょう</rt></ruby><ruby>実施<rt>じっし</rt></ruby>し、その<ruby>記録<rt>きろく</rt></ruby>を１<ruby>年間保管<rt>ねんかんほかん</rt></ruby>する。ただし<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>生息調査<rt>せいそくちょうさ</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>が<ruby>認<rt>みと</rt></ruby>められない<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>年<rt>ねん</rt></ruby>２<ruby>回以上<rt>かいいじょう</rt></ruby>の<ruby>駆除<rt>くじょ</rt></ruby>をしなくても<ruby>差<rt>さ</rt></ruby>し<ruby>支<rt>つか</rt></ruby>えない", "Exterminate at least twice a year and keep records for 1 year; but if regular habitat surveys find none, twice-yearly extermination is not required.", "បំផ្លាញយ៉ាងតិច ២ ដងក្នុងមួយឆ្នាំ និងរក្សាកំណត់ត្រា ១ ឆ្នាំ; ប៉ុន្តែបើស្ទង់មើលទីជម្រកជាប្រចាំមិនឃើញមាន មិនបាច់បំផ្លាញ ២ ដងក្នុងមួយឆ្នាំទេ។"]], "ans": 2, "exp": "<ruby>駆除<rt>くじょ</rt></ruby>は１<ruby>年<rt>ねん</rt></ruby>に２<ruby>回以上<rt>かいいじょう</rt></ruby><ruby>実施<rt>じっし</rt></ruby>し、<ruby>記録<rt>きろく</rt></ruby>を１<ruby>年間保管<rt>ねんかんほかん</rt></ruby>します。<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>生息調査<rt>せいそくちょうさ</rt></ruby>で<ruby>発生<rt>はっせい</rt></ruby>が<ruby>認<rt>みと</rt></ruby>められない<ruby>場合<rt>ばあい</rt></ruby>は<ruby>年<rt>ねん</rt></ruby>２<ruby>回以上<rt>かいいじょう</rt></ruby>の<ruby>駆除<rt>くじょ</rt></ruby>をしなくても<ruby>差<rt>さ</rt></ruby>し<ruby>支<rt>つか</rt></ruby>えありません。クマねずみは２ｃｍ<ruby>程度<rt>ていど</rt></ruby>のすき<ruby>間<rt>ま</rt></ruby>も<ruby>通<rt>とお</rt></ruby>り<ruby>抜<rt>ぬ</rt></ruby>けます。", "enExp": "Twice a year, records 1 year, unless surveys find none. Roof rats pass through ~2 cm gaps.", "kmExp": "២ ដងក្នុងមួយឆ្នាំ កំណត់ត្រា ១ ឆ្នាំ លើកលែងស្ទង់មិនឃើញមាន។ កណ្តុរដំបូលឆ្លងកាត់ចន្លោះប្រហែល ២ សង់ទីម៉ែត្របាន។"}, {"id": "Q0045", "q": "ハエ・ゴキブリの<ruby>対策<rt>たいさく</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about fly/cockroach measures is wrong?", "km": "វិធានការរុយ/កន្លាត មួយណាខុស?", "options": [["<ruby>大量<rt>たいりょう</rt></ruby>に<ruby>発生<rt>はっせい</rt></ruby>しても、<ruby>専門業者<rt>せんもんぎょうしゃ</rt></ruby>に<ruby>依頼<rt>いらい</rt></ruby>することはない", "Even with a large outbreak, never ask a specialist company.", "ទោះកើតច្រើនក៏ដោយ កុំឱ្យក្រុមហ៊ុនឯកទេសធ្វើ។"], ["<ruby>食品類<rt>しょくひんるい</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>う<ruby>調理施設内<rt>ちょうりしせつない</rt></ruby>で<ruby>殺虫剤<rt>さっちゅうざい</rt></ruby>を<ruby>噴霧<rt>ふんむ</rt></ruby>することは<ruby>極力避<rt>きょくりょくさ</rt></ruby>け、<ruby>侵入<rt>しんにゅう</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐことと<ruby>発生源<rt>はっせいげん</rt></ruby>を<ruby>断<rt>た</rt></ruby>つことが<ruby>重要<rt>じゅうよう</rt></ruby>である", "Avoid spraying insecticide inside food-handling kitchens as much as possible; preventing entry and eliminating sources is most important.", "ជៀសវាងបាញ់ថ្នាំសម្លាប់សត្វល្អិតក្នុងផ្ទះបាយកាន់អាហារឱ្យបានច្រើនបំផុត; ការការពារការចូល និងកាត់ផ្តាច់ប្រភពកើត ជារឿងសំខាន់បំផុត។"], ["ゴキブリの<ruby>燻煙法<rt>くんえんほう</rt></ruby>では、３〜４<ruby>時間<rt>じかん</rt></ruby>は<ruby>調理施設内<rt>ちょうりしせつない</rt></ruby>へは<ruby>入<rt>はい</rt></ruby>れない", "With cockroach fumigation, you cannot enter the kitchen for 3-4 hours.", "ពេលប្រើវិធីផ្សែងសម្លាប់កន្លាត មិនអាចចូលផ្ទះបាយបាន ៣–៤ ម៉ោង។"]], "ans": 0, "exp": "<ruby>大量<rt>たいりょう</rt></ruby>に<ruby>発生<rt>はっせい</rt></ruby>した<ruby>場合<rt>ばあい</rt></ruby>の<ruby>駆除<rt>くじょ</rt></ruby>は、<ruby>専門業者<rt>せんもんぎょうしゃ</rt></ruby>に<ruby>依頼<rt>いらい</rt></ruby>することを<ruby>検討<rt>けんとう</rt></ruby>します。<ruby>燻煙法<rt>くんえんほう</rt></ruby>では３〜４<ruby>時間<rt>じかん</rt></ruby>は<ruby>調理施設内<rt>ちょうりしせつない</rt></ruby>へは<ruby>入<rt>はい</rt></ruby>れません。", "enExp": "For large outbreaks, consider asking a specialist. Fumigation keeps you out for 3-4 hours.", "kmExp": "បើកើតច្រើន ត្រូវពិចារណាឱ្យក្រុមហ៊ុនឯកទេសធ្វើ។ វិធីផ្សែងធ្វើឱ្យចូលមិនបាន ៣–៤ ម៉ោង។"}, {"id": "Q0046", "q": "<ruby>食品取扱者<rt>しょくひんとりあつかいしゃ</rt></ruby>の<ruby>健康管理<rt>けんこうかんり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about food handler health management?", "km": "ការគ្រប់គ្រងសុខភាពអ្នកកាន់អាហារ មួយណាត្រឹមត្រូវ?", "options": [["ノロウイルス<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>約<rt>やく</rt></ruby>８０％は<ruby>食品取扱者<rt>しょくひんとりあつかいしゃ</rt></ruby>に<ruby>由来<rt>ゆらい</rt></ruby>したものであるとの<ruby>報告<rt>ほうこく</rt></ruby>がある", "About 80% of norovirus food poisoning is reported to originate from food handlers.", "ប្រហែល ៨០% នៃការពុលអាហារដោយណូរ៉ូវីរុស ត្រូវបានរាយការណ៍ថាមកពីអ្នកកាន់អាហារ។"], ["<ruby>下痢<rt>げり</rt></ruby>やおう<ruby>吐<rt>と</rt></ruby>などの<ruby>胃腸炎症状<rt>いちょうえんしょうじょう</rt></ruby>があっても、<ruby>調理作業<rt>ちょうりさぎょう</rt></ruby>に<ruby>従事<rt>じゅうじ</rt></ruby>してよい", "Even with diarrhoea or vomiting, you may do cooking work.", "ទោះរាកឬក្អួត ក៏ធ្វើការចម្អិនបាន។"], ["<ruby>症状<rt>しょうじょう</rt></ruby>の<ruby>出<rt>で</rt></ruby>ない<ruby>無症状病原体保有者<rt>むしょうじょうびょうげんたいほゆうしゃ</rt></ruby>は<ruby>存在<rt>そんざい</rt></ruby>しない", "Asymptomatic carriers do not exist.", "អ្នកផ្ទុកមេរោគគ្មានរោគសញ្ញា មិនមានទេ។"]], "ans": 0, "exp": "ノロウイルス<ruby>食中毒<rt>しょくちゅうどく</rt></ruby>の<ruby>発生原因<rt>はっせいげんいん</rt></ruby>の<ruby>約<rt>やく</rt></ruby>８０％は<ruby>食品取扱者<rt>しょくひんとりあつかいしゃ</rt></ruby>に<ruby>由来<rt>ゆらい</rt></ruby>したものとの<ruby>報告<rt>ほうこく</rt></ruby>があります。<ruby>下痢<rt>げり</rt></ruby>やおう<ruby>吐<rt>と</rt></ruby>などの<ruby>胃腸炎症状<rt>いちょうえんしょうじょう</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>調理作業<rt>ちょうりさぎょう</rt></ruby>に<ruby>従事<rt>じゅうじ</rt></ruby>しないことが<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "About 80% of norovirus poisoning originates from handlers; with diarrhoea/vomiting, do not cook.", "kmExp": "ប្រហែល ៨០% នៃការពុលដោយណូរ៉ូវីរុស មកពីអ្នកកាន់អាហារ; បើរាក/ក្អួត កុំចម្អិន។"}, {"id": "Q0047", "q": "アレルゲン<ruby>表示<rt>ひょうじ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about allergen labelling?", "km": "ការដាក់ស្លាកអាឡែរហ្សែន មួយណាត្រឹមត្រូវ?", "options": [["レストランのような<ruby>飲食店<rt>いんしょくてん</rt></ruby>でも、アレルゲン<ruby>情報<rt>じょうほう</rt></ruby>の<ruby>提供<rt>ていきょう</rt></ruby>は<ruby>義務<rt>ぎむ</rt></ruby>づけられている", "Restaurants are also obliged to provide allergen information.", "ហាងអាហារក៏មានកាតព្វកិច្ចផ្តល់ព័ត៌មានអាឡែរហ្សែនដែរ។"], ["<ruby>特定原材料<rt>とくていげんざいりょう</rt></ruby>は５<ruby>品目<rt>ひんもく</rt></ruby>である", "There are 5 specified ingredients.", "គ្រឿងផ្សំកំណត់មាន ៥ មុខ។"], ["<ruby>表示義務<rt>ひょうじぎむ</rt></ruby>のある<ruby>特定原材料<rt>とくていげんざいりょう</rt></ruby>は８<ruby>品目<rt>ひんもく</rt></ruby>（えび、かに、<ruby>小麦<rt>こむぎ</rt></ruby>、そば、<ruby>卵<rt>たまご</rt></ruby>、<ruby>乳<rt>にゅう</rt></ruby>、<ruby>落花生<rt>らっかせい</rt></ruby>、くるみ）で、<ruby>表示推奨<rt>ひょうじすいしょう</rt></ruby>２０<ruby>品目<rt>ひんもく</rt></ruby>と<ruby>合<rt>あ</rt></ruby>わせて２８<ruby>品目<rt>ひんもく</rt></ruby>である", "Mandatory labelling covers 8 items (shrimp, crab, wheat, buckwheat, egg, milk, peanut, walnut); with 20 recommended items, 28 in total.", "ការដាក់ស្លាកជាកាតព្វកិច្ចមាន ៨ មុខ (បង្គា ក្តាម ស្រូវសាលី សូបា ស៊ុត ទឹកដោះ សណ្តែកដី គ្រាប់វ៉ាល់ណាត់); បូក ២០ មុខណែនាំ សរុប ២៨ មុខ។"]], "ans": 2, "exp": "<ruby>表示義務<rt>ひょうじぎむ</rt></ruby>のある<ruby>特定原材料<rt>とくていげんざいりょう</rt></ruby>８<ruby>品目<rt>ひんもく</rt></ruby>と、<ruby>表示推奨<rt>ひょうじすいしょう</rt></ruby>２０<ruby>品目<rt>ひんもく</rt></ruby>、<ruby>合<rt>あ</rt></ruby>わせて２８<ruby>品目<rt>ひんもく</rt></ruby>のアレルゲンの<ruby>表示<rt>ひょうじ</rt></ruby>が<ruby>規定<rt>きてい</rt></ruby>されています。<ruby>飲食店<rt>いんしょくてん</rt></ruby>などではアレルゲン<ruby>情報<rt>じょうほう</rt></ruby>の<ruby>提供<rt>ていきょう</rt></ruby>は<ruby>義務<rt>ぎむ</rt></ruby>づけられていませんが、<ruby>提供<rt>ていきょう</rt></ruby>するよう<ruby>推奨<rt>すいしょう</rt></ruby>されています。", "enExp": "8 mandatory + 20 recommended = 28 allergens. Restaurants are not obliged to provide allergen info, but it is recommended.", "kmExp": "៨ មុខកាតព្វកិច្ច + ២០ មុខណែនាំ = ២៨ មុខ។ ហាងអាហារគ្មានកាតព្វកិច្ចផ្តល់ព័ត៌មានអាឡែរហ្សែនទេ ប៉ុន្តែត្រូវបានណែនាំឱ្យផ្តល់។"}, {"id": "Q0048", "q": "<ruby>食品<rt>しょくひん</rt></ruby>リコール<ruby>情報<rt>じょうほう</rt></ruby>の<ruby>報告制度<rt>ほうこくせいど</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the food recall reporting system?", "km": "ប្រព័ន្ធរាយការណ៍ការហៅអាហារត្រឡប់វិញ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>自主回収<rt>じしゅかいしゅう</rt></ruby>と、<ruby>行政<rt>ぎょうせい</rt></ruby>による<ruby>回収命令<rt>かいしゅうめいれい</rt></ruby>は<ruby>同<rt>おな</rt></ruby>じ<ruby>措置<rt>そち</rt></ruby>である", "Voluntary recall and government recall orders are the same measure.", "ការហៅត្រឡប់ដោយស្ម័គ្រចិត្ត និងបទបញ្ជាហៅត្រឡប់របស់រដ្ឋបាល ជាវិធានការតែមួយ។"], ["２０２１<ruby>年<rt>ねん</rt></ruby>６<ruby>月<rt>がつ</rt></ruby>１<ruby>日<rt>にち</rt></ruby>からは、<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>リコール（<ruby>自主回収<rt>じしゅかいしゅう</rt></ruby>）に<ruby>着手<rt>ちゃくしゅ</rt></ruby>した<ruby>旨<rt>むね</rt></ruby>および<ruby>回収<rt>かいしゅう</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>都道府県<rt>とどうふけん</rt></ruby>に<ruby>届出<rt>とどけで</rt></ruby>することが<ruby>義務<rt>ぎむ</rt></ruby>づけられた", "From 1 June 2021, operators must notify the prefecture when they start a voluntary recall and of its status.", "ចាប់ពីថ្ងៃទី ១ ខែមិថុនា ឆ្នាំ ២០២១ អ្នកប្រកបអាជីវកម្មត្រូវជូនដំណឹងដល់ខេត្ត ពេលចាប់ផ្តើមហៅអាហារត្រឡប់ដោយស្ម័គ្រចិត្ត និងស្ថានភាពរបស់វា។"], ["この<ruby>制度<rt>せいど</rt></ruby>は、リコールそのものを<ruby>義務<rt>ぎむ</rt></ruby>づけるものである", "This system makes recall itself mandatory.", "ប្រព័ន្ធនេះធ្វើឱ្យការហៅត្រឡប់ជាកាតព្វកិច្ច។"]], "ans": 1, "exp": "２０２１<ruby>年<rt>ねん</rt></ruby>６<ruby>月<rt>がつ</rt></ruby>１<ruby>日<rt>にち</rt></ruby>からは、<ruby>営業者<rt>えいぎょうしゃ</rt></ruby>は<ruby>自主回収<rt>じしゅかいしゅう</rt></ruby>に<ruby>着手<rt>ちゃくしゅ</rt></ruby>した<ruby>旨<rt>むね</rt></ruby>および<ruby>回収<rt>かいしゅう</rt></ruby>の<ruby>状況<rt>じょうきょう</rt></ruby>を<ruby>都道府県<rt>とどうふけん</rt></ruby>に<ruby>届出<rt>とどけで</rt></ruby>することが<ruby>義務<rt>ぎむ</rt></ruby>づけられました。この<ruby>制度<rt>せいど</rt></ruby>はリコールを<ruby>義務<rt>ぎむ</rt></ruby>づけるものではなく、<ruby>届出<rt>とどけで</rt></ruby>することを<ruby>義務<rt>ぎむ</rt></ruby>づけるものです。", "enExp": "Since June 2021, notification of voluntary recalls to the prefecture is mandatory; the system mandates notification, not recall itself.", "kmExp": "ចាប់ពីខែមិថុនា ឆ្នាំ ២០២១ ការជូនដំណឹងការហៅត្រឡប់ដោយស្ម័គ្រចិត្តដល់ខេត្តជាកាតព្វកិច្ច; ប្រព័ន្ធនេះបង្គាប់ការជូនដំណឹង មិនមែនការហៅត្រឡប់ខ្លួនឯងទេ។"}, {"id": "Q0049", "q": "<ruby>運搬<rt>うんぱん</rt></ruby>・<ruby>販売<rt>はんばい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about transport and sales?", "km": "ការដឹកជញ្ជូន និងការលក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>積<rt>つ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>み<ruby>時<rt>じ</rt></ruby>の<ruby>品温<rt>ひんおん</rt></ruby>を<ruby>点検<rt>てんけん</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>には<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>積<rt>つ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>む<ruby>前<rt>まえ</rt></ruby>に<ruby>車両<rt>しゃりょう</rt></ruby>やコンテナの<ruby>予冷<rt>よれい</rt></ruby>をしておく", "Check product temperature at loading, and pre-cool the vehicle/container before loading if needed.", "ពិនិត្យសីតុណ្ហភាពទំនិញពេលផ្ទុក ហើយធ្វើឱ្យយានយន្ត/ធុងត្រជាក់ជាមុនបើចាំបាច់។"], ["<ruby>冷蔵<rt>れいぞう</rt></ruby>・<ruby>冷凍品<rt>れいとうひん</rt></ruby>をショーケースで<ruby>販売<rt>はんばい</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、ロードライン（<ruby>商品陳列<rt>しょうひんちんれつ</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>ライン）を<ruby>超<rt>こ</rt></ruby>えて<ruby>並<rt>なら</rt></ruby>べてよい", "When selling chilled/frozen goods in a showcase, you may stack above the load line.", "ពេលលក់ទំនិញត្រជាក់/បង្កកក្នុងទូតាំង អាចដាក់លើសបន្ទាត់កំណត់បាន។"], ["<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>先入<rt>さきい</rt></ruby>れ・<ruby>先出<rt>さきだ</rt></ruby>しは<ruby>守<rt>まも</rt></ruby>らなくてよい", "First-in, first-out for products need not be followed.", "ចូលមុនចេញមុនសម្រាប់ទំនិញ មិនបាច់គោរពទេ។"]], "ans": 0, "exp": "<ruby>積<rt>つ</rt></ruby>み<ruby>込<rt>こ</rt></ruby>み<ruby>時<rt>じ</rt></ruby>の<ruby>品温<rt>ひんおん</rt></ruby>を<ruby>点検<rt>てんけん</rt></ruby>して<ruby>適温<rt>てきおん</rt></ruby>を<ruby>保<rt>たも</rt></ruby>ち、<ruby>必要<rt>ひつよう</rt></ruby>がある<ruby>場合<rt>ばあい</rt></ruby>には<ruby>予冷<rt>よれい</rt></ruby>をしておきます。ショーケースではロードラインを<ruby>守<rt>まも</rt></ruby>り、<ruby>商品<rt>しょうひん</rt></ruby>の<ruby>先入<rt>さきい</rt></ruby>れ・<ruby>先出<rt>さきだ</rt></ruby>しが<ruby>守<rt>まも</rt></ruby>られるようロット<ruby>管理<rt>かんり</rt></ruby>を<ruby>確実<rt>かくじつ</rt></ruby>におこないます。", "enExp": "Check loading temperature and pre-cool if needed; respect the load line and first-in first-out lot control.", "kmExp": "ពិនិត្យសីតុណ្ហភាពពេលផ្ទុក និងធ្វើឱ្យត្រជាក់ជាមុនបើចាំបាច់; គោរពបន្ទាត់កំណត់ និងការគ្រប់គ្រងចូលមុនចេញមុន។"}, {"id": "Q0050", "q": "<ruby>教育訓練<rt>きょういくくんれん</rt></ruby>と<ruby>記録<rt>きろく</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about training and records is wrong?", "km": "ការបណ្តុះបណ្តាល និងកំណត់ត្រា មួយណាខុស?", "options": [["<ruby>記録<rt>きろく</rt></ruby>を<ruby>振<rt>ふ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>ることで、<ruby>問題<rt>もんだい</rt></ruby>の<ruby>起<rt>お</rt></ruby>きた<ruby>製品<rt>せいひん</rt></ruby>（ロット）を<ruby>特定<rt>とくてい</rt></ruby>して<ruby>迅速的確<rt>じんそくてきかく</rt></ruby>な<ruby>回収<rt>かいしゅう</rt></ruby>が<ruby>可能<rt>かのう</rt></ruby>となる", "Reviewing records lets you identify problem lots and recall quickly and accurately.", "ការពិនិត្យកំណត់ត្រាឡើងវិញ ធ្វើឱ្យកំណត់ឡូតមានបញ្ហា និងហៅត្រឡប់បានលឿនត្រឹមត្រូវ។"], ["<ruby>化学物質<rt>かがくぶっしつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>混入事故<rt>こんにゅうじこ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは、<ruby>従業員<rt>じゅうぎょういん</rt></ruby>による<ruby>人為的<rt>じんいてき</rt></ruby>なミスではない", "Most chemical contamination accidents are not human errors by employees.", "គ្រោះថ្នាក់លាយសារធាតុគីមីចូលអាហារភាគច្រើន មិនមែនជាកំហុសមនុស្សរបស់បុគ្គលិកទេ។"], ["<ruby>教育訓練<rt>きょういくくんれん</rt></ruby>が<ruby>実際<rt>じっさい</rt></ruby>に<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>効果<rt>こうか</rt></ruby>を<ruby>得<rt>え</rt></ruby>られているかを<ruby>検証<rt>けんしょう</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>見直<rt>みなお</rt></ruby>しをおこなう", "Verify whether training is actually effective enough, and review as needed.", "ផ្ទៀងផ្ទាត់ថាការបណ្តុះបណ្តាលមានប្រសិទ្ធភាពគ្រប់គ្រាន់ឬទេ ហើយកែសម្រួលតាមតម្រូវការ។"]], "ans": 1, "exp": "<ruby>化学物質<rt>かがくぶっしつ</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>への<ruby>混入事故<rt>こんにゅうじこ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは、<ruby>従業員<rt>じゅうぎょういん</rt></ruby>による<ruby>人為的<rt>じんいてき</rt></ruby>なミスで<ruby>発生<rt>はっせい</rt></ruby>しています。そのため<ruby>化学物質<rt>かがくぶっしつ</rt></ruby>を<ruby>安全<rt>あんぜん</rt></ruby>に<ruby>取<rt>と</rt></ruby>り<ruby>扱<rt>あつか</rt></ruby>うことができるように<ruby>教育訓練<rt>きょういくくんれん</rt></ruby>を<ruby>実施<rt>じっし</rt></ruby>します。", "enExp": "Most chemical contamination accidents are human errors by employees, so training in safe handling is needed.", "kmExp": "គ្រោះថ្នាក់លាយសារធាតុគីមីភាគច្រើន ជាកំហុសមនុស្សរបស់បុគ្គលិក ដូច្នេះត្រូវបណ្តុះបណ្តាលការកាន់ដោយសុវត្ថិភាព។"}, {"id": "Q0051", "q": "<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>下処理<rt>したしょり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about ingredient preparation?", "km": "ការរៀបចំគ្រឿងផ្សំដំបូង មួយណាត្រឹមត្រូវ?", "options": [["<ruby>下処理<rt>したしょり</rt></ruby>はゆっくりおこなうのがよい", "Preparation should be done slowly.", "ការរៀបចំដំបូងគួរធ្វើយឺតៗ។"], ["<ruby>包丁<rt>ほうちょう</rt></ruby>・まな<ruby>板<rt>いた</rt></ruby>は、<ruby>魚介類<rt>ぎょかいるい</rt></ruby>・<ruby>食肉類<rt>しょくにくるい</rt></ruby>・<ruby>野菜類<rt>やさいるい</rt></ruby>・<ruby>加熱済<rt>かねつず</rt></ruby>み<ruby>食品用<rt>しょくひんよう</rt></ruby>とそれぞれ<ruby>専用<rt>せんよう</rt></ruby>のものを<ruby>使用<rt>しよう</rt></ruby>する", "Use dedicated knives/boards for seafood, meat, vegetables and cooked food respectively.", "ប្រើកាំបិត/ជ្រុញផ្តាច់មុខសម្រាប់គ្រឿងសមុទ្រ សាច់ បន្លែ និងអាហារឆ្អិនរៀងៗខ្លួន។"], ["<ruby>作業区域<rt>さぎょうくいき</rt></ruby>の<ruby>区分<rt>くぶん</rt></ruby>が<ruby>困難<rt>こんなん</rt></ruby>な<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>生食用<rt>せいしょくよう</rt></ruby>のものを<ruby>後<rt>あと</rt></ruby>に<ruby>調理<rt>ちょうり</rt></ruby>する", "If separating work areas is difficult, prepare raw-eaten foods last.", "បើបែងចែកតំបន់ធ្វើការពិបាក រៀបចំអាហារញ៉ាំឆៅក្រោយគេ។"]], "ans": 1, "exp": "<ruby>包丁<rt>ほうちょう</rt></ruby>・まな<ruby>板<rt>いた</rt></ruby>は<ruby>魚介類<rt>ぎょかいるい</rt></ruby>・<ruby>食肉類<rt>しょくにくるい</rt></ruby>・<ruby>野菜類<rt>やさいるい</rt></ruby>・<ruby>加熱済<rt>かねつず</rt></ruby>み<ruby>食品用<rt>しょくひんよう</rt></ruby>と<ruby>専用<rt>せんよう</rt></ruby>のものを<ruby>使用<rt>しよう</rt></ruby>します。<ruby>作業区域<rt>さぎょうくいき</rt></ruby>の<ruby>区分<rt>くぶん</rt></ruby>が<ruby>困難<rt>こんなん</rt></ruby>な<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>生食用<rt>せいしょくよう</rt></ruby>のものを<ruby>先<rt>さき</rt></ruby>に<ruby>調理<rt>ちょうり</rt></ruby>するなど<ruby>処理<rt>しょり</rt></ruby>の<ruby>順番<rt>じゅんばん</rt></ruby>を<ruby>決<rt>き</rt></ruby>めます。<ruby>下処理<rt>したしょり</rt></ruby>はできるだけ<ruby>素早<rt>すばや</rt></ruby>くおこないます。", "enExp": "Dedicated knives/boards per food type; if areas cannot be separated, do raw-eaten foods first; work quickly.", "kmExp": "កាំបិត/ជ្រុញផ្តាច់មុខតាមប្រភេទអាហារ; បើបែងចែកតំបន់មិនបាន ធ្វើអាហារញ៉ាំឆៅមុន; ធ្វើឱ្យលឿន។"}, {"id": "Q0052", "q": "<ruby>下処理後<rt>したしょりご</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>保管温度<rt>ほかんおんど</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which storage temperatures after preparation are correct?", "km": "សីតុណ្ហភាពរក្សាគ្រឿងផ្សំក្រោយរៀបចំ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>肉<rt>にく</rt></ruby>・<ruby>魚<rt>さかな</rt></ruby>：１０℃<ruby>以下<rt>いか</rt></ruby>（<ruby>生食用魚介類<rt>せいしょくようぎょかいるい</rt></ruby>：４℃<ruby>以下<rt>いか</rt></ruby>）、<ruby>生鮮果実<rt>せいせんかじつ</rt></ruby>・<ruby>野菜<rt>やさい</rt></ruby>：１０℃<ruby>前後<rt>ぜんご</rt></ruby>", "Meat/fish: 10°C or below (seafood for raw eating: 4°C or below); fresh fruit/vegetables: around 10°C.", "សាច់/ត្រី៖ ១០°C ចុះក្រោម (គ្រឿងសមុទ្រញ៉ាំឆៅ៖ ៤°C ចុះក្រោម); ផ្លែឈើ/បន្លែស្រស់៖ ប្រហែល ១០°C។"], ["<ruby>生食用魚介類<rt>せいしょくようぎょかいるい</rt></ruby>：１０℃<ruby>以下<rt>いか</rt></ruby>でよい", "Seafood for raw eating: 10°C or below is fine.", "គ្រឿងសមុទ្រញ៉ាំឆៅ៖ ១០°C ចុះក្រោមបានហើយ។"], ["<ruby>肉<rt>にく</rt></ruby>・<ruby>魚<rt>さかな</rt></ruby>は<ruby>室温<rt>しつおん</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>してよい", "Meat and fish may be stored at room temperature.", "សាច់ និងត្រីអាចរក្សានៅសីតុណ្ហភាពបន្ទប់បាន។"]], "ans": 0, "exp": "<ruby>下処理後<rt>したしょりご</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>は<ruby>適<rt>てき</rt></ruby>した<ruby>温度<rt>おんど</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>します。<ruby>肉<rt>にく</rt></ruby>・<ruby>魚<rt>さかな</rt></ruby>：１０℃<ruby>以下<rt>いか</rt></ruby>（<ruby>生食用魚介類<rt>せいしょくようぎょかいるい</rt></ruby>：４℃<ruby>以下<rt>いか</rt></ruby>）、<ruby>生鮮果実<rt>せいせんかじつ</rt></ruby>・<ruby>野菜<rt>やさい</rt></ruby>：１０℃<ruby>前後<rt>ぜんご</rt></ruby>です。<ruby>食材<rt>しょくざい</rt></ruby>は<ruby>相互汚染<rt>そうごおせん</rt></ruby>のないようフタ<ruby>付<rt>つ</rt></ruby>き<ruby>容器<rt>ようき</rt></ruby>などで<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Meat/fish 10°C or below, raw seafood 4°C or below, fruit/vegetables around 10°C; use lidded containers to prevent cross-contamination.", "kmExp": "សាច់/ត្រី ១០°C ចុះក្រោម គ្រឿងសមុទ្រឆៅ ៤°C ចុះក្រោម ផ្លែឈើ/បន្លែប្រហែល ១០°C; ប្រើធុងមានគម្របការពារការបំពុលគ្នា។"}, {"id": "Q0053", "q": "<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>解凍<rt>かいとう</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about thawing ingredients is wrong?", "km": "ការរលាយគ្រឿងផ្សំបង្កក មួយណាខុស?", "options": [["<ruby>自然<rt>しぜん</rt></ruby>・<ruby>室温解凍<rt>しつおんかいとう</rt></ruby>は、<ruby>食材表面<rt>しょくざいひょうめん</rt></ruby>で<ruby>細菌<rt>さいきん</rt></ruby>が<ruby>増殖<rt>ぞうしょく</rt></ruby>する<ruby>機会<rt>きかい</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えるため、<ruby>衛生管理上<rt>えいせいかんりじょう</rt></ruby>おこなってはいけない<ruby>解凍方法<rt>かいとうほうほう</rt></ruby>である", "Natural/room-temperature thawing lets bacteria grow on the surface and must not be done.", "ការរលាយធម្មជាតិ/សីតុណ្ហភាពបន្ទប់ ធ្វើឱ្យបាក់តេរីកើនលើផ្ទៃ ដូច្នេះមិនត្រូវធ្វើទេ។"], ["<ruby>電子<rt>でんし</rt></ruby>レンジ<ruby>解凍<rt>かいとう</rt></ruby>は<ruby>解凍<rt>かいとう</rt></ruby>ムラができにくい", "Microwave thawing rarely causes uneven thawing.", "ការរលាយដោយមីក្រូវ៉េវ កម្រមានការរលាយមិនស្មើ។"], ["<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>で<ruby>解凍<rt>かいとう</rt></ruby>すると、<ruby>時間<rt>じかん</rt></ruby>はかかるが<ruby>品質<rt>ひんしつ</rt></ruby>の<ruby>保持<rt>ほじ</rt></ruby>、<ruby>細菌増殖<rt>さいきんぞうしょく</rt></ruby>の<ruby>抑制<rt>よくせい</rt></ruby>に<ruby>適<rt>てき</rt></ruby>している", "Thawing in the refrigerator takes time but suits quality retention and suppressing bacterial growth.", "រលាយក្នុងទូទឹកកកចំណាយពេល ប៉ុន្តែសមសម្រាប់រក្សាគុណភាព និងទប់បាក់តេរីកើន។"]], "ans": 1, "exp": "<ruby>電子<rt>でんし</rt></ruby>レンジ<ruby>解凍<rt>かいとう</rt></ruby>は<ruby>短時間<rt>たんじかん</rt></ruby>で<ruby>解凍<rt>かいとう</rt></ruby>できるため<ruby>便利<rt>べんり</rt></ruby>ですが、<ruby>解凍<rt>かいとう</rt></ruby>ムラができやすいので<ruby>注意<rt>ちゅうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>自然<rt>しぜん</rt></ruby>・<ruby>室温解凍<rt>しつおんかいとう</rt></ruby>はおこなってはいけません。", "enExp": "Microwave thawing is quick but uneven; never thaw at room temperature.", "kmExp": "ការរលាយដោយមីក្រូវ៉េវលឿន ប៉ុន្តែមិនស្មើ; កុំរលាយនៅសីតុណ្ហភាពបន្ទប់។"}, {"id": "Q0054", "q": "<ruby>芽胞形成菌<rt>がほうけいせいきん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about spore-forming bacteria?", "km": "បាក់តេរីបង្កើតស្ព័រ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>加熱調理後<rt>かねつちょうりご</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>温度管理<rt>おんどかんり</rt></ruby>が<ruby>不要<rt>ふよう</rt></ruby>である", "Cooked food needs no temperature control.", "អាហារឆ្អិនមិនបាច់គ្រប់គ្រងសីតុណ្ហភាពទេ។"], ["ボツリヌス<ruby>菌<rt>きん</rt></ruby>、ウエルシュ<ruby>菌<rt>きん</rt></ruby>、セレウス<ruby>菌<rt>きん</rt></ruby>などは<ruby>熱<rt>ねつ</rt></ruby>に<ruby>強<rt>つよ</rt></ruby>い<ruby>芽胞<rt>がほう</rt></ruby>を<ruby>形成<rt>けいせい</rt></ruby>するため、<ruby>加熱調理時<rt>かねつちょうりじ</rt></ruby>に１００℃で<ruby>加熱<rt>かねつ</rt></ruby>しても<ruby>死滅<rt>しめつ</rt></ruby>しない", "Botulinum, perfringens and cereus form heat-resistant spores and do not die even when heated to 100°C in cooking.", "បូទូលីនុស វែលស្ហូ និងសេរ៉េអុស បង្កើតស្ព័រធន់កម្តៅ ហើយមិនងាប់ទេ ទោះកម្តៅដល់ ១០០°C ពេលចម្អិន។"], ["<ruby>芽胞<rt>がほう</rt></ruby>は７５℃の<ruby>加熱<rt>かねつ</rt></ruby>で<ruby>死滅<rt>しめつ</rt></ruby>する", "Spores die when heated to 75°C.", "ស្ព័រងាប់ពេលកម្តៅដល់ ៧៥°C។"]], "ans": 1, "exp": "ボツリヌス<ruby>菌<rt>きん</rt></ruby>、ウエルシュ<ruby>菌<rt>きん</rt></ruby>、セレウス<ruby>菌<rt>きん</rt></ruby>などの<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>は、<ruby>熱<rt>ねつ</rt></ruby>に<ruby>強<rt>つよ</rt></ruby>い<ruby>芽胞<rt>がほう</rt></ruby>を<ruby>形成<rt>けいせい</rt></ruby>するため１００℃で<ruby>加熱<rt>かねつ</rt></ruby>しても<ruby>死滅<rt>しめつ</rt></ruby>しません。<ruby>加熱後<rt>かねつご</rt></ruby>の<ruby>速<rt>すみ</rt></ruby>やかな<ruby>喫食<rt>きっしょく</rt></ruby>、<ruby>迅速<rt>じんそく</rt></ruby>な<ruby>冷却<rt>れいきゃく</rt></ruby>と<ruby>低温保管<rt>ていおんほかん</rt></ruby>、<ruby>提供前<rt>ていきょうまえ</rt></ruby>の<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>再加熱<rt>さいかねつ</rt></ruby>がポイントです。", "enExp": "Spore-formers survive 100°C; eat promptly, cool quickly, store cold, reheat thoroughly before serving.", "kmExp": "បាក់តេរីស្ព័ររស់នៅ ១០០°C; ញ៉ាំឱ្យលឿន ត្រជាក់ឱ្យលឿន រក្សាត្រជាក់ កម្តៅឡើងវិញឱ្យសព្វមុនបម្រើ។"}, {"id": "Q0055", "q": "<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the danger temperature zone?", "km": "តំបន់សីតុណ្ហភាពគ្រោះថ្នាក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>細菌<rt>さいきん</rt></ruby>の<ruby>増殖<rt>ぞうしょく</rt></ruby>が<ruby>可能<rt>かのう</rt></ruby>な<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>は１０〜６０℃で、<ruby>食品<rt>しょくひん</rt></ruby>がその<ruby>温度帯<rt>おんどたい</rt></ruby>に<ruby>置<rt>お</rt></ruby>かれる<ruby>時間<rt>じかん</rt></ruby>を<ruby>極力短<rt>きょくりょくみじか</rt></ruby>くすることが<ruby>重要<rt>じゅうよう</rt></ruby>である", "The danger zone where bacteria can grow is 10-60°C; keep food in that zone for as short a time as possible.", "តំបន់គ្រោះថ្នាក់ដែលបាក់តេរីអាចកើនគឺ ១០–៦០°C; ទុកអាហារក្នុងតំបន់នោះឱ្យខ្លីបំផុតតាមដែលអាច។"], ["<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>は０〜１０℃である", "The danger zone is 0-10°C.", "តំបន់គ្រោះថ្នាក់គឺ ០–១០°C។"], ["<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>に<ruby>長<rt>なが</rt></ruby>く<ruby>置<rt>お</rt></ruby>くほど<ruby>安全<rt>あんぜん</rt></ruby>である", "The longer food stays in the danger zone, the safer it is.", "ទុកអាហារក្នុងតំបន់គ្រោះថ្នាក់យូរ កាន់តែមានសុវត្ថិភាព។"]], "ans": 0, "exp": "<ruby>加熱調理後<rt>かねつちょうりご</rt></ruby>に<ruby>冷却<rt>れいきゃく</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>は、<ruby>細菌<rt>さいきん</rt></ruby>の<ruby>増殖<rt>ぞうしょく</rt></ruby>が<ruby>可能<rt>かのう</rt></ruby>な<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>（１０〜６０℃）に<ruby>置<rt>お</rt></ruby>かれる<ruby>時間<rt>じかん</rt></ruby>を<ruby>極力短<rt>きょくりょくみじか</rt></ruby>くすることが<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Keep cooling food in the 10-60°C danger zone as briefly as possible.", "kmExp": "ទុកអាហារកំពុងត្រជាក់ក្នុងតំបន់គ្រោះថ្នាក់ ១០–៦០°C ឱ្យខ្លីបំផុត។"}, {"id": "Q0056", "q": "<ruby>加熱済<rt>かねつず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>冷却方法<rt>れいきゃくほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which cooling method for cooked food is correct?", "km": "វិធីធ្វើឱ្យអាហារឆ្អិនត្រជាក់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>冷却<rt>れいきゃく</rt></ruby>は<ruby>室温<rt>しつおん</rt></ruby>でゆっくりおこなうのがよい", "Cool slowly at room temperature.", "ធ្វើឱ្យត្រជាក់យឺតៗនៅសីតុណ្ហភាពបន្ទប់ទើបល្អ។"], ["<ruby>冷却機<rt>れいきゃくき</rt></ruby>がない<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が４０℃になるまで<ruby>熱<rt>ねつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>ってから<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>に<ruby>入<rt>い</rt></ruby>れる", "Without a cooler, remove heat until the centre is 40°C before refrigerating.", "បើគ្មានម៉ាស៊ីនត្រជាក់ យកកម្តៅចេញរហូតចំណុចកណ្តាល ៤០°C សិនចាំដាក់ទូទឹកកក។"], ["「<ruby>大量調理施設衛生管理<rt>たいりょうちょうりしせつえいせいかんり</rt></ruby>マニュアル」では、３０<ruby>分以内<rt>ぷんいない</rt></ruby>に２０℃または１<ruby>時間以内<rt>じかんいない</rt></ruby>に１０℃まで<ruby>冷却<rt>れいきゃく</rt></ruby>することとしている", "The mass-cooking hygiene manual says cool to 20°C within 30 minutes or to 10°C within 1 hour.", "សៀវភៅណែនាំអនាម័យកន្លែងចម្អិនច្រើន ចែងថាធ្វើឱ្យត្រជាក់ដល់ ២០°C ក្នុង ៣០ នាទី ឬដល់ ១០°C ក្នុង ១ ម៉ោង។"]], "ans": 2, "exp": "「<ruby>大量調理施設衛生管理<rt>たいりょうちょうりしせつえいせいかんり</rt></ruby>マニュアル」では、３０<ruby>分以内<rt>ぷんいない</rt></ruby>に２０℃または１<ruby>時間以内<rt>じかんいない</rt></ruby>に１０℃まで<ruby>冷却<rt>れいきゃく</rt></ruby>することとしています。<ruby>冷却機<rt>れいきゃくき</rt></ruby>がない<ruby>場合<rt>ばあい</rt></ruby>は、<ruby>中心温度<rt>ちゅうしんおんど</rt></ruby>が２０℃<ruby>前後<rt>ぜんご</rt></ruby>になるように<ruby>熱<rt>ねつ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り、<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Cool to 20°C within 30 min or 10°C within 1 hour; without a cooler, bring centre to around 20°C then refrigerate.", "kmExp": "ធ្វើឱ្យត្រជាក់ដល់ ២០°C ក្នុង ៣០ នាទី ឬ ១០°C ក្នុង ១ ម៉ោង; បើគ្មានម៉ាស៊ីនត្រជាក់ ធ្វើឱ្យចំណុចកណ្តាលប្រហែល ២០°C ហើយដាក់ទូទឹកកក។"}, {"id": "Q0057", "q": "<ruby>加熱後食品<rt>かねつごしょくひん</rt></ruby>の<ruby>温蔵保管<rt>おんぞうほかん</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about hot holding cooked food?", "km": "ការរក្សាអាហារឆ្អិនឱ្យក្តៅ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>加熱前<rt>かねつまえ</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>と<ruby>加熱後<rt>かねつご</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>同<rt>おな</rt></ruby>じ<ruby>包丁<rt>ほうちょう</rt></ruby>・まな<ruby>板<rt>いた</rt></ruby>を<ruby>使<rt>つか</rt></ruby>ってよい", "The same knife/board may be used for raw ingredients and cooked food.", "កាំបិត/ជ្រុញតែមួយប្រើសម្រាប់គ្រឿងឆៅ និងអាហារឆ្អិនបាន។"], ["<ruby>速<rt>すみ</rt></ruby>やかに<ruby>保温庫<rt>ほおんこ</rt></ruby>（ウォーマー）などに<ruby>移<rt>うつ</rt></ruby>し、<ruby>細菌<rt>さいきん</rt></ruby>が<ruby>増殖<rt>ぞうしょく</rt></ruby>しにくい<ruby>温度帯<rt>おんどたい</rt></ruby>（６５℃<ruby>以上<rt>いじょう</rt></ruby>）を<ruby>維持<rt>いじ</rt></ruby>して<ruby>保管<rt>ほかん</rt></ruby>する", "Move it promptly to a warmer and keep it at 65°C or above, where bacteria grow poorly.", "ផ្លាស់ទៅទូរក្សាក្តៅឱ្យលឿន ហើយរក្សានៅ ៦៥°C ឡើងទៅ ដែលបាក់តេរីកើនពិបាក។"], ["<ruby>温蔵<rt>おんぞう</rt></ruby>は５０℃<ruby>以上<rt>いじょう</rt></ruby>でよい", "Hot holding at 50°C or above is fine.", "រក្សាក្តៅនៅ ៥០°C ឡើងទៅបានហើយ។"]], "ans": 1, "exp": "<ruby>温蔵<rt>おんぞう</rt></ruby>する<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>速<rt>すみ</rt></ruby>やかに<ruby>保温庫<rt>ほおんこ</rt></ruby>に<ruby>移<rt>うつ</rt></ruby>し、６５℃<ruby>以上<rt>いじょう</rt></ruby>を<ruby>維持<rt>いじ</rt></ruby>して<ruby>保管<rt>ほかん</rt></ruby>します。<ruby>加熱前<rt>かねつまえ</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>と<ruby>加熱後<rt>かねつご</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>器具<rt>きぐ</rt></ruby>はそれぞれ<ruby>専用<rt>せんよう</rt></ruby>のものとして<ruby>二次汚染<rt>にじおせん</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>します。", "enExp": "Hot-hold at 65°C or above; use separate utensils for raw and cooked food to prevent secondary contamination.", "kmExp": "រក្សាក្តៅនៅ ៦៥°C ឡើងទៅ; ប្រើឧបករណ៍ដាច់គ្នាសម្រាប់អាហារឆៅ និងឆ្អិន ការពារការបំពុលបន្ទាប់បន្សំ។"}, {"id": "Q0058", "q": "<ruby>加熱工程<rt>かねつこうてい</rt></ruby>のない<ruby>食材<rt>しょくざい</rt></ruby>（サラダ・<ruby>和<rt>あ</rt></ruby>え<ruby>物<rt>もの</rt></ruby>・<ruby>刺身<rt>さしみ</rt></ruby>など）について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about foods with no heating step (salads, dressed dishes, sashimi)?", "km": "អាហារគ្មានដំណាក់កាលកម្តៅ (សាឡាដ ម្ហូបច្របល់ សាស៊ីមី) មួយណាត្រឹមត្រូវ?", "options": [["<ruby>和<rt>あ</rt></ruby>える<ruby>際<rt>さい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>使<rt>つか</rt></ruby>い<ruby>捨<rt>す</rt></ruby>て<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>し、<ruby>調理済<rt>ちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>はフタ<ruby>付<rt>つ</rt></ruby>きの<ruby>清潔<rt>せいけつ</rt></ruby>な<ruby>容器<rt>ようき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れて<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>する", "Always use disposable gloves when tossing/dressing, and store prepared food in clean lidded containers in the refrigerator.", "ពេលច្របល់ត្រូវប្រើស្រោមដៃប្រើចោលជានិច្ច ហើយរក្សាអាហាររៀបចំរួចក្នុងធុងស្អាតមានគម្របក្នុងទូទឹកកក។"], ["<ruby>野菜<rt>やさい</rt></ruby>・<ruby>果実<rt>かじつ</rt></ruby>は<ruby>洗浄<rt>せんじょう</rt></ruby>しなくてよい", "Vegetables and fruit need not be washed.", "បន្លែ និងផ្លែឈើមិនបាច់លាងទេ។"], ["<ruby>食品類<rt>しょくひんるい</rt></ruby>は<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>（１０〜６０℃）に<ruby>置<rt>お</rt></ruby>いて<ruby>保管<rt>ほかん</rt></ruby>する", "Store foods in the danger zone (10-60°C).", "រក្សាអាហារក្នុងតំបន់គ្រោះថ្នាក់ (១០–៦០°C)។"]], "ans": 0, "exp": "<ruby>和<rt>あ</rt></ruby>える<ruby>際<rt>さい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>使<rt>つか</rt></ruby>い<ruby>捨<rt>す</rt></ruby>て<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>します。サラダなどに<ruby>使用<rt>しよう</rt></ruby>する<ruby>野菜<rt>やさい</rt></ruby>・<ruby>果実<rt>かじつ</rt></ruby>は<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>流水<rt>りゅうすい</rt></ruby>で<ruby>洗浄<rt>せんじょう</rt></ruby>し、<ruby>必要<rt>ひつよう</rt></ruby>に<ruby>応<rt>おう</rt></ruby>じて<ruby>塩素系消毒剤<rt>えんそけいしょうどくざい</rt></ruby>などで<ruby>消毒処理<rt>しょうどくしょり</rt></ruby>をしてからすすぎます。<ruby>食品類<rt>しょくひんるい</rt></ruby>は<ruby>危険温度帯<rt>きけんおんどたい</rt></ruby>を<ruby>避<rt>さ</rt></ruby>け、<ruby>速<rt>すみ</rt></ruby>やかに１０℃<ruby>以下<rt>いか</rt></ruby>の<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Use disposable gloves for tossing; wash salad veg/fruit well, disinfect if needed; avoid the danger zone and refrigerate at 10°C or below.", "kmExp": "ប្រើស្រោមដៃប្រើចោលពេលច្របល់; លាងបន្លែ/ផ្លែឈើសាឡាដឱ្យល្អ សម្លាប់មេរោគបើចាំបាច់; ជៀសតំបន់គ្រោះថ្នាក់ ហើយដាក់ទូទឹកកក ១០°C ចុះក្រោម។"}, {"id": "Q0059", "q": "<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け<ruby>作業<rt>さぎょう</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which statement about plating work is wrong?", "km": "ការងាររៀបចំដាក់ចាន មួយណាខុស?", "options": [["<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け<ruby>以外<rt>いがい</rt></ruby>の<ruby>作業<rt>さぎょう</rt></ruby>をおこなった<ruby>時<rt>とき</rt></ruby>は、<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>する", "If you do other work midway, change gloves.", "បើធ្វើការងារផ្សេងចន្លោះពេល ត្រូវប្តូរស្រោមដៃ។"], ["<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け<ruby>前<rt>まえ</rt></ruby>の<ruby>手洗<rt>てあら</rt></ruby>いは<ruby>不要<rt>ふよう</rt></ruby>である", "Handwashing before plating is unnecessary.", "ការលាងដៃមុនរៀបចំដាក់ចាន មិនចាំបាច់ទេ។"], ["<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けは<ruby>素手<rt>すで</rt></ruby>でおこなわず、<ruby>必<rt>かなら</rt></ruby>ず<ruby>使<rt>つか</rt></ruby>い<ruby>捨<rt>す</rt></ruby>て<ruby>手袋<rt>てぶくろ</rt></ruby>と、<ruby>清潔<rt>せいけつ</rt></ruby>な<ruby>箸<rt>はし</rt></ruby>、トングなどの<ruby>器具<rt>きぐ</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>する", "Never plate with bare hands; always use disposable gloves and clean chopsticks/tongs.", "កុំរៀបចំដាក់ចានដោយដៃទទេ; ប្រើស្រោមដៃប្រើចោល និងចង្កឹះ/ដង្កៀបស្អាតជានិច្ច។"]], "ans": 1, "exp": "<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け<ruby>作業前<rt>さぎょうまえ</rt></ruby>には<ruby>開始前<rt>かいしまえ</rt></ruby>の<ruby>十分<rt>じゅうぶん</rt></ruby>な<ruby>手洗<rt>てあら</rt></ruby>いが<ruby>必要<rt>ひつよう</rt></ruby>です。<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>には<ruby>必<rt>かなら</rt></ruby>ず<ruby>衛生的<rt>えいせいてき</rt></ruby>な<ruby>手洗<rt>てあら</rt></ruby>いをおこないます。", "enExp": "Thorough handwashing before plating is required, and always wash hands hygienically before putting on gloves.", "kmExp": "ត្រូវលាងដៃឱ្យបានសព្វមុនរៀបចំដាក់ចាន ហើយលាងដៃឱ្យស្អាតជានិច្ចមុនពាក់ស្រោមដៃ។"}, {"id": "Q0060", "q": "<ruby>調理済<rt>ちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>保管温度<rt>ほかんおんど</rt></ruby>の<ruby>目安<rt>めやす</rt></ruby>として、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which storage temperature guide for cooked food is correct?", "km": "សីតុណ្ហភាពរក្សាអាហារឆ្អិន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>調理済<rt>ちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>はフタなしで<ruby>保管<rt>ほかん</rt></ruby>してよい", "Cooked food may be stored without a lid.", "អាហារឆ្អិនអាចរក្សាដោយគ្មានគម្របបាន។"], ["<ruby>温蔵品<rt>おんぞうひん</rt></ruby>は<ruby>温蔵庫内<rt>おんぞうこない</rt></ruby>で６５℃<ruby>以上<rt>いじょう</rt></ruby>、<ruby>常温品<rt>じょうおんひん</rt></ruby>は<ruby>専用<rt>せんよう</rt></ruby>ケース１５〜２５℃、<ruby>冷蔵品<rt>れいぞうひん</rt></ruby>は<ruby>食品冷蔵庫<rt>しょくひんれいぞうこ</rt></ruby>で１０℃<ruby>以下<rt>いか</rt></ruby>、<ruby>冷凍品<rt>れいとうひん</rt></ruby>は<ruby>食品冷凍庫内<rt>しょくひんれいとうこない</rt></ruby>で－１５℃<ruby>以下<rt>いか</rt></ruby>", "Hot items 65°C or above in a warmer, room-temperature items 15-25°C in a dedicated case, chilled items 10°C or below, frozen items -15°C or below.", "អាហារក្តៅ ៦៥°C ឡើងទៅក្នុងទូរក្សាក្តៅ អាហារសីតុណ្ហភាពបន្ទប់ ១៥–២៥°C ក្នុងទូពិសេស អាហារត្រជាក់ ១០°C ចុះក្រោម អាហារបង្កក -១៥°C ចុះក្រោម។"], ["<ruby>常温品<rt>じょうおんひん</rt></ruby>は３０〜４０℃で<ruby>保管<rt>ほかん</rt></ruby>する", "Store room-temperature items at 30-40°C.", "រក្សាអាហារសីតុណ្ហភាពបន្ទប់នៅ ៣០–៤០°C។"]], "ans": 1, "exp": "<ruby>温蔵品<rt>おんぞうひん</rt></ruby>は<ruby>温蔵庫内<rt>おんぞうこない</rt></ruby>で６５℃<ruby>以上<rt>いじょう</rt></ruby>、<ruby>常温品<rt>じょうおんひん</rt></ruby>は<ruby>専用<rt>せんよう</rt></ruby>ケース１５〜２５℃、<ruby>冷蔵品<rt>れいぞうひん</rt></ruby>は<ruby>食品冷蔵庫<rt>しょくひんれいぞうこ</rt></ruby>（<ruby>棚<rt>たな</rt></ruby>）で１０℃<ruby>以下<rt>いか</rt></ruby>、<ruby>冷凍品<rt>れいとうひん</rt></ruby>は<ruby>食品冷凍庫内<rt>しょくひんれいとうこない</rt></ruby>で－１５℃<ruby>以下<rt>いか</rt></ruby>などが<ruby>目安<rt>めやす</rt></ruby>になります。<ruby>調理済<rt>ちょうりず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ずフタ<ruby>付<rt>つ</rt></ruby>きの<ruby>容器<rt>ようき</rt></ruby>やラップをかけて<ruby>保管<rt>ほかん</rt></ruby>します。", "enExp": "Hot 65°C+, room-temp 15-25°C, chilled 10°C or below, frozen -15°C or below; always cover cooked food with a lid or wrap.", "kmExp": "ក្តៅ ៦៥°C ឡើងទៅ សីតុណ្ហភាពបន្ទប់ ១៥–២៥°C ត្រជាក់ ១០°C ចុះក្រោម បង្កក -១៥°C ចុះក្រោម; គ្របអាហារឆ្អិនដោយគម្របឬថង់រុំជានិច្ច។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? '🔤 បើកអង់គ្លេស' : '🔤 បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? '🇰🇭 បើកអក្សរខ្មែរ' : '🇯🇵 បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'KH➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'KH';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE (STRICT LOCK & PROMISE-BASED)
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ QUESTION ON CLICK
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើស A, B, C, D
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានការពន្យល់ (បើឆ្លើយរួច)
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS SEQUENTIALLY
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            // ចាប់ផ្ដើមអានពីសំណួរបច្ចុប្បន្ន (currentIndex) រហូតដល់ចប់
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើសនីមួយៗ (A, B, C, D)
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានចម្លើយត្រឹមត្រូវ និងការពន្យល់
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ ENGINE RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score}`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">🔤 ${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">🇰🇭 ${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">🔤 ${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">🔤 ${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const pass = score >= (total * 0.6);
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${score} / ${total}`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${score} / ${total}</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>

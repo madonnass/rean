@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>តេស្តចម្អិនម្ហូប ៤០ សំណួរ — អាហារដ្ឋានកម្រិត២</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', 'Kantumruy Pro', Arial, sans-serif;
+            background: #f0f4f8;
+            padding: 12px;
+            max-width: 480px;
+            margin: auto;
+            min-height: 100vh;
+            color: #2d3748;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            align-items: center;
+        }
+        .header button {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 16px;
+            padding: 5px 1px;
+            font-size: 10.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header button:hover { background: rgba(255,255,255,0.25); transform: scale(1.03); }
+        .header button:active { transform: scale(0.92); }
+        .header button.active { background: #fff; color: #276749; border-color: #fff; }
+        .header button.inactive { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
+        .header button.gtts-on { background: #2b6cb0; color: #fff; border-color: #4299e1; }
+        .header button.gtts-off { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+        .header .nav-btn { font-size: 13px; font-weight: 700; }
+        .header .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none !important; }
+
+        /* ===== ACTIONS BAR ===== */
+        .actions-bar {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            padding: 8px 10px;
+            background: #fff;
+            border-radius: 12px;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .actions-bar button {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: 1.5px solid #38a169;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(56,161,105,0.06);
+            color: #276749;
+            flex: 1;
+            min-width: 65px;
+            white-space: nowrap;
+        }
+        .actions-bar button:hover { background: #38a169; color: #fff; }
+        .actions-bar .mode-btn { border-color: #3182ce; color: #2b6cb0; background: rgba(49,130,206,0.08); font-weight: 700; }
+        .actions-bar .mode-btn:hover { background: #3182ce; color: #fff; }
+        .actions-bar .read-all-btn { border-color: #d69e2e; color: #d69e2e; background: rgba(214,158,46,0.05); }
+        .actions-bar .read-all-btn:hover { background: #d69e2e; color: #fff; }
+        .actions-bar .stop-btn { border-color: #e53e3e; color: #e53e3e; background: rgba(229,62,62,0.05); }
+        .actions-bar .stop-btn:hover { background: #e53e3e; color: #fff; }
+        .actions-bar .loop-on { background: #38a169; color: #fff; border-color: #38a169; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 7px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 10px;
+            min-height: 280px;
+        }
+
+        .qtext {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a202c;
+            line-height: 1.8;
+            padding: 2px 4px;
+            border-radius: 6px;
+        }
+        .qtext ruby rt { font-size: 10px; color: #2b6cb0; }
+
+        .qen {
+            font-size: 12px;
+            color: #4a5568;
+            font-weight: 500;
+            margin: 4px 0 6px 4px;
+            line-height: 1.5;
+        }
+        .qen.hidden { display: none; }
+
+        .qkm {
+            font-size: 13px;
+            color: #2f855a;
+            font-weight: 600;
+            background: #f0fff4;
+            padding: 8px 10px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 3.5px solid #38a169;
+        }
+        .qkm.hidden { display: none; }
+
+        .choice {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .choice:hover { background: #ebf8ff; border-color: #63b3ed; }
+        .choice .en { font-size: 11.5px; color: #718096; display: block; margin-top: 2px; font-weight: 500; }
+        .choice .en.hidden { display: none; }
+        .choice .km { font-size: 12px; color: #2f855a; display: block; margin-top: 2px; font-weight: 600; }
+        .choice .km.hidden { display: none; }
+        .choice.correct { background: #c6f6d5 !important; border-color: #48bb78 !important; }
+        .choice.wrong { background: #fed7d7 !important; border-color: #f56565 !important; }
+        .choice.speaking-now, .qtext.speaking-now, .feedback.speaking-now {
+            background: #fefcbf !important;
+            border-color: #d69e2e !important;
+        }
+
+        .feedback {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 13px;
+            border-left: 3.5px solid #2b6cb0;
+        }
+        .feedback strong { color: #2b6cb0; }
+        .feedback .exp { color: #2d3748; margin-top: 4px; line-height: 1.6; }
+        .feedback .en { font-size: 12px; color: #4a5568; display: block; margin-top: 4px; }
+        .feedback .en.hidden { display: none; }
+        .feedback .km { font-size: 12.5px; color: #276749; display: block; margin-top: 4px; font-weight: 500; }
+        .feedback .km.hidden { display: none; }
+
+        .status-bar {
+            text-align: center;
+            font-size: 11.5px;
+            color: #718096;
+            padding: 6px 0;
+            background: #edf2f7;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .status-bar.active { display: block; }
+        .status-bar .highlight-loop { color: #38a169; font-weight: 700; }
+        .status-bar .highlight { color: #d69e2e; font-weight: 700; }
+
+        .result { text-align: center; padding: 25px 0; }
+        .result h2 { font-size: 24px; color: #1a365d; }
+        .result .score { font-size: 42px; font-weight: 800; color: #2b6cb0; margin: 8px 0; }
+        .result .label { font-size: 14px; color: #4a5568; }
+        .result .pass { color: #38a169; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .result .fail { color: #e53e3e; font-weight: 700; font-size: 18px; margin-top: 6px; }
+        .btn-reset {
+            background: #2b6cb0;
+            color: #fff;
+            border: 0;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 14px;
+        }
+        .btn-reset:hover { background: #1a365d; }
+
+        .nav-row { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+        .nav-row button {
+            padding: 8px 18px;
+            border: 0;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-prev { background: #e2e8f0; color: #4a5568; }
+        .btn-next { background: #38a169; color: #fff; }
+        .btn-prev:disabled, .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div class="header-grid">
+            <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>◀</button>
+            <button id="toggleEn" class="active" onclick="toggleEn()">EN</button>
+            <button id="toggleKh" class="active" onclick="toggleKh()">ខ្មែរ</button>
+            <button id="toggleFuri" class="active" onclick="toggleFuri()">ふり</button>
+            <button id="toggleGtts" class="gtts-on" onclick="toggleGtts()">GTTS</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">▶</button>
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS BAR ===== -->
+    <div class="actions-bar">
+        <button id="voiceModeBtn" class="mode-btn" onclick="cycleVoiceMode()">JP➔KH</button>
+        <button onclick="speakCurrentQuestion()">អាន១ទំព័រ</button>
+        <button class="read-all-btn" onclick="startReadAll()">អាន១ចប់</button>
+        <button id="loopBtn" onclick="toggleLoop()">🔁 Loop</button>
+        <button class="stop-btn" onclick="stopSpeech()">⏹ ឈប់</button>
+    </div>
+
+    <div id="toast" class="toast">✅</div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="status-row">
+        <span id="qnum">📌 សំណួរ 1 / 1</span>
+        <span id="qscore">✅ ពិន្ទុ: 0</span>
+    </div>
+
+    <!-- ===== CARD ===== -->
+    <div class="card" id="quizCard">
+        <div id="contentArea"></div>
+    </div>
+    <div id="feedbackArea"></div>
+
+    <div id="statusBar" class="status-bar"><span id="statusText">...</span></div>
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <div class="nav-row">
+        <button class="btn-prev" id="btnPrevBottom" onclick="prevQuestion()" disabled>◀ មុន</button>
+        <button class="btn-next" id="btnNextBottom" onclick="nextQuestion()">បន្ទាប់ ▶</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // 📝 កម្រងសំណួរ (ចៅអាចចម្លងទិន្នន័យសំណួរមកដាក់ក្នុង Array នេះ)
+        // ============================================================
+        const currentQuestions = [{"id": "Q0001", "q": "<ruby>肉<rt>にく</rt></ruby>を<ruby>加熱<rt>かねつ</rt></ruby>したときの<ruby>変化<rt>へんか</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about changes when meat is heated?", "km": "ពេលកម្តៅសាច់ មានការផ្លាស់ប្តូរអ្វី មួយណាត្រឹមត្រូវ?", "options": [["<ruby>主成分<rt>しゅせいぶん</rt></ruby>のタンパク<ruby>質<rt>しつ</rt></ruby>が<ruby>変性<rt>へんせい</rt></ruby>して<ruby>縮<rt>ちぢ</rt></ruby>み、<ruby>肉汁<rt>にくじゅう</rt></ruby>が<ruby>流<rt>なが</rt></ruby>れ<ruby>出<rt>だ</rt></ruby>して<ruby>硬<rt>かた</rt></ruby>くなる。６０℃<ruby>付近<rt>ふきん</rt></ruby>で<ruby>熱凝固<rt>ねつぎょうこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>こる", "Its main component, protein, denatures and shrinks; juices flow out and it hardens. Heat coagulation occurs around 60°C.", "ប្រូតេអ៊ីនដែលជាសមាសធាតុចម្បង ប្រែសភាព រួមតូច ទឹកសាច់ហូរចេញ ហើយរឹង។ ការកកដោយកម្តៅកើតនៅជុំវិញ ៦០℃។"], ["タンパク<ruby>質<rt>しつ</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えて、<ruby>肉<rt>にく</rt></ruby>がやわらかくなる", "The protein increases and the meat becomes tender.", "ប្រូតេអ៊ីនកើនឡើង ហើយសាច់ទន់។"], ["１００℃<ruby>付近<rt>ふきん</rt></ruby>で<ruby>初<rt>はじ</rt></ruby>めて<ruby>熱凝固<rt>ねつぎょうこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>こる", "Heat coagulation first occurs around 100°C.", "ការកកដោយកម្តៅកើតដំបូងនៅជុំវិញ ១០០℃។"]], "ans": 0, "exp": "<ruby>肉<rt>にく</rt></ruby>を<ruby>加熱<rt>かねつ</rt></ruby>するとタンパク<ruby>質<rt>しつ</rt></ruby>の<ruby>変性<rt>へんせい</rt></ruby>により<ruby>縮<rt>ちぢ</rt></ruby>んで<ruby>肉汁<rt>にくじゅう</rt></ruby>が<ruby>流<rt>なが</rt></ruby>れ<ruby>出<rt>だ</rt></ruby>し、<ruby>硬<rt>かた</rt></ruby>くなります。６０℃<ruby>付近<rt>ふきん</rt></ruby>で<ruby>熱凝固<rt>ねつぎょうこ</rt></ruby>が<ruby>起<rt>お</rt></ruby>こり、<ruby>肉<rt>にく</rt></ruby>が<ruby>収縮<rt>しゅうしゅく</rt></ruby>して<ruby>小<rt>ちい</rt></ruby>さくなります。", "enExp": "Heating denatures meat protein, so it shrinks, juices flow out and it hardens. Heat coagulation around 60°C makes meat contract and become smaller.", "kmExp": "ពេលកម្តៅ ប្រូតេអ៊ីនសាច់ប្រែសភាព ធ្វើឱ្យរួមតូច ទឹកសាច់ហូរចេញ ហើយរឹង។ នៅជុំវិញ ៦០℃ ការកកដោយកម្តៅធ្វើឱ្យសាច់រួមតូច។"}, {"id": "Q0002", "q": "<ruby>肉<rt>にく</rt></ruby>をやわらかくする<ruby>方法<rt>ほうほう</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about ways to make meat tender?", "km": "វិធីធ្វើឱ្យសាច់ទន់ មួយណាខុស?", "options": [["あらかじめ<ruby>筋<rt>すじ</rt></ruby>を<ruby>切<rt>き</rt></ruby>っておく、<ruby>肉<rt>にく</rt></ruby>たたきでたたく、しょうが<ruby>汁<rt>じる</rt></ruby>などにつけておく", "Cut the sinews beforehand, pound with a meat tenderizer, or marinate in things such as ginger juice.", "កាត់សរសៃជាមុន វាយនឹងឧបករណ៍វាយសាច់ ឬត្រាំក្នុងទឹកខ្ញីជាដើម។"], ["<ruby>筋<rt>すじ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>い<ruby>肉<rt>にく</rt></ruby>は、<ruby>短時間<rt>たんじかん</rt></ruby>だけ<ruby>強火<rt>つよび</rt></ruby>で<ruby>焼<rt>や</rt></ruby>くとコラーゲンが<ruby>分解<rt>ぶんかい</rt></ruby>されてやわらかくなる", "Sinewy meat becomes tender when grilled briefly over high heat because collagen breaks down.", "សាច់មានសរសៃច្រើន ដុតភ្លើងខ្លាំងរយៈពេលខ្លីនឹងបំបែកខូឡាជែន ហើយទន់។"], ["すね<ruby>肉<rt>にく</rt></ruby>のような<ruby>筋<rt>すじ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>いものは、<ruby>長時間加熱<rt>ちょうじかんかねつ</rt></ruby>するとコラーゲンが<ruby>分解<rt>ぶんかい</rt></ruby>されてやわらかくなる", "Sinewy meat such as shank becomes tender with long heating as its collagen breaks down.", "សាច់មានសរសៃច្រើនដូចសាច់ជើង កម្តៅយូរនឹងបំបែកខូឡាជែន ហើយទន់។"]], "ans": 1, "exp": "<ruby>筋<rt>すじ</rt></ruby>を<ruby>切<rt>き</rt></ruby>る、たたく、しょうが<ruby>汁<rt>じる</rt></ruby>などにつける<ruby>方法<rt>ほうほう</rt></ruby>があります。すね<ruby>肉<rt>にく</rt></ruby>など<ruby>筋<rt>すじ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>いものは<ruby>長時間加熱<rt>ちょうじかんかねつ</rt></ruby>でコラーゲンが<ruby>分解<rt>ぶんかい</rt></ruby>されてやわらかくなります。", "enExp": "Cut sinews, pound the meat, or marinate it in ginger juice etc. Sinewy cuts such as shank need long heating for collagen to break down and tenderize.", "kmExp": "មានវិធីកាត់សរសៃ វាយសាច់ ឬត្រាំទឹកខ្ញីជាដើម។ សាច់មានសរសៃច្រើនដូចសាច់ជើង ត្រូវកម្តៅយូរ ទើបខូឡាជែនបំបែក ហើយទន់។"}, {"id": "Q0003", "q": "<ruby>肉<rt>にく</rt></ruby>の<ruby>加熱<rt>かねつ</rt></ruby>の<ruby>仕方<rt>しかた</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about how to heat meat?", "km": "វិធីកម្តៅសាច់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>最初<rt>さいしょ</rt></ruby>から<ruby>最後<rt>さいご</rt></ruby>まで<ruby>弱火<rt>よわび</rt></ruby>だけで<ruby>加熱<rt>かねつ</rt></ruby>する", "Heat only over low heat from start to finish.", "កម្តៅតែភ្លើងតិចពីដើមដល់ចប់។"], ["<ruby>成形肉<rt>せいけいにく</rt></ruby>は<ruby>表面<rt>ひょうめん</rt></ruby>だけ<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>せばよい", "For formed meat, cooking only the surface is enough.", "សាច់បង្កើតរូប ឱ្យឆ្អិនតែផ្ទៃខាងក្រៅគ្រប់គ្រាន់។"], ["はじめに<ruby>強火<rt>つよび</rt></ruby>〜<ruby>中火<rt>ちゅうび</rt></ruby>で<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>凝固<rt>ぎょうこ</rt></ruby>させ、その<ruby>後<rt>あと</rt></ruby><ruby>弱火<rt>よわび</rt></ruby>で<ruby>中<rt>なか</rt></ruby>まで<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>す。<ruby>結着肉<rt>けっちゃくにく</rt></ruby>などの<ruby>成形肉<rt>せいけいにく</rt></ruby>は<ruby>内部<rt>ないぶ</rt></ruby>までしっかり<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>す", "First coagulate the surface over high to medium heat, then cook through over low heat. Formed meat such as bonded meat must be cooked thoroughly to the inside.", "ដំបូងភ្លើងខ្លាំងដល់មធ្យមឱ្យផ្ទៃកក រួចភ្លើងតិចឱ្យឆ្អិនដល់ខាងក្នុង។ សាច់បង្កើតរូបដូចសាច់ភ្ជាប់ ត្រូវឱ្យឆ្អិនដល់ខាងក្នុងឱ្យបានល្អ។"]], "ans": 2, "exp": "<ruby>肉<rt>にく</rt></ruby>のうまみを<ruby>逃<rt>のが</rt></ruby>さないため、はじめに<ruby>強火<rt>つよび</rt></ruby>〜<ruby>中火<rt>ちゅうび</rt></ruby>で<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>凝固<rt>ぎょうこ</rt></ruby>させ、その<ruby>後<rt>あと</rt></ruby><ruby>弱火<rt>よわび</rt></ruby>で<ruby>中<rt>なか</rt></ruby>まで<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>します。<ruby>結着肉<rt>けっちゃくにく</rt></ruby>などの<ruby>成形肉<rt>せいけいにく</rt></ruby>は、<ruby>細菌性食中毒<rt>さいきんせいしょくちゅうどく</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するため<ruby>内部<rt>ないぶ</rt></ruby>までしっかり<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>します。", "enExp": "To keep the umami in, coagulate the surface over high–medium heat first, then cook through over low heat. Formed/bonded meat must be cooked right through to prevent bacterial food poisoning.", "kmExp": "ដើម្បីកុំឱ្យរសជាតិឆ្ងាញ់បាត់ ដំបូងភ្លើងខ្លាំងដល់មធ្យមឱ្យផ្ទៃកក រួចភ្លើងតិចឱ្យឆ្អិនដល់ខាងក្នុង។ សាច់បង្កើតរូបត្រូវឱ្យឆ្អិនដល់ខាងក្នុង ដើម្បីការពារការពុលអាហារដោយបាក់តេរី។"}, {"id": "Q0004", "q": "<ruby>肉<rt>にく</rt></ruby>の<ruby>鮮度<rt>せんど</rt></ruby>の<ruby>見分<rt>みわ</rt></ruby>け<ruby>方<rt>かた</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about judging meat freshness?", "km": "ការមើលភាពស្រស់នៃសាច់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>牛肉<rt>ぎゅうにく</rt></ruby>は<ruby>鮮<rt>あざ</rt></ruby>やかな<ruby>赤色<rt>あかいろ</rt></ruby>で<ruby>赤身<rt>あかみ</rt></ruby>と<ruby>脂身<rt>あぶらみ</rt></ruby>の<ruby>境目<rt>さかいめ</rt></ruby>がはっきりしたもの、<ruby>豚肉<rt>ぶたにく</rt></ruby>は<ruby>艶<rt>つや</rt></ruby>のある<ruby>淡<rt>あわ</rt></ruby>いピンク<ruby>色<rt>いろ</rt></ruby>で<ruby>脂身<rt>あぶらみ</rt></ruby>が<ruby>白<rt>しろ</rt></ruby>いもの、<ruby>鶏肉<rt>とりにく</rt></ruby>は<ruby>透明感<rt>とうめいかん</rt></ruby>のあるピンク<ruby>色<rt>いろ</rt></ruby>で<ruby>皮<rt>かわ</rt></ruby>の<ruby>毛穴<rt>けあな</rt></ruby>に<ruby>凹凸<rt>おうとつ</rt></ruby>があるものがよい", "Beef: vivid red with a clear boundary between lean and fat. Pork: glossy pale pink with white fat. Chicken: translucent pink with bumpy feather pores on the skin.", "សាច់គោ៖ ក្រហមច្បាស់ ព្រំដែនសាច់ក្រហមនិងខ្លាញ់ច្បាស់។ សាច់ជ្រូក៖ ផ្កាឈូកស្រាលភ្លឺ ខ្លាញ់ស។ សាច់មាន់៖ ផ្កាឈូកថ្លា រន្ធរោមលើស្បែកមានភាពរដិបរដុប។"], ["<ruby>牛肉<rt>ぎゅうにく</rt></ruby>は<ruby>色<rt>いろ</rt></ruby>が<ruby>黒<rt>くろ</rt></ruby>っぽいものがよい", "Beef with a blackish colour is good.", "សាច់គោពណ៌ខ្មៅបន្តិចគឺល្អ។"], ["<ruby>鶏肉<rt>とりにく</rt></ruby>は<ruby>皮<rt>かわ</rt></ruby>の<ruby>毛穴<rt>けあな</rt></ruby>が<ruby>平<rt>たい</rt></ruby>らなものがよい", "Chicken whose feather pores are flat is good.", "សាច់មាន់ដែលរន្ធរោមរាបស្មើគឺល្អ។"]], "ans": 0, "exp": "<ruby>牛肉<rt>ぎゅうにく</rt></ruby>・<ruby>豚肉<rt>ぶたにく</rt></ruby>・<ruby>鶏肉<rt>とりにく</rt></ruby>のよいものの<ruby>特徴<rt>とくちょう</rt></ruby>は<ruby>選択肢<rt>せんたくし</rt></ruby>のとおりです。<ruby>共通<rt>きょうつう</rt></ruby>して、いやなにおいがしない、ドリップ（<ruby>液汁<rt>えきじゅう</rt></ruby>）が<ruby>出<rt>で</rt></ruby>ていない、<ruby>弾力<rt>だんりょく</rt></ruby>がある、ぬるぬるしていないものがよいです。", "enExp": "The good signs are as in the correct option. Common to all meats: no unpleasant smell, no drip (liquid), springy, and not slimy.", "kmExp": "លក្ខណៈល្អគឺដូចជម្រើសត្រឹមត្រូវ។ សាច់ទាំងអស់រួមគ្នា៖ គ្មានក្លិនអាក្រក់ គ្មានទឹកហូរចេញ (ដ្រីប) មានភាពយឺត និងមិនរអិល។"}, {"id": "Q0005", "q": "<ruby>肉<rt>にく</rt></ruby>の<ruby>保存<rt>ほぞん</rt></ruby>と<ruby>解凍<rt>かいとう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about storing and thawing meat?", "km": "ការរក្សាទុកនិងរំលាយកកសាច់ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>前日<rt>ぜんじつ</rt></ruby>から<ruby>常温<rt>じょうおん</rt></ruby>に<ruby>出<rt>だ</rt></ruby>しておく", "Leave it at room temperature from the day before cooking.", "ទុកនៅសីតុណ្ហភាពបន្ទប់តាំងពីថ្ងៃមុនចម្អិន។"], ["<ruby>調理<rt>ちょうり</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>する<ruby>直前<rt>ちょくぜん</rt></ruby>まで<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>の<ruby>食肉区分<rt>しょくにくくぶん</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby>し、<ruby>冷凍<rt>れいとう</rt></ruby>したものは<ruby>下処理用<rt>したしょりよう</rt></ruby>の<ruby>容器<rt>ようき</rt></ruby>に<ruby>移<rt>うつ</rt></ruby>して<ruby>食肉<rt>しょくにく</rt></ruby>・<ruby>魚介類<rt>ぎょかいるい</rt></ruby>などの<ruby>保管区分<rt>ほかんくぶん</rt></ruby>の<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>で<ruby>緩慢解凍<rt>かんまんかいとう</rt></ruby>する", "Keep it in the meat section of the fridge until just before use; thaw frozen meat slowly in the fridge's meat/seafood storage section, in a prep container.", "រក្សាក្នុងផ្នែកសាច់នៃទូទឹកកករហូតដល់មុនប្រើភ្លាមៗ; សាច់កកដាក់ក្នុងប្រអប់រៀបចំ ហើយរំលាយយឺតៗក្នុងផ្នែករក្សាសាច់/គ្រឿងសមុទ្រនៃទូទឹកកក។"], ["<ruby>冷凍<rt>れいとう</rt></ruby>した<ruby>食肉<rt>しょくにく</rt></ruby>は、<ruby>常温<rt>じょうおん</rt></ruby>で<ruby>急速<rt>きゅうそく</rt></ruby>に<ruby>解凍<rt>かいとう</rt></ruby>する", "Thaw frozen meat quickly at room temperature.", "រំលាយសាច់កកយ៉ាងលឿននៅសីតុណ្ហភាពបន្ទប់។"]], "ans": 1, "exp": "<ruby>肉<rt>にく</rt></ruby>は<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>直前<rt>ちょくぜん</rt></ruby>まで<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>の<ruby>食肉区分<rt>しょくにくくぶん</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby>します。<ruby>冷凍肉<rt>れいとうにく</rt></ruby>は<ruby>下処理用容器<rt>したしょりようようき</rt></ruby>に<ruby>移<rt>うつ</rt></ruby>し、<ruby>食肉<rt>しょくにく</rt></ruby>・<ruby>魚介類<rt>ぎょかいるい</rt></ruby>などの<ruby>保管区分<rt>ほかんくぶん</rt></ruby>の<ruby>冷蔵庫内<rt>れいぞうこない</rt></ruby>で<ruby>緩慢解凍<rt>かんまんかいとう</rt></ruby>します。ドリップでほかの<ruby>食材<rt>しょくざい</rt></ruby>や<ruby>容器<rt>ようき</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>しないようトレイで<ruby>受<rt>う</rt></ruby>けるなどの<ruby>工夫<rt>くふう</rt></ruby>をします。", "enExp": "Keep meat in the fridge meat section until just before cooking. Thaw frozen meat slowly in the fridge meat/seafood section in a prep container, using a tray so drip does not contaminate other food or containers.", "kmExp": "រក្សាសាច់ក្នុងផ្នែកសាច់នៃទូទឹកកករហូតដល់មុនចម្អិនភ្លាមៗ។ សាច់កករំលាយយឺតៗក្នុងផ្នែកសាច់/គ្រឿងសមុទ្រ ដោយដាក់ថាសទទួលទឹកដ្រីប កុំឱ្យបំពុលគ្រឿងផ្សំឬប្រអប់ផ្សេង។"}, {"id": "Q0006", "q": "<ruby>魚介類<rt>ぎょかいるい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about seafood?", "km": "គ្រឿងសមុទ្រ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>旬<rt>しゅん</rt></ruby>とは<ruby>脂肪<rt>しぼう</rt></ruby>の<ruby>少<rt>すく</rt></ruby>ない<ruby>時期<rt>じき</rt></ruby>のことである", "The season (shun) is when fat is low.", "រដូវ (ស៊ុន) គឺជាពេលខ្លាញ់តិច។"], ["<ruby>魚<rt>さかな</rt></ruby>のくさみは、<ruby>水<rt>みず</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>わずに<ruby>加熱<rt>かねつ</rt></ruby>すると<ruby>取<rt>と</rt></ruby>れる", "Fishy smell is removed by heating without washing in water.", "ក្លិនឆ្អាបត្រីបាត់ដោយកម្តៅដោយមិនលាងទឹក។"], ["<ruby>旬<rt>しゅん</rt></ruby>とは<ruby>脂肪<rt>しぼう</rt></ruby>の<ruby>多<rt>おお</rt></ruby>い「<ruby>脂<rt>あぶら</rt></ruby>ののった」<ruby>時期<rt>じき</rt></ruby>で、<ruby>一番<rt>いちばん</rt></ruby>おいしく<ruby>食<rt>た</rt></ruby>べられる<ruby>時期<rt>じき</rt></ruby>である。<ruby>焼<rt>や</rt></ruby>く・<ruby>煮<rt>に</rt></ruby>る・<ruby>揚<rt>あ</rt></ruby>げる<ruby>時<rt>とき</rt></ruby>は<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>強火<rt>つよび</rt></ruby>か<ruby>中火<rt>ちゅうび</rt></ruby>で<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>焼<rt>や</rt></ruby>き、<ruby>弱火<rt>よわび</rt></ruby>で<ruby>中<rt>なか</rt></ruby>までじっくり<ruby>加熱<rt>かねつ</rt></ruby>する", "Shun is the fatty 'abura no notta' period, when it tastes best. When grilling, simmering or frying, sear the surface first over high/medium heat, then heat through gently over low heat.", "ស៊ុនគឺជាពេលខ្លាញ់ច្រើន «អាប៊ូរ៉ាណូណុតតា» ដែលឆ្ងាញ់បំផុត។ ពេលដុត ស្ងោរឬបំពង ដំបូងដុតផ្ទៃដោយភ្លើងខ្លាំង/មធ្យម រួចកម្តៅដល់ខាងក្នុងដោយភ្លើងតិចយឺតៗ។"]], "ans": 2, "exp": "<ruby>魚介類<rt>ぎょかいるい</rt></ruby>の<ruby>旬<rt>しゅん</rt></ruby>は<ruby>脂肪<rt>しぼう</rt></ruby>の<ruby>多<rt>おお</rt></ruby>い「<ruby>脂<rt>あぶら</rt></ruby>ののった」<ruby>時期<rt>じき</rt></ruby>です。タンパク<ruby>質<rt>しつ</rt></ruby>が<ruby>熱<rt>ねつ</rt></ruby>で<ruby>固<rt>かた</rt></ruby>まる<ruby>性質<rt>せいしつ</rt></ruby>を<ruby>利用<rt>りよう</rt></ruby>し、<ruby>最初<rt>さいしょ</rt></ruby>に<ruby>強火<rt>つよび</rt></ruby>か<ruby>中火<rt>ちゅうび</rt></ruby>で<ruby>表面<rt>ひょうめん</rt></ruby>を<ruby>焼<rt>や</rt></ruby>いてうまみを<ruby>逃<rt>のが</rt></ruby>さず、<ruby>弱火<rt>よわび</rt></ruby>で<ruby>中<rt>なか</rt></ruby>までじっくり<ruby>加熱<rt>かねつ</rt></ruby>します。くさみを<ruby>取<rt>と</rt></ruby>るには<ruby>流水<rt>りゅうすい</rt></ruby>でよく<ruby>洗<rt>あら</rt></ruby>い、ねぎ・しょうがなどの<ruby>香味野菜<rt>こうみやさい</rt></ruby>や<ruby>酒<rt>さけ</rt></ruby>・みそ・しょうゆなどの<ruby>調味料<rt>ちょうみりょう</rt></ruby>を<ruby>用<rt>もち</rt></ruby>いて<ruby>加熱調理<rt>かねつちょうり</rt></ruby>します。", "enExp": "Shun is the fatty period. Using protein's heat-setting property, sear the surface first over high/medium heat to keep umami in, then heat through over low heat. To remove fishy smell, wash well under running water and cook with aromatic vegetables (spring onion, ginger) and seasonings (sake, miso, soy sauce).", "kmExp": "ស៊ុនគឺជាពេលខ្លាញ់ច្រើន។ ប្រើលក្ខណៈប្រូតេអ៊ីនកកដោយកម្តៅ ដំបូងដុតផ្ទៃដោយភ្លើងខ្លាំង/មធ្យមកុំឱ្យរសជាតិបាត់ រួចភ្លើងតិចឱ្យឆ្អិនដល់ខាងក្នុង។ បំបាត់ក្លិនឆ្អាបដោយលាងទឹកហូរឱ្យស្អាត និងចម្អិនជាមួយបន្លែក្លិន (ស្លឹកខ្ទឹម ខ្ញី) និងគ្រឿងទេស (ស្រាសាកេ មីសូ ទឹកស៊ីអ៊ីវ)។"}, {"id": "Q0007", "q": "<ruby>魚<rt>さかな</rt></ruby>の<ruby>鮮度<rt>せんど</rt></ruby>と<ruby>保存<rt>ほぞん</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about fish freshness and storage?", "km": "ភាពស្រស់និងការរក្សាត្រី មួយណាខុស?", "options": [["<ruby>貝類<rt>かいるい</rt></ruby>や<ruby>小魚<rt>こざかな</rt></ruby>は、<ruby>温度変化<rt>おんどへんか</rt></ruby>の<ruby>大<rt>おお</rt></ruby>きいところに<ruby>保存<rt>ほぞん</rt></ruby>するとよい", "Shellfish and small fish should be stored where temperature changes a lot.", "សត្វសំបកនិងត្រីតូច គួររក្សានៅកន្លែងដែលសីតុណ្ហភាពប្រែប្រួលច្រើន។"], ["<ruby>目<rt>め</rt></ruby>が<ruby>澄<rt>す</rt></ruby>んで<ruby>落<rt>お</rt></ruby>ち<ruby>込<rt>こ</rt></ruby>んでいない、えらが<ruby>鮮<rt>あざ</rt></ruby>やかな<ruby>赤色<rt>あかいろ</rt></ruby>、<ruby>腹<rt>はら</rt></ruby>に<ruby>弾力<rt>だんりょく</rt></ruby>があるものがよい", "Good fish have clear, non-sunken eyes, vivid red gills and a springy belly.", "ត្រីល្អមានភ្នែកថ្លាមិនផត ស្រ្គីក្រហមច្បាស់ និងពោះយឺត។"], ["<ruby>魚介類<rt>ぎょかいるい</rt></ruby>は<ruby>肉類<rt>にくるい</rt></ruby>に<ruby>比<rt>くら</rt></ruby>べ<ruby>劣化<rt>れっか</rt></ruby>が<ruby>早<rt>はや</rt></ruby>く、<ruby>小<rt>ちい</rt></ruby>さな<ruby>魚<rt>さかな</rt></ruby>ほど<ruby>早<rt>はや</rt></ruby>く<ruby>傷<rt>いた</rt></ruby>み、もっとも<ruby>早<rt>はや</rt></ruby>く<ruby>傷<rt>いた</rt></ruby>むのは<ruby>貝類<rt>かいるい</rt></ruby>である", "Seafood deteriorates faster than meat; smaller fish spoil faster, and shellfish spoil fastest.", "គ្រឿងសមុទ្រខូចលឿនជាងសាច់; ត្រីតូចខូចលឿនជាង ហើយសត្វសំបកខូចលឿនបំផុត។"]], "ans": 0, "exp": "<ruby>魚<rt>さかな</rt></ruby>は<ruby>目<rt>め</rt></ruby>が<ruby>澄<rt>す</rt></ruby>み、えらが<ruby>鮮<rt>あざ</rt></ruby>やかな<ruby>赤色<rt>あかいろ</rt></ruby>、<ruby>腹<rt>はら</rt></ruby>に<ruby>弾力<rt>だんりょく</rt></ruby>があり、<ruby>体<rt>からだ</rt></ruby>はかたく<ruby>色<rt>いろ</rt></ruby>つやがあり、<ruby>生臭<rt>なまぐさ</rt></ruby>さやアンモニア<ruby>臭<rt>しゅう</rt></ruby>がせず、うろこがきれいについたものがよいです。<ruby>魚介類<rt>ぎょかいるい</rt></ruby>は<ruby>肉類<rt>にくるい</rt></ruby>より<ruby>劣化<rt>れっか</rt></ruby>が<ruby>早<rt>はや</rt></ruby>く、<ruby>貝類<rt>かいるい</rt></ruby>がもっとも<ruby>早<rt>はや</rt></ruby>く<ruby>傷<rt>いた</rt></ruby>みます。<ruby>貝類<rt>かいるい</rt></ruby>や<ruby>小魚<rt>こざかな</rt></ruby>は<ruby>温度変化<rt>おんどへんか</rt></ruby>の<ruby>少<rt>すく</rt></ruby>ないところに<ruby>保存<rt>ほぞん</rt></ruby>します。", "enExp": "Good fish: clear eyes, vivid red gills, springy belly, firm glossy body, no raw/ammonia smell, scales neatly attached. Seafood deteriorates faster than meat, shellfish fastest; store shellfish and small fish where temperature change is small.", "kmExp": "ត្រីល្អ៖ ភ្នែកថ្លា ស្រ្គីក្រហមច្បាស់ ពោះយឺត ខ្លួនរឹងមានពណ៌ភ្លឺ គ្មានក្លិនឆ្អាប/អាម៉ូញាក់ ស្រកាស្អាត។ គ្រឿងសមុទ្រខូចលឿនជាងសាច់ សត្វសំបកលឿនបំផុត; រក្សាសត្វសំបកនិងត្រីតូចនៅកន្លែងសីតុណ្ហភាពប្រែប្រួលតិច។"}, {"id": "Q0008", "q": "<ruby>魚<rt>さかな</rt></ruby>の<ruby>下<rt>お</rt></ruby>ろし<ruby>方<rt>かた</rt></ruby>と<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about filleting and plating fish?", "km": "ការហាន់ត្រីនិងការរៀបដាក់ចាន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>三枚<rt>さんまい</rt></ruby>おろしは５<ruby>分割<rt>ぶんかつ</rt></ruby>、<ruby>五枚<rt>ごまい</rt></ruby>おろしは３<ruby>分割<rt>ぶんかつ</rt></ruby>する", "Sanmai-oroshi splits into 5 and gomai-oroshi into 3.", "សាន់ម៉ៃអូរ៉ូស៊ីបែងជា ៥ ហ្គោម៉ៃអូរ៉ូស៊ីបែងជា ៣។"], ["<ruby>三枚<rt>さんまい</rt></ruby>おろしは<ruby>頭<rt>あたま</rt></ruby>を<ruby>落<rt>お</rt></ruby>とし、<ruby>骨<rt>ほね</rt></ruby>と<ruby>身<rt>み</rt></ruby>を<ruby>左右<rt>さゆう</rt></ruby>に<ruby>分<rt>わ</rt></ruby>けて３<ruby>分割<rt>ぶんかつ</rt></ruby>し、<ruby>五枚<rt>ごまい</rt></ruby>おろしは<ruby>骨<rt>ほね</rt></ruby>に<ruby>添<rt>そ</rt></ruby>って<ruby>身<rt>み</rt></ruby>を<ruby>左右上下<rt>さゆうじょうげ</rt></ruby>５<ruby>分割<rt>ぶんかつ</rt></ruby>する（ヒラメなど）。<ruby>一尾魚<rt>いちびざかな</rt></ruby>は<ruby>頭<rt>あたま</rt></ruby>を<ruby>左<rt>ひだり</rt></ruby>、<ruby>腹<rt>はら</rt></ruby>を<ruby>下<rt>した</rt></ruby>に<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>ける", "Sanmai-oroshi: remove the head and split into 3 (bone and flesh left/right). Gomai-oroshi: split flesh into 5 along the bone, left/right and top/bottom (e.g. flounder). A whole fish is plated head left, belly down.", "សាន់ម៉ៃអូរ៉ូស៊ី៖ កាត់ក្បាលចេញ បែងចែកជា ៣ (ឆ្អឹងនិងសាច់ឆ្វេងស្តាំ)។ ហ្គោម៉ៃអូរ៉ូស៊ី៖ បែងចែកសាច់ជា ៥ តាមឆ្អឹង ឆ្វេងស្តាំលើក្រោម (ដូចត្រីហ៊ីរ៉ាមេ)។ ត្រីទាំងមូលដាក់ក្បាលខាងឆ្វេង ពោះខាងក្រោម។"], ["<ruby>一尾魚<rt>いちびざかな</rt></ruby>は<ruby>頭<rt>あたま</rt></ruby>を<ruby>右<rt>みぎ</rt></ruby>、<ruby>腹<rt>はら</rt></ruby>を<ruby>上<rt>うえ</rt></ruby>に<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>ける", "A whole fish is plated head right, belly up.", "ត្រីទាំងមូលដាក់ក្បាលខាងស្តាំ ពោះខាងលើ។"]], "ans": 1, "exp": "<ruby>三枚<rt>さんまい</rt></ruby>おろしは３<ruby>分割<rt>ぶんかつ</rt></ruby>、<ruby>五枚<rt>ごまい</rt></ruby>おろしは<ruby>左右上下<rt>さゆうじょうげ</rt></ruby>５<ruby>分割<rt>ぶんかつ</rt></ruby>（ヒラメなど）です。フグは<ruby>毒<rt>どく</rt></ruby>をもつので、<ruby>都道府県知事<rt>とどうふけんちじ</rt></ruby>などが<ruby>認<rt>みと</rt></ruby>めた<ruby>専門<rt>せんもん</rt></ruby>のフグ<ruby>処理者<rt>しょりしゃ</rt></ruby>が<ruby>処理<rt>しょり</rt></ruby>する<ruby>必要<rt>ひつよう</rt></ruby>があります。<ruby>一尾魚<rt>いちびざかな</rt></ruby>は<ruby>頭<rt>あたま</rt></ruby><ruby>左<rt>ひだり</rt></ruby>・<ruby>腹<rt>はら</rt></ruby><ruby>下<rt>した</rt></ruby>、<ruby>付<rt>つ</rt></ruby>け<ruby>合<rt>あ</rt></ruby>わせは<ruby>和食<rt>わしょく</rt></ruby>では<ruby>手前<rt>てまえ</rt></ruby>、<ruby>洋食<rt>ようしょく</rt></ruby>では<ruby>奥<rt>おく</rt></ruby>に<ruby>置<rt>お</rt></ruby>きます。<ruby>切<rt>き</rt></ruby>り<ruby>身魚<rt>みざかな</rt></ruby>は<ruby>身<rt>み</rt></ruby>が<ruby>手前<rt>てまえ</rt></ruby>、<ruby>皮目<rt>かわめ</rt></ruby>が<ruby>奥<rt>おく</rt></ruby>です。", "enExp": "Sanmai = 3 parts; gomai = 5 parts left/right/top/bottom (flounder etc.). Pufferfish is poisonous, so only a specialist certified by the prefectural governor etc. may process it. Whole fish: head left, belly down; garnish in front for Japanese style, at the back for Western style. Fillets: flesh in front, skin side at the back.", "kmExp": "សាន់ម៉ៃ = ៣ ផ្នែក; ហ្គោម៉ៃ = ៥ ផ្នែកឆ្វេងស្តាំលើក្រោម (ត្រីហ៊ីរ៉ាមេជាដើម)។ ត្រីហ្វូហ្គូមានពិស ត្រូវអ្នកជំនាញដែលអភិបាលខេត្តទទួលស្គាល់ជាអ្នកកែច្នៃ។ ត្រីទាំងមូល៖ ក្បាលឆ្វេង ពោះក្រោម; គ្រឿងតុបតែងបែបជប៉ុនដាក់ខាងមុខ បែបលោកខាងលិចដាក់ខាងក្រោយ។ សាច់ត្រីកាត់៖ សាច់ខាងមុខ ផ្នែកស្បែកខាងក្រោយ។"}, {"id": "Q0009", "q": "<ruby>野菜<rt>やさい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about vegetables?", "km": "បន្លែ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>野菜<rt>やさい</rt></ruby>の<ruby>水分<rt>すいぶん</rt></ruby>は１０〜２０％<ruby>前後<rt>ぜんご</rt></ruby>である", "Vegetable water content is about 10–20%.", "ទឹកក្នុងបន្លែប្រហែល ១០–២០%។"], ["ほうれん<ruby>草<rt>そう</rt></ruby>は<ruby>蓋<rt>ふた</rt></ruby>をして<ruby>長時間<rt>ちょうじかん</rt></ruby>ゆでると<ruby>緑色<rt>みどりいろ</rt></ruby>がきれいになる", "Boiling spinach long with a lid makes the green colour beautiful.", "ស្ងោរស្ពៃហូរ៉េនសូយូរដោយគ្រប ធ្វើឱ្យពណ៌បៃតងស្អាត។"], ["<ruby>日本<rt>にほん</rt></ruby>の<ruby>市場<rt>しじょう</rt></ruby>で<ruby>流通<rt>りゅうつう</rt></ruby>する<ruby>野菜<rt>やさい</rt></ruby>は<ruby>約<rt>やく</rt></ruby>１５０<ruby>種類<rt>しゅるい</rt></ruby>で、<ruby>水分<rt>すいぶん</rt></ruby>は８０〜９０％<ruby>前後<rt>ぜんご</rt></ruby>と<ruby>多<rt>おお</rt></ruby>い。ほうれん<ruby>草<rt>そう</rt></ruby>などの<ruby>青菜<rt>あおな</rt></ruby>はクロロフィルが<ruby>熱<rt>ねつ</rt></ruby>に<ruby>弱<rt>よわ</rt></ruby>いので、たっぷりのお<ruby>湯<rt>ゆ</rt></ruby>で<ruby>蓋<rt>ふた</rt></ruby>をせずにさっとゆで、<ruby>水<rt>みず</rt></ruby>にとって<ruby>冷<rt>さ</rt></ruby>ます", "About 150 kinds of vegetables circulate in Japanese markets, with high water content of about 80–90%. For greens such as spinach, chlorophyll is weak to heat, so boil quickly in plenty of water without a lid and cool in water.", "បន្លែដែលចរាចរនៅទីផ្សារជប៉ុនមានប្រហែល ១៥០ ប្រភេទ ទឹកច្រើនប្រហែល ៨០–៩០%។ បន្លែបៃតងដូចស្ពៃហូរ៉េនសូ ក្លរ៉ូហ្វីលខ្សោយនឹងកម្តៅ ដូច្នេះស្ងោររហ័សក្នុងទឹកច្រើនដោយមិនគ្រប រួចធ្វើឱ្យត្រជាក់ក្នុងទឹក។"]], "ans": 2, "exp": "<ruby>野菜<rt>やさい</rt></ruby>は<ruby>約<rt>やく</rt></ruby>１５０<ruby>種類<rt>しゅるい</rt></ruby>、<ruby>水分<rt>すいぶん</rt></ruby>８０〜９０％<ruby>前後<rt>ぜんご</rt></ruby>で、カリウム・リン・カルシウム・<ruby>鉄<rt>てつ</rt></ruby>などの<ruby>無機質<rt>むきしつ</rt></ruby>、ビタミンＡ（カロテン）・ビタミンＣ、<ruby>食物繊維<rt>しょくもつせんい</rt></ruby>が<ruby>重要<rt>じゅうよう</rt></ruby>な<ruby>成分<rt>せいぶん</rt></ruby>です。<ruby>生<rt>なま</rt></ruby>はビタミンの<ruby>損失<rt>そんしつ</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないがかさばり、<ruby>加熱<rt>かねつ</rt></ruby>するとやわらかくかさも<ruby>減<rt>へ</rt></ruby>って<ruby>多<rt>おお</rt></ruby>く<ruby>食<rt>た</rt></ruby>べられます。ごぼうやれんこんは<ruby>切<rt>き</rt></ruby>った<ruby>後<rt>あと</rt></ruby>すぐに<ruby>水<rt>みず</rt></ruby>につけると<ruby>切<rt>き</rt></ruby>り<ruby>口<rt>くち</rt></ruby>の<ruby>褐変<rt>かっぺん</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>げます。", "enExp": "About 150 kinds; 80–90% water; key components are minerals (potassium, phosphorus, calcium, iron), vitamin A (carotene), vitamin C and dietary fibre. Raw loses less vitamin but is bulky; heating softens and reduces bulk so more can be eaten. Put burdock/lotus root in water right after cutting to prevent browning.", "kmExp": "ប្រហែល ១៥០ ប្រភេទ; ទឹក ៨០–៩០%; សមាសធាតុសំខាន់គឺសារធាតុរ៉ែ (ប៉ូតាស្យូម ផូស្វ័រ កាល់ស្យូម ដែក) វីតាមីន A (ការ៉ូទីន) វីតាមីន C និងជាតិសរសៃ។ ញ៉ាំឆៅបាត់វីតាមីនតិចតែធំ; កម្តៅធ្វើឱ្យទន់និងតូច ញ៉ាំបានច្រើន។ ហ្គោបូ/ឫសឈូកកាត់ហើយដាក់ទឹកភ្លាម ការពារការប្រែពណ៌ត្នោត។"}, {"id": "Q0010", "q": "<ruby>野菜<rt>やさい</rt></ruby>の<ruby>鮮度<rt>せんど</rt></ruby>と<ruby>保存<rt>ほぞん</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about vegetable freshness and storage?", "km": "ភាពស្រស់និងការរក្សាបន្លែ មួយណាខុស?", "options": [["たまねぎは<ruby>芽<rt>め</rt></ruby>が<ruby>出<rt>で</rt></ruby>たもののほうが<ruby>鮮度<rt>せんど</rt></ruby>や<ruby>味<rt>あじ</rt></ruby>がよい", "Onions that have sprouted have better freshness and taste.", "ខ្ទឹមបារាំងដែលដុះពន្លក មានភាពស្រស់និងរសជាតិល្អជាង។"], ["トマトは<ruby>皮<rt>かわ</rt></ruby>に<ruby>張<rt>は</rt></ruby>りがあり<ruby>光沢<rt>こうたく</rt></ruby>がよく、ヘタが<ruby>元気<rt>げんき</rt></ruby>なものがよい", "Good tomatoes have taut, glossy skin and a lively stem.", "ប៉េងប៉ោះល្អមានស្បែកតឹងភ្លឺ និងទងស្រស់។"], ["ねぎ・たまねぎ・にんにくなど<ruby>冷暗所<rt>れいあんしょ</rt></ruby>での<ruby>常温保存<rt>じょうおんほぞん</rt></ruby>が<ruby>適<rt>てき</rt></ruby>するものを<ruby>除<rt>のぞ</rt></ruby>き、<ruby>水分<rt>すいぶん</rt></ruby>の<ruby>蒸散<rt>じょうさん</rt></ruby>を<ruby>抑<rt>おさ</rt></ruby>えるためラップなどに<ruby>包<rt>つつ</rt></ruby>み<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby>する", "Except items suited to room-temperature storage in a cool dark place (spring onion, onion, garlic), wrap in film etc. and refrigerate to suppress moisture loss.", "លើកលែងរបស់សមនឹងរក្សានៅសីតុណ្ហភាពបន្ទប់កន្លែងត្រជាក់ងងឹត (ស្លឹកខ្ទឹម ខ្ទឹមបារាំង ខ្ទឹមស) ត្រូវរុំផ្លាស្ទិកជាដើម ហើយរក្សាក្នុងទូទឹកកកដើម្បីកាត់បន្ថយការបាត់ទឹក។"]], "ans": 0, "exp": "たまねぎはよく<ruby>乾燥<rt>かんそう</rt></ruby>し、<ruby>表面<rt>ひょうめん</rt></ruby>が<ruby>透<rt>す</rt></ruby>き<ruby>通<rt>とお</rt></ruby>ったような<ruby>茶色<rt>ちゃいろ</rt></ruby>の<ruby>皮<rt>かわ</rt></ruby>で<ruby>肉質<rt>にくしつ</rt></ruby>がしっかりしたものがよく、<ruby>芽<rt>め</rt></ruby>が<ruby>出<rt>で</rt></ruby>たものは<ruby>鮮度<rt>せんど</rt></ruby>や<ruby>味<rt>あじ</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちます。<ruby>根<rt>ね</rt></ruby>や<ruby>葉<rt>は</rt></ruby>をつけておくと<ruby>身<rt>み</rt></ruby>の<ruby>質<rt>しつ</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちるため、<ruby>切<rt>き</rt></ruby>り<ruby>離<rt>はな</rt></ruby>して<ruby>保存<rt>ほぞん</rt></ruby>します。", "enExp": "Good onions are well dried, with translucent brown skin and firm flesh; sprouted ones lose freshness and taste. Remove roots/leaves before storing, as leaving them on lowers quality.", "kmExp": "ខ្ទឹមបារាំងល្អស្ងួតល្អ ស្បែកត្នោតថ្លា សាច់រឹង; ដែលដុះពន្លកបាត់ភាពស្រស់និងរសជាតិ។ កាត់ឫស/ស្លឹកចេញមុនរក្សា ព្រោះទុកនឹងធ្វើឱ្យគុណភាពធ្លាក់។"}, {"id": "Q0011", "q": "<ruby>和牛<rt>わぎゅう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about Wagyu?", "km": "វ៉ាហ្គ្យូ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>和牛<rt>わぎゅう</rt></ruby>は<ruby>黒毛和種<rt>くろげわしゅ</rt></ruby>１<ruby>品種<rt>ひんしゅ</rt></ruby>だけを<ruby>指<rt>さ</rt></ruby>す", "Wagyu means only the one breed Kuroge Washu.", "វ៉ាហ្គ្យូគឺតែពូជគូរ៉ូហ្គេវ៉ាស៊ូមួយប៉ុណ្ណោះ។"], ["<ruby>和牛<rt>わぎゅう</rt></ruby>は<ruby>黒毛和種<rt>くろげわしゅ</rt></ruby>・<ruby>褐毛和種<rt>あかげわしゅ</rt></ruby>・<ruby>無角和種<rt>むかくわしゅ</rt></ruby>・<ruby>日本短角種<rt>にほんたんかくしゅ</rt></ruby>の４<ruby>品種<rt>ひんしゅ</rt></ruby>とそれらの<ruby>交雑種<rt>こうざつしゅ</rt></ruby>を<ruby>指<rt>さ</rt></ruby>し、<ruby>黒毛和牛<rt>くろげわぎゅう</rt></ruby>は<ruby>和牛全体<rt>わぎゅうぜんたい</rt></ruby>の９５％<ruby>以上<rt>いじょう</rt></ruby>を<ruby>占<rt>し</rt></ruby>める", "Wagyu means the 4 breeds Kuroge Washu, Akage Washu, Mukaku Washu and Nihon Tankakushu, plus their crossbreeds; Kuroge Wagyu accounts for 95% or more of all Wagyu.", "វ៉ាហ្គ្យូគឺពូជ ៤៖ គូរ៉ូហ្គេវ៉ាស៊ូ អាកាហ្គេវ៉ាស៊ូ មូកាគូវ៉ាស៊ូ និងនីហុនតាន់កាគុស៊ូ ព្រមទាំងកូនកាត់របស់វា; គូរ៉ូហ្គេវ៉ាហ្គ្យូមាន ៩៥% ឡើងទៅនៃវ៉ាហ្គ្យូទាំងអស់។"], ["<ruby>黒毛和牛<rt>くろげわぎゅう</rt></ruby>は<ruby>和牛全体<rt>わぎゅうぜんたい</rt></ruby>の<ruby>約<rt>やく</rt></ruby>５０％を<ruby>占<rt>し</rt></ruby>める", "Kuroge Wagyu accounts for about 50% of all Wagyu.", "គូរ៉ូហ្គេវ៉ាហ្គ្យូមានប្រហែល ៥០% នៃវ៉ាហ្គ្យូទាំងអស់។"]], "ans": 1, "exp": "<ruby>和牛<rt>わぎゅう</rt></ruby>は４<ruby>品種<rt>ひんしゅ</rt></ruby>とその<ruby>交雑種<rt>こうざつしゅ</rt></ruby>です。<ruby>黒毛和牛<rt>くろげわぎゅう</rt></ruby>は<ruby>毛色<rt>けいろ</rt></ruby><ruby>黒褐単色<rt>こっかつたんしょく</rt></ruby>で<ruby>全体<rt>ぜんたい</rt></ruby>の９５％<ruby>以上<rt>いじょう</rt></ruby>を<ruby>占<rt>し</rt></ruby>め、<ruby>脂肪交雑<rt>しぼうこうざつ</rt></ruby>（「さし」）に<ruby>優<rt>すぐ</rt></ruby>れます。<ruby>褐毛和種<rt>あかげわしゅ</rt></ruby>の<ruby>主産県<rt>しゅさんけん</rt></ruby>は<ruby>熊本県<rt>くまもとけん</rt></ruby>・<ruby>高知県<rt>こうちけん</rt></ruby>、<ruby>日本短角種<rt>にほんたんかくしゅ</rt></ruby>は<ruby>岩手県<rt>いわてけん</rt></ruby>、<ruby>無角和種<rt>むかくわしゅ</rt></ruby>は<ruby>山口県<rt>やまぐちけん</rt></ruby>です。", "enExp": "Wagyu = 4 breeds plus crossbreeds. Kuroge (solid black-brown coat) is 95%+ of the total and excels in fat marbling ('sashi'). Main prefectures: Akage – Kumamoto/Kochi; Nihon Tankaku – Iwate; Mukaku – Yamaguchi.", "kmExp": "វ៉ាហ្គ្យូ = ពូជ ៤ ព្រមទាំងកូនកាត់។ គូរ៉ូហ្គេ (រោមខ្មៅត្នោតតែមួយពណ៌) មាន ៩៥% ឡើងទៅ ល្អខាងខ្លាញ់លាយ («សាស៊ី»)។ ខេត្តចម្បង៖ អាកាហ្គេ–គូម៉ាម៉ូតូ/កូជី; នីហុនតាន់កាគុ–អ៊ីវ៉ាតេ; មូកាគុ–យ៉ាម៉ាហ្គូជី។"}, {"id": "Q0012", "q": "<ruby>下処理<rt>したしょり</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the purpose of prep (shita-shori)?", "km": "គោលបំណងនៃការរៀបចំជាមុន (ស៊ីតាស្យូរី) មួយណាត្រឹមត្រូវ?", "options": [["<ruby>下処理<rt>したしょり</rt></ruby>は<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>後<rt>あと</rt></ruby>におこなう<ruby>加工処理<rt>かこうしょり</rt></ruby>である", "Prep is processing done after cooking.", "ការរៀបចំជាមុនគឺការកែច្នៃធ្វើបន្ទាប់ពីចម្អិន។"], ["<ruby>下処理<rt>したしょり</rt></ruby>の<ruby>状態<rt>じょうたい</rt></ruby>は<ruby>料理<rt>りょうり</rt></ruby>の<ruby>味<rt>あじ</rt></ruby>に<ruby>関係<rt>かんけい</rt></ruby>しない", "The state of prep has nothing to do with the dish's taste.", "សភាពនៃការរៀបចំជាមុនមិនទាក់ទងនឹងរសជាតិម្ហូបទេ។"], ["<ruby>調理<rt>ちょうり</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>にあらかじめ<ruby>食材<rt>しょくざい</rt></ruby>におこなう<ruby>加工処理<rt>かこうしょり</rt></ruby>で、<ruby>洗浄<rt>せんじょう</rt></ruby>、あくをぬく、<ruby>切<rt>き</rt></ruby>れ<ruby>目<rt>め</rt></ruby>を<ruby>入<rt>い</rt></ruby>れる、<ruby>乾物<rt>かんぶつ</rt></ruby>をもどすなどがある。<ruby>状態<rt>じょうたい</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>いと<ruby>味<rt>あじ</rt></ruby>や<ruby>食感<rt>しょっかん</rt></ruby>が<ruby>悪<rt>わる</rt></ruby>くなる", "It is processing done to ingredients before cooking: washing, removing bitterness, scoring, rehydrating dried foods, etc. Poor prep worsens taste and texture.", "គឺការកែច្នៃគ្រឿងផ្សំមុនចម្អិន៖ លាង ដកភាពល្វីង ធ្វើស្នាមកាត់ ត្រាំរបស់ស្ងួតជាដើម។ រៀបចំមិនល្អធ្វើឱ្យរសជាតិនិងភាពទំពារអាក្រក់។"]], "ans": 2, "exp": "<ruby>下処理<rt>したしょり</rt></ruby>は<ruby>調理前<rt>ちょうりまえ</rt></ruby>の<ruby>加工処理<rt>かこうしょり</rt></ruby>です。<ruby>調理前<rt>ちょうりまえ</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>には<ruby>食中毒菌<rt>しょくちゅうどくきん</rt></ruby>や<ruby>腐敗<rt>ふはい</rt></ruby>に<ruby>関<rt>かか</rt></ruby>わる<ruby>微生物<rt>びせいぶつ</rt></ruby>も<ruby>付着<rt>ふちゃく</rt></ruby>しているため、<ruby>下処理中<rt>したしょりちゅう</rt></ruby>に<ruby>増<rt>ふ</rt></ruby>やさないことと、<ruby>手指<rt>しゅし</rt></ruby>や<ruby>調理器具<rt>ちょうりきぐ</rt></ruby>・<ruby>作業台<rt>さぎょうだい</rt></ruby>を<ruby>介<rt>かい</rt></ruby>して<ruby>加熱調理済<rt>かねつちょうりず</rt></ruby>み・<ruby>殺菌済<rt>さっきんず</rt></ruby>み<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>汚染<rt>おせん</rt></ruby>（<ruby>二次汚染<rt>にじおせん</rt></ruby>）させないことが<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Prep is processing before cooking. Raw ingredients carry food-poisoning and spoilage microbes, so do not let them multiply during prep, and do not contaminate cooked/sterilised food via hands, utensils or worktops (secondary contamination).", "kmExp": "ការរៀបចំជាមុនគឺការកែច្នៃមុនចម្អិន។ គ្រឿងផ្សំឆៅមានមេរោគពុលអាហារនិងមេរោគធ្វើឱ្យខូច ដូច្នេះកុំឱ្យវាកើនពេលរៀបចំ និងកុំបំពុលអាហារឆ្អិន/សម្លាប់មេរោគហើយតាមដៃ ឧបករណ៍ ឬតុធ្វើការ (ការបំពុលបន្ទាប់បន្សំ)។"}, {"id": "Q0013", "q": "<ruby>野菜<rt>やさい</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about washing vegetables?", "km": "ការលាងបន្លែ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>汚<rt>よご</rt></ruby>れのすくないものから１<ruby>枚<rt>まい</rt></ruby>ずつ<ruby>水<rt>みず</rt></ruby>につけて<ruby>洗<rt>あら</rt></ruby>い、<ruby>最後<rt>さいご</rt></ruby>に<ruby>流水<rt>りゅうすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>う。<ruby>葉物<rt>はもの</rt></ruby>は<ruby>根元<rt>ねもと</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げるようにして<ruby>葉<rt>は</rt></ruby>が<ruby>傷<rt>きず</rt></ruby>つかないように<ruby>丁寧<rt>ていねい</rt></ruby>に<ruby>洗<rt>あら</rt></ruby>い、<ruby>泥<rt>どろ</rt></ruby>のついたものはたわしでよく<ruby>洗<rt>あら</rt></ruby>って<ruby>泥<rt>どろ</rt></ruby>を<ruby>落<rt>お</rt></ruby>とし、<ruby>最後<rt>さいご</rt></ruby>に<ruby>流水<rt>りゅうすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>う", "Wash one by one in water starting with the least dirty, finishing under running water. Spread the base of leafy vegetables and wash gently so leaves are not damaged; scrub muddy ones with a brush to remove mud, finishing under running water.", "លាងម្តងមួយៗក្នុងទឹកចាប់ពីរបស់កខ្វក់តិចបំផុត ចុងក្រោយលាងទឹកហូរ។ បន្លែស្លឹកពង្រីកគល់ លាងដោយប្រុងប្រយ័ត្នកុំឱ្យស្លឹកខូច; របស់មានភក់ដុសនឹងច្រាសឱ្យភក់ជ្រុះ ចុងក្រោយលាងទឹកហូរ។"], ["<ruby>汚<rt>よご</rt></ruby>れの<ruby>多<rt>おお</rt></ruby>いものからまとめて<ruby>洗<rt>あら</rt></ruby>う", "Wash starting with the dirtiest, all together.", "លាងចាប់ពីរបស់កខ្វក់បំផុត ដោយលាងរួមគ្នា។"], ["<ruby>葉物<rt>はもの</rt></ruby>は<ruby>根元<rt>ねもと</rt></ruby>を<ruby>閉<rt>と</rt></ruby>じて<ruby>強<rt>つよ</rt></ruby>く<ruby>洗<rt>あら</rt></ruby>う", "Wash leafy vegetables strongly with the base closed.", "លាងបន្លែស្លឹកខ្លាំងៗដោយបិទគល់។"]], "ans": 0, "exp": "<ruby>野菜<rt>やさい</rt></ruby>の<ruby>洗浄<rt>せんじょう</rt></ruby>は<ruby>汚<rt>よご</rt></ruby>れのすくないものから１<ruby>枚<rt>まい</rt></ruby>ずつ、<ruby>最後<rt>さいご</rt></ruby>は<ruby>流水<rt>りゅうすい</rt></ruby>です。<ruby>葉物<rt>はもの</rt></ruby>は<ruby>根元<rt>ねもと</rt></ruby>を<ruby>広<rt>ひろ</rt></ruby>げて<ruby>丁寧<rt>ていねい</rt></ruby>に、<ruby>泥<rt>どろ</rt></ruby>つきはたわしで<ruby>泥<rt>どろ</rt></ruby>を<ruby>落<rt>お</rt></ruby>としてから<ruby>流水<rt>りゅうすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>います。", "enExp": "Wash vegetables one by one from least dirty, finishing under running water; spread leafy bases and wash gently; brush mud off muddy ones, then rinse under running water.", "kmExp": "លាងបន្លែម្តងមួយៗចាប់ពីកខ្វក់តិចបំផុត ចុងក្រោយទឹកហូរ; ពង្រីកគល់បន្លែស្លឹកលាងដោយប្រុងប្រយ័ត្ន; របស់មានភក់ដុសភក់ចេញរួចលាងទឹកហូរ។"}, {"id": "Q0014", "q": "<ruby>野菜<rt>やさい</rt></ruby>の<ruby>下処理<rt>したしょり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about vegetable prep?", "km": "ការរៀបចំបន្លែជាមុន មួយណាត្រឹមត្រូវ?", "options": [["れんこんやごぼうは<ruby>酢水<rt>すみず</rt></ruby>に<ruby>入<rt>い</rt></ruby>れると<ruby>黒<rt>くろ</rt></ruby>くなる", "Lotus root and burdock turn black in vinegar water.", "ឫសឈូកនិងហ្គោបូដាក់ទឹកខ្មេះនឹងខ្មៅ។"], ["じゃがいも・さつまいもなどのいも<ruby>類<rt>るい</rt></ruby>やなすは<ruby>冷水<rt>れいすい</rt></ruby>につけてあく<ruby>抜<rt>ぬ</rt></ruby>きをし、れんこんやごぼうは<ruby>酢水<rt>すみず</rt></ruby>に<ruby>入<rt>い</rt></ruby>れると<ruby>白<rt>しろ</rt></ruby>くなる。きゅうりやキャベツは<ruby>塩<rt>しお</rt></ruby>でもむと<ruby>浸透圧<rt>しんとうあつ</rt></ruby>の<ruby>作用<rt>さよう</rt></ruby>で<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>出<rt>で</rt></ruby>てしんなりする", "Potatoes, sweet potatoes and aubergine are soaked in cold water to remove bitterness; lotus root and burdock turn white in vinegar water. Rubbing cucumber/cabbage with salt draws out water by osmosis and wilts them.", "ដំឡូង ដំឡូងជ្វា និងត្រប់ ត្រាំទឹកត្រជាក់ដកភាពល្វីង; ឫសឈូកនិងហ្គោបូដាក់ទឹកខ្មេះនឹងស។ ត្រសក់/ស្ពៃក្តោបច្របាច់អំបិល ទឹកចេញដោយសម្ពាធអូស្មូស ហើយទន់ស្រពោន។"], ["きゅうりは<ruby>塩<rt>しお</rt></ruby>でもむと<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えてかたくなる", "Rubbing cucumber with salt increases its water and hardens it.", "ត្រសក់ច្របាច់អំបិល ទឹកកើន ហើយរឹង។"]], "ans": 1, "exp": "いも<ruby>類<rt>るい</rt></ruby>・なすは<ruby>冷水<rt>れいすい</rt></ruby>であく<ruby>抜<rt>ぬ</rt></ruby>き、れんこん・ごぼうは<ruby>酢水<rt>すみず</rt></ruby>で<ruby>白<rt>しろ</rt></ruby>くなります。きゅうり・キャベツは<ruby>塩<rt>しお</rt></ruby>でもむと<ruby>浸透圧<rt>しんとうあつ</rt></ruby>で<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>出<rt>で</rt></ruby>てしんなりします。<ruby>生野菜<rt>なまやさい</rt></ruby>に<ruby>塩<rt>しお</rt></ruby>をふってしばらく<ruby>置<rt>お</rt></ruby>いても<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>出<rt>で</rt></ruby>てしんなりします。", "enExp": "Tubers/aubergine: cold-water soak to remove bitterness. Lotus root/burdock: vinegar water whitens. Cucumber/cabbage rubbed with salt lose water by osmosis and wilt; sprinkling raw vegetables with salt and leaving them does the same.", "kmExp": "មើម/ត្រប់៖ ត្រាំទឹកត្រជាក់ដកល្វីង។ ឫសឈូក/ហ្គោបូ៖ ទឹកខ្មេះធ្វើឱ្យស។ ត្រសក់/ស្ពៃក្តោបច្របាច់អំបិល ទឹកចេញដោយអូស្មូសហើយស្រពោន; រោយអំបិលលើបន្លែឆៅទុកមួយសន្ទុះក៏ដូចគ្នា។"}, {"id": "Q0015", "q": "<ruby>肉<rt>にく</rt></ruby>の<ruby>下処理<rt>したしょり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about meat prep?", "km": "ការរៀបចំសាច់ជាមុន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>筋<rt>すじ</rt></ruby>に<ruby>切<rt>き</rt></ruby>れ<ruby>目<rt>め</rt></ruby>を<ruby>入<rt>い</rt></ruby>れると<ruby>肉<rt>にく</rt></ruby>が<ruby>反<rt>そ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>りやすくなる", "Scoring the sinew makes the meat curl more easily.", "ធ្វើស្នាមកាត់លើសរសៃ ធ្វើឱ្យសាច់កោងងាយជាង។"], ["<ruby>肉<rt>にく</rt></ruby>たたきでたたくと<ruby>肉<rt>にく</rt></ruby>は<ruby>硬<rt>かた</rt></ruby>くなる", "Pounding meat makes it hard.", "វាយសាច់ធ្វើឱ្យសាច់រឹង។"], ["<ruby>赤身<rt>あかみ</rt></ruby>と<ruby>脂身<rt>あぶらみ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>は<ruby>加熱<rt>かねつ</rt></ruby>で<ruby>縮<rt>ちぢ</rt></ruby>み<ruby>肉<rt>にく</rt></ruby>が<ruby>反<rt>そ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>るので、<ruby>切<rt>き</rt></ruby>れ<ruby>目<rt>め</rt></ruby>を<ruby>入<rt>い</rt></ruby>れる。<ruby>肉<rt>にく</rt></ruby>たたきでたたき<ruby>形<rt>かたち</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>えて<ruby>焼<rt>や</rt></ruby>くと、<ruby>縮<rt>ちぢ</rt></ruby>まずやわらかくなる", "The sinew between lean and fat shrinks when heated and curls the meat, so score it. Pounding with a tenderizer to shape it, then grilling, keeps it from shrinking and makes it tender.", "សរសៃរវាងសាច់ក្រហមនិងខ្លាញ់ ពេលកម្តៅរួមតូចធ្វើឱ្យសាច់កោង ដូច្នេះត្រូវធ្វើស្នាមកាត់។ វាយនឹងឧបករណ៍វាយសាច់ឱ្យមានរូបរាងរួចដុត នឹងមិនរួមតូច ហើយទន់។"]], "ans": 2, "exp": "<ruby>赤身<rt>あかみ</rt></ruby>と<ruby>脂身<rt>あぶらみ</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>の<ruby>筋<rt>すじ</rt></ruby>は<ruby>加熱<rt>かねつ</rt></ruby>で<ruby>縮<rt>ちぢ</rt></ruby>み、<ruby>肉<rt>にく</rt></ruby>が<ruby>反<rt>そ</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>るので<ruby>切<rt>き</rt></ruby>れ<ruby>目<rt>め</rt></ruby>を<ruby>入<rt>い</rt></ruby>れます。<ruby>肉<rt>にく</rt></ruby>たたきでたたいて<ruby>形<rt>かたち</rt></ruby>を<ruby>整<rt>ととの</rt></ruby>えて<ruby>焼<rt>や</rt></ruby>くと<ruby>縮<rt>ちぢ</rt></ruby>まずやわらかくなります。", "enExp": "Score the sinew between lean and fat, which shrinks on heating and curls the meat. Pounding to shape before grilling prevents shrinkage and tenderizes.", "kmExp": "ធ្វើស្នាមកាត់លើសរសៃរវាងសាច់ក្រហមនិងខ្លាញ់ ដែលរួមតូចពេលកម្តៅធ្វើឱ្យសាច់កោង។ វាយឱ្យមានរូបរាងមុនដុត ការពារការរួមតូច ហើយធ្វើឱ្យទន់។"}, {"id": "Q0016", "q": "<ruby>魚<rt>さかな</rt></ruby>の<ruby>下処理<rt>したしょり</rt></ruby>の<ruby>順序<rt>じゅんじょ</rt></ruby>と<ruby>方法<rt>ほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about the order and method of fish prep?", "km": "លំដាប់និងវិធីរៀបចំត្រីជាមុន មួយណាត្រឹមត្រូវ?", "options": [["①うろこを<ruby>尾<rt>お</rt></ruby>から<ruby>頭<rt>あたま</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>に<ruby>取<rt>と</rt></ruby>る ②えらを<ruby>取<rt>と</rt></ruby>る ③<ruby>内臓<rt>ないぞう</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>出<rt>だ</rt></ruby>す ④<ruby>手早<rt>てばや</rt></ruby>く<ruby>流水<rt>りゅうすい</rt></ruby>で<ruby>洗<rt>あら</rt></ruby>い<ruby>流<rt>なが</rt></ruby>し、<ruby>水気<rt>みずけ</rt></ruby>をしっかりふき<ruby>取<rt>と</rt></ruby>る ⑤<ruby>頭<rt>あたま</rt></ruby>を<ruby>取<rt>と</rt></ruby>る", "1 Remove scales tail-to-head 2 Remove gills 3 Remove innards 4 Rinse quickly under running water and wipe dry well 5 Remove head.", "១ ដកស្រកាពីកន្ទុយទៅក្បាល ២ ដកស្រ្គី ៣ ដកគ្រឿងក្នុង ៤ លាងទឹកហូររហ័ស ជូតទឹកឱ្យស្ងួតល្អ ៥ កាត់ក្បាល។"], ["うろこは<ruby>頭<rt>あたま</rt></ruby>から<ruby>尾<rt>お</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>に<ruby>取<rt>と</rt></ruby>る", "Remove scales from head to tail.", "ដកស្រកាពីក្បាលទៅកន្ទុយ។"], ["<ruby>水洗<rt>みずあら</rt></ruby>いの<ruby>後<rt>あと</rt></ruby>は、<ruby>水気<rt>みずけ</rt></ruby>をふき<ruby>取<rt>と</rt></ruby>らずにそのままにする", "After rinsing, leave the water on without wiping.", "បន្ទាប់ពីលាងទឹក ទុកទឹកនៅដដែលមិនជូត។"]], "ans": 0, "exp": "うろこは<ruby>尾<rt>お</rt></ruby>から<ruby>頭<rt>あたま</rt></ruby>へ、<ruby>専用<rt>せんよう</rt></ruby>のウロコ<ruby>取<rt>と</rt></ruby>りがなければ<ruby>包丁<rt>ほうちょう</rt></ruby>の<ruby>背<rt>せ</rt></ruby>を<ruby>使<rt>つか</rt></ruby>い<ruby>身<rt>み</rt></ruby>を<ruby>傷<rt>きず</rt></ruby>つけないようにします。<ruby>切<rt>き</rt></ruby>り<ruby>身<rt>み</rt></ruby>にする<ruby>場合<rt>ばあい</rt></ruby>はえらから<ruby>腹<rt>はら</rt></ruby>までまっすぐ<ruby>切<rt>き</rt></ruby>って<ruby>腹<rt>はら</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>き<ruby>内臓<rt>ないぞう</rt></ruby>をかき<ruby>出<rt>だ</rt></ruby>し、<ruby>尾頭付<rt>おかしらつ</rt></ruby>きの<ruby>場合<rt>ばあい</rt></ruby>は<ruby>裏側<rt>うらがわ</rt></ruby>の<ruby>胸<rt>むな</rt></ruby>びれの<ruby>下<rt>した</rt></ruby>を<ruby>切<rt>き</rt></ruby>り<ruby>込<rt>こ</rt></ruby>んで<ruby>内臓<rt>ないぞう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>します。<ruby>頭<rt>あたま</rt></ruby>は<ruby>腹<rt>はら</rt></ruby>びれの<ruby>後<rt>うし</rt></ruby>ろから<ruby>胸<rt>むな</rt></ruby>びれの<ruby>後<rt>うし</rt></ruby>ろまで<ruby>斜<rt>なな</rt></ruby>めに<ruby>中骨<rt>なかぼね</rt></ruby>まで<ruby>包丁<rt>ほうちょう</rt></ruby>を<ruby>入<rt>い</rt></ruby>れ、<ruby>裏返<rt>うらがえ</rt></ruby>して<ruby>同様<rt>どうよう</rt></ruby>にし、<ruby>中骨<rt>なかぼね</rt></ruby>ごと<ruby>落<rt>お</rt></ruby>とします。", "enExp": "Scales tail-to-head, using the back of the knife if no scaler, without damaging flesh. For fillets, cut straight from gills to belly, open and scrape out innards; for whole fish with head/tail, cut under the pectoral fin on the back side. For the head, cut diagonally to the backbone, flip, repeat, and remove with the backbone.", "kmExp": "ស្រកាពីកន្ទុយទៅក្បាល បើគ្មានឧបករណ៍ដកស្រកា ប្រើខ្នងកាំបិត កុំឱ្យខូចសាច់។ សម្រាប់សាច់កាត់ កាត់ត្រង់ពីស្រ្គីដល់ពោះ បើកពោះកោសគ្រឿងក្នុងចេញ; ត្រីទាំងក្បាលកន្ទុយ កាត់ក្រោមព្រុយទ្រូងខាងខ្នង។ ក្បាលកាត់ទ្រេតដល់ឆ្អឹងខ្នង ត្រឡប់ធ្វើដូចគ្នា កាត់ចេញជាមួយឆ្អឹងខ្នង។"}, {"id": "Q0017", "q": "<ruby>加熱調理<rt>かねつちょうり</rt></ruby>の<ruby>方法<rt>ほうほう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about heating/cooking methods?", "km": "វិធីចម្អិនដោយកម្តៅ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>揚<rt>あ</rt></ruby>げると<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>え、<ruby>油<rt>あぶら</rt></ruby>を<ruby>吸収<rt>きゅうしゅう</rt></ruby>しない", "Deep-frying increases food moisture and no oil is absorbed.", "បំពងធ្វើឱ្យទឹកក្នុងអាហារកើន និងមិនស្រូបប្រេង។"], ["<ruby>茹<rt>ゆ</rt></ruby>でるは<ruby>多量<rt>たりょう</rt></ruby>の<ruby>水<rt>みず</rt></ruby>または<ruby>熱湯<rt>ねっとう</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で、<ruby>煮<rt>に</rt></ruby>るは<ruby>調味料<rt>ちょうみりょう</rt></ruby>の<ruby>入<rt>はい</rt></ruby>った<ruby>煮汁<rt>にじる</rt></ruby>やだし<ruby>汁<rt>じる</rt></ruby>で、<ruby>揚<rt>あ</rt></ruby>げるは<ruby>高温<rt>こうおん</rt></ruby>・<ruby>多量<rt>たりょう</rt></ruby>の<ruby>油<rt>あぶら</rt></ruby>で<ruby>加熱<rt>かねつ</rt></ruby>する。<ruby>蒸<rt>む</rt></ruby>すは<ruby>蒸<rt>む</rt></ruby>し<ruby>器<rt>き</rt></ruby>やせいろなどで<ruby>水蒸気<rt>すいじょうき</rt></ruby>で<ruby>加熱<rt>かねつ</rt></ruby>する", "Boiling: in lots of water/hot water. Simmering: in seasoned cooking liquid or dashi. Deep-frying: in high-temperature, plentiful oil. Steaming: with steam using a steamer/seiro.", "ស្ងោរ៖ ក្នុងទឹក/ទឹកក្តៅច្រើន។ រំងាស់៖ ក្នុងទឹកគ្រឿងទេសឬទឹកដាស៊ី។ បំពង៖ ក្នុងប្រេងក្តៅខ្លាំងបរិមាណច្រើន។ ចំហុយ៖ ដោយចំហាយទឹកប្រើឆ្នាំងចំហុយ/សេអ៊ីរ៉ូ។"], ["<ruby>煮<rt>に</rt></ruby>るは<ruby>油<rt>あぶら</rt></ruby>だけで<ruby>加熱<rt>かねつ</rt></ruby>することである", "Simmering means heating in oil only.", "រំងាស់គឺកម្តៅតែក្នុងប្រេង។"]], "ans": 1, "exp": "<ruby>加熱調理<rt>かねつちょうり</rt></ruby>は<ruby>茹<rt>ゆ</rt></ruby>でる・<ruby>煮<rt>に</rt></ruby>る・<ruby>揚<rt>あ</rt></ruby>げる・<ruby>焼<rt>や</rt></ruby>く・<ruby>炒<rt>いた</rt></ruby>める・<ruby>蒸<rt>む</rt></ruby>すなど<ruby>熱<rt>ねつ</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>え、<ruby>安全<rt>あんぜん</rt></ruby>においしく<ruby>食<rt>た</rt></ruby>べられる<ruby>状態<rt>じょうたい</rt></ruby>にします。<ruby>消化吸収<rt>しょうかきゅうしゅう</rt></ruby>をよくし、<ruby>栄養<rt>えいよう</rt></ruby>を<ruby>高<rt>たか</rt></ruby>める<ruby>効果<rt>こうか</rt></ruby>もあります。<ruby>揚<rt>あ</rt></ruby>げると<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>減少<rt>げんしょう</rt></ruby>し、<ruby>油<rt>あぶら</rt></ruby>を<ruby>吸収<rt>きゅうしゅう</rt></ruby>します。", "enExp": "Heated cooking (boil, simmer, deep-fry, grill, stir-fry, steam) makes food safe and tasty, improves digestion/absorption and raises nutrition. Deep-frying reduces moisture and absorbs oil.", "kmExp": "ចម្អិនដោយកម្តៅ (ស្ងោរ រំងាស់ បំពង ដុត ឆា ចំហុយ) ធ្វើឱ្យអាហារសុវត្ថិភាពនិងឆ្ងាញ់ ជួយរំលាយ/ស្រូប និងបង្កើនអាហារូបត្ថម្ភ។ បំពងធ្វើឱ្យទឹកថយ និងស្រូបប្រេង។"}, {"id": "Q0018", "q": "<ruby>焼<rt>や</rt></ruby>くと<ruby>炒<rt>いた</rt></ruby>めるについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about grilling and stir-frying?", "km": "ការដុតនិងការឆា មួយណាត្រឹមត្រូវ?", "options": [["<ruby>焼<rt>や</rt></ruby>くは<ruby>食品<rt>しょくひん</rt></ruby>をよく<ruby>動<rt>うご</rt></ruby>かして<ruby>短時間<rt>たんじかん</rt></ruby>で<ruby>仕上<rt>しあ</rt></ruby>げる", "Grilling means moving food a lot and finishing quickly.", "ដុតគឺផ្លាស់ទីអាហារច្រើន ហើយបញ្ចប់រហ័ស។"], ["<ruby>炒<rt>いた</rt></ruby>めるは<ruby>低温<rt>ていおん</rt></ruby>・<ruby>多量<rt>たりょう</rt></ruby>の<ruby>油<rt>あぶら</rt></ruby>で<ruby>長時間<rt>ちょうじかん</rt></ruby><ruby>加熱<rt>かねつ</rt></ruby>する", "Stir-frying is long heating at low temperature in lots of oil.", "ឆាគឺកម្តៅយូរសីតុណ្ហភាពទាបក្នុងប្រេងច្រើន។"], ["<ruby>焼<rt>や</rt></ruby>くは<ruby>食品<rt>しょくひん</rt></ruby>をあまり<ruby>動<rt>うご</rt></ruby>かさず<ruby>中<rt>なか</rt></ruby>までじっくり<ruby>火<rt>ひ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>し、<ruby>炒<rt>いた</rt></ruby>めるは<ruby>高温<rt>こうおん</rt></ruby>・<ruby>少量<rt>しょうりょう</rt></ruby>の<ruby>油脂<rt>ゆし</rt></ruby>で<ruby>撹拌<rt>かくはん</rt></ruby>しながら<ruby>短時間<rt>たんじかん</rt></ruby>で<ruby>加熱<rt>かねつ</rt></ruby>する。<ruby>複数<rt>ふくすう</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>は<ruby>熱<rt>ねつ</rt></ruby>の<ruby>通<rt>とお</rt></ruby>りが<ruby>遅<rt>おそ</rt></ruby>い<ruby>具材<rt>ぐざい</rt></ruby>から<ruby>先<rt>さき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れる", "Grilling: cook through slowly without moving food much. Stir-frying: high heat, a little oil/fat, stirring, short time. With several ingredients, add slow-to-heat ones first to even out heating.", "ដុត៖ កុំផ្លាស់ទីអាហារច្រើន ឱ្យឆ្អិនដល់ខាងក្នុងយឺតៗ។ ឆា៖ ភ្លើងក្តៅខ្លាំង ប្រេង/ខ្លាញ់តិច កូររហូត ពេលខ្លី។ គ្រឿងផ្សំច្រើន ដាក់របស់ឆ្អិនយឺតមុន ដើម្បីឱ្យកម្តៅស្មើគ្នា។"]], "ans": 2, "exp": "<ruby>焼<rt>や</rt></ruby>くはあまり<ruby>動<rt>うご</rt></ruby>かさず<ruby>中<rt>なか</rt></ruby>までじっくり、<ruby>炒<rt>いた</rt></ruby>めるは<ruby>高温<rt>こうおん</rt></ruby>・<ruby>少量<rt>しょうりょう</rt></ruby>の<ruby>油脂<rt>ゆし</rt></ruby>で<ruby>撹拌<rt>かくはん</rt></ruby>しながら<ruby>短時間<rt>たんじかん</rt></ruby>です。<ruby>熱<rt>ねつ</rt></ruby>の<ruby>通<rt>とお</rt></ruby>りが<ruby>遅<rt>おそ</rt></ruby>い<ruby>具材<rt>ぐざい</rt></ruby>から<ruby>先<rt>さき</rt></ruby>に<ruby>入<rt>い</rt></ruby>れて、<ruby>熱<rt>ねつ</rt></ruby>の<ruby>入<rt>はい</rt></ruby>り<ruby>具合<rt>ぐあい</rt></ruby>を<ruby>均等<rt>きんとう</rt></ruby>にします。", "enExp": "Grill without moving much, through to the centre; stir-fry briefly at high heat with little oil while stirring. Add slow-heating ingredients first for even heating.", "kmExp": "ដុតកុំផ្លាស់ទីច្រើន ឱ្យឆ្អិនដល់កណ្តាល; ឆាពេលខ្លីភ្លើងក្តៅខ្លាំងប្រេងតិចកូររហូត។ ដាក់គ្រឿងឆ្អិនយឺតមុនឱ្យកម្តៅស្មើ។"}, {"id": "Q0019", "q": "<ruby>油<rt>あぶら</rt></ruby>の<ruby>劣化<rt>れっか</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about oil deterioration?", "km": "ការខូចគុណភាពប្រេង មួយណាខុស?", "options": [["<ruby>劣化<rt>れっか</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐには、<ruby>空気<rt>くうき</rt></ruby>によくさらし、<ruby>長時間加熱<rt>ちょうじかんかねつ</rt></ruby>し、<ruby>直射日光<rt>ちょくしゃにっこう</rt></ruby>に<ruby>当<rt>あ</rt></ruby>てるとよい", "To prevent deterioration, expose oil to air, heat it long, and put it in direct sunlight.", "ដើម្បីការពារការខូច ត្រូវឱ្យប្រេងប៉ះខ្យល់ច្រើន កម្តៅយូរ និងដាក់ត្រូវពន្លឺថ្ងៃផ្ទាល់។"], ["<ruby>揚<rt>あ</rt></ruby>げ<ruby>物<rt>もの</rt></ruby>を<ruby>揚<rt>あ</rt></ruby>げ<ruby>続<rt>つづ</rt></ruby>けると<ruby>油<rt>あぶら</rt></ruby>が<ruby>酸化<rt>さんか</rt></ruby>され、<ruby>色<rt>いろ</rt></ruby>や<ruby>香<rt>かお</rt></ruby>りが<ruby>悪<rt>わる</rt></ruby>くなり<ruby>粘<rt>ねば</rt></ruby>りが<ruby>増<rt>ま</rt></ruby>し、<ruby>表面<rt>ひょうめん</rt></ruby>に<ruby>持続性<rt>じぞくせい</rt></ruby>の<ruby>泡立<rt>あわだ</rt></ruby>ちが<ruby>起<rt>お</rt></ruby>こる", "Continued deep-frying oxidises oil: colour and aroma worsen, viscosity increases, and persistent foaming occurs on the surface.", "បំពងបន្តធ្វើឱ្យប្រេងអុកស៊ីតកម្ម៖ ពណ៌និងក្លិនអាក្រក់ ភាពខាប់កើន និងមានពពុះជាប់យូរលើផ្ទៃ។"], ["<ruby>不純物<rt>ふじゅんぶつ</rt></ruby>が<ruby>混<rt>ま</rt></ruby>じると<ruby>酸化<rt>さんか</rt></ruby>が<ruby>進<rt>すす</rt></ruby>むので、<ruby>揚<rt>あ</rt></ruby>げかすはこまめにすくう", "Impurities advance oxidation, so skim frying crumbs frequently.", "ភាពមិនស្អាតធ្វើឱ្យអុកស៊ីតកម្មលឿន ដូច្នេះត្រូវដួសកម្ទេចបំពងឱ្យញឹកញាប់។"]], "ans": 0, "exp": "<ruby>油<rt>あぶら</rt></ruby>の<ruby>劣化<rt>れっか</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぐには、<ruby>空気<rt>くうき</rt></ruby>になるべくさらさない、<ruby>長時間加熱<rt>ちょうじかんかねつ</rt></ruby>を<ruby>避<rt>さ</rt></ruby>ける、<ruby>直射日光<rt>ちょくしゃにっこう</rt></ruby>に<ruby>当<rt>あ</rt></ruby>てない、<ruby>不純物<rt>ふじゅんぶつ</rt></ruby>を<ruby>混<rt>ま</rt></ruby>ぜないことです。<ruby>揚<rt>あ</rt></ruby>げかすはこまめにすくいます。", "enExp": "Prevent oil deterioration by minimising air exposure, avoiding long heating, keeping out of direct sunlight, and not mixing in impurities. Skim crumbs often.", "kmExp": "ការពារប្រេងខូចដោយកុំឱ្យប៉ះខ្យល់ច្រើន ជៀសវាងកម្តៅយូរ កុំដាក់ត្រូវពន្លឺថ្ងៃផ្ទាល់ កុំលាយភាពមិនស្អាត។ ដួសកម្ទេចឱ្យញឹកញាប់។"}, {"id": "Q0020", "q": "<ruby>非加熱調理<rt>ひかねつちょうり</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about non-heated cooking?", "km": "ចម្អិនដោយមិនកម្តៅ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>非加熱調理<rt>ひかねつちょうり</rt></ruby>は<ruby>二次汚染<rt>にじおせん</rt></ruby>のリスクが<ruby>低<rt>ひく</rt></ruby>い", "Non-heated cooking has low secondary-contamination risk.", "ចម្អិនដោយមិនកម្តៅមានហានិភ័យបំពុលបន្ទាប់បន្សំទាប។"], ["<ruby>熱<rt>ねつ</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>えずにおこなう<ruby>調理方法<rt>ちょうりほうほう</rt></ruby>で、<ruby>混合<rt>こんごう</rt></ruby>や<ruby>撹拌<rt>かくはん</rt></ruby>、<ruby>冷却<rt>れいきゃく</rt></ruby>などがある。<ruby>交差汚染<rt>こうさおせん</rt></ruby>・<ruby>二次汚染<rt>にじおせん</rt></ruby>のリスクが<ruby>高<rt>たか</rt></ruby>い", "Cooking without heat: mixing, stirring, cooling, etc. Cross-contamination and secondary contamination risk is high.", "ចម្អិនដោយមិនប្រើកម្តៅ៖ លាយ កូរ ធ្វើឱ្យត្រជាក់ជាដើម។ ហានិភ័យការបំពុលឆ្លងនិងបន្ទាប់បន្សំខ្ពស់។"], ["<ruby>手<rt>て</rt></ruby>で<ruby>和<rt>あ</rt></ruby>えるときは、<ruby>手<rt>て</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>わずにそのまま<ruby>和<rt>あ</rt></ruby>える", "When tossing by hand, do so without washing hands.", "ពេលច្របល់ដោយដៃ ធ្វើដោយមិនលាងដៃ។"]], "ans": 1, "exp": "<ruby>混合<rt>こんごう</rt></ruby>・<ruby>撹拌<rt>かくはん</rt></ruby>は２<ruby>種類以上<rt>しゅるいいじょう</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>や<ruby>成分<rt>せいぶん</rt></ruby>を<ruby>均一<rt>きんいつ</rt></ruby>にすること、<ruby>冷却<rt>れいきゃく</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げる<ruby>処理<rt>しょり</rt></ruby>です。<ruby>手<rt>て</rt></ruby>で<ruby>和<rt>あ</rt></ruby>えるときは<ruby>手<rt>て</rt></ruby>をよく<ruby>洗<rt>あら</rt></ruby>った<ruby>後<rt>あと</rt></ruby>に<ruby>使<rt>つか</rt></ruby>い<ruby>捨<rt>す</rt></ruby>て<ruby>手袋<rt>てぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>し、<ruby>菜箸<rt>さいばし</rt></ruby>やトング、ボールなどは<ruby>洗浄済<rt>せんじょうず</rt></ruby>みのものを<ruby>使<rt>つか</rt></ruby>い、<ruby>完成品<rt>かんせいひん</rt></ruby>はラップをして<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>で<ruby>保存<rt>ほぞん</rt></ruby>します。", "enExp": "Mixing/stirring makes 2+ foods/components uniform; cooling lowers food temperature. For hand-tossing, wash hands well then wear disposable gloves; use washed chopsticks/tongs/bowls each time; wrap finished products and refrigerate.", "kmExp": "លាយ/កូរធ្វើឱ្យអាហារ/សមាសធាតុ ២ ប្រភេទឡើងទៅស្មើគ្នា; ធ្វើឱ្យត្រជាក់គឺបន្ថយសីតុណ្ហភាពអាហារ។ ច្របល់ដោយដៃត្រូវលាងដៃឱ្យស្អាតរួចពាក់ស្រោមដៃប្រើម្តងចោល; ប្រើចង្កឹះ/ដង្កាប់/ចានដែលលាងហើយរាល់ដង; រុំផលិតផលសម្រេចរក្សាក្នុងទូទឹកកក។"}, {"id": "Q0021", "q": "<ruby>凍結<rt>とうけつ</rt></ruby>した<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>解凍<rt>かいとう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about thawing frozen food?", "km": "ការរំលាយអាហារកក មួយណាត្រឹមត្រូវ?", "options": [["さしみのような「<ruby>生食用冷凍魚介類<rt>せいしょくようれいとうぎょかいるい</rt></ruby>」は、<ruby>高温<rt>こうおん</rt></ruby>で<ruby>短時間<rt>たんじかん</rt></ruby>に<ruby>解凍<rt>かいとう</rt></ruby>する", "Frozen seafood for raw eating, such as sashimi, should be thawed quickly at high temperature.", "គ្រឿងសមុទ្រកកសម្រាប់ញ៉ាំឆៅដូចសាស៊ីមី គួររំលាយរហ័សសីតុណ្ហភាពខ្ពស់។"], ["<ruby>野菜<rt>やさい</rt></ruby>や<ruby>果実<rt>かじつ</rt></ruby>は<ruby>冷凍<rt>れいとう</rt></ruby>しても<ruby>新鮮<rt>しんせん</rt></ruby>な<ruby>歯<rt>は</rt></ruby>ざわりを<ruby>失<rt>うしな</rt></ruby>わない", "Vegetables and fruit do not lose fresh crispness when frozen.", "បន្លែនិងផ្លែឈើកកហើយមិនបាត់ភាពស្រស់ស្រួយទេ។"], ["<ruby>生食用冷凍魚介類<rt>せいしょくようれいとうぎょかいるい</rt></ruby>は<ruby>組織<rt>そしき</rt></ruby>の<ruby>破壊<rt>はかい</rt></ruby>や<ruby>汁<rt>しる</rt></ruby>の<ruby>流出<rt>りゅうしゅつ</rt></ruby>が<ruby>起<rt>お</rt></ruby>きないよう、なるべく<ruby>低温<rt>ていおん</rt></ruby>で<ruby>時間<rt>じかん</rt></ruby>をかけて<ruby>解凍<rt>かいとう</rt></ruby>する。<ruby>青菜類<rt>あおなるい</rt></ruby>は<ruby>色<rt>いろ</rt></ruby>を<ruby>保持<rt>ほじ</rt></ruby>するためブランチングといって、ごく<ruby>短時間<rt>たんじかん</rt></ruby>に６０℃<ruby>以上<rt>いじょう</rt></ruby>の<ruby>熱<rt>ねつ</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>え<ruby>酵素<rt>こうそ</rt></ruby>を<ruby>失活<rt>しっかつ</rt></ruby>させる", "Thaw raw-eating frozen seafood slowly at as low a temperature as possible to avoid tissue damage and juice loss. Greens are blanched — very brief heat of 60°C or more to inactivate enzymes and keep colour.", "រំលាយគ្រឿងសមុទ្រកកញ៉ាំឆៅយឺតៗសីតុណ្ហភាពទាបតាមដែលអាច ដើម្បីកុំឱ្យជាលិកាខូចនិងទឹកហូរចេញ។ បន្លែបៃតងធ្វើប្លង់ស៊ីង — កម្តៅ ៦០℃ ឡើងទៅរយៈពេលខ្លីណាស់ ដើម្បីបិទអង់ស៊ីមនិងរក្សាពណ៌។"]], "ans": 2, "exp": "<ruby>凍結前未加熱<rt>とうけつまえみかねつ</rt></ruby>の<ruby>冷凍食品<rt>れいとうしょくひん</rt></ruby>や<ruby>衣<rt>ころも</rt></ruby>をつけたフライなどのそうざい<ruby>半製品<rt>はんせいひん</rt></ruby>は、<ruby>凍<rt>こお</rt></ruby>ったまま<ruby>焼<rt>や</rt></ruby>いたり<ruby>蒸<rt>む</rt></ruby>したり<ruby>揚<rt>あ</rt></ruby>げたりするほか、<ruby>電子<rt>でんし</rt></ruby>レンジによる<ruby>解凍<rt>かいとう</rt></ruby>や<ruby>加熱調理<rt>かねつちょうり</rt></ruby>をおこないます。<ruby>野菜<rt>やさい</rt></ruby>・<ruby>果実<rt>かじつ</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは<ruby>冷凍<rt>れいとう</rt></ruby>で<ruby>新鮮<rt>しんせん</rt></ruby>な<ruby>歯<rt>は</rt></ruby>ざわりを<ruby>失<rt>うしな</rt></ruby>い、ブランチングが<ruby>必要<rt>ひつよう</rt></ruby>なため<ruby>生食用<rt>せいしょくよう</rt></ruby>の<ruby>冷凍品<rt>れいとうひん</rt></ruby>はありません。", "enExp": "Unheated frozen foods and breaded semi-finished items (e.g. fry) are grilled/steamed/deep-fried from frozen, or thawed/cooked in a microwave. Most vegetables/fruit lose fresh crispness when frozen, and because blanching is needed there is no raw-eating frozen product.", "kmExp": "អាហារកកមិនទាន់កម្តៅនិងផលិតផលពាក់កណ្តាលសម្រេចមានម្សៅ (ដូចហ្វ្រាយ) ដុត/ចំហុយ/បំពងទាំងកក ឬរំលាយ/ចម្អិនដោយម៉ៃក្រូវេវ។ បន្លែ/ផ្លែឈើភាគច្រើនកកហើយបាត់ភាពស្រស់ស្រួយ ហើយដោយត្រូវប្លង់ស៊ីង ទើបគ្មានផលិតផលកកសម្រាប់ញ៉ាំឆៅ។"}, {"id": "Q0022", "q": "<ruby>調理計画<rt>ちょうりけいかく</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about cooking plans?", "km": "ផែនការចម្អិន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>調理計画<rt>ちょうりけいかく</rt></ruby>を<ruby>作成<rt>さくせい</rt></ruby>すると、<ruby>次<rt>つぎ</rt></ruby>に<ruby>何<rt>なに</rt></ruby>をしなければならないか、<ruby>何<rt>なん</rt></ruby>のためにその<ruby>作業<rt>さぎょう</rt></ruby>をするのかを<ruby>明確化<rt>めいかくか</rt></ruby>し、<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>効率化<rt>こうりつか</rt></ruby>と<ruby>料理<rt>りょうり</rt></ruby>の<ruby>品質維持<rt>ひんしついじ</rt></ruby>ができる", "Making a cooking plan clarifies what to do next and why, improving work efficiency and maintaining dish quality.", "ធ្វើផែនការចម្អិនធ្វើឱ្យច្បាស់ថាត្រូវធ្វើអ្វីបន្ទាប់ និងដើម្បីអ្វី បង្កើនប្រសិទ្ធភាពការងារនិងរក្សាគុណភាពម្ហូប។"], ["<ruby>調理<rt>ちょうり</rt></ruby>マニュアルは<ruby>必要<rt>ひつよう</rt></ruby>ない", "A cooking manual is not needed.", "សៀវភៅណែនាំចម្អិនមិនចាំបាច់ទេ។"], ["<ruby>食材<rt>しょくざい</rt></ruby>を<ruby>無駄<rt>むだ</rt></ruby>に<ruby>使<rt>つか</rt></ruby>い、エネルギー<ruby>節約<rt>せつやく</rt></ruby>は<ruby>考<rt>かんが</rt></ruby>えない", "Waste ingredients and do not think about saving energy.", "ប្រើគ្រឿងផ្សំខ្ជះខ្ជាយ និងមិនគិតពីការសន្សំថាមពល។"]], "ans": 0, "exp": "<ruby>調理<rt>ちょうり</rt></ruby>とは<ruby>食材<rt>しょくざい</rt></ruby>に<ruby>手<rt>て</rt></ruby>を<ruby>加<rt>くわ</rt></ruby>え、<ruby>衛生的<rt>えいせいてき</rt></ruby>で<ruby>安全<rt>あんぜん</rt></ruby>にし、<ruby>味<rt>あじ</rt></ruby>や<ruby>香<rt>かお</rt></ruby>り、<ruby>口触<rt>くちざわ</rt></ruby>りをよくしておいしくすることです。<ruby>調理<rt>ちょうり</rt></ruby>マニュアルの<ruby>主<rt>おも</rt></ruby>な<ruby>内容<rt>ないよう</rt></ruby>は、<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>仕入<rt>しいれ</rt></ruby>・<ruby>管理方法<rt>かんりほうほう</rt></ruby>、<ruby>調理工程<rt>ちょうりこうてい</rt></ruby>（<ruby>下処理<rt>したしょり</rt></ruby>・<ruby>調理<rt>ちょうり</rt></ruby>・<ruby>盛<rt>も</rt></ruby>り<ruby>付<rt>つ</rt></ruby>け<ruby>手順<rt>てじゅん</rt></ruby>など）、<ruby>厨房機器<rt>ちゅうぼうきき</rt></ruby>や<ruby>調理器具<rt>ちょうりきぐ</rt></ruby>の<ruby>扱<rt>あつか</rt></ruby>い<ruby>方<rt>かた</rt></ruby>・<ruby>手入<rt>てい</rt></ruby>れ、<ruby>労働安全<rt>ろうどうあんぜん</rt></ruby>に<ruby>関<rt>かん</rt></ruby>することです。", "enExp": "Cooking means working ingredients to make them hygienic, safe, and better in taste, aroma and mouthfeel. A cooking manual mainly covers ingredient purchasing/management, cooking processes (prep, cooking, plating), handling/care of kitchen equipment and utensils, and labour safety.", "kmExp": "ចម្អិនគឺកែច្នៃគ្រឿងផ្សំឱ្យមានអនាម័យ សុវត្ថិភាព និងរសជាតិ ក្លិន ភាពទំពារល្អឆ្ងាញ់។ សៀវភៅណែនាំចម្អិនចម្បងមាន៖ ការទិញ/គ្រប់គ្រងគ្រឿងផ្សំ ដំណើរការចម្អិន (រៀបចំ ចម្អិន រៀបចាន) វិធីប្រើ/ថែទាំឧបករណ៍ផ្ទះបាយ និងសុវត្ថិភាពការងារ។"}, {"id": "Q0023", "q": "<ruby>熱機器<rt>ねつきき</rt></ruby>とガスレンジについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about heating equipment and gas ranges?", "km": "ឧបករណ៍កម្តៅនិងចង្ក្រានហ្គាស មួយណាត្រឹមត្រូវ?", "options": [["ガスを<ruby>使<rt>つか</rt></ruby>うとき、<ruby>換気<rt>かんき</rt></ruby>はしなくてよい", "Ventilation is unnecessary when using gas.", "ពេលប្រើហ្គាស មិនចាំបាច់បញ្ចេញខ្យល់ទេ។"], ["<ruby>自動温度調節機能<rt>じどうおんどちょうせつきのう</rt></ruby>があるものは、<ruby>設定温度<rt>せっていおんど</rt></ruby>と<ruby>実際<rt>じっさい</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>が<ruby>一致<rt>いっち</rt></ruby>しているか<ruby>非接触温度計<rt>ひせっしょくおんどけい</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>する。ガスを<ruby>使<rt>つか</rt></ruby>うときは<ruby>必<rt>かなら</rt></ruby>ず<ruby>換気<rt>かんき</rt></ruby>（<ruby>換気扇<rt>かんきせん</rt></ruby>・<ruby>窓<rt>まど</rt></ruby>）をする", "For equipment with automatic temperature control, check with a non-contact thermometer that set and actual temperatures match. Always ventilate (fan/window) when using gas.", "ឧបករណ៍មានមុខងារកែសីតុណ្ហភាពស្វ័យប្រវត្តិ ត្រូវពិនិត្យដោយទែម៉ូម៉ែត្រមិនប៉ះថាសីតុណ្ហភាពកំណត់និងជាក់ស្តែងត្រូវគ្នា។ ពេលប្រើហ្គាសត្រូវបញ្ចេញខ្យល់ជានិច្ច (កង្ហារ/បង្អួច)។"], ["バーナーキャップの<ruby>汚<rt>よご</rt></ruby>れは<ruby>故障<rt>こしょう</rt></ruby>の<ruby>原因<rt>げんいん</rt></ruby>にならない", "Dirt on the burner cap never causes breakdowns.", "ភាពកខ្វក់លើគម្របក្បាលភ្លើងមិនធ្វើឱ្យខូចទេ។"]], "ans": 1, "exp": "<ruby>換気<rt>かんき</rt></ruby>が<ruby>不十分<rt>ふじゅうぶん</rt></ruby>だと<ruby>一酸化炭素中毒<rt>いっさんかたんそちゅうどく</rt></ruby>を<ruby>起<rt>お</rt></ruby>こす<ruby>恐<rt>おそ</rt></ruby>れがあり、<ruby>最悪<rt>さいあく</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby><ruby>死亡事故<rt>しぼうじこ</rt></ruby>に<ruby>至<rt>いた</rt></ruby>ります。バーナーキャップとその<ruby>周<rt>まわ</rt></ruby>りに<ruby>汚<rt>よご</rt></ruby>れがこびりつくと<ruby>火<rt>ひ</rt></ruby>がつかない・<ruby>小<rt>ちい</rt></ruby>さい・<ruby>途中<rt>とちゅう</rt></ruby>で<ruby>消<rt>き</rt></ruby>えるなどのトラブルになり、<ruby>吹<rt>ふ</rt></ruby>きこぼれや<ruby>揚<rt>あ</rt></ruby>げ<ruby>物<rt>もの</rt></ruby>の<ruby>油<rt>あぶら</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>取<rt>と</rt></ruby>り<ruby>除<rt>のぞ</rt></ruby>き<ruby>清潔<rt>せいけつ</rt></ruby>に<ruby>保<rt>たも</rt></ruby>つことが<ruby>故障予防<rt>こしょうよぼう</rt></ruby>になります。", "enExp": "Insufficient ventilation risks carbon monoxide poisoning, in the worst case death. Dirt caked on/around the burner cap causes failure to light, small flame or flame going out; always remove boil-overs and frying oil and keep it clean to prevent breakdowns.", "kmExp": "បញ្ចេញខ្យល់មិនគ្រប់គ្រាន់ប្រឈមពុលកាបូនម៉ូណូអុកស៊ីត អាក្រក់បំផុតអាចស្លាប់។ ភាពកខ្វក់ជាប់គម្របក្បាលភ្លើងធ្វើឱ្យភ្លើងមិនឆេះ តូច ឬរលត់ពាក់កណ្តាល; ត្រូវយកទឹកហៀរនិងប្រេងបំពងចេញជានិច្ច រក្សាឱ្យស្អាតដើម្បីការពារការខូច។"}, {"id": "Q0024", "q": "スチームコンベクションオーブンについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about steam convection ovens?", "km": "ឡចំហាយស្ទីមកុងវ៉ិចសិន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>加熱調理直後<rt>かねつちょうりちょくご</rt></ruby>に<ruby>急<rt>きゅう</rt></ruby>にとびらを<ruby>開<rt>あ</rt></ruby>けるとよい", "Open the door suddenly right after cooking.", "បើកទ្វារភ្លាមៗក្រោយចម្អិនភ្លាមៗគឺល្អ។"], ["<ruby>掃除<rt>そうじ</rt></ruby>は<ruby>電源<rt>でんげん</rt></ruby>を<ruby>入<rt>い</rt></ruby>れたままおこなう", "Clean with the power left on.", "សម្អាតដោយទុកភ្លើងបើកនៅដដែល។"], ["<ruby>庫内<rt>こない</rt></ruby>の<ruby>温度<rt>おんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ、<ruby>電源<rt>でんげん</rt></ruby>を<ruby>切<rt>き</rt></ruby>ってから<ruby>掃除<rt>そうじ</rt></ruby>をおこなう。<ruby>加熱調理直後<rt>かねつちょうりちょくご</rt></ruby>の<ruby>庫内<rt>こない</rt></ruby>には<ruby>高温<rt>こうおん</rt></ruby>の<ruby>水蒸気<rt>すいじょうき</rt></ruby>が<ruby>充満<rt>じゅうまん</rt></ruby>しているので、<ruby>急<rt>きゅう</rt></ruby>にとびらを<ruby>開<rt>あ</rt></ruby>けて<ruby>手<rt>て</rt></ruby>や<ruby>顔<rt>かお</rt></ruby>にやけどをしないよう<ruby>注意<rt>ちゅうい</rt></ruby>する", "Lower the chamber temperature and switch off power before cleaning. Just after cooking the chamber is full of hot steam, so take care not to burn hands/face by opening the door suddenly.", "បន្ថយសីតុណ្ហភាពក្នុងឡ និងបិទភ្លើងមុនសម្អាត។ ក្រោយចម្អិនភ្លាមៗ ក្នុងឡពេញចំហាយទឹកក្តៅខ្លាំង ដូច្នេះប្រយ័ត្នកុំបើកទ្វារភ្លាមៗឱ្យរលាកដៃ/មុខ។"]], "ans": 2, "exp": "スチームコンベクションオーブンは<ruby>庫内温度<rt>こないおんど</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げ<ruby>電源<rt>でんげん</rt></ruby>を<ruby>切<rt>き</rt></ruby>ってから<ruby>掃除<rt>そうじ</rt></ruby>し、<ruby>自動洗浄機能<rt>じどうせんじょうきのう</rt></ruby>などがあれば<ruby>説明書<rt>せつめいしょ</rt></ruby>に<ruby>従<rt>したが</rt></ruby>います。<ruby>機器<rt>きき</rt></ruby>の<ruby>詳細<rt>しょうさい</rt></ruby>は<ruby>必<rt>かなら</rt></ruby>ず<ruby>取扱説明書<rt>とりあつかいせつめいしょ</rt></ruby>などで<ruby>確認<rt>かくにん</rt></ruby>してください。", "enExp": "Cool the chamber, switch off, then clean; if there is an auto-clean function, follow the manual. Always check the instruction manual for equipment details.", "kmExp": "បន្ថយសីតុណ្ហភាពក្នុងឡ បិទភ្លើង រួចសម្អាត; បើមានមុខងារសម្អាតស្វ័យប្រវត្តិ ត្រូវធ្វើតាមសៀវភៅណែនាំ។ ព័ត៌មានលម្អិតឧបករណ៍ត្រូវពិនិត្យសៀវភៅណែនាំជានិច្ច។"}, {"id": "Q0025", "q": "フライヤーなどについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about fryers etc.?", "km": "ម៉ាស៊ីនបំពងជាដើម មួយណាត្រឹមត្រូវ?", "options": [["ＡＶ<ruby>値<rt>ち</rt></ruby>３．０<ruby>未満<rt>みまん</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>か<ruby>確認<rt>かくにん</rt></ruby>し、３．０<ruby>以上<rt>いじょう</rt></ruby>であればその<ruby>日<rt>ひ</rt></ruby>の<ruby>営業終了時<rt>えいぎょうしゅうりょうじ</rt></ruby>に<ruby>油<rt>あぶら</rt></ruby>を<ruby>交換<rt>こうかん</rt></ruby>する。<ruby>茹<rt>ゆ</rt></ruby>で<ruby>麺器<rt>めんき</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>はほぼ１００℃か、グリドル・ブレージングパンの<ruby>端<rt>はし</rt></ruby>と<ruby>中央部<rt>ちゅうおうぶ</rt></ruby>の<ruby>温度差<rt>おんどさ</rt></ruby>が１０℃<ruby>以上<rt>いじょう</rt></ruby>あればガスバーナーや<ruby>設定温度<rt>せっていおんど</rt></ruby>を<ruby>調整<rt>ちょうせい</rt></ruby>する", "Check AV is normal (below 3.0); if 3.0 or more, change the oil at the end of that day's business. Check noodle-boiler water is about 100°C; if griddle/braising-pan edge-to-centre difference is 10°C or more, adjust the gas burner or set temperature.", "ពិនិត្យ AV ធម្មតា (ក្រោម ៣.០); បើ ៣.០ ឡើងទៅ ប្តូរប្រេងនៅពេលបិទអាជីវកម្មថ្ងៃនោះ។ ពិនិត្យទឹកឆ្នាំងស្ងោរមីប្រហែល ១០០℃; បើភាពខុសគ្នាសីតុណ្ហភាពគែមនិងកណ្តាលខ្ទះដែក/ខ្ទះរំងាស់ ១០℃ ឡើងទៅ កែភ្លើងហ្គាសឬសីតុណ្ហភាពកំណត់។"], ["フライヤーの<ruby>油<rt>あぶら</rt></ruby>の<ruby>酸化値<rt>さんかち</rt></ruby>（ＡＶ<ruby>値<rt>ち</rt></ruby>）は３．０<ruby>以上<rt>いじょう</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>である", "Fryer oil oxidation value (AV) of 3.0 or more is normal.", "តម្លៃអុកស៊ីតកម្មប្រេងម៉ាស៊ីនបំពង (AV) ៣.០ ឡើងទៅគឺធម្មតា។"], ["グリドルの<ruby>温度差<rt>おんどさ</rt></ruby>が１０℃<ruby>以上<rt>いじょう</rt></ruby>あっても<ruby>調整<rt>ちょうせい</rt></ruby>は<ruby>不要<rt>ふよう</rt></ruby>である", "Even if the griddle temperature difference is 10°C or more, no adjustment is needed.", "ទោះភាពខុសគ្នាសីតុណ្ហភាពខ្ទះដែក ១០℃ ឡើងទៅ ក៏មិនចាំបាច់កែទេ។"]], "ans": 0, "exp": "フライヤーはＡＶ<ruby>値<rt>ち</rt></ruby>３．０<ruby>未満<rt>みまん</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>、３．０<ruby>以上<rt>いじょう</rt></ruby>はその<ruby>日<rt>ひ</rt></ruby>の<ruby>営業終了時<rt>えいぎょうしゅうりょうじ</rt></ruby>に<ruby>油交換<rt>あぶらこうかん</rt></ruby>です。<ruby>蒸<rt>む</rt></ruby>し<ruby>器<rt>き</rt></ruby>の<ruby>蒸気<rt>じょうき</rt></ruby>が<ruby>正常<rt>せいじょう</rt></ruby>に<ruby>上<rt>あ</rt></ruby>がっているか、<ruby>茹<rt>ゆ</rt></ruby>で<ruby>麺器<rt>めんき</rt></ruby>の<ruby>湯<rt>ゆ</rt></ruby>がほぼ１００℃かも<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Fryer AV below 3.0 is normal; at 3.0+ change oil at close of business that day. Also check steamer steam rises normally and noodle-boiler water is about 100°C.", "kmExp": "AV ម៉ាស៊ីនបំពងក្រោម ៣.០ ធម្មតា; ៣.០ ឡើងទៅប្តូរប្រេងពេលបិទអាជីវកម្មថ្ងៃនោះ។ ពិនិត្យចំហាយឆ្នាំងចំហុយឡើងធម្មតា និងទឹកឆ្នាំងស្ងោរមីប្រហែល ១០០℃ ផង។"}, {"id": "Q0026", "q": "<ruby>炊飯器<rt>すいはんき</rt></ruby>などについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about rice cookers etc.?", "km": "ឆ្នាំងដាំបាយជាដើម មួយណាត្រឹមត្រូវ?", "options": [["ライスに<ruby>異常<rt>いじょう</rt></ruby>があってもそのまま<ruby>提供<rt>ていきょう</rt></ruby>する", "Serve rice as-is even if abnormal.", "បាយខុសប្រក្រតីក៏បម្រើដូចដើម។"], ["<ruby>立体式炊飯器<rt>りったいしきすいはんき</rt></ruby>・<ruby>卓上炊飯器<rt>たくじょうすいはんき</rt></ruby>で<ruby>炊<rt>た</rt></ruby>きあがったライスは<ruby>必<rt>かなら</rt></ruby>ず<ruby>試食<rt>ししょく</rt></ruby>し、<ruby>異常<rt>いじょう</rt></ruby>があれば<ruby>提供<rt>ていきょう</rt></ruby>せずオーダーストップなどの<ruby>対応<rt>たいおう</rt></ruby>を<ruby>取<rt>と</rt></ruby>る", "Always taste rice cooked in tiered/tabletop rice cookers; if abnormal, do not serve it and take action such as stopping orders.", "បាយដាំដោយឆ្នាំងដាំបាយជាន់/លើតុ ត្រូវភ្លក់ជានិច្ច; បើខុសប្រក្រតី កុំបម្រើ ហើយចាត់វិធានការដូចបញ្ឈប់ការកុម្ម៉ង់។"], ["<ruby>焼<rt>や</rt></ruby>き<ruby>物器<rt>ものき</rt></ruby>の<ruby>焼<rt>や</rt></ruby>カスの<ruby>付着<rt>ふちゃく</rt></ruby>は<ruby>確認<rt>かくにん</rt></ruby>しなくてよい", "No need to check for burnt residue in the grill.", "មិនចាំបាច់ពិនិត្យកម្ទេចឆេះក្នុងម៉ាស៊ីនដុតទេ។"]], "ans": 1, "exp": "<ruby>焼<rt>や</rt></ruby>き<ruby>物器<rt>ものき</rt></ruby>は<ruby>焼<rt>や</rt></ruby>カスが<ruby>多<rt>おお</rt></ruby>く<ruby>付着<rt>ふちゃく</rt></ruby>していないかと<ruby>火力<rt>かりょく</rt></ruby>のムラ、ジェットオーブンはベルトの<ruby>汚<rt>よご</rt></ruby>れや<ruby>焼<rt>や</rt></ruby>カスと<ruby>焼<rt>や</rt></ruby>きあがり<ruby>状態<rt>じょうたい</rt></ruby>、<ruby>回転釜<rt>かいてんがま</rt></ruby>は<ruby>正常<rt>せいじょう</rt></ruby>に<ruby>出来上<rt>できあ</rt></ruby>がっているかを<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Check grills for burnt residue and uneven heat, jet-oven belts for dirt/residue and baking state, and rotating kettles for normal results.", "kmExp": "ពិនិត្យម៉ាស៊ីនដុតកម្ទេចឆេះនិងភ្លើងមិនស្មើ ខ្សែក្រវាត់ឡជេតភាពកខ្វក់/កម្ទេចនិងសភាពដុតឆ្អិន និងឆ្នាំងបង្វិលលទ្ធផលធម្មតា។"}, {"id": "Q0027", "q": "<ruby>冷蔵庫<rt>れいぞうこ</rt></ruby>・<ruby>冷凍庫<rt>れいとうこ</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about refrigerators/freezers?", "km": "ទូទឹកកក/ទូបង្កក មួយណាខុស?", "options": [["とびら・<ruby>取<rt>と</rt></ruby>っ<ruby>手<rt>て</rt></ruby>・とびらパッキン・とびら<ruby>下部<rt>かぶ</rt></ruby>は<ruby>雑菌<rt>ざっきん</rt></ruby>の<ruby>付<rt>つ</rt></ruby>きやすいところなので、<ruby>掃除<rt>そうじ</rt></ruby>して<ruby>常<rt>つね</rt></ruby>に<ruby>清潔<rt>せいけつ</rt></ruby>にする", "Doors, handles, door gaskets and door bottoms easily collect germs, so clean and keep them clean always.", "ទ្វារ ដៃទ្វារ ជ័រទ្វារ និងផ្នែកក្រោមទ្វារ ងាយជាប់មេរោគ ដូច្នេះសម្អាតរក្សាឱ្យស្អាតជានិច្ច។"], ["<ruby>庫内<rt>こない</rt></ruby>の<ruby>棚<rt>たな</rt></ruby>などを<ruby>取<rt>と</rt></ruby>り<ruby>外<rt>はず</rt></ruby>し、<ruby>背面<rt>はいめん</rt></ruby>など<ruby>隅々<rt>すみずみ</rt></ruby>まで<ruby>掃除<rt>そうじ</rt></ruby>し、<ruby>食材<rt>しょくざい</rt></ruby>カスが<ruby>残<rt>のこ</rt></ruby>っていないか<ruby>確認<rt>かくにん</rt></ruby>する", "Remove shelves etc. and clean every corner including the back, checking no food scraps remain.", "ដកធ្នើជាដើមចេញ សម្អាតគ្រប់ជ្រុងរួមទាំងខាងក្រោយ ពិនិត្យកុំឱ្យកម្ទេចគ្រឿងផ្សំនៅសល់។"], ["<ruby>氷用<rt>こおりよう</rt></ruby>スコップは<ruby>製氷皿<rt>せいひょうざら</rt></ruby>や<ruby>貯氷<rt>ちょひょう</rt></ruby>ケースの<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>い</rt></ruby>れて<ruby>保管<rt>ほかん</rt></ruby>するとよい", "Store the ice scoop inside the ice tray or ice storage case.", "រក្សាវែកទឹកកកក្នុងថាសធ្វើទឹកកកឬប្រអប់ផ្ទុកទឹកកកគឺល្អ។"]], "ans": 2, "exp": "<ruby>氷用<rt>こおりよう</rt></ruby>スコップは<ruby>製氷皿<rt>せいひょうざら</rt></ruby>や<ruby>貯氷<rt>ちょひょう</rt></ruby>ケースの<ruby>外<rt>そと</rt></ruby>に<ruby>衛生的<rt>えいせいてき</rt></ruby>に<ruby>保管<rt>ほかん</rt></ruby>します。スコップは<ruby>不特定多数<rt>ふとくていたすう</rt></ruby>が<ruby>触<rt>ふ</rt></ruby>れるもので<ruby>菌<rt>きん</rt></ruby>の<ruby>付着<rt>ふちゃく</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いからです。とびらパッキンの<ruby>破損<rt>はそん</rt></ruby>やカビ、<ruby>冷却装置<rt>れいきゃくそうち</rt></ruby>の<ruby>周<rt>まわ</rt></ruby>りの<ruby>油<rt>あぶら</rt></ruby>やほこり、<ruby>製氷皿<rt>せいひょうざら</rt></ruby>のゴミや<ruby>虫<rt>むし</rt></ruby>の<ruby>死骸<rt>しがい</rt></ruby>も<ruby>確認<rt>かくにん</rt></ruby>します。", "enExp": "Store the ice scoop hygienically OUTSIDE the ice tray/storage case, because many unspecified people touch it and it carries many germs. Also check gasket damage/mould, oil/dust around the cooling unit, and rubbish/insect corpses in the ice tray.", "kmExp": "រក្សាវែកទឹកកកឱ្យមានអនាម័យនៅខាងក្រៅថាស/ប្រអប់ទឹកកក ព្រោះមនុស្សច្រើនមិនកំណត់ប៉ះវា មេរោគជាប់ច្រើន។ ពិនិត្យជ័រទ្វារខូច/ផ្សិត ប្រេង/ធូលីជុំវិញឧបករណ៍ធ្វើត្រជាក់ និងសំរាម/សាកសពសត្វល្អិតក្នុងថាសទឹកកកផង។"}, {"id": "Q0028", "q": "<ruby>洗浄機<rt>せんじょうき</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about dishwashers?", "km": "ម៉ាស៊ីនលាងចាន មួយណាត្រឹមត្រូវ?", "options": [["<ruby>洗浄温度<rt>せんじょうおんど</rt></ruby>は６０〜７０℃、すすぎ<ruby>温度<rt>おんど</rt></ruby>は８０〜９０℃が<ruby>基本<rt>きほん</rt></ruby>である（リンス<ruby>剤添加<rt>ざいてんか</rt></ruby>）", "Washing temperature 60–70°C and rinsing temperature 80–90°C are the basics (with rinse agent added).", "សីតុណ្ហភាពលាង ៦០–៧០℃ និងលាងជម្រះ ៨០–៩០℃ គឺជាមូលដ្ឋាន (បន្ថែមទឹករលោង)។"], ["<ruby>洗浄温度<rt>せんじょうおんど</rt></ruby>は２０〜３０℃、すすぎ<ruby>温度<rt>おんど</rt></ruby>は４０〜５０℃が<ruby>基本<rt>きほん</rt></ruby>である", "Washing 20–30°C and rinsing 40–50°C are the basics.", "លាង ២០–៣០℃ និងជម្រះ ៤០–៥០℃ គឺជាមូលដ្ឋាន។"], ["すすぎ<ruby>温度<rt>おんど</rt></ruby>のほうが<ruby>洗浄温度<rt>せんじょうおんど</rt></ruby>より<ruby>低<rt>ひく</rt></ruby>いのが<ruby>基本<rt>きほん</rt></ruby>である", "Rinsing temperature lower than washing temperature is the basic rule.", "សីតុណ្ហភាពជម្រះទាបជាងសីតុណ្ហភាពលាងគឺជាមូលដ្ឋាន។"]], "ans": 0, "exp": "<ruby>洗浄機<rt>せんじょうき</rt></ruby>は<ruby>内部<rt>ないぶ</rt></ruby>（ノズルの<ruby>目詰<rt>めづ</rt></ruby>まり、<ruby>排水部<rt>はいすいぶ</rt></ruby>の<ruby>漏<rt>も</rt></ruby>れなど）、<ruby>作業台<rt>さぎょうだい</rt></ruby>、ラックなどの<ruby>整備<rt>せいび</rt></ruby>と<ruby>給湯<rt>きゅうとう</rt></ruby>、<ruby>洗浄剤類<rt>せんじょうざいるい</rt></ruby>の<ruby>補充<rt>ほじゅう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>します。<ruby>食器<rt>しょっき</rt></ruby>の<ruby>回転数<rt>かいてんすう</rt></ruby>が<ruby>売上<rt>うりあげ</rt></ruby>に<ruby>直結<rt>ちょっけつ</rt></ruby>するため、トラブルなく<ruby>使用<rt>しよう</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Check the dishwasher interior (nozzle clogging, drain leaks), worktop, racks, hot-water supply and detergent refill. Dish turnover directly affects sales, so trouble-free use matters.", "kmExp": "ពិនិត្យខាងក្នុងម៉ាស៊ីនលាង (ក្បាលបាញ់ស្ទះ លេចធ្លាយបង្ហូរ) តុធ្វើការ រ៉ាក់ ការផ្គត់ផ្គង់ទឹកក្តៅ និងការបំពេញទឹកលាង។ ការបង្វិលចានទាក់ទងផ្ទាល់នឹងការលក់ ដូច្នេះប្រើដោយគ្មានបញ្ហាសំខាន់។"}, {"id": "Q0029", "q": "<ruby>包丁<rt>ほうちょう</rt></ruby>とまな<ruby>板<rt>いた</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about knives and cutting boards?", "km": "កាំបិតនិងជ្រុញ មួយណាត្រឹមត្រូវ?", "options": [["まな<ruby>板<rt>いた</rt></ruby>は<ruby>壁<rt>かべ</rt></ruby>に<ruby>立<rt>た</rt></ruby>てかけて<ruby>保管<rt>ほかん</rt></ruby>するとよい", "Store cutting boards leaning against a wall.", "រក្សាជ្រុញដោយផ្អែកជញ្ជាំងគឺល្អ។"], ["<ruby>包丁<rt>ほうちょう</rt></ruby>とまな<ruby>板<rt>いた</rt></ruby>は<ruby>肉用<rt>にくよう</rt></ruby>・<ruby>野菜用<rt>やさいよう</rt></ruby>・<ruby>下処理用<rt>したしょりよう</rt></ruby>などに<ruby>分類<rt>ぶんるい</rt></ruby>して<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>け、<ruby>使用後<rt>しようご</rt></ruby>はすぐに<ruby>洗浄<rt>せんじょう</rt></ruby>する。<ruby>鋼製<rt>こうせい</rt></ruby>の<ruby>包丁<rt>ほうちょう</rt></ruby>はさびやすいので<ruby>洗浄後<rt>せんじょうご</rt></ruby>しっかり<ruby>水気<rt>みずけ</rt></ruby>をふき<ruby>取<rt>と</rt></ruby>る", "Classify knives/boards by use (meat, vegetables, prep) and use separately; wash immediately after use. Steel knives rust easily, so wipe water off well after washing.", "បែងចែកកាំបិត/ជ្រុញតាមការប្រើ (សាច់ បន្លែ រៀបចំ) ប្រើដាច់ដោយឡែកពីគ្នា; លាងភ្លាមៗក្រោយប្រើ។ កាំបិតដែកងាយច្រែះ ដូច្នេះជូតទឹកឱ្យស្ងួតល្អក្រោយលាង។"], ["<ruby>包丁<rt>ほうちょう</rt></ruby>は<ruby>切<rt>き</rt></ruby>れ<ruby>味<rt>あじ</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちても<ruby>研<rt>と</rt></ruby>がなくてよい", "Knives need not be sharpened even if dull.", "កាំបិតមិនមុតក៏មិនចាំបាច់សំលៀងទេ។"]], "ans": 1, "exp": "<ruby>保管<rt>ほかん</rt></ruby>の<ruby>際<rt>さい</rt></ruby>にアルコールをかけた<ruby>場合<rt>ばあい</rt></ruby>、<ruby>蒸発<rt>じょうはつ</rt></ruby>すると<ruby>水分<rt>すいぶん</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>るので<ruby>清潔<rt>せいけつ</rt></ruby>なペーパーで<ruby>水気<rt>みずけ</rt></ruby>をふき<ruby>取<rt>と</rt></ruby>ります。まな<ruby>板<rt>いた</rt></ruby>は<ruby>傷<rt>きず</rt></ruby>の<ruby>方向<rt>ほうこう</rt></ruby>に<ruby>並行<rt>へいこう</rt></ruby>してブラッシング<ruby>洗浄<rt>せんじょう</rt></ruby>・<ruby>消毒<rt>しょうどく</rt></ruby>し、<ruby>壁<rt>かべ</rt></ruby>に<ruby>立<rt>た</rt></ruby>てかけず<ruby>全体<rt>ぜんたい</rt></ruby>が<ruby>乾燥<rt>かんそう</rt></ruby>する<ruby>状態<rt>じょうたい</rt></ruby>で<ruby>保管<rt>ほかん</rt></ruby>します。<ruby>切<rt>き</rt></ruby>れ<ruby>味<rt>あじ</rt></ruby>が<ruby>落<rt>お</rt></ruby>ちたと<ruby>感<rt>かん</rt></ruby>じたらこまめに<ruby>研<rt>と</rt></ruby>ぎます。", "enExp": "If alcohol is sprayed for storage, moisture remains after evaporation, so wipe with clean paper. Brush-wash/disinfect boards parallel to scratch direction; store so the whole board dries, not leaning on a wall. Sharpen frequently when dullness is felt.", "kmExp": "បើបាញ់អាល់កុលពេលរក្សា ពេលហួតទឹកនៅសល់ ដូច្នេះជូតនឹងក្រដាសស្អាត។ ដុសលាង/សម្លាប់មេរោគជ្រុញស្របទិសស្នាម; រក្សាឱ្យស្ងួតទាំងមូល កុំផ្អែកជញ្ជាំង។ មានអារម្មណ៍មិនមុតត្រូវសំលៀងឱ្យញឹកញាប់។"}, {"id": "Q0030", "q": "<ruby>容器<rt>ようき</rt></ruby>・フライパン・<ruby>鍋<rt>なべ</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about containers, frying pans and pots?", "km": "ប្រអប់ ខ្ទះចៀន និងឆ្នាំង មួយណាខុស?", "options": [["キッチンポットやホテルパンなどを<ruby>洗浄<rt>せんじょう</rt></ruby>するときはスポンジを<ruby>使<rt>つか</rt></ruby>い、スチールたわしは<ruby>絶対<rt>ぜったい</rt></ruby>に<ruby>使用<rt>しよう</rt></ruby>しない", "Wash kitchen pots/hotel pans with a sponge; never use a steel scourer.", "លាងឆ្នាំងផ្ទះបាយ/ថាសហូតែលដោយអេប៉ុង; កុំប្រើដុសដែកដាច់ខាត។"], ["<ruby>鉄<rt>てつ</rt></ruby>フライパンは<ruby>熱<rt>ねつ</rt></ruby>が<ruby>伝<rt>つた</rt></ruby>わりやすく<ruby>強火<rt>つよび</rt></ruby>で<ruby>手早<rt>てばや</rt></ruby>く<ruby>調理<rt>ちょうり</rt></ruby>するものに<ruby>向<rt>む</rt></ruby>く。<ruby>使用後<rt>しようご</rt></ruby>は<ruby>温<rt>あたた</rt></ruby>かいうちにたわしなどで<ruby>洗<rt>あら</rt></ruby>い、<ruby>水気<rt>みずけ</rt></ruby>をふき<ruby>取<rt>と</rt></ruby>り<ruby>中火<rt>ちゅうび</rt></ruby>で<ruby>加熱<rt>かねつ</rt></ruby>して<ruby>完全<rt>かんぜん</rt></ruby>に<ruby>水気<rt>みずけ</rt></ruby>をとばし、<ruby>内側<rt>うちがわ</rt></ruby>に<ruby>油<rt>あぶら</rt></ruby>をすり<ruby>込<rt>こ</rt></ruby>むように<ruby>塗<rt>ぬ</rt></ruby>る", "Iron pans conduct heat well and suit quick high-heat cooking. After use, wash while warm with a brush, wipe dry, heat over medium heat to evaporate all moisture, and rub oil into the inside.", "ខ្ទះដែកចម្លងកម្តៅល្អ សមនឹងចម្អិនរហ័សភ្លើងខ្លាំង។ ក្រោយប្រើលាងពេលនៅក្តៅឧណ្ហៗនឹងច្រាស ជូតឱ្យស្ងួត កម្តៅភ្លើងមធ្យមឱ្យទឹកហួតអស់ ហើយលាបប្រេងខាងក្នុងឱ្យជ្រាប។"], ["フッ<ruby>素<rt>そ</rt></ruby><ruby>加工<rt>かこう</rt></ruby>のフライパンは<ruby>使用直後<rt>しようちょくご</rt></ruby>の<ruby>熱<rt>あつ</rt></ruby>いうちに<ruby>水<rt>みず</rt></ruby>をかけて<ruby>急<rt>きゅう</rt></ruby>に<ruby>冷<rt>ひ</rt></ruby>やすとよい", "Cool a hot fluoropolymer-coated pan suddenly with water right after use.", "ខ្ទះស្រោបហ្វ្លុយអូរ៉ូ ក្រោយប្រើភ្លាមៗនៅក្តៅ ចាក់ទឹកធ្វើឱ្យត្រជាក់ភ្លាមៗគឺល្អ។"]], "ans": 2, "exp": "フッ<ruby>素<rt>そ</rt></ruby><ruby>加工<rt>かこう</rt></ruby>のフライパンは<ruby>柔<rt>やわ</rt></ruby>らかいスポンジと<ruby>中性洗剤<rt>ちゅうせいせんざい</rt></ruby>で<ruby>十分<rt>じゅうぶん</rt></ruby>に<ruby>洗<rt>あら</rt></ruby>い、<ruby>熱<rt>あつ</rt></ruby>いうちに<ruby>急<rt>きゅう</rt></ruby>に<ruby>冷<rt>ひ</rt></ruby>やすと<ruby>表面<rt>ひょうめん</rt></ruby>が<ruby>剥<rt>は</rt></ruby>がれるので<ruby>急<rt>きゅう</rt></ruby>に<ruby>冷<rt>ひ</rt></ruby>やしません。<ruby>容器<rt>ようき</rt></ruby>の<ruby>隅<rt>すみ</rt></ruby>に<ruby>汚<rt>よご</rt></ruby>れが<ruby>付着<rt>ふちゃく</rt></ruby>していれば<ruby>再度洗浄消毒<rt>さいどせんじょうしょうどく</rt></ruby>します。<ruby>鍋<rt>なべ</rt></ruby>の<ruby>素材<rt>そざい</rt></ruby>は<ruby>鉄<rt>てつ</rt></ruby>・ステンレス・アルミニウム・アルマイト・<ruby>銅<rt>どう</rt></ruby>・ガラス・<ruby>陶磁器<rt>とうじき</rt></ruby>（<ruby>土鍋<rt>どなべ</rt></ruby>）などがあり、<ruby>用途<rt>ようと</rt></ruby>・<ruby>価格<rt>かかく</rt></ruby>・<ruby>耐久性<rt>たいきゅうせい</rt></ruby>・<ruby>熱源<rt>ねつげん</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>などを<ruby>考<rt>かんが</rt></ruby>えて<ruby>使<rt>つか</rt></ruby>い<ruby>分<rt>わ</rt></ruby>けます。", "enExp": "Wash fluoropolymer pans well with a soft sponge and neutral detergent; sudden cooling while hot peels the surface, so do not. Re-wash/disinfect containers if dirt remains in corners. Pot materials include iron, stainless, aluminium, alumite, copper, glass and ceramic (donabe); choose by use, price, durability and heat-source type.", "kmExp": "លាងខ្ទះស្រោបហ្វ្លុយអូរ៉ូដោយអេប៉ុងទន់និងទឹកលាងអព្យាក្រឹតឱ្យស្អាត; ធ្វើឱ្យត្រជាក់ភ្លាមៗពេលក្តៅធ្វើឱ្យផ្ទៃរបក ដូច្នេះកុំធ្វើ។ ប្រអប់មានភាពកខ្វក់នៅជ្រុងត្រូវលាង/សម្លាប់មេរោគម្តងទៀត។ សម្ភារៈឆ្នាំងមានដែក អ៊ីណុក អាលុយមីញ៉ូម អាលុយម៉ៃត៍ ទង់ដែង កញ្ចក់ សេរ៉ាមិក (ដូណាបេ); ជ្រើសតាមការប្រើ តម្លៃ ភាពធន់ និងប្រភេទប្រភពកម្តៅ។"}, {"id": "Q0031", "q": "<ruby>飲食店<rt>いんしょくてん</rt></ruby>の<ruby>労働災害<rt>ろうどうさいがい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about labour accidents in restaurants?", "km": "គ្រោះថ្នាក់ការងារនៅហាងអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>い<ruby>事故<rt>じこ</rt></ruby>は「<ruby>転倒<rt>てんとう</rt></ruby>」で<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>約<rt>やく</rt></ruby>３<ruby>割<rt>わり</rt></ruby>を<ruby>占<rt>し</rt></ruby>め、<ruby>次<rt>つぎ</rt></ruby>に「<ruby>切<rt>き</rt></ruby>れ・こすれ」、「<ruby>高温<rt>こうおん</rt></ruby>・<ruby>低温物<rt>ていおんぶつ</rt></ruby>との<ruby>接触<rt>せっしょく</rt></ruby>」、「<ruby>動作<rt>どうさ</rt></ruby>の<ruby>反動<rt>はんどう</rt></ruby>・<ruby>無理<rt>むり</rt></ruby>な<ruby>動作<rt>どうさ</rt></ruby>」の<ruby>順<rt>じゅん</rt></ruby>である", "The most common accident is falls (about 30% of the total), followed by cuts/abrasions, contact with hot/cold objects, and reaction/awkward movements.", "គ្រោះថ្នាក់ច្រើនបំផុតគឺ «ដួល» ប្រហែល ៣០% នៃទាំងអស់ បន្ទាប់មក «មុត/កកិត» «ប៉ះរបស់ក្តៅ/ត្រជាក់» «ប្រតិកម្មចលនា/ចលនាលំបាក»។"], ["<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>い<ruby>事故<rt>じこ</rt></ruby>は「<ruby>切<rt>き</rt></ruby>れ・こすれ」で<ruby>全体<rt>ぜんたい</rt></ruby>の<ruby>約<rt>やく</rt></ruby>８<ruby>割<rt>わり</rt></ruby>である", "The most common accident is cuts/abrasions, about 80%.", "គ្រោះថ្នាក់ច្រើនបំផុតគឺ «មុត/កកិត» ប្រហែល ៨០%។"], ["「<ruby>切<rt>き</rt></ruby>れ・こすれ」と「<ruby>高温<rt>こうおん</rt></ruby>・<ruby>低温物<rt>ていおんぶつ</rt></ruby>との<ruby>接触<rt>せっしょく</rt></ruby>」は<ruby>過去<rt>かこ</rt></ruby>５<ruby>年間<rt>ねんかん</rt></ruby>で<ruby>大<rt>おお</rt></ruby>きく<ruby>減少<rt>げんしょう</rt></ruby>している", "Cuts/abrasions and hot/cold contact have decreased greatly over the past 5 years.", "«មុត/កកិត» និង «ប៉ះរបស់ក្តៅ/ត្រជាក់» បានថយច្រើនក្នុង ៥ ឆ្នាំកន្លង។"]], "ans": 0, "exp": "<ruby>全産業<rt>ぜんさんぎょう</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べて<ruby>高<rt>たか</rt></ruby>いのは「<ruby>切<rt>き</rt></ruby>れ・こすれ」と「<ruby>高温<rt>こうおん</rt></ruby>・<ruby>低温物<rt>ていおんぶつ</rt></ruby>との<ruby>接触<rt>せっしょく</rt></ruby>」で、<ruby>過去<rt>かこ</rt></ruby>５<ruby>年間減少<rt>ねんかんげんしょう</rt></ruby>していません。<ruby>飲食店<rt>いんしょくてん</rt></ruby>では<ruby>若年層<rt>じゃくねんそう</rt></ruby>の<ruby>労働者<rt>ろうどうしゃ</rt></ruby>が<ruby>多<rt>おお</rt></ruby>く、その<ruby>被災<rt>ひさい</rt></ruby>が<ruby>目立<rt>めだ</rt></ruby>っています。", "enExp": "Compared with all industries, cuts/abrasions and hot/cold contact are high and have not decreased in the past 5 years. Restaurants have many young workers, and their injuries stand out.", "kmExp": "ធៀបនឹងឧស្សាហកម្មទាំងអស់ «មុត/កកិត» និង «ប៉ះរបស់ក្តៅ/ត្រជាក់» ខ្ពស់ ហើយមិនបានថយក្នុង ៥ ឆ្នាំកន្លង។ ហាងអាហារមានកម្មករវ័យក្មេងច្រើន ហើយការរងគ្រោះរបស់ពួកគេលេចធ្លោ។"}, {"id": "Q0032", "q": "<ruby>労働安全管理<rt>ろうどうあんぜんかんり</rt></ruby>と<ruby>危険<rt>きけん</rt></ruby>の<ruby>見<rt>み</rt></ruby>える<ruby>化<rt>か</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about labour safety management and visualising danger?", "km": "ការគ្រប់គ្រងសុវត្ថិភាពការងារនិងការធ្វើឱ្យគ្រោះថ្នាក់មើលឃើញ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>法令上<rt>ほうれいじょう</rt></ruby>の<ruby>義務付<rt>ぎむづ</rt></ruby>けがあるため、<ruby>安全面<rt>あんぜんめん</rt></ruby>の<ruby>取組<rt>とりくみ</rt></ruby>は<ruby>十分<rt>じゅうぶん</rt></ruby>である", "Because it is legally obligatory, safety efforts are sufficient.", "ព្រោះច្បាប់កំណត់កាតព្វកិច្ច ការខិតខំខាងសុវត្ថិភាពគ្រប់គ្រាន់ហើយ។"], ["<ruby>法令上<rt>ほうれいじょう</rt></ruby>の<ruby>義務付<rt>ぎむづ</rt></ruby>けがないことから<ruby>安全面<rt>あんぜんめん</rt></ruby>の<ruby>取組<rt>とりくみ</rt></ruby>は<ruby>十分<rt>じゅうぶん</rt></ruby>でない<ruby>現状<rt>げんじょう</rt></ruby>があり、<ruby>労働安全<rt>ろうどうあんぜん</rt></ruby>の<ruby>担当者<rt>たんとうしゃ</rt></ruby>を<ruby>決<rt>き</rt></ruby>めて<ruby>防止<rt>ぼうし</rt></ruby>に<ruby>努<rt>つと</rt></ruby>める。<ruby>危険<rt>きけん</rt></ruby>を<ruby>可視化<rt>かしか</rt></ruby>（<ruby>見<rt>み</rt></ruby>える<ruby>化<rt>か</rt></ruby>）すると<ruby>効果的<rt>こうかてき</rt></ruby>な<ruby>安全活動<rt>あんぜんかつどう</rt></ruby>ができる", "With no legal obligation, safety efforts are currently insufficient; appoint a labour-safety person and work on prevention. Visualising danger enables effective safety activities.", "ដោយគ្មានកាតព្វកិច្ចតាមច្បាប់ ការខិតខំសុវត្ថិភាពបច្ចុប្បន្នមិនគ្រប់គ្រាន់; ត្រូវកំណត់អ្នកទទួលខុសត្រូវសុវត្ថិភាពការងារ ហើយខិតខំការពារ។ ធ្វើឱ្យគ្រោះថ្នាក់មើលឃើញអាចធ្វើសកម្មភាពសុវត្ថិភាពមានប្រសិទ្ធភាព។"], ["<ruby>危険<rt>きけん</rt></ruby>は<ruby>視覚的<rt>しかくてき</rt></ruby>にとらえやすいものが<ruby>多<rt>おお</rt></ruby>い", "Most dangers are easy to grasp visually.", "គ្រោះថ្នាក់ភាគច្រើនងាយមើលឃើញ។"]], "ans": 1, "exp": "「<ruby>見<rt>み</rt></ruby>える<ruby>化<rt>か</rt></ruby>」は<ruby>危険認識<rt>きけんにんしき</rt></ruby>や<ruby>作業場<rt>さぎょうば</rt></ruby>の<ruby>注意喚起<rt>ちゅういかんき</rt></ruby>を<ruby>分<rt>わ</rt></ruby>かりやすく<ruby>知<rt>し</rt></ruby>らせます。<ruby>作業手順<rt>さぎょうてじゅん</rt></ruby>に<ruby>安全<rt>あんぜん</rt></ruby>な<ruby>作業方法<rt>さぎょうほうほう</rt></ruby>や<ruby>危険個所<rt>きけんかしょ</rt></ruby>を<ruby>見<rt>み</rt></ruby>える<ruby>化<rt>か</rt></ruby>した<ruby>写真<rt>しゃしん</rt></ruby>・イラストを<ruby>入<rt>い</rt></ruby>れた<ruby>作業<rt>さぎょう</rt></ruby>マニュアル、ハザードマップの<ruby>作成<rt>さくせい</rt></ruby>・<ruby>掲示<rt>けいじ</rt></ruby>・<ruby>周知<rt>しゅうち</rt></ruby>、<ruby>定期的<rt>ていきてき</rt></ruby>な<ruby>従業員指導<rt>じゅうぎょういんしどう</rt></ruby>をおこないます。", "enExp": "Visualisation clearly communicates danger recognition and workplace alerts. Make work manuals with photos/illustrations of safe methods and danger spots in procedures, create/post/share hazard maps, and regularly train employees.", "kmExp": "ការធ្វើឱ្យមើលឃើញជូនដំណឹងការស្គាល់គ្រោះថ្នាក់និងការប្រុងប្រយ័ត្ននៅកន្លែងធ្វើការឱ្យងាយយល់។ ធ្វើសៀវភៅណែនាំការងារមានរូបថត/រូបគំនូរវិធីសុវត្ថិភាពនិងកន្លែងគ្រោះថ្នាក់ក្នុងនីតិវិធី ធ្វើ/បិទ/ផ្សព្វផ្សាយផែនទីគ្រោះថ្នាក់ និងបង្រៀនបុគ្គលិកទៀងទាត់។"}, {"id": "Q0033", "q": "５Ｓ<ruby>活動<rt>かつどう</rt></ruby>と「<ruby>転倒<rt>てんとう</rt></ruby>」<ruby>防止<rt>ぼうし</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about 5S and preventing falls?", "km": "សកម្មភាព 5S និងការការពារការដួល មួយណាត្រឹមត្រូវ?", "options": [["５Ｓの<ruby>最後<rt>さいご</rt></ruby>のＳは「<ruby>速度<rt>そくど</rt></ruby>」である", "The last S of 5S is 'speed'.", "S ចុងក្រោយនៃ 5S គឺ «ល្បឿន»។"], ["<ruby>重<rt>おも</rt></ruby>い<ruby>荷物<rt>にもつ</rt></ruby>はひとりで<ruby>大<rt>おお</rt></ruby>きく<ruby>抱<rt>かか</rt></ruby>えて<ruby>運<rt>はこ</rt></ruby>ぶと<ruby>安全<rt>あんぜん</rt></ruby>である", "Carrying heavy luggage alone in a big embrace is safe.", "លើករបស់ធ្ងន់ម្នាក់ឯងដោយឱបធំគឺសុវត្ថិភាព។"], ["５Ｓは<ruby>整理<rt>せいり</rt></ruby>・<ruby>整頓<rt>せいとん</rt></ruby>・<ruby>清掃<rt>せいそう</rt></ruby>・<ruby>清潔<rt>せいけつ</rt></ruby>・<ruby>習慣<rt>しゅうかん</rt></ruby>で、<ruby>徹底<rt>てってい</rt></ruby>すると<ruby>転倒災害防止<rt>てんとうさいがいぼうし</rt></ruby>と<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>効率化<rt>こうりつか</rt></ruby>が<ruby>期待<rt>きたい</rt></ruby>できる。<ruby>転倒<rt>てんとう</rt></ruby>は<ruby>床<rt>ゆか</rt></ruby>が<ruby>水<rt>みず</rt></ruby>や<ruby>油<rt>あぶら</rt></ruby>で<ruby>濡<rt>ぬ</rt></ruby>れた「<ruby>滑<rt>すべ</rt></ruby>り」や<ruby>通路<rt>つうろ</rt></ruby>の<ruby>荷物<rt>にもつ</rt></ruby>などによる「つまづき」が<ruby>多<rt>おお</rt></ruby>い", "5S = sort, set in order, clean, cleanliness, habit; thorough 5S prevents fall accidents and improves efficiency. Falls are mostly slips on wet/oily floors and trips over luggage in passages.", "5S = រៀបចំចោល ដាក់ឱ្យមានរបៀប សម្អាត ភាពស្អាត ទម្លាប់; ធ្វើឱ្យហ្មត់ចត់ការពារគ្រោះថ្នាក់ដួលនិងបង្កើនប្រសិទ្ធភាព។ ការដួលភាគច្រើនគឺរអិលលើឥដ្ឋសើម/ប្រេង និងជំពប់របស់របរនៅផ្លូវដើរ។"]], "ans": 2, "exp": "<ruby>清掃中<rt>せいそうちゅう</rt></ruby>の<ruby>箇所<rt>かしょ</rt></ruby>を<ruby>通<rt>とお</rt></ruby>る<ruby>際<rt>さい</rt></ruby>は<ruby>床<rt>ゆか</rt></ruby>のぬれに<ruby>留意<rt>りゅうい</rt></ruby>します。<ruby>重<rt>おも</rt></ruby>い<ruby>荷物<rt>にもつ</rt></ruby>は<ruby>台車<rt>だいしゃ</rt></ruby>を<ruby>使<rt>つか</rt></ruby>う、ひとりでは<ruby>持<rt>も</rt></ruby>たない、<ruby>何回<rt>なんかい</rt></ruby>かに<ruby>分<rt>わ</rt></ruby>けて<ruby>運<rt>はこ</rt></ruby>ぶなどします。<ruby>通路<rt>つうろ</rt></ruby>が<ruby>暗<rt>くら</rt></ruby>いと<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>危険<rt>きけん</rt></ruby>で、<ruby>床<rt>ゆか</rt></ruby>のぬれや<ruby>荷物<rt>にもつ</rt></ruby>、<ruby>足元<rt>あしもと</rt></ruby>の<ruby>見<rt>み</rt></ruby>えにくさが<ruby>重<rt>かさ</rt></ruby>なるとリスクがさらに<ruby>高<rt>たか</rt></ruby>まります。<ruby>濡<rt>ぬ</rt></ruby>れた<ruby>床<rt>ゆか</rt></ruby>はすぐにふき<ruby>取<rt>と</rt></ruby>り、<ruby>床<rt>ゆか</rt></ruby>を<ruby>濡<rt>ぬ</rt></ruby>れたままにしません。", "enExp": "Mind wet floors when passing cleaning areas. For heavy loads use a cart, don't carry alone, or split into several trips. Dark passages are very dangerous, especially combined with wet floors, luggage and poor foot visibility. Wipe wet floors at once; never leave floors wet.", "kmExp": "ពេលឆ្លងកាត់កន្លែងកំពុងសម្អាត ប្រយ័ត្នឥដ្ឋសើម។ របស់ធ្ងន់ប្រើរទេះ កុំលើកម្នាក់ឯង ឬបែងចែកលើកច្រើនដង។ ផ្លូវងងឹតគ្រោះថ្នាក់ណាស់ ជាពិសេសរួមនឹងឥដ្ឋសើម របស់របរ និងមើលជើងមិនច្បាស់។ ជូតឥដ្ឋសើមភ្លាមៗ កុំទុកឥដ្ឋសើមនៅដដែល។"}, {"id": "Q0034", "q": "「<ruby>切<rt>き</rt></ruby>れ・こすれ」と「<ruby>高温<rt>こうおん</rt></ruby>のものとの<ruby>接触<rt>せっしょく</rt></ruby>」の<ruby>防止<rt>ぼうし</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about preventing cuts/abrasions and hot-object contact?", "km": "ការការពារ «មុត/កកិត» និង «ប៉ះរបស់ក្តៅ» មួយណាខុស?", "options": [["プルトップ<ruby>製<rt>せい</rt></ruby>の<ruby>缶<rt>かん</rt></ruby>では「<ruby>切<rt>き</rt></ruby>れ・こすれ」は<ruby>発生<rt>はっせい</rt></ruby>しない", "Cuts/abrasions never occur with pull-top cans.", "កំប៉ុងមានគម្របទាញ មិនកើត «មុត/កកិត» ទេ។"], ["<ruby>刃物<rt>はもの</rt></ruby>を<ruby>使用<rt>しよう</rt></ruby>するときは<ruby>目線<rt>めせん</rt></ruby>を<ruby>外<rt>はず</rt></ruby>さず、<ruby>使<rt>つか</rt></ruby>い<ruby>終<rt>お</rt></ruby>わった<ruby>刃物<rt>はもの</rt></ruby>は<ruby>指定<rt>してい</rt></ruby>された<ruby>場所<rt>ばしょ</rt></ruby>に<ruby>片<rt>かた</rt></ruby>づける", "Keep eyes on blades in use; put used blades away in the designated place.", "ពេលប្រើរបស់មុត កុំដកភ្នែកចេញ; របស់មុតប្រើហើយទុកកន្លែងកំណត់។"], ["フライヤーを<ruby>使<rt>つか</rt></ruby>う<ruby>際<rt>さい</rt></ruby>は<ruby>長靴<rt>ながぐつ</rt></ruby>・<ruby>長<rt>なが</rt></ruby>エプロン・<ruby>耐熱手袋<rt>たいねつてぶくろ</rt></ruby>を<ruby>着用<rt>ちゃくよう</rt></ruby>する", "When using a fryer, wear boots, a long apron and heat-resistant gloves.", "ពេលប្រើម៉ាស៊ីនបំពង ពាក់ស្បែកជើងកវែង អៀមវែង និងស្រោមដៃធន់កម្តៅ។"]], "ans": 0, "exp": "<ruby>冷凍食材<rt>れいとうしょくざい</rt></ruby>のカットは<ruby>滑<rt>すべ</rt></ruby>ったり<ruby>転<rt>ころ</rt></ruby>がったりする<ruby>恐<rt>おそ</rt></ruby>れがあり、<ruby>食器<rt>しょっき</rt></ruby>を<ruby>洗<rt>あら</rt></ruby>うときはゴム<ruby>手袋<rt>てぶくろ</rt></ruby>などで<ruby>手先<rt>てさき</rt></ruby>を<ruby>保護<rt>ほご</rt></ruby>します。ゴミ<ruby>袋<rt>ぶくろ</rt></ruby>には<ruby>割<rt>わ</rt></ruby>れた<ruby>食器<rt>しょっき</rt></ruby>や<ruby>焼<rt>や</rt></ruby>き<ruby>鳥<rt>とり</rt></ruby>の<ruby>串<rt>くし</rt></ruby>などの<ruby>鋭利<rt>えいり</rt></ruby>なものが<ruby>混入<rt>こんにゅう</rt></ruby>している<ruby>可能性<rt>かのうせい</rt></ruby>があるので<ruby>軍手<rt>ぐんて</rt></ruby>や<ruby>長<rt>なが</rt></ruby>いエプロンなどを<ruby>着用<rt>ちゃくよう</rt></ruby>し、<ruby>缶<rt>かん</rt></ruby>のふた・ふち、プルトップ<ruby>製<rt>せい</rt></ruby>の<ruby>缶<rt>かん</rt></ruby>でも<ruby>切<rt>き</rt></ruby>れ・こすれに<ruby>注意<rt>ちゅうい</rt></ruby>します。コーヒー<ruby>抽出後<rt>ちゅうしゅつご</rt></ruby>のフィルターは<ruby>高温<rt>こうおん</rt></ruby>で<ruby>熱湯<rt>ねっとう</rt></ruby>が<ruby>残<rt>のこ</rt></ruby>る<ruby>場合<rt>ばあい</rt></ruby>もあり、<ruby>厨房内<rt>ちゅうぼうない</rt></ruby>では<ruby>熱中症<rt>ねっちゅうしょう</rt></ruby>にも<ruby>注意<rt>ちゅうい</rt></ruby>します。", "enExp": "Frozen ingredients may slip/roll when cut; protect hands with rubber gloves when washing dishes. Garbage bags may contain sharp items (broken dishes, yakitori skewers), so wear work gloves/long apron; beware can lids/edges and pull-top cans. Coffee filters after extraction are hot and may hold hot water; also beware heatstroke in kitchens.", "kmExp": "គ្រឿងផ្សំកកពេលកាត់អាចរអិល/រមៀល; ពេលលាងចានការពារដៃដោយស្រោមដៃកៅស៊ូ។ ថង់សំរាមអាចមានរបស់មុត (ចានបែក ចង្កាក់យ៉ាគីតូរី) ដូច្នេះពាក់ស្រោមដៃការងារ/អៀមវែង; ប្រយ័ត្នគម្រប/គែមកំប៉ុង និងកំប៉ុងគម្របទាញ។ តម្រងកាហ្វេក្រោយចម្រាញ់ក្តៅ អាចមានទឹកក្តៅនៅសល់; ប្រយ័ត្នជំងឺកម្តៅក្នុងផ្ទះបាយផង។"}, {"id": "Q0035", "q": "<ruby>食品加工機械<rt>しょくひんかこうきかい</rt></ruby>の<ruby>法規制<rt>ほうきせい</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about regulations for food-processing machinery?", "km": "បទប្បញ្ញត្តិម៉ាស៊ីនកែច្នៃអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>機械<rt>きかい</rt></ruby>の<ruby>目詰<rt>めづ</rt></ruby>まりの<ruby>調整時<rt>ちょうせいじ</rt></ruby>は、<ruby>運転<rt>うんてん</rt></ruby>したまま<ruby>手<rt>て</rt></ruby>で<ruby>直<rt>なお</rt></ruby>すのが<ruby>原則<rt>げんそく</rt></ruby>である", "When adjusting a clogged machine, the rule is to fix it by hand while running.", "ពេលកែម៉ាស៊ីនស្ទះ គោលការណ៍គឺជួសដោយដៃទាំងម៉ាស៊ីនកំពុងដំណើរការ។"], ["<ruby>食品加工用切断機<rt>しょくひんかこうようせつだんき</rt></ruby>・<ruby>切削機<rt>せっさくき</rt></ruby>は<ruby>切断<rt>せつだん</rt></ruby>に<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>部分以外<rt>ぶぶんいがい</rt></ruby>の<ruby>危険<rt>きけん</rt></ruby>な<ruby>部分<rt>ぶぶん</rt></ruby>に<ruby>覆<rt>おお</rt></ruby>いなどを<ruby>設置<rt>せっち</rt></ruby>し、<ruby>原材料<rt>げんざいりょう</rt></ruby>の<ruby>送給<rt>そうきゅう</rt></ruby>や<ruby>取<rt>と</rt></ruby>りだし<ruby>時<rt>じ</rt></ruby>には<ruby>機械<rt>きかい</rt></ruby>の<ruby>運転<rt>うんてん</rt></ruby>を<ruby>停止<rt>ていし</rt></ruby>するか<ruby>用具<rt>ようぐ</rt></ruby>などを<ruby>使用<rt>しよう</rt></ruby>する", "For food cutting/slicing machines, install guards on dangerous parts other than the necessary cutting part; when feeding/removing raw materials, stop the machine or use tools.", "ម៉ាស៊ីនកាត់/ច្រៀកអាហារ ដាក់គម្របការពារផ្នែកគ្រោះថ្នាក់ក្រៅពីផ្នែកកាត់ចាំបាច់; ពេលបញ្ចូល/យកវត្ថុធាតុដើមចេញ បញ្ឈប់ម៉ាស៊ីនឬប្រើឧបករណ៍។"], ["<ruby>刃部<rt>はぶ</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>は<ruby>運転中<rt>うんてんちゅう</rt></ruby>におこなってよい", "Cleaning the blade part may be done while running.", "សម្អាតផ្នែកមុតអាចធ្វើពេលម៉ាស៊ីនកំពុងដំណើរការ។"]], "ans": 1, "exp": "<ruby>労働安全衛生規則<rt>ろうどうあんぜんえいせいきそく</rt></ruby>（<ruby>昭和<rt>しょうわ</rt></ruby>４７<ruby>年労働省令第<rt>ねんろうどうしょうれいだい</rt></ruby>３２<ruby>号<rt>ごう</rt></ruby>）で<ruby>事業者<rt>じぎょうしゃ</rt></ruby>に<ruby>措置<rt>そち</rt></ruby>が<ruby>義務付<rt>ぎむづ</rt></ruby>けられています。<ruby>粉砕機<rt>ふんさいき</rt></ruby>・<ruby>混合機<rt>こんごうき</rt></ruby>の<ruby>転落<rt>てんらく</rt></ruby>・<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれ、ロール<ruby>機<rt>き</rt></ruby>の<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれ、<ruby>成形機<rt>せいけいき</rt></ruby>の<ruby>挟<rt>はさ</rt></ruby>まれ・<ruby>巻<rt>ま</rt></ruby>き<ruby>込<rt>こ</rt></ruby>まれを<ruby>防<rt>ふせ</rt></ruby>ぐため<ruby>蓋<rt>ふた</rt></ruby>や<ruby>覆<rt>おお</rt></ruby>いなどを<ruby>設置<rt>せっち</rt></ruby>します。<ruby>目詰<rt>めづ</rt></ruby>まりなどの<ruby>調整時<rt>ちょうせいじ</rt></ruby>、<ruby>掃除<rt>そうじ</rt></ruby>・<ruby>給油<rt>きゅうゆ</rt></ruby>・<ruby>検査<rt>けんさ</rt></ruby>・<ruby>調整作業<rt>ちょうせいさぎょう</rt></ruby>で<ruby>危険<rt>きけん</rt></ruby>な<ruby>場合<rt>ばあい</rt></ruby>は<ruby>原則<rt>げんそく</rt></ruby>として<ruby>運転<rt>うんてん</rt></ruby>を<ruby>停止<rt>ていし</rt></ruby>し、<ruby>刃部<rt>はぶ</rt></ruby>の<ruby>清掃<rt>せいそう</rt></ruby>も<ruby>同様<rt>どうよう</rt></ruby>です。", "enExp": "The Labour Safety and Health Regulations (1972, Ministry of Labour Ordinance No. 32) oblige employers to take measures: lids/guards against falls and entanglement in grinders/mixers, roll machines, and pinching/entanglement in forming machines. In principle stop the machine for clog adjustment and dangerous cleaning/oiling/inspection/adjustment; blade cleaning is the same.", "kmExp": "បទបញ្ជាសុវត្ថិភាពនិងអនាម័យការងារ (១៩៧២ បទបញ្ជាក្រសួងការងារលេខ ៣២) តម្រូវនិយោជកចាត់វិធានការ៖ គម្រប/របាំងការពារការធ្លាក់និងជាប់ក្នុងម៉ាស៊ីនកិន/លាយ ម៉ាស៊ីនរ៉ូល និងការគៀប/ជាប់ក្នុងម៉ាស៊ីនបង្កើតរូប។ ជាគោលការណ៍បញ្ឈប់ម៉ាស៊ីនពេលកែការស្ទះ និងសម្អាត/ចាក់ប្រេង/ពិនិត្យ/កែដែលគ្រោះថ្នាក់; សម្អាតផ្នែកមុតក៏ដូចគ្នា។"}, {"id": "Q0036", "q": "<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>流通<rt>りゅうつう</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about food distribution?", "km": "ការចែកចាយអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>の<ruby>機能<rt>きのう</rt></ruby>は<ruby>価格形成<rt>かかくけいせい</rt></ruby>だけである", "The wholesale market's only function is price formation.", "មុខងារផ្សារលក់ដុំមានតែបង្កើតតម្លៃ។"], ["<ruby>流通<rt>りゅうつう</rt></ruby>は<ruby>消費者<rt>しょうひしゃ</rt></ruby>から<ruby>生産者<rt>せいさんしゃ</rt></ruby>への<ruby>経路<rt>けいろ</rt></ruby>である", "Distribution is the route from consumer to producer.", "ការចែកចាយគឺផ្លូវពីអ្នកប្រើប្រាស់ទៅអ្នកផលិត។"], ["<ruby>流通<rt>りゅうつう</rt></ruby>とは、<ruby>食品<rt>しょくひん</rt></ruby>が<ruby>生産者<rt>せいさんしゃ</rt></ruby>から<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>届<rt>とど</rt></ruby>くまでの<ruby>経路<rt>けいろ</rt></ruby>である。<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>は①<ruby>集荷<rt>しゅうか</rt></ruby>②<ruby>価格形成<rt>かかくけいせい</rt></ruby>③<ruby>決済<rt>けっさい</rt></ruby>④<ruby>情報受発信<rt>じょうほうじゅはっしん</rt></ruby>⑤<ruby>災害時対応<rt>さいがいじたいおう</rt></ruby>⑥<ruby>衛生<rt>えいせい</rt></ruby>の<ruby>保持<rt>ほじ</rt></ruby>の<ruby>機能<rt>きのう</rt></ruby>を<ruby>持<rt>も</rt></ruby>つ", "Distribution is the route food takes from producer to consumer. Wholesale markets have 6 functions: collection, price formation, settlement, information exchange, disaster response, and hygiene maintenance.", "ការចែកចាយគឺផ្លូវដែលអាហារពីអ្នកផលិតទៅអ្នកប្រើប្រាស់។ ផ្សារលក់ដុំមានមុខងារ ៦៖ ប្រមូលទំនិញ បង្កើតតម្លៃ ទូទាត់ ផ្លាស់ប្តូរព័ត៌មាន ឆ្លើយតបគ្រោះមហន្តរាយ និងរក្សាអនាម័យ។"]], "ans": 2, "exp": "<ruby>食品<rt>しょくひん</rt></ruby>は<ruby>生産者<rt>せいさんしゃ</rt></ruby>から<ruby>農協<rt>のうきょう</rt></ruby>などの<ruby>出荷事業者<rt>しゅっかじぎょうしゃ</rt></ruby>、<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>や<ruby>食品製造業<rt>しょくひんせいぞうぎょう</rt></ruby>、<ruby>食品小売業<rt>しょくひんこうりぎょう</rt></ruby>などを<ruby>経由<rt>けいゆ</rt></ruby>して<ruby>消費者<rt>しょうひしゃ</rt></ruby>に<ruby>届<rt>とど</rt></ruby>きます。<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>は<ruby>生鮮食料品<rt>せいせんしょくりょうひん</rt></ruby>などを<ruby>安定的<rt>あんていてき</rt></ruby>に<ruby>供給<rt>きょうきゅう</rt></ruby>するシステムとして<ruby>運営<rt>うんえい</rt></ruby>されています。", "enExp": "Food reaches consumers via producers, shipping operators such as agricultural cooperatives, wholesale markets, food manufacturers and food retailers. Wholesale markets operate as a system stably supplying fresh food etc.", "kmExp": "អាហារទៅដល់អ្នកប្រើប្រាស់តាមអ្នកផលិត ប្រតិបត្តិករដឹកជញ្ជូនដូចសហករណ៍កសិកម្ម ផ្សារលក់ដុំ រោងចក្រអាហារ និងហាងលក់រាយអាហារ។ ផ្សារលក់ដុំដំណើរការជាប្រព័ន្ធផ្គត់ផ្គង់អាហារស្រស់ជាដើមដោយស្ថិរភាព។"}, {"id": "Q0037", "q": "<ruby>飲食店<rt>いんしょくてん</rt></ruby>の<ruby>食材<rt>しょくざい</rt></ruby>の<ruby>仕入<rt>しい</rt></ruby>れについて、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about restaurant ingredient purchasing?", "km": "ការទិញគ្រឿងផ្សំរបស់ហាងអាហារ មួយណាត្រឹមត្រូវ?", "options": [["①<ruby>小売店<rt>こうりてん</rt></ruby>（<ruby>近隣商店<rt>きんりんしょうてん</rt></ruby>・スーパー）②<ruby>業務用専門<rt>ぎょうむようせんもん</rt></ruby>スーパー③<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>④<ruby>卸売業者<rt>おろしうりぎょうしゃ</rt></ruby>（<ruby>通信販売<rt>つうしんはんばい</rt></ruby>も<ruby>含<rt>ふく</rt></ruby>む）などがあり、<ruby>店<rt>みせ</rt></ruby>のコンセプトや<ruby>各仕入先<rt>かくしいれさき</rt></ruby>のメリット・デメリットを<ruby>見極<rt>みきわ</rt></ruby>め、<ruby>自店<rt>じてん</rt></ruby>にあった<ruby>仕入先<rt>しいれさき</rt></ruby>を<ruby>選択<rt>せんたく</rt></ruby>することが<ruby>重要<rt>じゅうよう</rt></ruby>である", "Sources include retail shops (neighbourhood stores/supermarkets), professional-use supermarkets, wholesale markets, and wholesalers (including mail order); judge the shop concept and each source's merits/demerits and choose one fitting your shop.", "ប្រភពមានហាងលក់រាយ (ហាងជិតខាង/ផ្សារទំនើប) ផ្សារទំនើបឯកទេសអាជីវកម្ម ផ្សារលក់ដុំ និងអ្នកលក់ដុំ (រួមទាំងលក់តាមសំបុត្រ); វាយតម្លៃគំនិតហាងនិងគុណសម្បត្តិ/គុណវិបត្តិប្រភពនីមួយៗ ជ្រើសប្រភពសមនឹងហាងខ្លួន។"], ["<ruby>仕入先<rt>しいれさき</rt></ruby>は<ruby>卸売市場<rt>おろしうりしじょう</rt></ruby>だけである", "The only purchasing source is the wholesale market.", "ប្រភពទិញមានតែផ្សារលក់ដុំ។"], ["<ruby>仕入先<rt>しいれさき</rt></ruby>のメリット・デメリットは<ruby>考<rt>かんが</rt></ruby>えなくてよい", "There is no need to consider merits/demerits of purchasing sources.", "មិនចាំបាច់គិតគុណសម្បត្តិ/គុណវិបត្តិប្រភពទិញទេ។"]], "ans": 0, "exp": "<ruby>仕入先<rt>しいれさき</rt></ruby>はさまざまで、<ruby>店<rt>みせ</rt></ruby>のコンセプトとメリット・デメリットを<ruby>見極<rt>みきわ</rt></ruby>めて<ruby>自店<rt>じてん</rt></ruby>にあった<ruby>仕入先<rt>しいれさき</rt></ruby>を<ruby>選<rt>えら</rt></ruby>ぶことが<ruby>重要<rt>じゅうよう</rt></ruby>です。", "enExp": "Purchasing sources vary; judge concept and merits/demerits and choose a source fitting your own shop.", "kmExp": "ប្រភពទិញមានច្រើន; វាយតម្លៃគំនិតនិងគុណសម្បត្តិ/គុណវិបត្តិ ជ្រើសប្រភពសមនឹងហាងខ្លួន។"}, {"id": "Q0038", "q": "<ruby>食品添加物<rt>しょくひんてんかぶつ</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about food additives?", "km": "សារធាតុបន្ថែមអាហារ មួយណាត្រឹមត្រូវ?", "options": [["<ruby>食品添加物<rt>しょくひんてんかぶつ</rt></ruby>は<ruby>指定添加物<rt>していてんかぶつ</rt></ruby>１<ruby>種類<rt>しゅるい</rt></ruby>だけである", "Food additives consist of only one kind, designated additives.", "សារធាតុបន្ថែមអាហារមានតែមួយប្រភេទ គឺសារធាតុបន្ថែមកំណត់។"], ["<ruby>食品<rt>しょくひん</rt></ruby>の<ruby>製造過程<rt>せいぞうかてい</rt></ruby>で<ruby>加工<rt>かこう</rt></ruby>や<ruby>保存<rt>ほぞん</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>で<ruby>添加<rt>てんか</rt></ruby>されるもので、<ruby>指定添加物<rt>していてんかぶつ</rt></ruby>（４７５）・<ruby>既存添加物<rt>きぞんてんかぶつ</rt></ruby>（３５７）・<ruby>一般飲食物添加物<rt>いっぱんいんしょくぶつてんかぶつ</rt></ruby>・<ruby>天然香料<rt>てんねんこうりょう</rt></ruby>の４<ruby>種類<rt>しゅるい</rt></ruby>がある（<ruby>令和<rt>れいわ</rt></ruby>５<ruby>年<rt>ねん</rt></ruby>７<ruby>月<rt>がつ</rt></ruby>２６<ruby>日現在<rt>にちげんざい</rt></ruby>）", "Substances added during food manufacture for processing/preservation. Four kinds: designated additives (475), existing additives (357), general food additives, and natural flavourings (as of 26 July 2023).", "សារធាតុបន្ថែមក្នុងដំណើរការផលិតអាហារដើម្បីកែច្នៃ/រក្សាទុក។ មាន ៤ ប្រភេទ៖ សារធាតុបន្ថែមកំណត់ (៤៧៥) សារធាតុបន្ថែមមានស្រាប់ (៣៥៧) សារធាតុបន្ថែមអាហារទូទៅ និងក្លិនធម្មជាតិ (គិតត្រឹម ២៦ កក្កដា ២០២៣)។"], ["<ruby>既存添加物<rt>きぞんてんかぶつ</rt></ruby>は４７５、<ruby>指定添加物<rt>していてんかぶつ</rt></ruby>は３５７である", "Existing additives number 475 and designated additives 357.", "សារធាតុបន្ថែមមានស្រាប់ ៤៧៥ សារធាតុបន្ថែមកំណត់ ៣៥៧។"]], "ans": 1, "exp": "<ruby>食品安全委員会<rt>しょくひんあんぜんいいんかい</rt></ruby>が<ruby>動物試験<rt>どうぶつしけん</rt></ruby>などの<ruby>結果<rt>けっか</rt></ruby>をもとに<ruby>評価<rt>ひょうか</rt></ruby>し、<ruby>安全性<rt>あんぜんせい</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>したものについて<ruby>厚生労働大臣<rt>こうせいろうどうだいじん</rt></ruby>が「<ruby>指定添加物<rt>していてんかぶつ</rt></ruby>」として<ruby>指定<rt>してい</rt></ruby>し、<ruby>食品<rt>しょくひん</rt></ruby>ごとに<ruby>基準値<rt>きじゅんち</rt></ruby>を<ruby>設定<rt>せってい</rt></ruby>しています。<ruby>既存添加物<rt>きぞんてんかぶつ</rt></ruby>は<ruby>長年使用<rt>ながねんしよう</rt></ruby>されてきた<ruby>天然添加物<rt>てんねんてんかぶつ</rt></ruby>、<ruby>一般飲食物添加物<rt>いっぱんいんしょくぶつてんかぶつ</rt></ruby>は<ruby>一般<rt>いっぱん</rt></ruby>の<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>添加物<rt>てんかぶつ</rt></ruby>の<ruby>目的<rt>もくてき</rt></ruby>で<ruby>使用<rt>しよう</rt></ruby>したものです。", "enExp": "The Food Safety Commission evaluates additives based on animal tests etc.; those confirmed safe are designated by the Minister of Health, Labour and Welfare as designated additives, with standards set per food. Existing additives are long-used natural additives; general food additives are ordinary foods used for additive purposes.", "kmExp": "គណៈកម្មការសុវត្ថិភាពអាហារវាយតម្លៃតាមលទ្ធផលពិសោធន៍សត្វជាដើម; ដែលបញ្ជាក់សុវត្ថិភាព រដ្ឋមន្ត្រីសុខាភិបាល ការងារ និងសុខុមាលភាពកំណត់ជា «សារធាតុបន្ថែមកំណត់» ដោយកំណត់ស្តង់ដារតាមអាហារនីមួយៗ។ សារធាតុបន្ថែមមានស្រាប់គឺសារធាតុធម្មជាតិប្រើយូរឆ្នាំ; សារធាតុបន្ថែមអាហារទូទៅគឺអាហារធម្មតាប្រើក្នុងគោលបំណងសារធាតុបន្ថែម។"}, {"id": "Q0039", "q": "<ruby>添加物<rt>てんかぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>と<ruby>用途<rt>ようと</rt></ruby>について、<ruby>正<rt>ただ</rt></ruby>しいものはどれか。", "en": "Which is correct about additive types and uses?", "km": "ប្រភេទនិងការប្រើសារធាតុបន្ថែម មួយណាត្រឹមត្រូវ?", "options": [["<ruby>保存料<rt>ほぞんりょう</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>甘味<rt>あまみ</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えるものである", "Preservatives give sweetness to food.", "សារធាតុរក្សាទុកឱ្យរសផ្អែមដល់អាហារ។"], ["<ruby>甘味料<rt>かんみりょう</rt></ruby>はカビの<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するものである", "Sweeteners prevent mould growth.", "សារធាតុផ្អែមការពារការកើតផ្សិត។"], ["<ruby>甘味料<rt>かんみりょう</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>に<ruby>甘味<rt>あまみ</rt></ruby>を<ruby>与<rt>あた</rt></ruby>え（キシリトール、アスパルテーム）、<ruby>着色料<rt>ちゃくしょくりょう</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>着色<rt>ちゃくしょく</rt></ruby>し（クチナシ<ruby>黄色素<rt>きいろそ</rt></ruby>、<ruby>食用黄色<rt>しょくようきいろ</rt></ruby>４<ruby>号<rt>ごう</rt></ruby>）、<ruby>保存料<rt>ほぞんりょう</rt></ruby>はカビや<ruby>細菌<rt>さいきん</rt></ruby>の<ruby>発育<rt>はついく</rt></ruby>を<ruby>抑制<rt>よくせい</rt></ruby>して<ruby>保存性<rt>ほぞんせい</rt></ruby>を<ruby>向上<rt>こうじょう</rt></ruby>させる（ソルビン<ruby>酸<rt>さん</rt></ruby>、<ruby>安息香酸<rt>あんそくこうさん</rt></ruby>ナトリウム）", "Sweeteners give sweetness (xylitol, aspartame); colourings colour food (gardenia yellow, Food Yellow No. 4); preservatives suppress mould/bacteria growth and improve keeping quality (sorbic acid, sodium benzoate).", "សារធាតុផ្អែមឱ្យរសផ្អែម (ស៊ីលីតូល អាស្ប៉ាតាម); សារធាតុពណ៌ឱ្យពណ៌អាហារ (ពណ៌លឿងគូជីណាស៊ី លឿងអាហារលេខ ៤); សារធាតុរក្សាទុកទប់ការលូតផ្សិត/បាក់តេរី បង្កើនភាពរក្សាទុក (អាស៊ីតស័រប៊ិក សូដ្យូមបេនហ្សូអាត)។"]], "ans": 2, "exp": "<ruby>増粘剤<rt>ぞうねんざい</rt></ruby>・<ruby>安定剤<rt>あんていざい</rt></ruby>・ゲル<ruby>化剤<rt>かざい</rt></ruby>・<ruby>糊剤<rt>のりざい</rt></ruby>は<ruby>粘性<rt>ねんせい</rt></ruby>を<ruby>持<rt>も</rt></ruby>たせ<ruby>滑<rt>なめ</rt></ruby>らかにして<ruby>食感<rt>しょっかん</rt></ruby>をよくし<ruby>品質<rt>ひんしつ</rt></ruby>を<ruby>安定<rt>あんてい</rt></ruby>・<ruby>向上<rt>こうじょう</rt></ruby>させます（ペクチンなど）。<ruby>香料<rt>こうりょう</rt></ruby>は<ruby>香<rt>かお</rt></ruby>り（オレンジ<ruby>香料<rt>こうりょう</rt></ruby>、バニリン）、<ruby>酸味料<rt>さんみりょう</rt></ruby>は<ruby>酸味<rt>さんみ</rt></ruby>（クエン<ruby>酸<rt>さん</rt></ruby>、<ruby>乳酸<rt>にゅうさん</rt></ruby>）、<ruby>調味料<rt>ちょうみりょう</rt></ruby>はうまみ（Ｌ-グルタミン<ruby>酸<rt>さん</rt></ruby>ナトリウムなど）を<ruby>与<rt>あた</rt></ruby>えます。", "enExp": "Thickeners/stabilisers/gelling agents give viscosity, smooth texture and stabilise/improve quality (pectin etc.). Flavourings give aroma (orange flavour, vanillin), acidulants sourness (citric/lactic acid), seasonings umami (monosodium glutamate etc.).", "kmExp": "សារធាតុខាប់/ស្ថិរភាព/ជែលឱ្យភាពខាប់ ភាពរលោង ធ្វើឱ្យគុណភាពស្ថិរ/ល្អ (ពេកទីនជាដើម)។ សារធាតុក្លិនឱ្យក្លិន (ក្លិនក្រូច វ៉ានីលីន) សារធាតុជូរឱ្យរសជូរ (អាស៊ីតស៊ីទ្រិក/ឡាក់ទិក) គ្រឿងទេសឱ្យរសឆ្ងាញ់អ៊ូម៉ាមី (ម៉ូណូសូដ្យូមគ្លូតាម៉ាតជាដើម)។"}, {"id": "Q0040", "q": "<ruby>添加物<rt>てんかぶつ</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>と<ruby>用途<rt>ようと</rt></ruby>について、<ruby>誤<rt>あやま</rt></ruby>っているものはどれか。", "en": "Which is WRONG about additive types and uses?", "km": "ប្រភេទនិងការប្រើសារធាតុបន្ថែម មួយណាខុស?", "options": [["<ruby>膨張剤<rt>ぼうちょうざい</rt></ruby>は<ruby>柑橘類<rt>かんきつるい</rt></ruby>のカビの<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>するものである", "Leavening agents prevent mould on citrus fruit.", "សារធាតុប៉ោងការពារផ្សិតលើផ្លែក្រូច។"], ["<ruby>酸化防止剤<rt>さんかぼうしざい</rt></ruby>は<ruby>油脂<rt>ゆし</rt></ruby>などの<ruby>酸化<rt>さんか</rt></ruby>を<ruby>防<rt>ふせ</rt></ruby>ぎ<ruby>保存性<rt>ほぞんせい</rt></ruby>をよくし、<ruby>発色剤<rt>はっしょくざい</rt></ruby>は<ruby>肉類<rt>にくるい</rt></ruby>の<ruby>色調<rt>しきちょう</rt></ruby>・<ruby>風味<rt>ふうみ</rt></ruby>を<ruby>改善<rt>かいぜん</rt></ruby>する", "Antioxidants prevent oxidation of oils/fats and improve keeping; colour fixatives improve meat colour and flavour.", "សារធាតុប្រឆាំងអុកស៊ីតកម្មការពារអុកស៊ីតកម្មប្រេង/ខ្លាញ់ បង្កើនភាពរក្សាទុក; សារធាតុបង្កើតពណ៌កែលម្អពណ៌និងរសជាតិសាច់។"], ["<ruby>乳化剤<rt>にゅうかざい</rt></ruby>は<ruby>水<rt>みず</rt></ruby>と<ruby>油<rt>あぶら</rt></ruby>を<ruby>均一<rt>きんいつ</rt></ruby>に<ruby>乳化<rt>にゅうか</rt></ruby>させ、<ruby>豆腐用凝固剤<rt>とうふようぎょうこざい</rt></ruby>は<ruby>豆腐<rt>とうふ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>る<ruby>際<rt>さい</rt></ruby>に<ruby>豆乳<rt>とうにゅう</rt></ruby>を<ruby>凝固<rt>ぎょうこ</rt></ruby>させる", "Emulsifiers emulsify water and oil uniformly; tofu coagulants coagulate soy milk when making tofu.", "សារធាតុអេម៉ុលស៊ីធ្វើឱ្យទឹកនិងប្រេងលាយស្មើ; សារធាតុកកតៅហ៊ូធ្វើឱ្យទឹកសណ្តែកកកពេលធ្វើតៅហ៊ូ។"]], "ans": 0, "exp": "<ruby>防<rt>ぼう</rt></ruby>カビ<ruby>剤<rt>ざい</rt></ruby>が<ruby>柑橘類<rt>かんきつるい</rt></ruby>などのカビの<ruby>発生<rt>はっせい</rt></ruby>を<ruby>防止<rt>ぼうし</rt></ruby>します。<ruby>膨張剤<rt>ぼうちょうざい</rt></ruby>はケーキなどに<ruby>膨<rt>ふく</rt></ruby>らみを<ruby>与<rt>あた</rt></ruby>え（<ruby>炭酸水素<rt>たんさんすいそ</rt></ruby>ナトリウム、<ruby>焼<rt>や</rt></ruby>ミョウバン）、<ruby>漂白剤<rt>ひょうはくざい</rt></ruby>は<ruby>食品<rt>しょくひん</rt></ruby>を<ruby>漂白<rt>ひょうはく</rt></ruby>して<ruby>白<rt>しろ</rt></ruby>くきれいにし、<ruby>栄養強化剤<rt>えいようきょうかざい</rt></ruby>は<ruby>栄養価<rt>えいようか</rt></ruby>を<ruby>強化<rt>きょうか</rt></ruby>します（ビタミンＣ、<ruby>乳酸<rt>にゅうさん</rt></ruby>カルシウム）。ガムベースはチューインガムの<ruby>基材<rt>きざい</rt></ruby>です。", "enExp": "Anti-mould agents prevent mould on citrus etc. Leavening agents give cakes rise (sodium bicarbonate, burnt alum); bleaching agents whiten food; nutrient fortifiers enhance nutritional value (vitamin C, calcium lactate). Gum base is the base material for chewing gum.", "kmExp": "សារធាតុប្រឆាំងផ្សិតការពារផ្សិតលើផ្លែក្រូចជាដើម។ សារធាតុប៉ោងឱ្យនំប៉ោង (សូដ្យូមប៊ីកាបូណាត សាច់ជូរដុត); សារធាតុធ្វើឱ្យសធ្វើឱ្យអាហារសស្អាត; សារធាតុបង្កើនអាហារូបត្ថម្ភបង្កើនតម្លៃអាហារ (វីតាមីន C កាល់ស្យូមឡាក់តាត)។ ហ្គាំបេសគឺវត្ថុធាតុដើមស្ករកៅស៊ូទំពារ។"}];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(currentQuestions.length).fill(null);
+        let showEn = true;
+        let showKh = true;
+        let showFuri = true;
+        let useGoogleTTS = true;
+        let voiceMode = 'ja-km'; 
+        let loopEnabled = false;
+        let readAllActive = false;
+
+        let activeSessionId = 0;
+        let currentAudio = null;
+        let currentUtterance = null;
+        const audioCache = new Map();
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function updateStatus(msg, isActive = true) {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            if (isActive && msg) { bar.classList.add('active'); text.innerHTML = msg; }
+            else { bar.classList.remove('active'); }
+        }
+
+        function updateLoopBtn() {
+            const btn = document.getElementById('loopBtn');
+            if (loopEnabled) { btn.textContent = '🔁 Loop'; btn.classList.add('loop-on'); }
+            else { btn.textContent = '🔁 Loop'; btn.classList.remove('loop-on'); }
+        }
+
+        function toggleEn() {
+            showEn = !showEn;
+            document.querySelectorAll('.en, .qen').forEach(el => el.classList.toggle('hidden', !showEn));
+            const btn = document.getElementById('toggleEn');
+            btn.className = showEn ? 'active' : 'inactive';
+            showToast(showEn ? '🔤 បើកអង់គ្លេស' : '🔤 បិទអង់គ្លេស');
+        }
+
+        function toggleKh() {
+            showKh = !showKh;
+            document.querySelectorAll('.km, .qkm').forEach(el => el.classList.toggle('hidden', !showKh));
+            const btn = document.getElementById('toggleKh');
+            btn.className = showKh ? 'active' : 'inactive';
+            showToast(showKh ? '🇰🇭 បើកអក្សរខ្មែរ' : '🇯🇵 បិទអក្សរខ្មែរ');
+        }
+
+        function toggleFuri() {
+            showFuri = !showFuri;
+            document.querySelectorAll('rt').forEach(el => el.style.display = showFuri ? '' : 'none');
+            const btn = document.getElementById('toggleFuri');
+            btn.className = showFuri ? 'active' : 'inactive';
+        }
+
+        function toggleGtts() {
+            useGoogleTTS = !useGoogleTTS;
+            document.getElementById('toggleGtts').className = useGoogleTTS ? 'gtts-on' : 'gtts-off';
+            showToast(useGoogleTTS ? '🔊 GTTS (Google Translate)' : '🔊 Web Speech (សំឡេងប្រព័ន្ធ)');
+        }
+
+        function cycleVoiceMode() {
+            const btn = document.getElementById('voiceModeBtn');
+            if (voiceMode === 'ja-km') {
+                voiceMode = 'km-ja';
+                btn.textContent = 'KH➔JP';
+                showToast('🗣️ របៀប៖ អានខ្មែរមុន ➔ ជប៉ុន');
+            } else if (voiceMode === 'km-ja') {
+                voiceMode = 'ja-only';
+                btn.textContent = 'JP';
+                showToast('🗣️ របៀប៖ អានតែភាសាជប៉ុន');
+            } else if (voiceMode === 'ja-only') {
+                voiceMode = 'km-only';
+                btn.textContent = 'KH';
+                showToast('🗣️ របៀប៖ អានតែភាសាខ្មែរ');
+            } else {
+                voiceMode = 'ja-km';
+                btn.textContent = 'JP➔KH';
+                showToast('🗣️ របៀប៖ អានជប៉ុនមុន ➔ ខ្មែរ');
+            }
+        }
+
+        function toggleLoop() {
+            if (loopEnabled) {
+                loopEnabled = false;
+                updateLoopBtn();
+                updateStatus('', false);
+                showToast('⏸ បិទ Loop');
+            } else {
+                loopEnabled = true;
+                updateLoopBtn();
+                showToast('🔁 បើក Loop');
+                updateStatus('🔁 <span class="highlight-loop">Loop បានបើក</span>');
+            }
+        }
+
+        function stripFurigana(html) {
+            if (!html) return '';
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('ruby').forEach(ruby => {
+                const rt = ruby.querySelector('rt');
+                const furigana = rt ? rt.textContent || rt.innerText || '' : '';
+                let kanji = ruby.textContent || ruby.innerText || '';
+                if (rt) kanji = kanji.replace(rt.textContent || rt.innerText || '', '');
+                ruby.replaceWith(furigana || kanji.trim());
+            });
+            div.querySelectorAll('rt, rp').forEach(el => el.remove());
+            return div.textContent || div.innerText || '';
+        }
+
+        function safeWait(ms, sid) {
+            return new Promise(resolve => setTimeout(() => resolve(sid === activeSessionId), ms));
+        }
+
+        // ============================================================
+        // 🔊 AUDIO ENGINE (STRICT LOCK & PROMISE-BASED)
+        // ============================================================
+        function stopSpeech() {
+            activeSessionId++;
+            readAllActive = false;
+            if (currentAudio) {
+                try {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio.onended = null;
+                    currentAudio.onerror = null;
+                } catch(e){}
+                currentAudio = null;
+            }
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            currentUtterance = null;
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            updateStatus('', false);
+        }
+
+        function playWebSpeechPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (!window.speechSynthesis || sid !== activeSessionId) return resolve(false);
+                window.speechSynthesis.cancel();
+
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = (lang === 'km') ? 'km-KH' : 'ja-JP';
+                u.rate = 0.88;
+                currentUtterance = u;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        u.onend = null;
+                        u.onerror = null;
+                        currentUtterance = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                u.onend = () => done(true);
+                u.onerror = () => done(false);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function playGoogleAudioPromise(text, lang, sid) {
+            return new Promise((resolve) => {
+                if (sid !== activeSessionId) return resolve(false);
+
+                if (currentAudio) {
+                    try {
+                        currentAudio.pause();
+                        currentAudio.onended = null;
+                        currentAudio.onerror = null;
+                    } catch(e){}
+                    currentAudio = null;
+                }
+
+                const cacheKey = `${lang}:${text}`;
+                let audio;
+
+                if (audioCache.has(cacheKey)) {
+                    audio = audioCache.get(cacheKey);
+                    audio.currentTime = 0;
+                } else {
+                    audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`);
+                    audioCache.set(cacheKey, audio);
+                }
+
+                currentAudio = audio;
+
+                let finished = false;
+                const done = (status) => {
+                    if (!finished) {
+                        finished = true;
+                        audio.onended = null;
+                        audio.onerror = null;
+                        if (currentAudio === audio) currentAudio = null;
+                        resolve(status && sid === activeSessionId);
+                    }
+                };
+
+                audio.onended = () => done(true);
+                audio.onerror = () => {
+                    if (lang === 'ja' && sid === activeSessionId) {
+                        playWebSpeechPromise(text, 'ja', sid).then(done);
+                    } else {
+                        done(false);
+                    }
+                };
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.catch(() => {
+                        if (lang === 'ja' && sid === activeSessionId) {
+                            playWebSpeechPromise(text, 'ja', sid).then(done);
+                        } else {
+                            done(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        async function playSingleVoice(text, lang, sid) {
+            if (!text || text.trim() === '' || sid !== activeSessionId) return true;
+            if (lang === 'km' || useGoogleTTS) {
+                return await playGoogleAudioPromise(text, lang, sid);
+            } else {
+                return await playWebSpeechPromise(text, lang, sid);
+            }
+        }
+
+        async function speakItemPair(jaText, kmText, elemId, sid) {
+            if (sid !== activeSessionId) return false;
+            
+            document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+            if (elemId) {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.add('speaking-now');
+            }
+
+            if (voiceMode === 'ja-km') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+                if (showKh && kmText) {
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-ja') {
+                if (showKh && kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                    const okWait = await safeWait(350, sid);
+                    if (!okWait) return false;
+                }
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'ja-only') {
+                if (jaText) {
+                    const okJa = await playSingleVoice(jaText, 'ja', sid);
+                    if (!okJa || sid !== activeSessionId) return false;
+                }
+            } else if (voiceMode === 'km-only') {
+                if (kmText) {
+                    const okKm = await playGoogleAudioPromise(kmText, 'km', sid);
+                    if (!okKm || sid !== activeSessionId) return false;
+                }
+            }
+            return sid === activeSessionId;
+        }
+
+        // ============================================================
+        // 🎙️ READ QUESTION ON CLICK
+        // ============================================================
+        async function speakCurrentQuestion() {
+            stopSpeech();
+            const sid = ++activeSessionId;
+            const q = currentQuestions[currentIndex];
+
+            do {
+                if (loopEnabled) {
+                    updateStatus(`🔁 <span class="highlight-loop">Loop</span> កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                } else {
+                    updateStatus(`🔊 កំពុងអានសំណួរទី ${currentIndex + 1}`);
+                }
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || sid !== activeSessionId) break;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើស A, B, C, D
+                for (let i = 0; i < q.options.length; i++) {
+                    if (sid !== activeSessionId) break;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || sid !== activeSessionId) break;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានការពន្យល់ (បើឆ្លើយរួច)
+                if (userAnswers[currentIndex] !== null && sid === activeSessionId) {
+                    await safeWait(400, sid);
+                    const ansLetter = String.fromCharCode(65 + q.ans);
+                    const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                    const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                    const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                    if (!okExp || sid !== activeSessionId) break;
+                }
+
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+
+                if (loopEnabled && sid === activeSessionId) {
+                    const waitLoop = await safeWait(1000, sid);
+                    if (!waitLoop) break;
+                }
+            } while (loopEnabled && sid === activeSessionId);
+
+            if (sid === activeSessionId) {
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('', false);
+            }
+        }
+
+        // ============================================================
+        // 📖 READ ALL QUESTIONS SEQUENTIALLY
+        // ============================================================
+        async function startReadAll() {
+            stopSpeech();
+            readAllActive = true;
+            const sid = ++activeSessionId;
+
+            // ចាប់ផ្ដើមអានពីសំណួរបច្ចុប្បន្ន (currentIndex) រហូតដល់ចប់
+            for (let idx = currentIndex; idx < currentQuestions.length; idx++) {
+                if (!readAllActive || sid !== activeSessionId) break;
+
+                currentIndex = idx;
+                renderQuestion();
+
+                const q = currentQuestions[currentIndex];
+                updateStatus(`📖 <span class="highlight">អានបន្តដល់ចប់</span> (${idx + 1}/${currentQuestions.length})`);
+
+                // 1. អានសំណួរ
+                const okQ = await speakItemPair(stripFurigana(q.q), q.km, 'qtext_elem', sid);
+                if (!okQ || !readAllActive || sid !== activeSessionId) return;
+                await safeWait(400, sid);
+
+                // 2. អានជម្រើសនីមួយៗ (A, B, C, D)
+                for (let i = 0; i < q.options.length; i++) {
+                    if (!readAllActive || sid !== activeSessionId) return;
+                    const letter = String.fromCharCode(65 + i);
+                    const opt = q.options[i];
+                    const jaChoice = `${letter}。${stripFurigana(opt[0])}`;
+                    const kmChoice = `${letter} គឺ ${opt[2]}`;
+
+                    const okOpt = await speakItemPair(jaChoice, kmChoice, `choice_${i}`, sid);
+                    if (!okOpt || !readAllActive || sid !== activeSessionId) return;
+                    await safeWait(300, sid);
+                }
+
+                // 3. អានចម្លើយត្រឹមត្រូវ និងការពន្យល់
+                const ansLetter = String.fromCharCode(65 + q.ans);
+                const jaAnsExp = `正解は ${ansLetter} です。${stripFurigana(q.exp)}`;
+                const kmAnsExp = `ចម្លើយត្រឹមត្រូវគឺ ${ansLetter}។ ${q.kmExp}`;
+
+                const okExp = await speakItemPair(jaAnsExp, kmAnsExp, 'feedbackAreaBox', sid);
+                if (!okExp || !readAllActive || sid !== activeSessionId) return;
+
+                const waitNext = await safeWait(900, sid);
+                if (!waitNext) return;
+            }
+
+            if (sid === activeSessionId) {
+                readAllActive = false;
+                document.querySelectorAll('.speaking-now').forEach(el => el.classList.remove('speaking-now'));
+                updateStatus('✅ បានអានចប់សព្វគ្រប់!', true);
+                setTimeout(() => updateStatus('', false), 2500);
+            }
+        }
+
+        // ============================================================
+        // 📌 QUIZ ENGINE RENDERING
+        // ============================================================
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('qscore').textContent = `✅ ពិន្ទុ: ${score}`;
+            document.getElementById('qnum').textContent = `📌 សំណួរ ${currentIndex + 1} / ${total}`;
+
+            document.getElementById('prevBtn').disabled = (currentIndex === 0);
+            document.getElementById('btnPrevBottom').disabled = (currentIndex === 0);
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('btnNextBottom').disabled = false;
+
+            let html = `
+                <div class="qtext" id="qtext_elem">${q.q}</div>
+                <div class="qen ${showEn ? '' : 'hidden'}">🔤 ${q.en}</div>
+                <div class="qkm ${showKh ? '' : 'hidden'}">🇰🇭 ${q.km}</div>
+            `;
+
+            q.options.forEach((o, i) => {
+                const l = String.fromCharCode(65 + i);
+                let cls = '';
+                if (userAnswers[currentIndex] !== null) {
+                    if (i === q.ans) cls = 'correct';
+                    else if (i === userAnswers[currentIndex]) cls = 'wrong';
+                }
+                html += `
+                    <button class="choice ${cls}" id="choice_${i}" onclick="selectAnswer(${i})" ${userAnswers[currentIndex] !== null ? 'disabled style="pointer-events:none;"' : ''}>
+                        <span><b>${l}.</b> ${o[0]}</span>
+                        <span class="en ${showEn ? '' : 'hidden'}">🔤 ${o[1]}</span>
+                        <span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${o[2]}</span>
+                    </button>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = html;
+
+            if (userAnswers[currentIndex] !== null) {
+                const idx = userAnswers[currentIndex];
+                let fb = '<div class="feedback" id="feedbackAreaBox">';
+                if (idx === q.ans) {
+                    fb += '<strong>✅ ត្រឹមត្រូវ! (Correct)</strong>';
+                } else {
+                    fb += '<strong>❌ មិនត្រឹមត្រូវទេ! (Incorrect)</strong> ចម្លើយត្រឹមត្រូវគឺ <strong>' + String.fromCharCode(65 + q.ans) + '</strong>';
+                }
+                fb += `<div class="exp">💡 ${q.exp}</div>`;
+                fb += `<span class="en ${showEn ? '' : 'hidden'}">🔤 ${q.enExp}</span>`;
+                fb += `<span class="km ${showKh ? '' : 'hidden'}">🇰🇭 ${q.kmExp}</span>`;
+                fb += '</div>';
+                document.getElementById('feedbackArea').innerHTML = fb;
+            } else {
+                document.getElementById('feedbackArea').innerHTML = '';
+            }
+
+            document.querySelectorAll('rt').forEach(el => {
+                el.style.display = showFuri ? '' : 'none';
+            });
+        }
+
+        function selectAnswer(i) {
+            if (userAnswers[currentIndex] !== null) return;
+            stopSpeech();
+
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = i;
+            if (i === q.ans) score++;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            stopSpeech();
+            if (currentIndex < currentQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            stopSpeech();
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            stopSpeech();
+            const total = currentQuestions.length;
+            const pass = score >= (total * 0.6);
+            const pct = Math.round((score / total) * 100);
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('qnum').textContent = '📊 លទ្ធផល';
+            document.getElementById('qscore').textContent = `✅ ${score} / ${total}`;
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('btnPrevBottom').disabled = true;
+            document.getElementById('btnNextBottom').disabled = true;
+            document.getElementById('feedbackArea').innerHTML = '';
+
+            document.getElementById('contentArea').innerHTML = `
+                <div class="result">
+                    <h2>🏆 លទ្ធផលប្រឡង</h2>
+                    <div class="score">${score} / ${total}</div>
+                    <div class="label">ពិន្ទុទទួលបាន ( ${pct}% )</div>
+                    <div class="${pass ? 'pass' : 'fail'}">
+                        ${pass ? '🎉 អបអរសាទរ! អ្នកបានប្រឡងជាប់!' : '💪 មិនទាន់ជាប់ទេ សូមព្យាយាមម្តងទៀត!'}
+                    </div>
+                    <button class="btn-reset" onclick="resetQuiz()">📝 ប្រឡងម្តងទៀត</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            stopSpeech();
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            document.getElementById('feedbackArea').innerHTML = '';
+            renderQuestion();
+            showToast('🔄 បានកំណត់ឡើងវិញ');
+        }
+
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
